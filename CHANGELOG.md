@@ -6,7 +6,18 @@ which always resolves to the newest. The newest version is listed first. From
 v1.3.0 on, `publish-release.yml` writes each entry from the same numbers as
 `release-iri/history.csv`.
 
-## Unreleased
+## v1.4.0 — 2026-12-02
+
+**+14 ontologies · +22 ontology–pattern pairs** in the quality-gated views, from the harvest of 2026-12-02 ([workflow run](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/actions/runs/46741498180)). 74 ontologies were added to the corpus; 14 pass the quality gate and the other 60 are kept with the rule that excluded them.
+
+No ontology, file or verdict of an earlier version was removed or changed.
+
+| view | ontologies | pairs |
+|---|---:|---:|
+| `github-reuse` | 620 → 634 (+14) | 871 → 893 (+22) |
+| `github-complete` | 42 → 45 (+3) | 108 → 115 (+7) |
+
+**Also in this version:**
 
 Corrected two diagnostic columns of 7 rows first released in v1.2.0
 (`OBO/uberon` and 6 GitHub ontologies). `n_pattern_errors` counted the
@@ -17,6 +28,8 @@ that message one character at a time: a defect of the cache
 are those of the gate re-run on the archived files
 ([reproduce run 42498698949](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/actions/runs/42498698949)).
 No verdict, view or file depends on these columns, and none changed.
+
+Zenodo: [10.5281/zenodo.24734140](https://doi.org/10.5281/zenodo.24734140) · added ontologies: `release-iri/additions/v1.4.0.csv`
 
 ## v1.3.0 — 2026-11-08
 

@@ -555,3 +555,10 @@ github,0 overlap across 1 pattern file(s),shangjung1012_group10-semantic-afforda
 github,0 overlap across 1 pattern file(s),stanzwinkels_grasp_generator_primitive_ontol,ok,G5_has_gt:no_pattern_overlap,53,53,1,../harvest/github_dataset/stanzwinkels_grasp_generator_primitive_ontol
 github,0 overlap across 1 pattern file(s),thesmartenergy_seas_FeatureOfInterestOntology-1.0,ok,G5_has_gt:no_pattern_overlap,9,9,1,../harvest/github_dataset/thesmartenergy_seas_FeatureOfInterestOntology-1.0
 github,0 overlap across 1 pattern file(s),thesmartenergy_seas_QUDTAlignment-1.0,ok,G5_has_gt:no_pattern_overlap,7,7,1,../harvest/github_dataset/thesmartenergy_seas_QUDTAlignment-1.0
+github,0 overlap across 2 pattern file(s),NeverBlink-OSS_ohi-index_classification,ok,G5_has_gt:no_pattern_overlap,3,3,2,../harvest/github_dataset/NeverBlink-OSS_ohi-index_classification
+github,0 overlap across 1 pattern file(s),NeverBlink-OSS_ohi-index_description,ok,G5_has_gt:no_pattern_overlap,6,6,1,../harvest/github_dataset/NeverBlink-OSS_ohi-index_description
+github,0 overlap across 3 pattern file(s),NeverBlink-OSS_ohi-index_objectrole,ok,G5_has_gt:no_pattern_overlap,7,7,3,../harvest/github_dataset/NeverBlink-OSS_ohi-index_objectrole
+github,0 overlap across 2 pattern file(s),NeverBlink-OSS_ohi-index_parameter,ok,G5_has_gt:no_pattern_overlap,5,5,2,../harvest/github_dataset/NeverBlink-OSS_ohi-index_parameter
+github,0 overlap across 2 pattern file(s),NeverBlink-OSS_ohi-index_region,ok,G5_has_gt:no_pattern_overlap,4,4,2,../harvest/github_dataset/NeverBlink-OSS_ohi-index_region
+github,0 overlap across 1 pattern file(s),cientopolis_OVS-inmontology_core,ok,G5_has_gt:no_pattern_overlap,272,272,1,../harvest/github_dataset/cientopolis_OVS-inmontology_core
+github,0 overlap across 1 pattern file(s),cientopolis_OVS-inmontology_metadata,ok,G5_has_gt:no_pattern_overlap,3,3,1,../harvest/github_dataset/cientopolis_OVS-inmontology_metadata

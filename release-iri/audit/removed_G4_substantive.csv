@@ -1651,3 +1651,15 @@ github,own_entities=0 (threshold 1),openphacts_ops-platform-setup_uniprot_omim_l
 github,own_entities=0 (threshold 1),skg-if_shacl-extractor_shapes,ok,G4_substantive:own_entities=0<1,0,0,1,433,../harvest/github_dataset/skg-if_shacl-extractor_shapes
 github,own_entities=0 (threshold 1),ssprabhjot_stanbol_stanbol_network,ok,G4_substantive:own_entities=0<1,0,0,1,33,../harvest/github_dataset/ssprabhjot_stanbol_stanbol_network
 github,own_entities=0 (threshold 1),victortilve_TFM-IA_Evento_NadalVigo20242025,ok,G4_substantive:own_entities=0<1,0,0,1,179,../harvest/github_dataset/victortilve_TFM-IA_Evento_NadalVigo20242025
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_added-grids,ok,G4_substantive:own_entities=0<1,0,0,1,4,../harvest/github_dataset/hacid-project_climate-change-kg_added-grids
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_added-units,ok,G4_substantive:own_entities=0<1,0,0,1,2,../harvest/github_dataset/hacid-project_climate-change-kg_added-units
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_common-spacetime,ok,G4_substantive:own_entities=0<1,0,0,1,26,../harvest/github_dataset/hacid-project_climate-change-kg_common-spacetime
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_datasets,ok,G4_substantive:own_entities=0<1,0,0,1,106,../harvest/github_dataset/hacid-project_climate-change-kg_datasets
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_generic,ok,G4_substantive:own_entities=0<1,0,0,1,73,../harvest/github_dataset/hacid-project_climate-change-kg_generic
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_kg,ok,G4_substantive:own_entities=0<1,0,0,1,57,../harvest/github_dataset/hacid-project_climate-change-kg_kg
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_mips,ok,G4_substantive:own_entities=0<1,0,0,1,12,../harvest/github_dataset/hacid-project_climate-change-kg_mips
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_simulations,ok,G4_substantive:own_entities=0<1,0,0,1,168,../harvest/github_dataset/hacid-project_climate-change-kg_simulations
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_spacetime,ok,G4_substantive:own_entities=0<1,0,0,1,132,../harvest/github_dataset/hacid-project_climate-change-kg_spacetime
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_variables,ok,G4_substantive:own_entities=0<1,0,0,1,121,../harvest/github_dataset/hacid-project_climate-change-kg_variables
+github,own_entities=0 (threshold 1),hacid-project_climate-change-kg_vocabularies,ok,G4_substantive:own_entities=0<1,0,0,1,95,../harvest/github_dataset/hacid-project_climate-change-kg_vocabularies
+github,own_entities=0 (threshold 1),luigi-asprino_owl-unit_cqmultiple,ok,G4_substantive:own_entities=0<1,0,0,1,3,../harvest/github_dataset/luigi-asprino_owl-unit_cqmultiple

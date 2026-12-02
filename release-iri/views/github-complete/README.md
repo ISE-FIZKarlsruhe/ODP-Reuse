@@ -32,14 +32,14 @@ ontologies, the ODP files they reuse, and the mapping between them.
 
 | Measure | Value |
 |---|---:|
-| Ontologies | 42 |
-| Ontology–pattern pairs | 108 |
-| Distinct patterns | 31 |
-| Ontologies with a fully reused pattern | 42 |
-| Fully reused pairs | 53 |
-| Mean patterns per ontology | 2.57 |
-| Mean pattern coverage (%) | 70.65 |
-| Median entities per ontology | 122 |
+| Ontologies | 45 |
+| Ontology–pattern pairs | 115 |
+| Distinct patterns | 32 |
+| Ontologies with a fully reused pattern | 45 |
+| Fully reused pairs | 57 |
+| Mean patterns per ontology | 2.56 |
+| Mean pattern coverage (%) | 70.3 |
+| Median entities per ontology | 86 |
 
 ## How this dataset was built
 

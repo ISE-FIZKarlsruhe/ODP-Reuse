@@ -1,10 +1,10 @@
 rank,pattern,n_ontologies
-1,DUL,321
-2,situation,68
+1,DUL,329
+2,situation,70
 3,collectionentity,59
-4,partof,40
+4,partof,43
 5,timeinterval,36
-6,participation,32
+6,participation,34
 7,timeindexedsituation,27
 8,objectrole,26
 9,bag,23

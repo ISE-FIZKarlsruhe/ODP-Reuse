@@ -14,6 +14,7 @@ AlessandroBertozzi_triple-ontology_TBOX,../../corpus/github/AlessandroBertozzi_t
 Alex23013_ontoSLAM_knTurtle,../../corpus/github/Alex23013_ontoSLAM_knTurtle,DUL,../../corpus/github/Alex23013_ontoSLAM_knTurtle/patterns/DUL.owl,196,49,25.0,0,0
 Alex23013_ontoSLAM_knowrob,../../corpus/github/Alex23013_ontoSLAM_knowrob,DUL,../../corpus/github/Alex23013_ontoSLAM_knowrob/patterns/DUL.owl,196,49,25.0,0,0
 AnLiGentile_cLODg_conference-ontology-alignments,../../corpus/github/AnLiGentile_cLODg_conference-ontology-alignments,DUL,../../corpus/github/AnLiGentile_cLODg_conference-ontology-alignments/patterns/DUL.owl,196,9,4.59,0,0
+AndreasSoularidis_SLM4SWRL_Automation-I4.0-Ontology,../../corpus/github/AndreasSoularidis_SLM4SWRL_Automation-I4.0-Ontology,DUL,../../corpus/github/AndreasSoularidis_SLM4SWRL_Automation-I4.0-Ontology/patterns/DUL.owl,196,6,3.06,0,0
 BGOOONZ-BLOG_MainBlogContent_dul-alignment,../../corpus/github/BGOOONZ-BLOG_MainBlogContent_dul-alignment,DUL,../../corpus/github/BGOOONZ-BLOG_MainBlogContent_dul-alignment/patterns/DUL.owl,196,26,13.27,0,0
 BGOOONZ-BLOG_MainBlogContent_spitfire,../../corpus/github/BGOOONZ-BLOG_MainBlogContent_spitfire,DUL,../../corpus/github/BGOOONZ-BLOG_MainBlogContent_spitfire/patterns/DUL.owl,196,8,4.08,0,0
 BGOOONZ-BLOG_MainBlogContent_ssn-dul,../../corpus/github/BGOOONZ-BLOG_MainBlogContent_ssn-dul,DUL,../../corpus/github/BGOOONZ-BLOG_MainBlogContent_ssn-dul/patterns/DUL.owl,196,8,4.08,0,0
@@ -31,6 +32,7 @@ BeatrizOlarte_MillingTools_kg4cut_v1.3.0,../../corpus/github/BeatrizOlarte_Milli
 BeatrizOlarte_MillingTools_kg4cut_v1.3.0,../../corpus/github/BeatrizOlarte_MillingTools_kg4cut_v1.3.0,partof,../../corpus/github/BeatrizOlarte_MillingTools_kg4cut_v1.3.0/patterns/partof.owl,13,1,7.69,0,0
 BharathMuppasani_AI-Planning-Ontology_plan-ontology-rdf-ESWC,../../corpus/github/BharathMuppasani_AI-Planning-Ontology_plan-ontology-rdf-ESWC,DUL,../../corpus/github/BharathMuppasani_AI-Planning-Ontology_plan-ontology-rdf-ESWC/patterns/DUL.owl,196,1,0.51,0,0
 BonincontroL_ModSem_project_Games_Ontology,../../corpus/github/BonincontroL_ModSem_project_Games_Ontology,sequence,../../corpus/github/BonincontroL_ModSem_project_Games_Ontology/patterns/sequence.owl,10,2,20.0,0,0
+Brasidata_brasidatacenter_ns,../../corpus/github/Brasidata_brasidatacenter_ns,DUL,../../corpus/github/Brasidata_brasidatacenter_ns/patterns/DUL.owl,196,1,0.51,0,0
 Brasidata_brasidatacenter_schema,../../corpus/github/Brasidata_brasidatacenter_schema,DUL,../../corpus/github/Brasidata_brasidatacenter_schema/patterns/DUL.owl,196,1,0.51,0,0
 D2KLab_llm4ke_core,../../corpus/github/D2KLab_llm4ke_core,DUL,../../corpus/github/D2KLab_llm4ke_core/patterns/DUL.owl,196,1,0.51,0,0
 D2KLab_llm4ke_music-projection,../../corpus/github/D2KLab_llm4ke_music-projection,cpannotationschema,../../corpus/github/D2KLab_llm4ke_music-projection/patterns/cpannotationschema.owl,8,1,12.5,0,0
@@ -157,6 +159,18 @@ MohammedDiab1_Failure_ontology_example,../../corpus/github/MohammedDiab1_Failure
 Muzzamil104612_Dressing-Fashion-Trends_Phase2,../../corpus/github/Muzzamil104612_Dressing-Fashion-Trends_Phase2,partof,../../corpus/github/Muzzamil104612_Dressing-Fashion-Trends_Phase2/patterns/partof.owl,13,2,15.38,0,0
 Muzzamil104612_Dressing-Fashion-Trends_Phase_203,../../corpus/github/Muzzamil104612_Dressing-Fashion-Trends_Phase_203,partof,../../corpus/github/Muzzamil104612_Dressing-Fashion-Trends_Phase_203/patterns/partof.owl,13,2,15.38,0,0
 NCI-Semantic-Infrastructure_si-schemas_cito,../../corpus/github/NCI-Semantic-Infrastructure_si-schemas_cito,situation,../../corpus/github/NCI-Semantic-Infrastructure_si-schemas_cito/patterns/situation.owl,61,1,1.64,0,0
+NaivPhys4RP_naivphys4rp_SOMA-TraceBot,../../corpus/github/NaivPhys4RP_naivphys4rp_SOMA-TraceBot,DUL,../../corpus/github/NaivPhys4RP_naivphys4rp_SOMA-TraceBot/patterns/DUL.owl,196,7,3.57,0,0
+NaivPhys4RP_naivphys4rp_SOMA-TraceBot-V2,../../corpus/github/NaivPhys4RP_naivphys4rp_SOMA-TraceBot-V2,DUL,../../corpus/github/NaivPhys4RP_naivphys4rp_SOMA-TraceBot-V2/patterns/DUL.owl,196,3,1.53,0,0
+NaivPhys4RP_naivphys4rp_action_modeling_example,../../corpus/github/NaivPhys4RP_naivphys4rp_action_modeling_example,DUL,../../corpus/github/NaivPhys4RP_naivphys4rp_action_modeling_example/patterns/DUL.owl,196,10,5.1,0,0
+NaivPhys4RP_naivphys4rp_task_modeling,../../corpus/github/NaivPhys4RP_naivphys4rp_task_modeling,DUL,../../corpus/github/NaivPhys4RP_naivphys4rp_task_modeling/patterns/DUL.owl,196,10,5.1,0,0
+NeverBlink-OSS_ohi-index_basicplandescription,../../corpus/github/NeverBlink-OSS_ohi-index_basicplandescription,description,../../corpus/github/NeverBlink-OSS_ohi-index_basicplandescription/patterns/description.owl,9,1,11.11,0,0
+NeverBlink-OSS_ohi-index_basicplandescription,../../corpus/github/NeverBlink-OSS_ohi-index_basicplandescription,parameter,../../corpus/github/NeverBlink-OSS_ohi-index_basicplandescription/patterns/parameter.owl,29,7,24.14,0,0
+NeverBlink-OSS_ohi-index_basicplandescription,../../corpus/github/NeverBlink-OSS_ohi-index_basicplandescription,partof,../../corpus/github/NeverBlink-OSS_ohi-index_basicplandescription/patterns/partof.owl,13,1,7.69,0,0
+NeverBlink-OSS_ohi-index_basicplanexecution,../../corpus/github/NeverBlink-OSS_ohi-index_basicplanexecution,participation,../../corpus/github/NeverBlink-OSS_ohi-index_basicplanexecution/patterns/participation.owl,29,6,20.69,0,0
+NeverBlink-OSS_ohi-index_basicplanexecution,../../corpus/github/NeverBlink-OSS_ohi-index_basicplanexecution,region,../../corpus/github/NeverBlink-OSS_ohi-index_basicplanexecution/patterns/region.owl,4,1,25.0,0,0
+NeverBlink-OSS_ohi-index_basicplanexecution,../../corpus/github/NeverBlink-OSS_ohi-index_basicplanexecution,situation,../../corpus/github/NeverBlink-OSS_ohi-index_basicplanexecution/patterns/situation.owl,61,1,1.64,0,0
+NeverBlink-OSS_ohi-index_taskexecution,../../corpus/github/NeverBlink-OSS_ohi-index_taskexecution,naryclassification,../../corpus/github/NeverBlink-OSS_ohi-index_taskexecution/patterns/naryclassification.owl,3,3,100.0,1,0
+NeverBlink-OSS_ohi-index_taskexecution,../../corpus/github/NeverBlink-OSS_ohi-index_taskexecution,participation,../../corpus/github/NeverBlink-OSS_ohi-index_taskexecution/patterns/participation.owl,29,7,24.14,0,0
 OpenIotOrg_openiot-light_clouddb,../../corpus/github/OpenIotOrg_openiot-light_clouddb,DUL,../../corpus/github/OpenIotOrg_openiot-light_clouddb/patterns/DUL.owl,196,1,0.51,0,0
 OpenIotOrg_openiot-light_savedFromProtegeCopy,../../corpus/github/OpenIotOrg_openiot-light_savedFromProtegeCopy,DUL,../../corpus/github/OpenIotOrg_openiot-light_savedFromProtegeCopy/patterns/DUL.owl,196,3,1.53,0,0
 PHParis_im_prototype_source,../../corpus/github/PHParis_im_prototype_source,DUL,../../corpus/github/PHParis_im_prototype_source/patterns/DUL.owl,196,1,0.51,0,0
@@ -170,6 +184,7 @@ RubenVerborgh_WebsiteToRDF_cito,../../corpus/github/RubenVerborgh_WebsiteToRDF_c
 SPAROntologies_bido-core_bido-core,../../corpus/github/SPAROntologies_bido-core_bido-core,cpannotationschema,../../corpus/github/SPAROntologies_bido-core_bido-core/patterns/cpannotationschema.owl,8,1,12.5,0,0
 SPAROntologies_cito_Citation,../../corpus/github/SPAROntologies_cito_Citation,situation,../../corpus/github/SPAROntologies_cito_Citation/patterns/situation.owl,61,1,1.64,0,0
 SPAROntologies_cito_cito,../../corpus/github/SPAROntologies_cito_cito,situation,../../corpus/github/SPAROntologies_cito_cito/patterns/situation.owl,61,1,1.64,0,0
+SPAROntologies_cito_isSettingFor,../../corpus/github/SPAROntologies_cito_isSettingFor,situation,../../corpus/github/SPAROntologies_cito_isSettingFor/patterns/situation.owl,61,1,1.64,0,0
 SPAROntologies_datacite_QualifiedRelation,../../corpus/github/SPAROntologies_datacite_QualifiedRelation,situation,../../corpus/github/SPAROntologies_datacite_QualifiedRelation/patterns/situation.owl,61,1,1.64,0,0
 SPAROntologies_literal_hasRegionDataValue,../../corpus/github/SPAROntologies_literal_hasRegionDataValue,region,../../corpus/github/SPAROntologies_literal_hasRegionDataValue/patterns/region.owl,4,2,50.0,0,0
 SPAROntologies_literal_literal,../../corpus/github/SPAROntologies_literal_literal,region,../../corpus/github/SPAROntologies_literal_literal/patterns/region.owl,4,4,100.0,1,0
@@ -460,6 +475,9 @@ ease-crc_vr-program-synthesis_artm,../../corpus/github/ease-crc_vr-program-synth
 ease-crc_vr-program-synthesis_vr_program_synthesis,../../corpus/github/ease-crc_vr-program-synthesis_vr_program_synthesis,DUL,../../corpus/github/ease-crc_vr-program-synthesis_vr_program_synthesis/patterns/DUL.owl,196,5,2.55,0,0
 ease-crc_vr-program-synthesis_vr_program_synthesis_objects,../../corpus/github/ease-crc_vr-program-synthesis_vr_program_synthesis_objects,DUL,../../corpus/github/ease-crc_vr-program-synthesis_vr_program_synthesis_objects/patterns/DUL.owl,196,1,0.51,0,0
 ebrahimnorouzi_ODPGen_2026-w09-01,../../corpus/github/ebrahimnorouzi_ODPGen_2026-w09-01,data,../../corpus/github/ebrahimnorouzi_ODPGen_2026-w09-01/patterns/data.ttl,118,117,99.15,0,0
+ebrahimnorouzi_ontoboard_pizza,../../corpus/github/ebrahimnorouzi_ontoboard_pizza,componency,../../corpus/github/ebrahimnorouzi_ontoboard_pizza/patterns/componency.owl,5,5,100.0,1,0
+ebrahimnorouzi_ontoboard_pizza,../../corpus/github/ebrahimnorouzi_ontoboard_pizza,partof,../../corpus/github/ebrahimnorouzi_ontoboard_pizza/patterns/partof.owl,13,2,15.38,0,0
+ebrahimnorouzi_ontoboard_pizza,../../corpus/github/ebrahimnorouzi_ontoboard_pizza,price,../../corpus/github/ebrahimnorouzi_ontoboard_pizza/patterns/price.owl,7,7,100.0,1,0
 ebrahimnorouzi_pizza-ontology_ontology,../../corpus/github/ebrahimnorouzi_pizza-ontology_ontology,componency,../../corpus/github/ebrahimnorouzi_pizza-ontology_ontology/patterns/componency.owl,5,5,100.0,1,0
 ebrahimnorouzi_pizza-ontology_ontology,../../corpus/github/ebrahimnorouzi_pizza-ontology_ontology,partof,../../corpus/github/ebrahimnorouzi_pizza-ontology_ontology/patterns/partof.owl,13,2,15.38,0,0
 ebrahimnorouzi_pizza-ontology_ontology,../../corpus/github/ebrahimnorouzi_pizza-ontology_ontology,price,../../corpus/github/ebrahimnorouzi_pizza-ontology_ontology/patterns/price.owl,7,7,100.0,1,0
@@ -467,6 +485,8 @@ ebrahimnorouzi_pizza-ontology_pizza,../../corpus/github/ebrahimnorouzi_pizza-ont
 ebrahimnorouzi_pizza-ontology_pizza,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza,partof,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza/patterns/partof.owl,13,2,15.38,0,0
 ebrahimnorouzi_pizza-ontology_pizza-edit,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza-edit,componency,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza-edit/patterns/componency.owl,5,2,40.0,0,0
 ebrahimnorouzi_pizza-ontology_pizza-edit,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza-edit,price,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza-edit/patterns/price.owl,7,5,71.43,0,0
+ebrahimnorouzi_pizza-ontology_pizza-full,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza-full,componency,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza-full/patterns/componency.owl,5,5,100.0,1,0
+ebrahimnorouzi_pizza-ontology_pizza-full,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza-full,partof,../../corpus/github/ebrahimnorouzi_pizza-ontology_pizza-full/patterns/partof.owl,13,2,15.38,0,0
 ecodigit_workspace_virtualEnvironments,../../corpus/github/ecodigit_workspace_virtualEnvironments,DUL,../../corpus/github/ecodigit_workspace_virtualEnvironments/patterns/DUL.owl,196,2,1.02,0,0
 education-ontology_education_School-AP_IT,../../corpus/github/education-ontology_education_School-AP_IT,DUL,../../corpus/github/education-ontology_education_School-AP_IT/patterns/DUL.owl,196,1,0.51,0,0
 elymatos_fn3_Conceptualization,../../corpus/github/elymatos_fn3_Conceptualization,DUL,../../corpus/github/elymatos_fn3_Conceptualization/patterns/DUL.owl,196,8,4.08,0,0
@@ -474,6 +494,7 @@ elymatos_fn3_FrameNetDUL,../../corpus/github/elymatos_fn3_FrameNetDUL,DUL,../../
 elymatos_fn3_csp,../../corpus/github/elymatos_fn3_csp,DUL,../../corpus/github/elymatos_fn3_csp/patterns/DUL.owl,196,8,4.08,0,0
 elymatos_fn3_fn5_core,../../corpus/github/elymatos_fn3_fn5_core,DUL,../../corpus/github/elymatos_fn3_fn5_core/patterns/DUL.owl,196,8,4.08,0,0
 elymatos_fn3_gemini_ecology_microontologies,../../corpus/github/elymatos_fn3_gemini_ecology_microontologies,DUL,../../corpus/github/elymatos_fn3_gemini_ecology_microontologies/patterns/DUL.owl,196,6,3.06,0,0
+engineerkong_ARGUS-KGQA_panoptes3,../../corpus/github/engineerkong_ARGUS-KGQA_panoptes3,DUL,../../corpus/github/engineerkong_ARGUS-KGQA_panoptes3/patterns/DUL.owl,196,2,1.02,0,0
 enricabruno_ficto_ontology,../../corpus/github/enricabruno_ficto_ontology,DUL,../../corpus/github/enricabruno_ficto_ontology/patterns/DUL.owl,196,4,2.04,0,0
 ep-infosec_33_apache_stanbol_meta,../../corpus/github/ep-infosec_33_apache_stanbol_meta,partof,../../corpus/github/ep-infosec_33_apache_stanbol_meta/patterns/partof.owl,13,2,15.38,0,0
 essepuntato_allot_allot,../../corpus/github/essepuntato_allot_allot,DUL,../../corpus/github/essepuntato_allot_allot/patterns/DUL.owl,196,12,6.12,0,0
@@ -504,6 +525,7 @@ feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgcpowltimeindexe
 feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L1owl,../../corpus/github/feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L1owl,DUL,../../corpus/github/feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L1owl/patterns/DUL.owl,196,49,25.0,0,0
 feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L2owl,../../corpus/github/feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L2owl,DUL,../../corpus/github/feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L2owl/patterns/DUL.owl,196,20,10.2,0,0
 fossr-project_ontology_bdi-dul,../../corpus/github/fossr-project_ontology_bdi-dul,DUL,../../corpus/github/fossr-project_ontology_bdi-dul/patterns/DUL.owl,196,9,4.59,0,0
+fossr-project_ontology_documents,../../corpus/github/fossr-project_ontology_documents,DUL,../../corpus/github/fossr-project_ontology_documents/patterns/DUL.owl,196,1,0.51,0,0
 fusion-jena_ReproduceMeON_pwo,../../corpus/github/fusion-jena_ReproduceMeON_pwo,basicplan,../../corpus/github/fusion-jena_ReproduceMeON_pwo/patterns/basicplan.owl,29,6,20.69,0,0
 fusion-jena_ReproduceMeON_pwo,../../corpus/github/fusion-jena_ReproduceMeON_pwo,basicplanexecution,../../corpus/github/fusion-jena_ReproduceMeON_pwo/patterns/basicplanexecution.owl,29,6,20.69,0,0
 fusion-jena_ReproduceMeON_pwo,../../corpus/github/fusion-jena_ReproduceMeON_pwo,controlflow,../../corpus/github/fusion-jena_ReproduceMeON_pwo/patterns/controlflow.owl,23,7,30.43,0,0

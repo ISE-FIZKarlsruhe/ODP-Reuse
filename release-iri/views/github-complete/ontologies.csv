@@ -1,12 +1,15 @@
 ontology_id,dataset,n_pattern_files,n_triples,n_entities_narrow,n_entities_wide,n_own_entities,n_gt_patterns,n_complete_patterns,max_reuse_pct
 ISE-FIZKarlsruhe_viewsari_viewsari,github,1,956,129,147,144,1,1,100.0
 LA3D_rlm_literal,github,2,99,10,11,7,1,1,100.0
+NeverBlink-OSS_ohi-index_taskexecution,github,8,70,14,13,5,2,1,100.0
 SPAROntologies_literal_literal,github,2,99,10,11,7,1,1,100.0
 SofiBar_CulturalHeritageHistoricalContext_DUL4_2,github,1,1917,197,197,1,1,1,100.0
 Yogi-Bubu-Exam_MemOnPology_SPoMO,github,1,251,22,29,27,1,1,100.0
 acontenti_progetto-modsem_survival-materialized,github,3,1614,64,125,121,2,1,100.0
+ebrahimnorouzi_ontoboard_pizza,github,4,490,50,86,74,3,2,100.0
 ebrahimnorouzi_pizza-ontology_ontology,github,4,490,50,86,74,3,2,100.0
 ebrahimnorouzi_pizza-ontology_pizza,github,4,379,36,63,58,2,1,100.0
+ebrahimnorouzi_pizza-ontology_pizza-full,github,4,386,36,63,58,2,1,100.0
 giorgiacrosilla_biasontology_ExtrinsicIncentiveError,github,2,75,18,24,20,2,1,100.0
 giorgiacrosilla_biasontology_ZeroSumBias,github,2,228,31,41,37,2,1,100.0
 linhd-postdata_core-ontology_objectrole,github,1,55,7,7,4,1,1,100.0

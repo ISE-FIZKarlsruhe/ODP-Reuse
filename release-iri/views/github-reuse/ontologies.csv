@@ -11,6 +11,7 @@ AlessandroBertozzi_triple-ontology_TBOX,github,1,103,22,30,29,1,0,4.0
 Alex23013_ontoSLAM_knTurtle,github,1,1066,405,415,366,1,0,25.0
 Alex23013_ontoSLAM_knowrob,github,1,1066,405,415,366,1,0,25.0
 AnLiGentile_cLODg_conference-ontology-alignments,github,1,161,75,92,83,1,0,4.59
+AndreasSoularidis_SLM4SWRL_Automation-I4.0-Ontology,github,1,1642,317,330,324,1,0,3.06
 BGOOONZ-BLOG_MainBlogContent_dul-alignment,github,1,118,64,64,38,1,0,13.27
 BGOOONZ-BLOG_MainBlogContent_spitfire,github,1,525,118,146,138,1,0,4.08
 BGOOONZ-BLOG_MainBlogContent_ssn-dul,github,1,94,23,31,23,1,0,4.08
@@ -24,6 +25,7 @@ BeatrizOlarte_MillingTools_kg4cut_v1.2.0,github,2,1540,177,235,233,2,0,40.0
 BeatrizOlarte_MillingTools_kg4cut_v1.3.0,github,2,1763,203,260,258,2,0,40.0
 BharathMuppasani_AI-Planning-Ontology_plan-ontology-rdf-ESWC,github,1,228,48,50,49,1,0,0.51
 BonincontroL_ModSem_project_Games_Ontology,github,4,1127,64,132,130,1,0,20.0
+Brasidata_brasidatacenter_ns,github,1,43,17,21,20,1,0,0.51
 Brasidata_brasidatacenter_schema,github,1,174,29,35,34,1,0,0.51
 D2KLab_llm4ke_core,github,7,877,142,153,152,1,0,0.51
 D2KLab_llm4ke_music-projection,github,1,782,54,100,99,1,0,12.5
@@ -120,6 +122,13 @@ MohammedDiab1_Failure_ontology_example,github,1,106,7,19,10,1,0,4.59
 Muzzamil104612_Dressing-Fashion-Trends_Phase2,github,1,654,110,137,135,1,0,15.38
 Muzzamil104612_Dressing-Fashion-Trends_Phase_203,github,1,853,124,151,149,1,0,15.38
 NCI-Semantic-Infrastructure_si-schemas_cito,github,2,576,110,113,112,1,0,1.64
+NaivPhys4RP_naivphys4rp_SOMA-TraceBot,github,1,290,103,108,101,1,0,3.57
+NaivPhys4RP_naivphys4rp_SOMA-TraceBot-V2,github,1,185,50,73,70,1,0,1.53
+NaivPhys4RP_naivphys4rp_action_modeling_example,github,1,499,36,165,155,1,0,5.1
+NaivPhys4RP_naivphys4rp_task_modeling,github,1,502,44,162,152,1,0,5.1
+NeverBlink-OSS_ohi-index_basicplandescription,github,6,124,21,20,12,3,0,24.14
+NeverBlink-OSS_ohi-index_basicplanexecution,github,7,145,22,22,16,3,0,25.0
+NeverBlink-OSS_ohi-index_taskexecution,github,8,70,14,13,5,2,1,100.0
 OpenIotOrg_openiot-light_clouddb,github,1,184,38,47,46,1,0,0.51
 OpenIotOrg_openiot-light_savedFromProtegeCopy,github,1,224,55,68,65,1,0,1.53
 PHParis_im_prototype_source,github,1,3468,1,7,6,1,0,0.51
@@ -133,6 +142,7 @@ RubenVerborgh_WebsiteToRDF_cito,github,1,504,95,96,95,1,0,1.64
 SPAROntologies_bido-core_bido-core,github,1,124,20,21,20,1,0,12.5
 SPAROntologies_cito_Citation,github,1,27,1,5,4,1,0,1.64
 SPAROntologies_cito_cito,github,2,576,110,113,112,1,0,1.64
+SPAROntologies_cito_isSettingFor,github,1,5,1,2,1,1,0,1.64
 SPAROntologies_datacite_QualifiedRelation,github,1,27,1,5,4,1,0,1.64
 SPAROntologies_literal_hasRegionDataValue,github,1,6,1,3,1,1,0,50.0
 SPAROntologies_literal_literal,github,2,99,10,11,7,1,1,100.0
@@ -332,9 +342,11 @@ ease-crc_vr-program-synthesis_artm,github,1,92,45,54,49,1,0,2.55
 ease-crc_vr-program-synthesis_vr_program_synthesis,github,1,62,32,37,32,1,0,2.55
 ease-crc_vr-program-synthesis_vr_program_synthesis_objects,github,1,25,5,11,10,1,0,0.51
 ebrahimnorouzi_ODPGen_2026-w09-01,github,1,748,114,120,3,1,0,99.15
+ebrahimnorouzi_ontoboard_pizza,github,4,490,50,86,74,3,2,100.0
 ebrahimnorouzi_pizza-ontology_ontology,github,4,490,50,86,74,3,2,100.0
 ebrahimnorouzi_pizza-ontology_pizza,github,4,379,36,63,58,2,1,100.0
 ebrahimnorouzi_pizza-ontology_pizza-edit,github,3,407,43,79,72,2,0,71.43
+ebrahimnorouzi_pizza-ontology_pizza-full,github,4,386,36,63,58,2,1,100.0
 ecodigit_workspace_virtualEnvironments,github,1,122,18,25,23,1,0,1.02
 education-ontology_education_School-AP_IT,github,1,716,64,76,75,1,0,0.51
 elymatos_fn3_Conceptualization,github,1,92,9,17,9,1,0,4.08
@@ -342,6 +354,7 @@ elymatos_fn3_FrameNetDUL,github,1,24,5,10,5,1,0,2.55
 elymatos_fn3_csp,github,1,210,44,54,46,1,0,4.08
 elymatos_fn3_fn5_core,github,1,28,7,15,7,1,0,4.08
 elymatos_fn3_gemini_ecology_microontologies,github,1,340,101,109,103,1,0,3.06
+engineerkong_ARGUS-KGQA_panoptes3,github,1,295,89,107,105,1,0,1.02
 enricabruno_ficto_ontology,github,1,274,56,84,80,1,0,2.04
 ep-infosec_33_apache_stanbol_meta,github,1,24,6,6,4,1,0,15.38
 essepuntato_allot_allot,github,1,204,19,40,28,1,0,6.12
@@ -363,6 +376,7 @@ feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgcpowltimeindexe
 feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L1owl,github,1,305,74,73,24,1,0,25.0
 feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L2owl,github,1,305,65,64,44,1,0,10.2
 fossr-project_ontology_bdi-dul,github,1,23,11,24,15,1,0,4.59
+fossr-project_ontology_documents,github,1,12,2,2,1,1,0,0.51
 fusion-jena_ReproduceMeON_pwo,github,12,263,42,46,28,9,0,30.43
 g-nitin_Plan-Explanations_plan-ontology-rdf-instances_blocksworld,github,1,502,49,51,50,1,0,0.51
 g-nitin_Plan-Explanations_plan-ontology-rdf-instances_sokoban,github,1,958,49,51,50,1,0,0.51
