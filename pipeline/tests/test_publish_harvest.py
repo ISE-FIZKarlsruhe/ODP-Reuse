@@ -372,14 +372,26 @@ def test_zip_tree_writes_the_layout_the_archive_uses(tmp_path):
 REL = Path(__file__).resolve().parents[2] / "release-iri"
 
 
+PENDING = "TODO"     # a version being prepared: its Zenodo draft, and so its DOI, do not exist yet
+
+
 @pytest.mark.skipif(not (REL / "history.csv").is_file(), reason="release not checked out")
 def test_the_recorded_history_matches_the_current_release():
-    last = ph.read_csv(REL / "history.csv")[-1]
+    history = ph.read_csv(REL / "history.csv")
+    last = history[-1]
     archive = json.loads((REL / "archive.json").read_text(encoding="utf-8"))
     rows = ph.read_csv(REL / "MANIFEST.csv")
 
-    assert last["tag"] == archive["release_tag"]
-    assert last["zenodo_record"] == archive["zenodo_record"]
+    if any(PENDING in last[c] for c in ("date", "zenodo_record", "doi")):
+        # A major version is written down by hand before its Zenodo draft
+        # exists: archive.json still names the version before it, and
+        # release.yml refuses the tag until both are filled in.
+        assert last["tag"] == f"v{last['version']}" != archive["release_tag"]
+        assert history[-2]["tag"] == archive["release_tag"]
+        assert history[-2]["zenodo_record"] == archive["zenodo_record"]
+    else:
+        assert last["tag"] == archive["release_tag"]
+        assert last["zenodo_record"] == archive["zenodo_record"]
     assert int(last["discovered"]) == len(rows)
     assert int(last["kept"]) == sum(1 for r in rows if not r["drop_reason"])
     for s in ph.read_csv(REL / "dataset_statistics.csv"):

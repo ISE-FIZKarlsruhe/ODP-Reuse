@@ -6,8 +6,8 @@ message: >-
   file) and the accompanying paper (see preferred-citation).
 type: dataset
 license: CC-BY-4.0
-version: 1.4.0
-date-released: '2026-12-02'
+version: 2.0.0
+date-released: 'TODO-DATE'
 repository-code: https://github.com/ISE-FIZKarlsruhe/ODP-Reuse
 url: https://doi.org/10.5281/zenodo.17751740
 abstract: >-
@@ -51,6 +51,18 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.17751741
     description: Version 1.0.0
+  - type: doi
+    value: 10.5281/zenodo.21808321
+    description: Version 1.2.0
+  - type: doi
+    value: 10.5281/zenodo.24054749
+    description: Version 1.3.0
+  - type: doi
+    value: 10.5281/zenodo.24734140
+    description: Version 1.4.0
+  - type: doi
+    value: 10.5281/zenodo.TODO
+    description: Version 2.0.0
 # preferred-citation is what a reader should put in their bibliography.
 # Update the status when the paper is accepted. Without this block, the message
 # field tells users to cite a paper the file does not identify.

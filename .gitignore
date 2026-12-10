@@ -303,8 +303,9 @@ paper-*/*
 # publishing both would give Zenodo users two near-identical datasets and no way
 # to tell which to cite. The whole track is therefore local-only: the second
 # corpus, its manifest, its analysis outputs, and the companion manuscript and
-# deck built on them. `paper-iri/verify_numbers.py` skips its B-prefixed checks
-# when these files are absent, so a fresh clone still verifies cleanly.
+# deck built on them. No published manuscript cites these files
+# (`python pipeline/check_repo_claims.py --paper <folder>` checks that), so a
+# fresh clone lacks nothing a reader is pointed to.
 release-iri-label/
 pipeline/out_iri_label/
 pipeline/out/rq_iri-label_gated/
@@ -342,16 +343,16 @@ use-cases/*/results_reco/*.log
 # analysis script silently added its output, its caches and its logs to the push.
 #
 # So the contents are ignored wholesale and the few files that are *evidence* are
-# re-included by name. The un-ignored set is therefore exactly the provenance set
-# that `paper-iri/verify_numbers.py` reads, and it cannot drift unnoticed: give
-# the verifier a new source without listing it here and a fresh clone fails with
-# "MISSING FILE", naming the file.
+# re-included by name. The un-ignored set is the set of files the manuscripts
+# cite, and it cannot drift unnoticed: cite a new file without listing it here
+# and `python pipeline/check_repo_claims.py --paper <folder>` reports it as
+# IGNORED, naming the file and the source that cites it.
 #
 # Not re-included, deliberately: `MANIFEST.csv` and `audit/audit_summary.csv`,
 # because they are byte-identical to the `release-iri/` copies. Tracking both
 # would create two copies of one truth that a partial re-run could desynchronise,
-# so the verifier reads the released copies instead -- which is also the more
-# faithful check, since the release is what a user actually gets.
+# so the manuscripts cite the released copies instead -- which is also the more
+# faithful reference, since the release is what a user actually gets.
 pipeline/out/**
 pipeline/out_obo/**
 
@@ -386,6 +387,39 @@ pipeline/out_obo/**
 !pipeline/out/patternstats/tl_by_library.csv
 !pipeline/out/patternstats/dm_reuse_crosstab.csv
 
+# The licence cache behind release-iri/provenance.csv: one GitHub API answer
+# per repository. harvest.yml extends it and publish-release.yml commits it, so
+# a quarterly version asks the API only about repositories it has not seen.
+!pipeline/out/provenance/
+!pipeline/out/provenance/licences.json
+
+# RQ1-RQ3 of v2.0.0: the final run, merged from its runs with
+# `pipeline/run_rq_stats.py --rows-from ... --out pipeline/out/rq_v2.0.0`.
+# Re-included by the names run_rq_stats.OUTPUT_FILES lists (row-level files,
+# tables, RQ3 tables, summary.json), so a scratch file in the folder stays out.
+!pipeline/out/rq_v2.0.0/
+!pipeline/out/rq_v2.0.0/pairs.csv
+!pipeline/out/rq_v2.0.0/per_ontology.csv
+!pipeline/out/rq_v2.0.0/rq2_entity_forms.csv
+!pipeline/out/rq_v2.0.0/skipped.csv
+!pipeline/out/rq_v2.0.0/rq1_extent.csv
+!pipeline/out/rq_v2.0.0/rq1_top_patterns.csv
+!pipeline/out/rq_v2.0.0/coverage.csv
+!pipeline/out/rq_v2.0.0/beyond_pattern.csv
+!pipeline/out/rq_v2.0.0/rq2_forms.csv
+!pipeline/out/rq_v2.0.0/rq2_copied_verbatim.csv
+!pipeline/out/rq_v2.0.0/rq2_imports.csv
+!pipeline/out/rq_v2.0.0/rq2_occurrences.csv
+!pipeline/out/rq_v2.0.0/owlapi_files.csv
+!pipeline/out/rq_v2.0.0/owlapi_metrics.tsv
+!pipeline/out/rq_v2.0.0/rq3_hosts.csv
+!pipeline/out/rq_v2.0.0/rq3_comparison.csv
+!pipeline/out/rq_v2.0.0/rq3_groups.csv
+!pipeline/out/rq_v2.0.0/rq3_profiles.csv
+!pipeline/out/rq_v2.0.0/rq3_pairs.csv
+!pipeline/out/rq_v2.0.0/rq3_by_pattern.csv
+!pipeline/out/rq_v2.0.0/summary.json
+
 # --- the hashed corpus: a Zenodo artefact, too large for git ------------------
 # The IRI-anonymised twin of the corpus: several GiB of N-Triples, built by
 # pipeline/hash_corpus.py and published as a Zenodo file, never through git.
@@ -406,3 +440,12 @@ use-cases/odp-extraction/corpora/*
 !use-cases/odp-extraction/corpora/.gitignore
 !use-cases/odp-extraction/corpora/README.md
 use-cases/odp-extraction/results/
+
+# --- the use cases' v2.0.0 results -------------------------------------------
+# Committed: UC1's ground truth (use-cases/odp-extraction/benchmark/uc1/v2.0.0/)
+# and scores (use-cases/odp-extraction/stats/uc1-v200/); UC2's results
+# (use-cases/odp-recommendation/results_v2.0.0/: per dataset run.json,
+# pattern_map.csv, groups.csv, near_duplicates.csv, folds_v2.0.0.csv and
+# <view>/<mask>/<backend>.json; stats/ and the tables). Not committed: UC1's
+# raw runs under results/ (above; tools/pack_uc1.py archives them for the
+# release), the embedding caches (`.cache`, above) and the run logs (`*.log`).

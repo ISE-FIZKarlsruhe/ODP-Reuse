@@ -1,0 +1,6 @@
+# Files whose bytes are hashed and recorded (PROTOCOL.sha256, the frozen groups'
+# summary.json, run.json): LF on every checkout, so that the hashes are the same
+# on every platform (core.autocrlf would otherwise give CRLF on Windows).
+PROTOCOL.md text eol=lf
+PROTOCOL.sha256 text eol=lf
+groups/** text eol=lf

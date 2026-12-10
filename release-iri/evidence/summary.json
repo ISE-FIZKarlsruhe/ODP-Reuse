@@ -1,0 +1,29 @@
+{
+ "rows": {
+  "OBO|KEPT": 8,
+  "github|G5_has_gt": 442,
+  "github|KEPT": 640,
+  "noOBO|G5_has_gt": 19,
+  "noOBO|KEPT": 35
+ },
+ "replication": {
+  "n_entities_wide_mismatch": [],
+  "n_gt_patterns_mismatch": [],
+  "pair_n_reused_mismatch": [],
+  "label_matches_file_false": [],
+  "pairs_without_pattern_file": [],
+  "compared": 1136,
+  "pairs_compared": 1040
+ },
+ "catalogue": {
+  "identities": 188,
+  "iris": 197,
+  "by_library": {
+   "ATTACHED": 16,
+   "ISODP": 10,
+   "MANCHESTER": 17,
+   "ODPA": 145
+  }
+ },
+ "seconds": 208.7
+}

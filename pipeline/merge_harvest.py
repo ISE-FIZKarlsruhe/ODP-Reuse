@@ -333,7 +333,8 @@ def audit_additions(added: list[dict], release_rows: list[dict], data_root: Path
                 kd = (data_root / DATASETS[k[0]] / k[1]) if rule == "G3_duplicate" and k in new else None
                 v, ev = audit_filters.verify_removal(rule, d, r, kd, min_own_entities)
         except Exception as exc:  # noqa: BLE001
-            v, ev = "DISPUTED", {"evidence": f"audit error: {type(exc).__name__}: {exc}"}
+            v, ev = "DISPUTED", {"evidence": audit_filters.audit_error(
+                exc, d, f"{r['dataset']}/{r['ontology_id']}")}
         out[rule].append({**base, "verified": v, **ev})
     return out
 

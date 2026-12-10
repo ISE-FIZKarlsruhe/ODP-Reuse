@@ -1,0 +1,47 @@
+name: Keep the scheduled workflows enabled
+
+# GitHub disables the scheduled workflows of a public repository when the
+# repository has had no activity for 60 days. The harvest runs once a quarter
+# (harvest.yml), 90 days apart, so a quarter that publishes nothing would switch
+# it off before its next run.
+#
+# Once a month this job re-enables, through the REST API, each scheduled
+# workflow that is still active. Re-enabling resets GitHub's inactivity timer.
+# GitHub's documentation does not promise that reset, but keepalive actions
+# rely on it. The job also re-enables a workflow that GitHub disabled for
+# inactivity (state disabled_inactivity). It never touches a workflow an
+# author disabled on purpose (state disabled_manually). To pause the harvest,
+# disable harvest.yml in the Actions tab or with "gh workflow disable
+# harvest.yml"; this job leaves it disabled.
+
+on:
+  schedule:
+    # 05:00 UTC on the 20th of every month: at most 31 days apart
+    - cron: '0 5 20 * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-enable the scheduled workflows that are meant to run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for wf in harvest.yml reproduce.yml keepalive.yml; do
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${wf}" --jq .state)
+            case "${state}" in
+              active|disabled_inactivity)
+                gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${wf}/enable"
+                msg="${wf}: was ${state}, enabled" ;;
+              *)
+                msg="${wf}: ${state}, left as it is" ;;
+            esac
+            echo "${msg}"
+            echo "- ${msg}" >> "${GITHUB_STEP_SUMMARY}"
+          done

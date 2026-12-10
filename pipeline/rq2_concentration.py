@@ -1,4 +1,15 @@
-"""RQ2: how much of each reuse form's occurrences the largest contributor supplies.
+"""RETIRED for v2.0.0 -- kept for the v1.x record only; do not cite its output.
+
+Superseded by ``odpstats.forms.forms_table`` (run by ``pipeline/run_rq_stats.py``):
+the columns ``n_ontologies_with_form``, ``largest_ontology``,
+``largest_ontology_n_units`` and ``largest_ontology_share_pct`` of
+``rq2_forms.csv`` (and ``summary.json``, ``rq2_forms.<dataset>.forms.<form>``)
+give the concentration statistic over reused-entity units, under both partner
+rules, instead of over the v1.x role occurrences of ``pairs.csv`` counted once
+per pattern. This script reads the v1.x output
+``pipeline/out/rq_iri_gated/pairs.csv`` and its ``role_*`` columns.
+
+RQ2: how much of each reuse form's occurrences the largest contributor supplies.
 
 Table~\\ref{tab:rq2_forms} gives micro, macro, median and $n_{>0}$ per form.
 Those four separate a form used by nearly every ontology from one confined to a

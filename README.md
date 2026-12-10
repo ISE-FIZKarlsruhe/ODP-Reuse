@@ -11,10 +11,14 @@ taken on trust.
 
 | | |
 |---|---|
-| Ontologies harvested | **1,973** |
-| Pass the quality gate | **501** (25.4%) — GitHub 442 · Paper & Repository 51 · DOS-DP 8 |
-| Verified reuse pairs | **1,517** over **488** distinct patterns |
-| Reuse a pattern *in full* | **51** ontologies |
+| Ontologies in the corpus | **3,764** |
+| Pass the quality gate | **683** (18.1%) — GitHub 640 · Paper & Repository 35 · DOS-DP 8 |
+| Verified reuse pairs | **1,761** over **478** distinct patterns |
+| Reuse a pattern *in full* | **82** ontologies |
+
+These are the numbers of dataset v2.0.0, which corrected the gate and re-gated
+every file ([`CHANGELOG.md`](CHANGELOG.md)); `release-iri/history.csv` has the
+totals of every version.
 
 📖 **[Full documentation](https://ise-fizkarlsruhe.github.io/ODP-Reuse/)** ·
 💾 **[Data on Zenodo](https://doi.org/10.5281/zenodo.17751740)** ·
@@ -33,8 +37,8 @@ M = pairs.pivot_table(index="ontology_id", columns="pattern",
                       values="n_reused_entities", fill_value=0)
 ```
 
-`release-iri/MANIFEST.csv` is the unfiltered record of all 1,973 ontologies with
-`stage_reached` and `drop_reason`, so you can re-derive a corpus under your own
+`release-iri/MANIFEST.csv` is the unfiltered record of every discovered ontology
+(3,764 in v2.0.0) with `stage_reached` and `drop_reason`, so you can re-derive a corpus under your own
 gate instead of ours. See [Using the dataset](https://ise-fizkarlsruhe.github.io/ODP-Reuse/using/)
 for the column reference and the three traps worth knowing about — chiefly that
 `coverage_pct` is a share of the *pattern*, and that the three portions must never
@@ -44,12 +48,14 @@ be pooled into one average.
 
 | Path | What it is |
 |---|---|
-| `release-iri/` | the release: manifest, six views, gate summary, audit evidence |
+| `release-iri/` | the release: manifest, six views, gate summary, audit evidence, provenance (`provenance.csv`, `evidence/`) and what each version changed (`additions/`, `changes/`) |
 | `pipeline/` | the six-stage pipeline — discover · repair · normalise · gate · audit · publish |
 | `use-cases/odp-extraction/` | UC1 — the corpus as **ground truth** for unsupervised ODP extraction |
 | `use-cases/odp-recommendation/` | UC2 — the corpus as **training signal** for ODP recommendation |
 | `MultiSource/`, `scholar/` | the harvesters: ontology discovery, and the ODP literature survey |
 | `docs/` | the documentation site (MkDocs), generated from the release |
+| `mse-release/` | a separate release (MSE-ODP): candidate ODPs extracted from materials-science ontologies, with its own README and changelog |
+| `THIRD_PARTY.md` | which files of the release are third-party, and under which licences |
 
 ## Reproducing
 
@@ -102,8 +108,11 @@ unpack to a short path such as `C:\c`: without long-path support, ontology paths
 under a deep folder exceed 260 characters and silently fail to open.
 
 v1.2.0, the last version gated all at once, is rebuilt from a gated manifest
-with the commands below; later versions add to it with `merge_harvest.py`
-(see [Re-harvesting](#re-harvesting-finds-what-is-new-it-does-not-reproduce)):
+with the commands below; harvest versions add to it with `merge_harvest.py`
+(see [Re-harvesting](#re-harvesting-finds-what-is-new-it-does-not-reproduce)).
+A major version, such as v2.0.0, gates the whole archive again, in the order it
+was built, with `pipeline/rebuild_release.py`, and lists what that changed in
+`release-iri/changes/`.
 
 ```bash
 python pipeline/audit_filters.py --manifest regate/MANIFEST.csv --data-root regate-root --out regate/audit
@@ -123,11 +132,15 @@ Harvesting is **not** re-runnable to the same result: it queries live APIs
 (GitHub, BioPortal, MatPortal, LOV), so the reproducible artefact is the
 archived Zenodo deposition, not a re-run of the harvester.
 [`harvest.yml`](.github/workflows/harvest.yml) re-harvests
-the GitHub portion every month, searching the release's 144 pattern IRIs plus
+the GitHub portion every quarter (1 January, April, July and October; monthly
+up to v1.4.0), searching the release's 144 pattern IRIs plus
 any the ODPA repository has published since, labelled separately. Files in the
 pattern libraries themselves (`odpa/patterns-repository`, and this repository's
 own pattern copies under `docs/patterns/`) are not kept: they publish the
-patterns rather than reuse them, and the release holds none of them.
+patterns rather than reuse them, and the release holds none of them. Nor are the
+files of the GitHub owners listed in `MultiSource/excluded_owners.csv` (from
+v2.0.0 on, the first author's own account, whose test and generated ontologies
+v2.0.0 removed).
 
 A harvest only **adds** to the release. Code search returns at most 1,000 files
 per query and ranks them differently on every run, so a harvest that does not
@@ -146,7 +159,7 @@ python merge_harvest.py --release ../release-iri \
 python write_release_readme.py --release ../release-iri --keep-hashed-note
 ```
 
-When a month's harvest adds something,
+When a quarterly harvest adds something,
 [`publish-release.yml`](.github/workflows/publish-release.yml) publishes it as
 the next minor version with no manual step: a Zenodo version under the concept
 DOI, a git tag, a GitHub Release, and an entry in [`CHANGELOG.md`](CHANGELOG.md)
@@ -163,21 +176,31 @@ gh workflow run publish-release.yml -f run_id=<harvest run id> -f dry_run=true
 ```
 
 Google's Custom Search JSON API, used for the original harvest, shuts down on
-2027-01-01. Credentials for a fresh harvest go in `.env` — see `.env.example`.
+2027-01-01. Credentials for a fresh harvest go in `.env` — see `env.example`.
 
 ## Use cases
 
 Two demonstrations that the corpus is *consumable*, not merely descriptive:
 
-- **UC1 · extraction** — recover ODP instances by embedding and clustering, with
-  no knowledge of which patterns an ontology reuses. On 442 gate-passing GitHub
-  ontologies the best unsupervised configuration reaches F₁ **0.321**, where an
-  oracle that tunes against the answer reaches **0.453**. Both are reported,
-  because only one of them is achievable.
-- **UC2 · recommendation** — recommend the ODPs a new ontology should reuse. A
-  recommender built on the reuse matrix beats the best that pattern documentation
-  alone supports by **+0.805 MAP** (95% CI [+0.729, +0.874], 83/3/3 wins,
-  sign test *p* < 0.001, *n* = 89 paired ontologies).
+- **UC1 · extraction** — recover ODP instances from an ontology with no
+  knowledge of which patterns it reuses: structural walk embedders
+  (OWL2Vec\*-style and RDF2Vec-style) with clustering, the two published
+  extraction methods (Asprino et al., step 1; Ławrynowicz et al.) and structural
+  reference points, scored by ARI over all host entities, with the IRI-hashed
+  twin as the headline. See
+  [`use-cases/odp-extraction/`](use-cases/odp-extraction/README.md).
+- **UC2 · recommendation** — recommend the ODPs a new ontology should reuse,
+  under the protocol frozen in
+  [`use-cases/odp-recommendation/PROTOCOL.md`](use-cases/odp-recommendation/PROTOCOL.md)
+  before the v2.0.0 run: grouped cross-validation, so that no repository or
+  near-duplicate spans training and test, recommenders with and without the
+  reuse matrix, and Holm-corrected tests.
+
+The results of both use cases are to be recomputed on v2.0.0; this README will
+point to them. The UC2 figure that earlier versions gave here (+0.805 MAP over
+documentation-only recommendation, n = 89) is withdrawn: it was measured with a
+split that put same-repository siblings of most test ontologies into training
+([`CHANGELOG.md`](CHANGELOG.md), v2.0.0).
 
 Read `use-cases/*/CAVEATS.md` **before citing any number** — each records which
 claims survive a paired significance test and which do not.
@@ -187,11 +210,26 @@ claims survive a paired significance test and which do not.
 Cite the dataset via its Zenodo concept DOI, which always resolves to the latest
 version: [10.5281/zenodo.17751740](https://doi.org/10.5281/zenodo.17751740).
 Machine-readable metadata is in [`CITATION.cff`](CITATION.cff). The accompanying
-paper is under review; its citation will be added here once it is accepted.
+paper, under review at TGDK, reports v2.0.0; cite that version by its version DOI
+(`release-iri/archive.json`, `release-iri/history.csv`). The paper's citation will
+be added here once it is accepted.
 
 ## License
 
-Code is [MIT](LICENSE). The **data** — the corpus, the views and the derived
-tables — is **CC BY 4.0**, as recorded in `CITATION.cff` and on Zenodo. The
-third-party pattern libraries the pipeline reads are not redistributed here; each
-keeps its own licence.
+Code is [MIT](LICENSE). The authors' **data** — the views, the derived tables,
+the statistics and the documentation — is **CC BY 4.0**, as recorded in
+`CITATION.cff` and on Zenodo.
+
+The corpus (`corpus.zip` on Zenodo) redistributes third-party ontology and
+pattern files as they were found; each keeps its own upstream licence, and many
+state none. [`THIRD_PARTY.md`](THIRD_PARTY.md) says which files are third-party
+and summarises their licences; the release's `provenance.csv` gives the source and
+licence of every corpus file. The IRI-hashed twin (`corpus-hashed.zip`) holds
+adaptations of these files: its copies of share-alike (CC BY-SA) and GPL-licensed
+files are adaptations under those licences, not under CC BY 4.0, and the 13 files
+under CC BY-ND 3.0, whose licence allows no adaptations, are in `corpus.zip` but
+not in the twin.
+
+**Removal on request.** A rights holder who wants a file removed can open an
+issue at https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/issues, naming the file by
+its `dataset` and `ontology_id`.

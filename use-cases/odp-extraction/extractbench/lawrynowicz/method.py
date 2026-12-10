@@ -33,7 +33,10 @@ FITTING
 -------
 ``fit_corpus`` runs the family-of-forests mining over every ontology in the
 evaluation population at once -- the paper's cross-corpus configuration, support
-counted in ontologies, threshold 4. The mined catalogue is then shared by every
+counted in ontologies. The threshold is the paper's rule, 1% of the non-empty
+forests rounded up (``support.py``: 4 on the paper's 331, 7 on v1.4.0's 668);
+``run_method_eval.py`` computes it per population and passes it as
+``min_support``. The mined catalogue is then shared by every
 ontology, which is the point: a pattern is a regularity across ontologies, and
 an ontology mined alone can only produce regularities across its own axioms.
 Passing ``support_unit="tree"`` instead reproduces the paper's per-ontology
@@ -53,7 +56,8 @@ from .axiom_trees import forest
 from .cfp import maximal_frequent_itemsets
 from .treemine import FlatTree, is_axiom_pattern, mine
 
-DEFAULT_MIN_SUPPORT = 4        # paper: 4 forests for the cross-corpus run
+DEFAULT_MIN_SUPPORT = 4        # the paper's value on its corpus (1% of 331);
+                               # runners apply the 1% rule (support.py)
 DEFAULT_SIGMA_CF = 4           # paper: 4 transactions for the itemset run
 
 

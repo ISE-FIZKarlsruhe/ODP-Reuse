@@ -1,0 +1,4834 @@
+{
+ "333-333-333/text-2-rdf": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "333-333-333/text-2-rdf",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "6MicheleStingo9/xch-MIND": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "6MicheleStingo9/xch-MIND",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "A-Kamran/SemanticTajweed": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "A-Kamran/SemanticTajweed",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ACAXOntology/project": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ACAXOntology/project",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "AKSW/Xturtle": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "AKSW/Xturtle",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "AKSW/itmo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "AKSW/itmo",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "AKSW/itmolod": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "AKSW/itmolod",
+  "license_name": "GNU General Public License v2.0",
+  "license_spdx": "GPL-2.0",
+  "status": 200
+ },
+ "API4KBs/api4kbs": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "API4KBs/api4kbs",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "API4KBs/kmdp-models": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "API4KBs/kmdp-models",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "AbhijitVyas/bielefeld_study_neem": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "AbhijitVyas/bielefeld_study_neem",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Accord-Project/aec3po": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Accord-Project/aec3po",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "AlessandroBertozzi/triple-ontology": {
+  "archived": true,
+  "fetched": "2026-12-08",
+  "full_name": "AlessandroBertozzi/triple-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Alex23013/Ioto-Semantic-for-IoT-Environments": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Alex23013/Ioto-Semantic-for-IoT-Environments",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Alex23013/ontoSLAM": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Alex23013/ontoSLAM",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "AnLiGentile/cLODg": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "AnLiGentile/cLODg",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "AndreasSoularidis/SLM4SWRL": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "AndreasSoularidis/SLM4SWRL",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "BDI-UFRGS/CMP196": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "BDI-UFRGS/CMP196",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "BGOOONZ-BLOG/MainBlogContent": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "BGOOONZ-BLOG/MainBlogContent",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "BeatrizOlarte/Anonymous": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "BeatrizOlarte/Anonymous",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "BeatrizOlarte/MachPP": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "BeatrizOlarte/MachPP",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "BeatrizOlarte/MillingTools": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "BeatrizOlarte/MillingTools",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "BharathMuppasani/AI-Planning-Ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "BharathMuppasani/AI-Planning-Ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Blackcat-Informatics/gmeow-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Blackcat-Informatics/gmeow-ontology",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "BonincontroL/ModSem_project": {
+  "fetched": "2026-12-08",
+  "status": 404
+ },
+ "Brasidata/brasidatacenter": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Brasidata/brasidatacenter",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "CENMetaLex/metalex-web-converter": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "CENMetaLex/metalex-web-converter",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "CLARIAH/vocab-registry-editor": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "CLARIAH/vocab-registry-editor",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "CLSInfra-UNED/CLS-Augur": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "CLSInfra-UNED/CLS-Augur",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "ColbyMuseum/aac-url-rewrite": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ColbyMuseum/aac-url-rewrite",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "Complexhibit-Project/OntoExhibit": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Complexhibit-Project/OntoExhibit",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "D2KLab/llm4ke": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "D2KLab/llm4ke",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "D3mianGianoz/Ferrate_onto": {
+  "fetched": "2026-12-08",
+  "status": 404
+ },
+ "D3mianGianoz/ferrate-365": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "D3mianGianoz/ferrate-365",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "Danysan1/unibo-ke-matching-ontologies": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Danysan1/unibo-ke-matching-ontologies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Data2Semantics/raw2ld": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Data2Semantics/raw2ld",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "DataScienceLabFHSWF/KnowledgeGraphBuilder": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "DataScienceLabFHSWF/KnowledgeGraphBuilder",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "DataScienceLabFHSWF/OntologyExtender": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "DataScienceLabFHSWF/OntologyExtender",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "Docmaps-Project/docmaps": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Docmaps-Project/docmaps",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "Dokonaly/wikipedia": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Dokonaly/wikipedia",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "Dorteel/orka": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Dorteel/orka",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "DrInventor/ontologies": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "DrInventor/ontologies",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "DrLux/Musicist_Ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "DrLux/Musicist_Ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ESIPFed/sweet-tools": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ESIPFed/sweet-tools",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "EnershareProject/EnershareOntologies": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "EnershareProject/EnershareOntologies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "EquazioneFratta/ModSem": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "EquazioneFratta/ModSem",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "FSCHOEN/CO-PLM": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "FSCHOEN/CO-PLM",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "FacultadInformatica-LinkedData/Curso2017-2018": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "FacultadInformatica-LinkedData/Curso2017-2018",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "FedericoGuidazzi/PizzaOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "FedericoGuidazzi/PizzaOntology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Ferch42/Pronto_Implementation": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Ferch42/Pronto_Implementation",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Fl4gell4nt/qa-kg": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Fl4gell4nt/qa-kg",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Food-Ninja/CuttingFood": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Food-Ninja/CuttingFood",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "Food-Ninja/PouringFood": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Food-Ninja/PouringFood",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "Food-Ninja/WebKat-MealRobot": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Food-Ninja/WebKat-MealRobot",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "license_spdx": "BSD-3-Clause",
+  "status": 200
+ },
+ "Food-Ninja/meal-vocab": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Food-Ninja/meals",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "Food-Ninja/meals": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Food-Ninja/meals",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "Frankgamer97/ValuesFromText": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Frankgamer97/ValuesFromText",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "GOLEM-lab/golem-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "GOLEM-lab/golem-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "GavinMendelGleason/code": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "GavinMendelGleason/code",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "GillesVandewiele/ConsistencyChecking": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "GillesVandewiele/ConsistencyChecking",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "GitTeaching/My-Courses": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "GitTeaching/My-Courses",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Grandi-Luca/ontologia_cibi_tipici": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Grandi-Luca/ontologia_cibi_tipici",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "HajiraJabeen/EvoRecipesOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "HajiraJabeen/EvoRecipesOntology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "Heideggerian-AI-v5/khafre": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Heideggerian-AI-v5/khafre",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "HerculesCRUE/ROH": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "HerculesCRUE/ROH",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "HerculesCRUE/ib-asio-docs-": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "HerculesCRUE/ib-asio-docs-",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "HerculesCRUE/ib-hercules-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "HerculesCRUE/ib-hercules-ontology",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "HoangGiang93/ProcTHOR_Converter": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "HoangGiang93/ProcTHOR_Converter",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "HoangGiang93/mujoco_sim": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "HoangGiang93/mujoco_sim",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "IBCNServices/cascading-reasoning-framework": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "IBCNServices/cascading-reasoning-framework",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "ICCD-MiBACT/ArCo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ICCD-MiBACT/ArCo",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "IDA-FBK/MultiModalPattern": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "IDA-FBK/MultiModalPattern",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "IDLabResearch/ontoboldt": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "IDLabResearch/ontoboldt",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "ISE-FIZKarlsruhe/matwerk": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ISE-FIZKarlsruhe/matwerk",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "ISE-FIZKarlsruhe/viewsari": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ISE-FIZKarlsruhe/viewsari",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Informatievlaanderen/OSLOthema-SSNSOSA-VL": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Informatievlaanderen/OSLOthema-SSNSOSA-VL",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Inria-Datalake/SOFTware-Viz": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Inria-Datalake/SOFTware-Viz",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "JacoTome/musinco": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "JacoTome/musinco",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "JanChristianRedlich/DMFO": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "JanChristianRedlich/DMFO",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "Javierbj02/INSIGHT-UCLM": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Javierbj02/INSIGHT-UCLM",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Javierbj02/TFM": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Javierbj02/TFM",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "Javierbj02/Towards-Causal-Reasoning-Robotics": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Javierbj02/Towards-Causal-Reasoning-Robotics",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "K4R-IAI/knowrob_k4r": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "K4R-IAI/knowrob_k4r",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "license_spdx": "BSD-3-Clause",
+  "status": 200
+ },
+ "KE-UniLiv/animl-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "KE-UniLiv/animl-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "KE-UniLiv/cq-storyrag": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "KE-UniLiv/cq-storyrag",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "KNowledgeOnWebScale/DIVIDE": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "KNowledgeOnWebScale/DIVIDE",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "Kaljurand/owl-verbalizer": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Kaljurand/owl-verbalizer",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "KillRmnv/BSUIR": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "KillRmnv/BSUIR",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "KonschinAlina/test-binder": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "KonschinAlina/test-binder",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "Kurrawong/semantic-background": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Kurrawong/semantic-background",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "license_spdx": "BSD-3-Clause",
+  "status": 200
+ },
+ "LA3D/ammo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LA3D/ammo",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "LA3D/cogitarelink-n3": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LA3D/cogitarelink-n3",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "LA3D/cogitarelink-solid": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LA3D/cogitarelink-solid",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "LA3D/rlm": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LA3D/rlm",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "LICEF/comete": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LICEF/comete",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "Lei-Yang21/KnowledgeandReasoning": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Lei-Yang21/KnowledgeandReasoning",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "LeiY769/KnowledgeandReasoning": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Lei-Yang21/KnowledgeandReasoning",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "LiDaKrA/RDF-Molecules-Experiment": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LiDaKrA/RDF-Molecules-Experiment",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "LiUSemWeb/CEON": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LiUSemWeb/CEON",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "LightSulivy/Ontology-Generation-LLM": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LightSulivy/Ontology-Generation-LLM",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Llambi/Web_Semantica": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Llambi/Web_Semantica",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "LorenzoSciandra/DeliveryDoctor": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LorenzoSciandra/DeliveryDoctor",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "Luzzu/Framework": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Luzzu/Framework",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "Luzzu/Metrics": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Luzzu/Metrics",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "LyleW473/MusicHistoryOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LyleW473/MusicHistoryOntology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "LylyTranKHTN/QAS-what-how-question-based-on-RASA-and_Ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "LylyTranKHTN/QAS-what-how-question-based-on-RASA-and_Ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ML-Schema/core": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ML-Schema/core",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Mahsa-for/UpdateInterface": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Mahsa-for/UpdateInterface",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "MareGraph-EU/assets": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "MareGraph-EU/assets",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "Max-Bld/miscellaneous_ontologies": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Max-Bld/miscellaneous_ontologies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "MegaLOD-project/Project": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "MegaLOD-project/Project",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "MeikeTheGollum/ontology_tinder": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "MeikeTheGollum/ontology_tinder",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Miciox5/modwebsem": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Miciox5/modwebsem",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Miciox5/start-neo4j": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Miciox5/start-neo4j",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "MohammedDiab1/Failure_ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "MohammedDiab1/Failure_ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Multiverse-Framework/Multiverse-Assets": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Multiverse-Framework/Multiverse-Assets",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "Multiverse-Framework/Multiverse-Demos": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Multiverse-Framework/Multiverse-Demos",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Multiverse-Framework/Multiverse-Knowledge": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Multiverse-Framework/Multiverse-Knowledge",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Multiverse-Framework/Multiverse-Objects": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Multiverse-Framework/Multiverse-Objects",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Multiverse-Framework/Multiverse-Tutorials": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Multiverse-Framework/Multiverse-Tutorials",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "Muzzamil104612/Dressing-Fashion-Trends": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Muzzamil104612/Dressing-Fashion-Trends",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "NCI-Semantic-Infrastructure/si-schemas": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "NCI-Semantic-Infrastructure/si-schemas",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "NCOR-Organization/awesome-ontologies": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "NCOR-Organization/awesome-ontologies",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "NERC-CEH/digital-objects-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "NERC-CEH/digital-objects-ontology",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "NaivPhys4RP/naivphys4rp": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "NaivPhys4RP/naivphys4rp",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "NeverBlink-OSS/ohi-index": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "NeverBlink-OSS/ohi-index",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "OP-TED/model2owl": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "OP-TED/model2owl",
+  "license_name": "European Union Public License 1.2",
+  "license_spdx": "EUPL-1.2",
+  "status": 200
+ },
+ "Onto-DESIDE-VSE/patomat2": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Onto-DESIDE-VSE/patomat2",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "OpenDataDayBilbao/Linked-Data-Open-Data-Euskadi": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "OpenDataDayBilbao/Linked-Data-Open-Data-Euskadi",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "OpenIotOrg/openiot": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "OpenIotOrg/openiot",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "OpenIotOrg/openiot-light": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "OpenIotOrg/openiot-light",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Orange-OpenSource/noria-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Orange-OpenSource/noria-ontology",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "PHAROS-photoarchives/Zeri-Foundation": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "PHAROS-photoarchives/Zeri-Foundation",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "PHParis/im_prototype": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "PHParis/im_prototype",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "PaoloBonicco7/TVSeriesAwardOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "PaoloBonicco7/TVSeriesAwardOntology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Peirce-Team/PublishingPeircePlatform": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Peirce-Team/PublishingPeircePlatform",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "Predictia/metaclip": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Predictia/metaclip",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Pret-a-LLOD/term-a-llod-demo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Pret-a-LLOD/term-a-llod-demo",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "ProyectoPIONERA/automap": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ProyectoPIONERA/automap",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "RealEstateCore/OWL2OAS": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "RealEstateCore/OWL2OAS",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "RealEstateCore/doc": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "RealEstateCore/doc",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "RegioneDelVeneto/mystandard": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "RegioneDelVeneto/mystandard",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "RiverBench/schema": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "RiverBench/schema",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "RubenVerborgh/WebsiteToRDF": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "RubenVerborgh/WebsiteToRDF",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "SDM-TIB/DocBiasKG": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SDM-TIB/DocBiasKG",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "SDM-TIB/Tool4Boxology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SDM-TIB/Tool4Boxology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "SHARPC2B/HeD-editor": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SHARPC2B/HeD-editor",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "SPAROntologies/bido-core": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SPAROntologies/bido-core",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "SPAROntologies/cito": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SPAROntologies/cito",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "SPAROntologies/datacite": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SPAROntologies/datacite",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "SPAROntologies/literal": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SPAROntologies/literal",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "SPAROntologies/pro": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SPAROntologies/pro",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "SPAROntologies/pso": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SPAROntologies/pso",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "SPAROntologies/pwo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SPAROntologies/pwo",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "SPAROntologies/scoro": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SPAROntologies/scoro",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "SPAROntologies/tvc": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SPAROntologies/tvc",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "SSCIPaperSubmitter/ssciPDDLPlanner": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SSCIPaperSubmitter/ssciPDDLPlanner",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "SUTURO/Owl2Anything": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SUTURO/Owl2Anything",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "SUTURO/suturo_knowledge": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SUTURO/suturo_knowledge",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "SWLab-ICUFF/KwS": {
+  "fetched": "2026-12-08",
+  "status": 404
+ },
+ "Salva5297/shacl_integration": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Salva5297/shacl_integration",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "Samuel-Scalbert/SOFTware-Viz": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Inria-Datalake/SOFTware-Viz",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Samuel-Scalbert/SOFTware-Viz-Light": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Inria-Datalake/SOFTware-Viz-Light",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Samuel-Scalbert/URL_stat_SH": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Samuel-Scalbert/URL_stat_SH",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Sarthak-100/Validating-Ontology-Characteristics": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Sarthak-100/Validating-Ontology-Characteristics",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "Scaseco/Sparqlify": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Scaseco/Sparqlify",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Scaseco/jenax": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Scaseco/jenax",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Simple-ML/Simple-ML": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Simple-ML/Simple-ML",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "SleepingSteven/CognitiveBiasesOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SleepingSteven/CognitiveBiasesOntology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "SmartDataAnalytics/DL-Learner": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SmartDataAnalytics/DL-Learner",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "SmartDataAnalytics/MoMatch": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SmartDataAnalytics/MoMatch",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "SmartDataAnalytics/boost40": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SmartDataAnalytics/boost40",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "SocialMachineLab/ArtworkOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SocialMachineLab/ArtworkOntology",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "SofiBar/CulturalHeritageHistoricalContext": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SofiBar/CulturalHeritageHistoricalContext",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "SonyCSLParis/narrative_graph_representations": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SonyCSLParis/narrative_graph_representations",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "Srikanth635/RAGs": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Srikanth635/RAGs",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Srikanth635/knowrob_binder": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Srikanth635/knowrob_binder",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "license_spdx": "BSD-3-Clause",
+  "status": 200
+ },
+ "StenDoipanni/BiggerPicture": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "StenDoipanni/BiggerPicture",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "StenDoipanni/ISAAC": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "StenDoipanni/ISAAC",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "StenDoipanni/KG-Rob": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "StenDoipanni/BiggerPicture",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "StenDoipanni/ValueNet": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "StenDoipanni/ValueNet",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "StenDoipanni/XKG": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "StenDoipanni/XKG",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "SunderAli416/Relegious-Hate-Speech-Classifier": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "SunderAli416/Relegious-Hate-Speech-Classifier",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "TAHIRBASHIRKAYANI/Topic-Modeling-Algorithms": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "TAHIRBASHIRKAYANI/Topic-Modeling-Algorithms",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "TheWorldAvatar/ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "TheWorldAvatar/ontology",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "Tiago27Cruz/opengov-searchengine": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Tiago27Cruz/opengov-searchengine",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "TizianaPasciuto/CTP_Ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "TizianaPasciuto/CTP_Ontology",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "Tossing-Cookies/KRKE-gp24": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Tossing-Cookies/KRKE-gp24",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "TrustedAI-KG-NLP/maintain": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "TrustedAI-KG-NLP/maintain",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Vocamp/ComputationalActivity": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Vocamp/ComputationalActivity",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "Vocamp/DetectorFinalState": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Vocamp/DetectorFinalState",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "Vocamp/Hazard": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Vocamp/Hazard",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "Vocamp/MaterialTransformation": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Vocamp/MaterialTransformation",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "Vocamp/dronedata": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Vocamp/dronedata",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Wimmics/IndeGx": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Wimmics/IndeGx",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "Yogi-Bubu-Exam/MemOnPology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Yogi-Bubu-Exam/MemOnPology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "Z-Arghavan/MnSOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "Z-Arghavan/MnSOntology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "aaltodsg/instans": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "aaltodsg/instans",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "aaltodsg/instans-windowlibrary": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "aaltodsg/instans-windowlibrary",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "achiminator/TestOnto": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "achiminator/TestOnto",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "acontenti/progetto-modsem": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "acontenti/progetto-modsem",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ag-sc/terme-a-llod": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ag-sc/terme-a-llod",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "ag-sc/vague-temporal-neodudes": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ag-sc/vague-temporal-neodudes",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "agentictrustlabs/smart-agent": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "agentictrustlabs/smart-agent",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ai4society/planning-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ai4society/planning-ontology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "aishaaijazahmad/ApplEDoc": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "aishaaijazahmad/ApplEDoc",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "akashurrehman/FYP-1-FrontEnd": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "akashurrehman/FYP-1-FrontEnd",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "akasten/signingframework": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "akasten/signingframework",
+  "license_name": "GNU Lesser General Public License v3.0",
+  "license_spdx": "LGPL-3.0",
+  "status": 200
+ },
+ "alammehwish/framester": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "alammehwish/framester",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "albertoOA/know_memory": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "albertoOA/know_memory",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "aldogangemi/dilemmas": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "aldogangemi/dilemmas",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "aldogangemi/ecmo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "aldogangemi/ecmo",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "alhuber1502/RPPA": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "alhuber1502/RPPA",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "alicebordignon/UniOn": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "alicebordignon/UniOn",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "alod83/alod83.github.io": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "alod83/alod83.github.io",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "alod83/lod": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "alod83/lod",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "alvaro-sanzc/bd-ovidiana": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "alvaro-sanzc/bd-ovidiana",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "alvaro-sanzc/bd-ovidiana-2": {
+  "fetched": "2026-12-08",
+  "status": 404
+ },
+ "american-art/aac-alignment": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "american-art/aac-alignment",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "american-art/pubby": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "american-art/pubby",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "andreafancellu/Ontology-Funghi-e-Funghi": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "andreafancellu/Ontology-Funghi-e-Funghi",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "andreas-steigmiller/ore-2014-competition-framework": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "andreas-steigmiller/ore-2014-competition-framework",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "andreas-steigmiller/ore-competition-framework": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "andreas-steigmiller/ore-competition-framework",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "andreasalvucci/influence_pred_meetups": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "andreasalvucci/influence_pred_meetups",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "andreasalvucci/new_influence_experiments": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "andreasalvucci/new_influence_experiments",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "andresh26-uam/vae-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "andresh26-uam/vae-ontology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "anuzzolese/cLODg2": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "anuzzolese/cLODg2",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "anuzzolese/crome": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "anuzzolese/crome",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "anuzzolese/lizard": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "anuzzolese/lizard",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "anuzzolese/oke-challenge": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "anuzzolese/oke-challenge",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "anuzzolese/oke-challenge-2016": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "anuzzolese/oke-challenge-2016",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "aragonopendata/open-data-pool": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "aragonopendata/open-data-pool",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "arces-wot/WOT-Demo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "arces-wot/WOT-Demo",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "aschimmenti/ESWC-2024-OKE": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "aschimmenti/ESWC-2024-OKE",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "asteriusj/foafiaf": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "asteriusj/foafiaf",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "asteriusj/semanticdatamaster": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "asteriusj/semanticdatamaster",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "asteriusj/strategymaps": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "asteriusj/strategymaps",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "astriduquer/SPAREvaluationPrivate": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "astriduquer/SPAREvaluationPrivate",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "avengerpenguin/thingy": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "avengerpenguin/thingy",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ba-talibe/Web-des-donn-es": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ba-talibe/Web-des-donn-es",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "basarsy/MegaLOD": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "basarsy/MegaLOD",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "bcmoney/OpenRecommender": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "bcmoney/OpenRecommender",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "bdiehu/lop": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "bdiehu/lop",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "benj-moreau/FLiQue": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "benj-moreau/FLiQue",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "benj-moreau/odmtp-tpf": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "benj-moreau/odmtp-tpf",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "bioinformatics-ua/COEUS": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "bioinformatics-ua/COEUS",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "biosemantics/etc-site": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "biosemantics/etc-site",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "biosemantics/ontologies": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "biosemantics/ontologies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "biosemantics/oto2": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "biosemantics/oto2",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "bkaempgen/olap4ld": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "bkaempgen/olap4ld",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "bkiefer/fluently_ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "bkiefer/fluently_ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "bkiefer/hfc": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "bkiefer/hfc",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "bridgedb/BridgeDb": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "bridgedb/BridgeDb",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "britishlibrary/jcpc-linked-data": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "britishlibrary/jcpc-linked-data",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "calipho-sib/sparql-playground": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "calipho-sib/sparql-playground",
+  "license_name": "GNU General Public License v2.0",
+  "license_spdx": "GPL-2.0",
+  "status": 200
+ },
+ "casework/CASE-Corpora": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "casework/CASE-Corpora",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "cassanoe/progetto_modsem_2023": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "cassanoe/progetto_modsem_2023",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "cccontro/contro": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "cccontro/contro",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "cfoster/xmllondon-rdf": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "cfoster/xmllondon-rdf",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "chemaar/moldeas2": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "chemaar/moldeas2",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "chemaar/rdfindex": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "chemaar/rdfindex",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "chemaar/seqos": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "chemaar/seqos",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "chemaar/thecloudindex": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "chemaar/thecloudindex",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "cicoe/trifid-fuseki-neon": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "cicoe/trifid-fuseki-neon",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "cientopolis/OVS-inmontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "cientopolis/OVS-inmontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "cientopolis/Ovs-mapper-publico": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "cientopolis/Ovs-mapper-publico",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "cientopolis/sw.cientopolis.org": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "cientopolis/sw.cientopolis.org",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "code-iai/NEEM-validator": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "code-iai/NEEM-validator",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "code-iai/iai_maps": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "code-iai/iai_maps",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "collections-ontology/collections-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "collections-ontology/collections-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "comodide/CoModIDE": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "comodide/CoModIDE",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "conocirone/german_travel_companion": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "conocirone/german_travel_companion",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "crcresearch/earth616_ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "crcresearch/earth616_ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "danja/dogbot": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "danja/dogbot",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "danja/postcraft": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "danja/postcraft",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "danja/tia": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "danja/tia",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "datalogism/ShapesOfTheDeck": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "datalogism/ShapesOfTheDeck",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "dbpedia/mappings-tracker": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dbpedia/mappings-tracker",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "delfimpandiani/ARTstract-KG": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "delfimpandiani/ARTstract-KG",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "delfimpandiani/Stitching-Gaps": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "delfimpandiani/Stitching-Gaps",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "delfimpandiani/mosaic": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "delfimpandiani/mosaic",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "delfimpandiani/onTox": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "delfimpandiani/onTox",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "delfimpandiani/situAnnotate": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "delfimpandiani/situAnnotate",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "dendrown/say_sila": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dendrown/say_sila",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "dersuchendee/OE-Assist": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dersuchendee/OE-Assist",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "dersuchendee/Onto-Generation": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dersuchendee/Onto-Generation",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "dersuchendee/OntoExtend": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dersuchendee/OntoExtend",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "dersuchendee/Ontogenia": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dersuchendee/Ontogenia",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "dersuchendee/vibe-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dersuchendee/vibe-ontology",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "dgarijo/vocabLite": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dgarijo/vocabLite",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "dhuzard/PCDO": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dhuzard/PCDO",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "diachron/quality": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "diachron/quality",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "dice-group/BENG": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dice-group/BENG",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "dice-group/Cetus": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dice-group/Cetus",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "dice-group/Lemming": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dice-group/Lemming",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "dice-group/gerbil": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dice-group/gerbil",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "disit/servicemap": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "disit/servicemap",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "disit/snap4city-docker": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "disit/snap4city-docker",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "dkmfbk/pikes": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dkmfbk/pikes",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "dkmfbk/premon": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "dkmfbk/premon",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "donadio24/ShowOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "donadio24/ShowOntology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "donlindsay/semanticWeb": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "donlindsay/semanticWeb",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "e-huseyin/semRTI": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "e-huseyin/semRTI",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "e-lubrini/oaks": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "e-lubrini/oaks",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "eProcurement-everis/ePO": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "eProcurement-everis/ePO",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ease-crc/cram_knowledge": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ease-crc/cram_knowledge",
+  "license_name": "BSD 2-Clause \"Simplified\" License",
+  "license_spdx": "BSD-2-Clause",
+  "status": 200
+ },
+ "ease-crc/ease_lexical_resources": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ease-crc/ease_lexical_resources",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "ease-crc/failrecont": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ease-crc/failrecont",
+  "license_name": "BSD 2-Clause \"Simplified\" License",
+  "license_spdx": "BSD-2-Clause",
+  "status": 200
+ },
+ "ease-crc/soma": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ease-crc/soma",
+  "license_name": "GNU Lesser General Public License v3.0",
+  "license_spdx": "LGPL-3.0",
+  "status": 200
+ },
+ "ease-crc/vr-program-synthesis": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ease-crc/vr-program-synthesis",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ebrahimnorouzi/ODPGen": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ebrahimnorouzi/ODPGen",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "ebrahimnorouzi/ontoboard": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ebrahimnorouzi/ontoboard",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "ebrahimnorouzi/pizza-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ebrahimnorouzi/pizza-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ec-geolink/design": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ec-geolink/design",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ecodigit/3dhop-react": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ecodigit/3dhop-react",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "ecodigit/workspace": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ecodigit/workspace",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "education-ontology/education": {
+  "fetched": "2026-12-08",
+  "status": 404
+ },
+ "effa/smartoo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "effa/smartoo",
+  "license_name": "GNU General Public License v2.0",
+  "license_spdx": "GPL-2.0",
+  "status": 200
+ },
+ "elymatos/fn3": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "elymatos/fn3",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "engineerkong/ARGUS-KGQA": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "engineerkong/ARGUS-KGQA",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "enricabruno/ficto": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "enricabruno/ficto",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "enridaga/led": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "enridaga/led",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ep-infosec/33_apache_stanbol": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ep-infosec/33_apache_stanbol",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ernestojimenezruiz/oaei-evaluation": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ernestojimenezruiz/oaei-evaluation",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "essepuntato/LODE": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "essepuntato/LODE",
+  "license_name": "ISC License",
+  "license_spdx": "ISC",
+  "status": 200
+ },
+ "essepuntato/allot": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "essepuntato/allot",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "essepuntato/fentry": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "essepuntato/fentry",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "essepuntato/ido": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "essepuntato/ido",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "essepuntato/undo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "essepuntato/undo",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "eureadit/reading-experience-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "eureadit/reading-experience-ontology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "fair-workflows/FAIR-WFcollection": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "fair-workflows/FAIR-WFcollection",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "fair-workflows/openpredict": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "fair-workflows/openpredict",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "fcrepo/fcrepo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "fcrepo/fcrepo",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "feup-infolab/ontologies-database": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "feup-infolab/ontologies-database",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "license_spdx": "BSD-3-Clause",
+  "status": 200
+ },
+ "fossr-project/ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "fossr-project/ontology",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "fusion-jena/CoMerger": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "fusion-jena/CoMerger",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "fusion-jena/ReproduceMeON": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "fusion-jena/ReproduceMeON",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "g-nitin/Plan-Explanations": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "g-nitin/Plan-Explanations",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "garzoni/garzoni-ontologies": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "garzoni/garzoni-ontologies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "gaurav/linkednames": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "gaurav/linkednames",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "germanbraun/oceangraph": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "germanbraun/oceangraph",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "giorgiacrosilla/biasontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "giorgiacrosilla/biasontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "grechaw/semantics-tutorial": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "grechaw/semantics-tutorial",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "gretaAd/session": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "gretaAd/session",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "guihcs/complex-om-modules": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "guihcs/complex-om-modules",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "hacid-project/climate-change-kg": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hacid-project/climate-change-kg",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "hacid-project/climate-services-kg": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hacid-project/climate-change-kg",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "hacid-project/knowledge-graph": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hacid-project/knowledge-graph",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "halestudio/hale": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "halestudio/hale",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "hammar/hammar.github.io": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hammar/hammar.github.io",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "health-and-care-developer-network/health-and-care-developer-network": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "health-and-care-developer-network/health-and-care-developer-network",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "hobbit-project/sml-benchmark-v2": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hobbit-project/sml-benchmark-v2",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "hongyuzhao9867/fine_tuning_learn": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hongyuzhao9867/fine_tuning_learn",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "hongyuzhao9867/fine_tuning_v1": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hongyuzhao9867/fine_tuning_v1",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "hsu-aut/Contextualizing-Timed-Automata-for-Agentic-LLM-Based-Fault-Diagnosis-Results": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hsu-aut/Contextualizing-Timed-Automata-for-Agentic-LLM-Based-Fault-Diagnosis-Results",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "hsu-aut/IndustrialStandard-ODP-AutomationML": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hsu-aut/IndustrialStandard-ODP-AutomationML",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "hsu-aut/aml2owl": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "hsu-aut/aml2owl",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "huanyu-li/BadmintONTO": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "huanyu-li/BadmintONTO",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "huanyu-li/new_test_repo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "huanyu-li/new_test_repo",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "huanyu-li/testwidoco": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "huanyu-li/testwidoco",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "i3mainz/geopubby": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "i3mainz/geopubby",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "i40-Tools/AutomationMLOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "i40-Tools/AutomationMLOntology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "i40-Tools/I40KG": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "i40-Tools/I40KG",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "i40-Tools/OntEnrich": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "i40-Tools/OntEnrich",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "i40-Tools/RAMIOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "i40-Tools/RAMIOntology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "i40-Tools/SemCPS": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "i40-Tools/SemCPS",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "i40-Tools/SemI40STOLandscape": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "i40-Tools/SemI40STOLandscape",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "ifx-dr/DigitalReference": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ifx-dr/DigitalReference",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ifx-dr/ifx-dr.github.io": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ifx-dr/ifx-dr.github.io",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "iot-ontologies/notont": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "iot-ontologies/notont",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "irnerio-opendata/memo": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "irnerio-opendata/memo",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "isee4xai/iSeeOnto": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "isee4xai/iSeeOnto",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "isee4xai/iSeeUtilities": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "isee4xai/iSeeUtilities",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "isislab-unisa/KGSum": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "isislab-unisa/KGSum",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "istat/daf-ontologie-vocabolari-controllati": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "istat/daf-ontologie-vocabolari-controllati",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "istat/ts-ontologie-vocabolari-controllati": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "istat/ts-ontologie-vocabolari-controllati",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "italia/daf-semantic-katalod": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "italia/daf-semantic-katalod",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "italia/daf-semantic-kbaselib": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "italia/daf-semantic-kbaselib",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "italia/daf-semantics": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "italia/daf-semantics",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "italia/dati-ontopia-virtuoso": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "italia/dati-ontopia-virtuoso",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "italia/dati-semantic-assets": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "italia/dati-semantic-assets",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "jgsogo/muia-linkeddata": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "jgsogo/muia-linkeddata",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "joedavidbuilds/NXAgent": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "joedavidbuilds/NXAgent",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "jpcoffelt/knowledge4AUV": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "jpcoffelt/knowledge4AUV",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "judaicalink/docker": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "judaicalink/docker",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "julianpaulussen/RIRPDM": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "julianpaulussen/RIRPDM",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "junahmkh/FLIP-KG-ISWS-24": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "junahmkh/FLIP-KG-ISWS-24",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "jwackito/TopicosIngenieriaSoftware2-2024": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "jwackito/TopicosIngenieriaSoftware2-2024",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "kai-vu/OntoBOT": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kai-vu/OntoBOT",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "kai-vu/bridging-bots": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kai-vu/bridging-bots",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "kalinidze/RIO_experiment": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kalinidze/RIO_experiment",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "kalyank1003/hermitBatch": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kalyank1003/hermitBatch",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "kas-lab/knowrob_intro": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kas-lab/knowrob_intro",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "kastle-lab/modular-ontology-design-library": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kastle-lab/modular-ontology-design-library",
+  "license_name": "Creative Commons Attribution Share Alike 4.0 International",
+  "license_spdx": "CC-BY-SA-4.0",
+  "status": 200
+ },
+ "katonaaron/FACE": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "katonaaron/FACE",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "kaviyachandran/situational_awareness_example": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kaviyachandran/situational_awareness_example",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "kazekagegaara/oakcreek": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kazekagegaara/oakcreek",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "kenwenzel/vocabularies": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kenwenzel/vocabularies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "kianschmalenbach/rdf-browser": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kianschmalenbach/rdf-browser",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "kmitd/explanation-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kmitd/explanation-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "knowledge-representation-2024/E.T-and-visual-culture-ontology-perspectives-on-Extraterrestrial-influence-in-visual-heritage-ETVCO-": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "knowledge-representation-2024/E.T-and-visual-culture-ontology-perspectives-on-Extraterrestrial-influence-in-visual-heritage-ETVCO-",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "knowrob/knowrob": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "knowrob/knowrob",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "license_spdx": "BSD-3-Clause",
+  "status": 200
+ },
+ "knowrob/knowrob_addons": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "knowrob/knowrob_addons",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "kracr/applied-ethics-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kracr/applied-ethics-ontology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "kracr/aq-structured-platform": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kracr/aq-structured-platform",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "kracr/owl2gen": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kracr/owl2gen",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "krisnadhi/krisnadhi.github.io": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "krisnadhi/krisnadhi.github.io",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "kuhumcst/DanNet": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "kuhumcst/DanNet",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "labosca/wmto-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "labosca/wmto-ontology",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "labratests/a": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "labratests/a",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "lacintemel/CyberSec-Ontology-LLM": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "lacintemel/CyberSec-Ontology-LLM",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "landrs-toolkit/LANDRS-o": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "landrs-toolkit/LANDRS-o",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "landrs-toolkit/landrs-drone-TOAST": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "landrs-toolkit/landrs-drone-TOAST",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "landrs-toolkit/landrs-fuseki": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "landrs-toolkit/landrs-fuseki",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "landrs-toolkit/landrs-toolkit.github.io": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "landrs-toolkit/landrs-toolkit.github.io",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "landrs-toolkit/landrsOntTest": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "landrs-toolkit/landrsOntTest",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "landrs-toolkit/website": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "landrs-toolkit/website",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ld4l-labs/TranslateShacl": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ld4l-labs/TranslateShacl",
+  "license_name": "BSD 2-Clause \"Simplified\" License",
+  "license_spdx": "BSD-2-Clause",
+  "status": 200
+ },
+ "ld4l-labs/vitrolib": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "ld4l-labs/vitrolib",
+  "license_name": "BSD 2-Clause \"Simplified\" License",
+  "license_spdx": "BSD-2-Clause",
+  "status": 200
+ },
+ "leonardozilli/CognitiveBiasOntology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "leonardozilli/CognitiveBiasOntology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "linhd-postdata/core-ontology": {
+  "archived": false,
+  "fetched": "2026-12-08",
+  "full_name": "linhd-postdata/core-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "linked-solutions/prefix.cc-harvest": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "linked-solutions/prefix.cc-harvest",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "linkeddata/ontology-archiver": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "linkeddata/ontology-archiver",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "lisontology/Lisontology-": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "lisontology/Lisontology-",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "liuji1031/ontology_to_schema": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "liuji1031/ontology_to_schema",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "liujiamingustc/phd": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "liujiamingustc/phd",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "lod-pubby/pubby-django": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "lod-pubby/pubby-django",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "lodum/CRIS": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "lodum/CRIS",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "lorenzofavaro/music-events-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "lorenzofavaro/music-events-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "luigi-asprino/owl-unit": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "luigi-asprino/owl-unit",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "m4na5/bridgedb-fork": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "m4na5/bridgedb-fork",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "maayan25/tp-ont": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "maayan25/tp-ont",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "madhawap/human-device-gesture-interaction-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "madhawap/human-device-gesture-interaction-ontology",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "mantoniu/graph-rag-movie-recommender": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mantoniu/graph-rag-movie-recommender",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marco-scarnato/Ontology-Project": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marco-scarnato/Ontology-Project",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marcocuccarini/StereoGraphUnveilingStereotypes": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marcocuccarini/StereoGraphUnveilingStereotypes",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marcostranisci/UnderRepresentedWritersProject": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marcostranisci/UnderRepresentedWritersProject",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marcostranisci/World-Literature-Knowledge-Graph": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marcostranisci/World-Literature-Knowledge-Graph",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marcostranisci/nudging-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marcostranisci/nudging-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marcostranisci/o-dang": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marcostranisci/o-dang",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marcostranisci/o-dang4evalita": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marcostranisci/o-dang4evalita",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marcostranisci/stereotypes": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marcostranisci/stereotypes",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marfersel/LODI": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marfersel/LODI",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "marilenadaquino/tesr_dhdk": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "marilenadaquino/tesr_dhdk",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "mark-watson/fuseki-semantic-web-dev-setup": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mark-watson/fuseki-semantic-web-dev-setup",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "mark-watson/kgsampler": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mark-watson/kgsampler",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "mark-watson/loving-common-lisp": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mark-watson/loving-common-lisp",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "matrix-msu/Enslaved-Hub": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "matrix-msu/Enslaved-Hub",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "matteo-guenci/CognitiveBiasOntology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "matteo-guenci/CognitiveBiasOntology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "mcheatham/compEnv-extraction": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mcheatham/compEnv-extraction",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "mcheatham/computationalEnvironmentODP": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mcheatham/computationalEnvironmentODP",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "mducos/SFonto": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mducos/SFonto",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "me-big-tuwien-ac-at/EAModelSet": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "me-big-tuwien-ac-at/EAModelSet",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "meaningfy-ws/dcat-ap-lu": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "meaningfy-ws/dcat-ap-lu",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "meaningfy-ws/eurovoc-pipelines": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "meaningfy-ws/eurovoc-pipelines",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "meaningfy-ws/mapping-workbench": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "meaningfy-ws/mapping-workbench",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "meaningfy-ws/model2owl-boilerplate": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "meaningfy-ws/model2owl-boilerplate",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "meaningfy-ws/rmo-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "meaningfy-ws/rmo-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "menzowindhouwer/ost-skg-if": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "menzowindhouwer/ost-skg-if",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "metaclip/CMIP6": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "metaclip/CMIP6",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "metaclip/IPCC-AR6-Atlas": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "metaclip/IPCC-AR6-Atlas",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "mhdikhsan/airiskkg": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mhdikhsan/airiskkg",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "michaelakuempel/ActionableKnowledgeRepresentation": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "michaelakuempel/ActionableKnowledgeRepresentation",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "midi-ld/List.MID": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "midi-ld/List.MID",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "midi-ld/list-benchmark": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "midi-ld/list-benchmark",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "miguel76/rdfs-inference-by-sparql-constructs": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "miguel76/rdfs-inference-by-sparql-constructs",
+  "license_name": "GNU General Public License v2.0",
+  "license_spdx": "GPL-2.0",
+  "status": 200
+ },
+ "miguel76/shape-discovery-survey": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "miguel76/shape-discovery-survey",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "mikel-egana-aranguren/LSLD": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mikel-egana-aranguren/LSLD",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "mikel-egana-aranguren/MSc_Bioinformatics_UM_13-14_LSSW": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mikel-egana-aranguren/MSc_Bioinformatics_UM_13-14_LSSW",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "milieuinfo/inspectie": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "milieuinfo/inspectie",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "minelabwot/SWoT": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "minelabwot/SWoT",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "minelabwot/sensor_annotation": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "minelabwot/sensor_annotation",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "mjavadf/its-conspiracy": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mjavadf/its-conspiracy",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "modellingDH/crowdsourcing-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "modellingDH/crowdsourcing-ontology",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "mousetom-sk/DL-Learner": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mousetom-sk/DL-Learner",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "mpomarlan/abe_sim": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mpomarlan/abe_sim",
+  "license_name": "BSD 2-Clause \"Simplified\" License",
+  "license_spdx": "BSD-2-Clause",
+  "status": 200
+ },
+ "mpomarlan/robontics2022": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "mpomarlan/robontics2022",
+  "license_name": "BSD 2-Clause \"Simplified\" License",
+  "license_spdx": "BSD-2-Clause",
+  "status": 200
+ },
+ "n28div/influence_prediction": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "n28div/influence_prediction",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "nakamura196/iriki": {
+  "archived": true,
+  "fetched": "2026-12-09",
+  "full_name": "nakamura196/iriki",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "nakamura196/portal_pro": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "nakamura196/portal_pro",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "nd-crane/Drawio-experiments": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "nd-crane/Drawio-experiments",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "nd-crane/cookiecutter-ontologies": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "nd-crane/cookiecutter-ontologies",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "nd-crane/moo": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "nd-crane/moo",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "noorbakerally/SmartCityOntologies": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "noorbakerally/SmartCityOntologies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "nvbach91/iga-hybrid": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "nvbach91/iga-hybrid",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "nvbach91/iga-knerd": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "nvbach91/iga-knerd",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "nvbach91/phd-odyssey": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "nvbach91/phd-odyssey",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "oaei/2018": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "oaei/2018",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "oaei/2018.old": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "oaei/2018.old",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "oborel/obo-relations": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "oborel/obo-relations",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "ocorcho/test-ontoology-ocds": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "ocorcho/test-ontoology-ocds",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "oeg-upm/AstreaRun": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "oeg-upm/AstreaRun",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "oeg-upm/Devos": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "oeg-upm/Devos",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "oeg-upm/IEBrain": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "oeg-upm/IEBrain",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ofrendo/SemanticWebTechnologies": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "ofrendo/SemanticWebTechnologies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ollenurb/uni-dump": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "ollenurb/uni-dump",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "opencitations/lode": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "opencitations/lode",
+  "license_name": "ISC License",
+  "license_spdx": "ISC",
+  "status": 200
+ },
+ "openphacts/IdentityMappingService": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "openphacts/IdentityMappingService",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "openphacts/Validator": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "openphacts/Validator",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "openphacts/deployment": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "openphacts/deployment",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "openphacts/ops-linksets": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "openphacts/ops-linksets",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "openphacts/ops-platform-setup": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "openphacts/ops-platform-setup",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "openphacts/ops-surechembl-linksets": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "openphacts/ops-surechembl-linksets",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "openphacts/ops-uniprot-linksets": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "openphacts/ops-uniprot-linksets",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "openthings-cc/openthings-sync": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "openthings-cc/openthings-sync",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "orbis-security/DL-Learner": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "orbis-security/DL-Learner",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "patrickneubauer/ECSS": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "patrickneubauer/ECSS",
+  "license_name": "Eclipse Public License 2.0",
+  "license_spdx": "EPL-2.0",
+  "status": 200
+ },
+ "pensoft/OpenBiodiv": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "pensoft/OpenBiodiv",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "pericles-project/ontologies": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "pericles-project/ontologies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "pklemmer/Schizophrenia-gene-chemical-networks_Cytoscape": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "pklemmer/Schizophrenia-gene-chemical-networks_Cytoscape",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "play-project/play-dcep": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "play-project/play-dcep",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "plazi/ontologies": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "plazi/ontologies",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "polifonia-project/core-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "polifonia-project/core-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "polifonia-project/jams-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "polifonia-project/jams-ontology",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "polifonia-project/music-representation-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "polifonia-project/music-representation-ontology",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "polifonia-project/organs-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "polifonia-project/organs-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "pombredanne/rdflicense": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "pombredanne/rdflicense",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "pr-paras/theCCLontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "pr-paras/theCCLontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "practikpharma/PGxO": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "PGxLOD/PGxO",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "practikpharma/pgxlod-reconciliation-rules": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "practikpharma/pgxlod-reconciliation-rules",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "predict-idlab/DAHCC-Sources": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "predict-idlab/DAHCC-Sources",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "prei007/litnet": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "prei007/litnet",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "pstlab/KOaLaR": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "pstlab/KOaLaR",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "pstlab/MigrAI_Ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "pstlab/MigrAI_Ontology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "pstlab/sir_contextualreasoner": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "pstlab/sir_contextualreasoner",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "rana-othman/Huam-Affective-States-and-their-influences-Ontology-HASIO": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "rana-othman/Huam-Affective-States-and-their-influences-Ontology-HASIO",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "raysnto/goophub-backend": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "raysnto/goophub-backend",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "razieh8051/CI-Journal-2020": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "razieh8051/CI-Journal-2020",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "refills-project/knowrob_refills": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "refills-project/knowrob_refills",
+  "license_name": "GNU Lesser General Public License v3.0",
+  "license_spdx": "LGPL-3.0",
+  "status": 200
+ },
+ "ricardaa/HCXAI-Ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "ricardaa/HCXAI-Ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "rittakos/BME_BSc": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "rittakos/BME_BSc",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "rorevello/Mirrowl": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "rorevello/Mirrowl",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "rushrukh/mods_metadata_schema": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "rushrukh/mods_metadata_schema",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "rybesh/linkedevents.org": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "rybesh/linkedevents.org",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "sagilar/Automation-I4.0-Ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sagilar/Automation-I4.0-Ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "samszo/Omeka-S-module-CartoAffect": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "samszo/Omeka-S-module-CartoAffect",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "samszo/Omeka-S-module-CmapImport": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "samszo/Omeka-S-module-CmapImport",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "samszo/Omeka-S-module-DiigoImport": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "samszo/Omeka-S-module-DiigoImport",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "samszo/Omeka-S-module-ZoteroImportplus": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "samszo/Omeka-S-module-ZoteroImportplus",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "sasjonge/knowrob_cram_demo": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sasjonge/knowrob_cram_demo",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "sasjonge/semantic-map-lab": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sasjonge/semantic-map-lab",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "sbrzt/sirius": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sbrzt/sirius",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "sciety/api-prototype": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sciety/api-prototype",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "sebbader/AssetAdminShellOntology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sebbader/AssetAdminShellOntology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "semanticweb-tools/refract": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "semanticweb-tools/refract",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "semiotproject/ontologies": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "semiotproject/ontologies",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "shangjung1012/group10-semantic-affordance-grounding": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "shangjung1012/group10-semantic-affordance-grounding",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "shelomi99/e-valuator": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "shelomi99/e-valuator",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "shmkhaled/MOMerg": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "shmkhaled/MOMerg",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "shmkhaled/MoMatch": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "shmkhaled/MoMatch",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "shormat/movie-knowledge-graph": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "shormat/movie-knowledge-graph",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "sirius-org/hero": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sirius-org/hero",
+  "license_name": "Creative Commons Attribution 4.0 International",
+  "license_spdx": "CC-BY-4.0",
+  "status": 200
+ },
+ "skalskidaniel/onto-agents": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "skalskidaniel/onto-agents",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "skg-if/data-model": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "skg-if/data-model",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "skg-if/shacl-extractor": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "skg-if/shacl-extractor",
+  "license_name": "ISC License",
+  "license_spdx": "ISC",
+  "status": 200
+ },
+ "soduco/ic_2023_photographes_parisiens": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "soduco/ic_2023_photographes_parisiens",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "sofiamaolo/MCWS": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sofiamaolo/MCWS",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "sonfack/Activity-Ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sonfack/Activity-Ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "sorinar329/entity_linking_lab": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sorinar329/entity_linking_lab",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "sorinar329/entity_linking_laboratory": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sorinar329/entity_linking_laboratory",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "sorinar329/entity_linking_vrb": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sorinar329/entity_linking_vrb",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "sorinar329/entity_matching_lab": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sorinar329/entity_matching_lab",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "sotty/sharp-editor": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "sotty/sharp-editor",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "spice-h2020/SON": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "spice-h2020/SON",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "ssprabhjot/stanbol": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "ssprabhjot/stanbol",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "stanzwinkels/grasp_generator": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "stanzwinkels/grasp_generator",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "stlab-istc-cnr/conceptual-components": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "stlab-istc-cnr/conceptual-components",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "stormtroober/guitar-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "stormtroober/guitar-ontology",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "subhashishhh/CSDM": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "subhashishhh/CSDM",
+  "license_name": "Creative Commons Zero v1.0 Universal",
+  "license_spdx": "CC0-1.0",
+  "status": 200
+ },
+ "taurenshaman/semantic-web": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "taurenshaman/semantic-web",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "teamdigitale/dati-semantic-backend": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "teamdigitale/dati-semantic-backend",
+  "license_name": "GNU Affero General Public License v3.0",
+  "license_spdx": "AGPL-3.0",
+  "status": 200
+ },
+ "teamdigitale/dati-semantic-cookiecutter": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "teamdigitale/dati-semantic-cookiecutter",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "teamdigitale/dati-semantic-tools": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "teamdigitale/dati-semantic-tools",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "temporal-communities/canon-curator": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "temporal-communities/canon-curator",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "tetherless-world/explanation-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "tetherless-world/explanation-ontology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "tetherless-world/faithfulness-measures-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "tetherless-world/faithfulness-measures-ontology",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "tetherless-world/food-explanation-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "tetherless-world/food-explanation-ontology",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "tetherless-world/metaexplainer": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "tetherless-world/metaexplainer",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "tetherless-world/sudo-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "tetherless-world/sudo-ontology",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "thesmartenergy/seas": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "thesmartenergy/seas",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "thiagomoreirac/opis": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "thiagomoreirac/opis",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "thuydang/network-knowledge-base": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "thuydang/network-knowledge-base",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "tibonto/Doc-BIAS": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "tibonto/Doc-BIAS",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "timrdf/csv2rdf4lod-automation": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "timrdf/csv2rdf4lod-automation",
+  "license_name": "Apache License 2.0",
+  "license_spdx": "Apache-2.0",
+  "status": 200
+ },
+ "tommasobattisti/MuCH-O": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "tuttosommato/MuCH-O",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "tuttosommato/MuCH-O": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "tuttosommato/MuCH-O",
+  "license_name": "Other",
+  "license_spdx": "NOASSERTION",
+  "status": 200
+ },
+ "uhh-lt/kb2vec": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "uhh-lt/kb2vec",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "veronica-aimar/ModSem": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "veronica-aimar/ModSem",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "viaacode/datamodels": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "viaacode/datamodels",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "viaacode/documentation": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "viaacode/documentation",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "victortilve/TFM-IA": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "victortilve/TFM-IA",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "vocol/OpenResearch": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "vocol/OpenResearch",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "vroddon/RDFChess": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "vroddon/RDFChess",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "w3c-lbd-cg/bot": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "w3c-lbd-cg/bot",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "w3c/omn": {
+  "archived": true,
+  "fetched": "2026-12-09",
+  "full_name": "w3c/omn",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "w3c/sdw": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "w3c/sdw",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "w3c/wot": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "w3c/wot",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "weso/The-Webindex-Pubby": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "weso/The-Webindex-Pubby",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "weso/Wesby": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "weso/Wesby",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "weso/hercules-ontology": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "weso/hercules-ontology",
+  "license_name": "GNU General Public License v3.0",
+  "license_spdx": "GPL-3.0",
+  "status": 200
+ },
+ "weso/tablines": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "weso/tablines",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "weso/wiBackend": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "weso/wiBackend",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "wmebrek/Multi-Context-Incremental-Reasoning-over-Data-Streams": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "wmebrek/Multi-Context-Incremental-Reasoning-over-Data-Streams",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "world-literature-kg/ontologies": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "world-literature-kg/ontologies",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "xinhhh/capstone": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "xinhhh/capstone",
+  "license_name": "MIT License",
+  "license_spdx": "MIT",
+  "status": 200
+ },
+ "zacharywhitley/collections-ontology": {
+  "fetched": "2026-12-09",
+  "status": 404
+ },
+ "zhiyupan/EnergyOM": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "zhiyupan/EnergyOM",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ },
+ "zohrearani/Text-processing": {
+  "archived": false,
+  "fetched": "2026-12-09",
+  "full_name": "zohrearani/Text-processing",
+  "license_name": null,
+  "license_spdx": null,
+  "status": 200
+ }
+}

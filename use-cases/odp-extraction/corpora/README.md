@@ -33,3 +33,9 @@ An ontology is scored when its directory carries a `patterns/` subdirectory
 whose entities overlap it, and is predicted-only otherwise. A run reports
 which ontologies fell into which case; it never reports a score of zero for an
 ontology that simply had nothing to be scored against.
+
+The scores this script prints are the legacy matched-pair F₁ of v1.x. The UC1
+numbers of release v2.0.0 come from the protocol in
+[`../README.md`](../README.md) ("Run the v2.0.0 protocol": `make_gt.py`,
+`run_uc1.py`, `run_method_eval.py --emit-predictions`, `score_uc1.py`), never
+from this script.

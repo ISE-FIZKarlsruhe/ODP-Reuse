@@ -19,6 +19,13 @@ name: Publish a harvest as a new version
 #      MANIFEST.csv
 #   5. validate_release.py passes on the new tables with the new corpus
 #
+# The version these checks build on is the one release-iri/archive.json names
+# (release tag and Zenodo record). v2.0.0 re-gated the corpus with a changed
+# gate and was published by hand; once archive.json names it, it is the base:
+# check 2 compares pipeline/odpqual with tag v2.0.0, check 2b reads v2.0.0's
+# MANIFEST.csv, and check 3 and the download use its record, whose corpus.zip
+# and corpus-hashed.zip the quarterly additions are added to.
+#
 # The order keeps a failure from leaving a half-published version: open a
 # Zenodo draft (it reserves the DOI) -> write the version down (CITATION.cff,
 # CHANGELOG.md, history.csv, archive.json) -> package -> upload to the draft ->
@@ -184,9 +191,14 @@ jobs:
           python pipeline/hash_corpus.py --corpus art/additions/corpus --out work/hashed-new
           python pipeline/publish_harvest.py merge-hashed --new work/hashed-new --into work/corpus-hashed
 
+      # provenance.csv comes with the tables (harvest.yml built its new rows);
+      # the licence cache it extended is committed with them.
       - name: Install the new tables
         run: |
           cp -r art/update/release-iri/. release-iri/
+          if [ -f art/update/pipeline/out/provenance/licences.json ]; then
+            cp art/update/pipeline/out/provenance/licences.json pipeline/out/provenance/licences.json
+          fi
           ln -s "$PWD/work/corpus" release-iri/corpus
           ln -s "$PWD/work/corpus-hashed" release-iri/corpus-hashed
 
@@ -257,6 +269,7 @@ jobs:
             release-iri/
             CITATION.cff
             CHANGELOG.md
+            pipeline/out/provenance/licences.json
             work/notes.txt
             work/release-notes.md
           retention-days: 30
@@ -268,7 +281,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release-iri CITATION.cff CHANGELOG.md
+          git add release-iri CITATION.cff CHANGELOG.md pipeline/out/provenance/licences.json
           { echo "release: v$VERSION from harvest run $RUN_ID"; echo; cat work/notes.txt; } > work/commit.txt
           git commit -q -F work/commit.txt
           git tag -a "v$VERSION" -F work/commit.txt

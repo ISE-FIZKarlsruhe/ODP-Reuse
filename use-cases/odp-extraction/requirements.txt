@@ -1,14 +1,25 @@
 # Dependencies for the automatic-ODP-extraction use case.
-# Install on top of the repository-root requirements.txt.
-# The quality gate in ../../pipeline/ shares these; see pipeline/requirements.txt.
+# A fresh environment with these alone runs every UC1 tool and test
+# (tests/test_requirements.py checks that each third-party import is listed).
+# The quality gate in ../../pipeline/ shares rdflib; the release was gated with
+# the versions pinned in pipeline/requirements-reproduce.txt.
 
 rdflib>=6.2
 numpy>=1.24
 scipy>=1.10
 scikit-learn>=1.3
 
+# Asprino et al.'s step 1 (third_party/conceptual_components) and the
+# connected-components reference (extractbench/structural.py).
+networkx>=3.0
+
 # OWL2Vec* / RDF2Vec train Word2Vec over random walks.
 # gensim <4.3.3 imports scipy.linalg.triu, removed in scipy >=1.12; the embedders
 # call _common.scipy_triu_patch() before importing gensim, so any version works,
 # but a recent gensim avoids needing the shim.
 gensim>=4.3.3
+
+# Optional: peak memory in the run records of tools/run_uc1.py, and the tests
+# (python -m pytest use-cases/odp-extraction/tests -q).
+psutil>=5.9
+pytest>=7

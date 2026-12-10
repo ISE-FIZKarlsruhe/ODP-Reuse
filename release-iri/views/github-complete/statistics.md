@@ -2,11 +2,11 @@
 
 | Measure | Value |
 |---|---:|
-| Ontologies | 45 |
-| Ontology–pattern pairs | 115 |
-| Distinct patterns | 32 |
-| Ontologies with a fully reused pattern | 45 |
-| Fully reused pairs | 57 |
-| Mean patterns per ontology | 2.56 |
-| Mean pattern coverage (%) | 70.3 |
-| Median entities per ontology | 86 |
+| Ontologies | 72 |
+| Ontology–pattern pairs | 218 |
+| Distinct patterns | 35 |
+| Ontologies with a fully reused pattern | 72 |
+| Fully reused pairs | 87 |
+| Mean patterns per ontology | 3.03 |
+| Mean pattern coverage (%) | 66.45 |
+| Median entities per ontology | 71 |

@@ -1,15 +1,17 @@
-# Reproducible pipeline: quality gate, RQ1–RQ5
+# Reproducible pipeline: quality gate, release, RQ1–RQ3
 
 This directory rebuilds every ontology count and every RQ table in the paper from
-the raw corpus, with no dependency on the PatternMiner repository. It exists
-because the published counts did not reconcile: the paper reported 1,658 GitHub
-ontologies while PatternMiner evaluated a differently-sized corpus, DOS-DP
-results existed in the paper but not in PatternMiner's aggregates, and the
-complete-reuse "gold standard" contained pattern copies matched against
+the archived corpus, with no dependency on the PatternMiner repository. It exists
+because the counts of the paper's first version did not reconcile: that paper
+reported 1,658 GitHub ontologies while PatternMiner evaluated a differently-sized
+corpus, DOS-DP results existed in the paper but not in PatternMiner's aggregates,
+and the complete-reuse "gold standard" contained pattern copies matched against
 themselves.
 
 **One rule governs everything here: no count appears in any manuscript that is
-not a documented filter over `MANIFEST.csv`.**
+not a documented filter over `MANIFEST.csv`.** Every number below is dataset
+v2.0.0's unless it names another version; [`FILTERS.md`](FILTERS.md) documents
+each filter with its counts.
 
 ---
 
@@ -17,29 +19,50 @@ not a documented filter over `MANIFEST.csv`.**
 
 ```
 pipeline/
-├── odpqual/
-│   ├── entities.py          entity sets (NARROW/WIDE) + annotation stripping
-│   └── gate.py              the quality gate, rules G1–G6
-├── odpstats/
-│   └── rq_stats.py          RQ1–RQ4 measures
-├── build_manifest.py        → MANIFEST.csv, gate_summary.{csv,md}
-├── run_rq_stats.py          → RQ1–RQ5 CSVs + LaTeX tables
-└── run_uc_recommendation.py → use-case tables for ODP recommendation
+├── odpqual/                   the quality gate; a change here is a major version
+│   ├── entities.py            entity sets (NARROW/WIDE), built-ins, annotation stripping, the fixed base
+│   ├── gate.py                rules G1–G6
+│   ├── pattern_catalogue.csv  ontology IRIs of the reference patterns (G2(a))
+│   └── pattern_catalogue_sources.csv   the library versions the catalogue was read from
+├── odpstats/                  RQ measures (rq_stats.py, forms.py, owlapi.py)
+├── owlapi-metrics/            the OWL API tool (Java) behind RQ3
+├── build_manifest.py          gate a corpus → MANIFEST.csv, gate_summary.{csv,md}
+├── audit_filters.py           one removal report per filter, each removal re-verified from the files
+├── build_release.py           the publishable release: views, statistics, tables
+├── rebuild_release.py         a major version: re-gate the whole archive → changes/
+├── merge_harvest.py           a harvest version: add a harvest's new ontologies, never remove
+├── diff_release.py            what a fresh harvest changed, for the harvest's run summary
+├── publish_harvest.py         the steps that turn a merged harvest into a recorded version
+├── verify_reproduction.py     the archive reproduces MANIFEST.csv (hashes; re-gate and compare)
+├── hash_corpus.py             the IRI-hashed twin (corpus-hashed)
+├── build_provenance.py        provenance.csv: source, retrieval and licence of every corpus file
+├── evidence_imports.py        evidence/: owl:imports and full-library matches, as evidence only
+├── write_release_readme.py    the release README, zenodo.json and validate_release.py
+├── gen_site.py                the documentation site, docs/
+├── zenodo_publish.py          a new Zenodo version under the concept DOI
+├── run_rq_stats.py            RQ1–RQ3 tables
+├── g4_sensitivity.py          the cost of the G4 threshold (FILTERS.md §D2)
+├── check_repo_claims.py       every repository path a manuscript cites exists in a clone
+├── compare_tracks.py          legacy: the exact-IRI and the iri+label track side by side
+└── run_uc_recommendation.py   superseded by use-cases/odp-recommendation (see its docstring)
 
 The two use cases live outside this directory, each self-contained, and import
 the gate from here so all three agree on what an entity is:
 
-    ../use-cases/odp-recommendation/   the dataset as training signal
-    ../use-cases/odp-extraction/       the dataset as ground truth
+    ../use-cases/odp-recommendation/   UC2, the dataset as training signal
+    ../use-cases/odp-extraction/       UC1, the dataset as ground truth
 ```
 
 ---
 
 ## Install
 
+Every command in this file runs from the repository root.
+
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r pipeline/requirements.txt
+pip install -r pipeline/requirements-reproduce.txt  # the pinned RDF parser the release was gated with
 ```
 
 `gensim` imports `scipy.linalg.triu`, removed in scipy ≥ 1.12. The embedders call
@@ -50,52 +73,64 @@ but if you import `gensim` yourself first, apply the shim.
 
 ## Data layout
 
-The corpus is three sibling directories under one root, each holding one
-directory per ontology:
+The release corpus (`corpus.zip` on Zenodo) is three sibling directories, each
+holding one directory per ontology:
 
 ```
-<data-root>/
-├── github_dataset/<ontology>/<ontology>.owl + patterns/*.owl
-├── noOBO/<ontology>/...        Paper & Repository portion
-└── OBO/<ontology>/...          DOS-DP portion
+corpus/
+├── github/<ontology_id>/<file> + patterns/*     GitHub portion
+├── noOBO/<ontology_id>/...                      Paper & Repository portion
+└── OBO/<ontology_id>/...                        DOS-DP portion
 ```
 
-Dataset keys used everywhere: `github`, `noOBO`, `OBO`.
+`MANIFEST.csv` names each ontology's file in `path`, relative to `corpus/`.
+`build_manifest.py` reads the GitHub portion under the name `github_dataset/`,
+so give it a root of links (the commands below). Dataset keys used everywhere:
+`github`, `noOBO`, `OBO`.
 
 ---
 
 ## Step 1 — the quality gate
 
 ```bash
-python build_manifest.py \
-    --data-root /path/to/MultiSource \
-    --out out \
-    --datasets github noOBO OBO
+mkdir regate-root
+ln -s "$PWD/corpus/github" regate-root/github_dataset
+ln -s "$PWD/corpus/noOBO"  regate-root/noOBO
+ln -s "$PWD/corpus/OBO"    regate-root/OBO
+python pipeline/build_manifest.py --data-root regate-root --out regate --max-mb 100
+python pipeline/verify_reproduction.py compare --release release-iri/MANIFEST.csv \
+    --regated regate/MANIFEST.csv --additions release-iri/additions
 ```
 
-Writes `out/MANIFEST.csv` (one row per ontology, every gate column),
-`out/gate_summary.{csv,md}`, and `out/cache/<dataset>.jsonl`. Pass `--resume` to
-continue an interrupted run from the cache.
+`build_manifest.py` writes `MANIFEST.csv` (one row per ontology, every gate
+column), `gate_summary.{csv,md}` and a cache that `--resume` continues from.
+`--max-mb 100` skips re-parsing the five largest files (`noOBO/cco` alone is
+1.1 GB); `verify_reproduction.py hashes` still checks their bytes, and
+`--max-mb 0` (the default) parses everything. The `compare` step gates in the
+order the release was built (`--additions`); the repository's top-level
+`README.md` explains why.
 
 ### The rules, and why each exists
 
 | Rule | Test | Justification |
 |---|---|---|
-| **G1** parseable | the ontology file parses as RDF | an unparseable file cannot be analysed; ~14% of the GitHub portion fails |
-| **G2** not a pattern copy | its `owl:Ontology` IRI is not in a pattern-library namespace; it is not byte-identical to one of its patterns; its entity set does not equal a pattern's | **the decisive rule.** A 100%-exact-IRI criterion is tautological on a file that *is* the pattern. 14 of the 49 previously published complete-reuse ontologies are verbatim copies of `bag.owl`, `list.owl`, `agentrole.owl`, … |
-| **G3** not a duplicate | among identical content hashes, keep the lexicographically first | 11% of the GitHub portion is byte-identical fork/mirror copies; duplicates inflate counts and leak across splits |
-| **G4** substantive | contributes ≥ `--min-own-entities` (default 10) entities not supplied by its patterns | a third of the GitHub portion is config/metadata stubs that cannot exhibit reuse |
+| **G1** parseable | the ontology file parses as RDF | an unparseable file cannot be analysed; 424 of the 3,678 GitHub files (11.5%) fail |
+| **G2** not a pattern copy | (a) its `owl:Ontology` IRI is not the ontology IRI of a reference pattern; (b) it is not byte-identical to one of its pattern files; (c) its entity set does not equal a pattern file's | **the decisive rule.** A 100%-exact-IRI criterion is tautological on a file that *is* the pattern. In the paper's first version, 14 of the 49 published complete-reuse ontologies were verbatim copies of `bag.owl`, `list.owl`, `agentrole.owl`, … |
+| **G3** not a duplicate | among identical content hashes, keep the lexicographically first | 331 of the 3,678 GitHub files (9.0%) are byte-identical fork or mirror copies; duplicates inflate counts and leak across splits |
+| **G4** substantive | contributes ≥ `--min-own-entities` (default 1) entities not supplied by its patterns | 1,658 of the 3,678 GitHub files (45.1%) contribute no entity of their own: configuration and metadata stubs that cannot exhibit reuse |
 | **G5** has ground truth | ≥ 1 pattern with non-empty entity intersection | required for evaluation |
 | **G6** complete reuse | ≥ 1 pattern fully contained, evaluated **after** G1–G5 | the original criterion, now unsatisfiable by a file being a copy of the pattern |
 
 Each ontology is attributed to the **first** rule it fails, so the
-`gate_summary` columns partition `discovered` exactly.
+`gate_summary` columns partition `discovered` exactly. [`FILTERS.md`](FILTERS.md)
+defines the reference patterns of G2(a) and gives every count.
 
 ### Two deliberate choices
 
 **No size limit on the dataset.** A 1 GB ontology is a legitimate corpus member,
-so `--max-mb` defaults to `0` (unlimited). Size constrains only the *embedding*
-stage, where it is recorded as a skip reason rather than a dataset exclusion.
+so `--max-mb` defaults to `0` (unlimited). Size constrains only single
+computations, where it is recorded as a skip reason rather than a dataset
+exclusion.
 
 **Annotations are stripped before analysis.** PatternMiner filtered
 annotation vocabularies (SKOS, DC, DCTERMS, CPANN) on the *pattern* side but not
@@ -107,93 +142,72 @@ Pass `--keep-annotations` to reproduce the old asymmetric behaviour.
 ### Entity definitions
 
 `collect_entities` is byte-compatible with PatternMiner's
-`rq_0_cache/build_cache.py::_collect_entities`, so counts reconcile across the
-two papers. `WIDE` (the default, matching PatternMiner's clean run which set
+`rq_0_cache/build_cache.py::_collect_entities`, except that from v2.0.0 on the
+IRIs of the `xsd:`, `rdf:`, `rdfs:` and `owl:` vocabularies are not entities.
+`WIDE` (the default, matching PatternMiner's clean run which set
 `ODP_WIDE_ENTITIES=1`) additionally collects IRIs occurring only in a
-class/property/individual position. Validation: on `noOBO` this gate keeps **38**
-ontologies, exactly matching `gt_quality_noOBO.csv`'s `ok = 38`.
+class/property/individual position. Relative IRIs resolve against a fixed base,
+`file:///odp-reuse/corpus/<dataset>/<ontology_id>/[patterns/]<file>`, so a count
+does not depend on where the corpus is unpacked. An early validation run of this
+gate kept 38 Paper & Repository ontologies, matching PatternMiner's
+`gt_quality_noOBO.csv` (`ok = 38`); v2.0.0 keeps 35.
 
 ---
 
-## Step 2 — RQ1–RQ4
+## Step 2 — RQ1–RQ3
 
 ```bash
-python run_rq_stats.py \
-    --manifest out/MANIFEST.csv \
-    --data-root /path/to/MultiSource \
-    --out out/rq
+python pipeline/run_rq_stats.py --manifest release-iri/MANIFEST.csv \
+    --corpus corpus --population gated --datasets github noOBO --out out/rq_gh_pr
 ```
+
+`--population gated` (the default) analyses the `MANIFEST.csv` rows with an
+empty `drop_reason`, the paper's population; `--population all` every row that
+parsed. RQ3 needs the OWL API tool (`--owlapi-jar`, built from
+`owlapi-metrics/`); the DOS-DP ontologies run one per JVM, and `--rows-from`
+merges the runs. `python pipeline/run_rq_stats.py --help` and the script's
+docstring give the full commands.
 
 | Output | Content |
 |---|---|
-| `pairs.csv` | one row per (ontology, pattern): coverage %, role counts, DL labels, constructs |
-| `per_ontology.csv` | per-ontology entity counts and entities added beyond the patterns |
-| `rq1_extent.csv` | reuse and complete-reuse counts, threshold distribution, mean patterns/ontology |
-| `rq1_top_patterns.csv` | most reused patterns per dataset |
-| `rq2_reuse_forms.csv` | eight structural reuse roles as shares of role occurrences |
-| `rq3_complexity.csv` | pattern vs ontology DL expressivity; constructs only on the ontology side |
-| `rq4_expansion.csv` | classes / object / datatype properties added beyond the patterns |
-| `tables/*.tex` | the LaTeX tables, generated from the CSVs |
+| `pairs.csv`, `per_ontology.csv` | one row per (ontology, pattern) and per ontology: coverage and entity counts |
+| `rq2_entity_forms.csv` | row level: the reuse forms of each reused entity |
+| `skipped.csv` | every ontology a run could not analyse, with the reason |
+| `rq1_extent.csv`, `rq1_top_patterns.csv`, `coverage.csv`, `beyond_pattern.csv` | RQ1: extent of reuse, most reused patterns, coverage, entities added beyond the patterns |
+| `rq2_forms.csv`, `rq2_copied_verbatim.csv`, `rq2_imports.csv`, `rq2_occurrences.csv` | RQ2: reuse forms under both partner rules, verbatim copies, imports |
+| `owlapi_files.csv`, `owlapi_metrics.tsv`, `rq3_*.csv` | RQ3: OWL API constructs, expressivity and profiles |
+| `summary.json` | the run's settings and headline values |
 
-DL labels are construct-based and approximate — they order corpora, they do not
-certify them. A reasoner is required for a certified label.
+The final v2.0.0 run merges its runs into `pipeline/out/rq_v2.0.0/`.
 
 ---
 
-## Step 3 — RQ5, automatic ODP extraction
+## Step 3 — the use cases
 
-Only the two embedders named in the paper are run: **OWL2Vec\*** and **RDF2Vec**,
-each with **K-Means** and **HDBSCAN**. The 45-method sweep lives in PatternMiner
-and is out of scope.
+Each use case has its own README, protocol and caveats:
 
-```bash
-# the small portions
-python run_rq5_extraction.py --manifest out/MANIFEST.csv \
-    --data-root /path/to/MultiSource --out out/rq5 \
-    --datasets github noOBO --subset reuse
+- **UC1, extraction** — `../use-cases/odp-extraction/` (`tools/make_gt.py`,
+  `tools/run_uc1.py`, `tools/run_method_eval.py`, `tools/score_uc1.py`).
+- **UC2, recommendation** — `../use-cases/odp-recommendation/`, under the
+  protocol frozen in `PROTOCOL.md` (`python -m recobench.run`,
+  `tools/make_stats.py`, `tools/make_table.py`).
 
-# DOS-DP, uncapped (very large ontologies; expect hours)
-python run_rq5_extraction.py --manifest out/MANIFEST.csv \
-    --data-root /path/to/MultiSource --out out/rq5_obo \
-    --datasets OBO --subset complete --max-entities 0 --max-mb 0
-```
-
-`--subset complete` restricts to the complete-reuse subset (the paper's choice);
-`--subset reuse` uses every gated ontology with any verified reuse.
-
-### Two numbers per configuration, and why
-
-PatternMiner selects clustering hyper-parameters per ontology by argmax of
-entity-F1 **against the ground truth** (`rq_0_cache/rich_eval.py:312/392`). That
-is an oracle: it consults the labels it is scored against, so the resulting F1 is
-an upper bound, not an achievable score.
-
-Every configuration is therefore reported twice:
-
-- **`oracle_*`** — best F1 over the grid, chosen using the ground truth.
-  Comparable to the previously published numbers. Label it an upper bound.
-- **`unsup_*`** — chosen by silhouette, never touching the ground truth. The
-  honest, achievable number.
-- **`oracle_gap_f1`** — the difference, which quantifies how much of the
-  published performance came from oracle model selection.
+The earlier `run_rq5_extraction.py` no longer exists, and
+`run_uc_recommendation.py` only re-reads pre-v2.0.0 results.
 
 ### Nothing is skipped silently
 
-Any ontology excluded from RQ5 is written to `rq5_skipped.csv` with a reason:
-`file_too_large`, `parse_error`, `no_entities`, `too_many_entities`,
-`no_ground_truth`, `embed_out_of_memory`, `embed_error`. Silent drops are how the
-original count inconsistencies arose; a skip is data, not noise.
-
-`embed_out_of_memory` is expected on the largest ontologies — OWL2Vec\* and
-RDF2Vec build `n_walks` walks per entity, so memory grows with entity count. The
-ontology stays in the dataset; only this machine's embedding of it fails.
+An ontology a step could not process is recorded with a reason — the gate's
+`drop_reason`, the RQ run's `skipped.csv`, the use cases' run records (see
+`FILTERS.md` §B). Silent drops are how the original count inconsistencies arose;
+a skip is data, not noise.
 
 ---
 
-## Reconciling with PatternMiner
+## Reconciling with PatternMiner (historical)
 
-The gate was written independently of PatternMiner's `gt_recovery.py`, and the
-failure modes align:
+This comparison was made before v1.2.0, with a G4 threshold of 10 own entities,
+on the 1,887 GitHub ontologies of that time:
 
 | gate rule | count | `gt_quality_github.csv` | count |
 |---|---:|---|---:|
@@ -205,7 +219,7 @@ failure modes align:
 
 Residual differences are accounted for: PatternMiner audits 1,784 of 1,887
 ontologies; it has no deduplication; and its stub criterion differs from G4's
-≥10-own-entities threshold.
+threshold of that time.
 
 **Before citing any PatternMiner number**, check
 `PatternMiner/aggregates/PROVENANCE.md`. Note that
@@ -217,7 +231,10 @@ files it clears.
 
 ## Determinism
 
-All random seeds are fixed (embedders seed 42, K-Means `random_state=42`,
-bootstrap seed 0). Re-running on the same corpus reproduces the same numbers.
-The corpus itself is a snapshot: the discovery pipeline queries live APIs, so
+The gate, the views and the statistics are deterministic: re-running them on the
+archived corpus reproduces the release (`reproduce.yml` checks it monthly). The
+use cases fix their seeds (embedders 42, K-Means `random_state=42`, bootstrap
+seed 0), but some results also depend on Python's hash seed: set
+`PYTHONHASHSEED` as `use-cases/odp-extraction/CAVEATS.md` explains. The corpus
+itself is a snapshot: the discovery pipeline queries live APIs, so
 re-harvesting will not reproduce it — use the archived Zenodo release.

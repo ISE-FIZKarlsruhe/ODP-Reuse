@@ -5,8 +5,8 @@ it fails, so the columns partition `discovered`.
 
 | dataset | discovered | dropped_G1_parse | dropped_G2_pattern_copy | dropped_G3_duplicate | dropped_G4_substantive | dropped_G5_has_gt | dropped_G6_complete_reuse | kept_reuse | kept_complete_reuse |
 |---|---|---|---|---|---|---|---|---|---|
-| github | 3693 | 424 | 56 | 378 | 1663 | 538 | 0 | 634 | 45 |
-| noOBO | 78 | 1 | 0 | 0 | 1 | 25 | 0 | 51 | 6 |
+| github | 3678 | 424 | 183 | 331 | 1658 | 442 | 0 | 640 | 72 |
+| noOBO | 78 | 1 | 23 | 0 | 0 | 19 | 0 | 35 | 2 |
 | OBO | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 8 |
 
 Rules: G1 parseable, G2 not a pattern copy, G3 not a duplicate,

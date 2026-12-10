@@ -1,9 +1,15 @@
 # Drawbacks of ODPReco as an ODP recommender
 
-A critical analysis of the ODPReco method (`../ODPReco`), grounded in its source
-code and in the empirical results of the `recobench` benchmark in this directory.
-This motivates the alternative recommenders in [recobench/](recobench/) and the
-results in [results_reco/](results_reco/).
+A critical analysis of the ODPReco method (a separate ODPReco checkout; it is not
+vendored in this repository), grounded in its source code and in the `recobench`
+benchmark in this directory. This motivates the alternative recommenders in
+[recobench/](recobench/).
+
+> **Numbers.** The empirical figures quoted below come from the legacy
+> pre-gate run (Paper & Repository only, one 70/30 split, 23 test ontologies,
+> regex ground truth). That run is superseded (`CAVEATS.md` section 1); the
+> current figures are those of the grouped benchmark on release v2.0.0
+> (`tools/make_table.py`). The code-level analysis does not depend on them.
 
 ODPReco is a 2021-era research prototype (`com.recommender.*`, "contributed by
 Maleeha"). It is a reasonable first cut at the problem, but it has serious
@@ -23,12 +29,14 @@ one more line). Doc2Vec needs many sentences and repeated word contexts to learn
 useful vectors; on 74 one-line "documents" with `minWordFrequency(1)` and
 `layerSize(100)`, the resulting vectors are close to random.
 
-**Empirical confirmation.** `recobench` includes `Doc2VecRecommender`, a *correct*
-re-implementation (gensim, real multi-line training over the whole dataset). Even
-done properly, Doc2Vec content matching scores **MAP ≈ 0.05 on noOBO — barely
-above the random floor (0.03)** and far below a trivial popularity prior (0.35).
-The approach is simply not suited to this task; ODPReco's even weaker one-line
-variant cannot do better.
+**Empirical evidence (legacy run).** `recobench` includes `Doc2VecRecommender`,
+a gensim re-implementation trained, in every fold, on the training ontologies'
+texts (unlabelled) and the patterns' own documentation, each document being its
+token set in alphabetical order (PV-DM; `PROTOCOL.md`, section 2). In the legacy
+run it scored **MAP ≈ 0.05 on noOBO, barely above the random floor (0.03)**
+and far below a trivial popularity prior (0.35). The grouped benchmark on
+release v2.0.0 gives the current figures (`reco_headline.csv`); no explanation
+of the low score has been tested, so none is offered here.
 
 ### 1.2 A fixed 73-ODP catalog → a hard recall ceiling
 ODPReco can only ever recommend one of **73 hardcoded ODPs** (`resources/odp_list`,
@@ -40,10 +48,10 @@ and ~29 % of noOBO types, and **misses the most frequent ones** (`partof`,
 is **~49 % (github) / ~33 % (noOBO)** — an upper bound ODPReco cannot exceed no
 matter how good its scoring is.
 
-**Empirical confirmation.** Running the *same* embedding model over the fixed
-catalog vs a dataset-derived catalog: **MAP 0.13 (fixed) vs 0.20 (dataset)** and
-**R@10 0.35 vs 0.48** on noOBO. The catalog, not the algorithm, is a primary
-bottleneck.
+**Empirical confirmation (legacy run, directional only).** Running the *same*
+embedding model over the fixed catalog vs a dataset-derived catalog gave **MAP
+0.13 (fixed) vs 0.20 (dataset)** and **R@10 0.35 vs 0.48** on noOBO; the paired
+difference was not significant (`CAVEATS.md` section 4).
 
 ### 1.3 The advertised score weighting is not implemented
 The README and code comments claim a "Lucene 0.6 / Doc2Vec 0.4" weighting. In code
@@ -73,8 +81,8 @@ content-similarity to a static catalog. The biggest signal in this problem (whic
 patterns similar ontologies actually reused) is left on the table.
 
 **Empirical confirmation.** The strongest `recobench` methods are exactly the ones
-that exploit this: ontology-to-ontology collaborative filtering reaches **MAP ≈
-0.43 / R@10 ≈ 0.63–0.70**, ~8× ODPReco-style content matching.
+that exploit this: in the legacy run, ontology-to-ontology collaborative filtering
+reached **MAP ≈ 0.43 / R@10 ≈ 0.63–0.70**, ~8× ODPReco-style content matching.
 
 ---
 
@@ -86,7 +94,7 @@ that exploit this: ontology-to-ontology collaborative filtering reaches **MAP �
   files (`ontology_cq`, `disjointClasses_ontology`, `subObjectProperty_ontology`).
 * **No concurrency safety.** Two runs in one working directory corrupt each other,
   so batch evaluation needs a private copy of `resources/` per ontology (this is
-  exactly what `../run_odpreco_eval.py` does).
+  exactly what `tools/run_odpreco_eval.py` does).
 * **Hardcoded cardinality.** `73`/`74` is wired throughout (`Similarity` makes
   exactly 73 calls; `Integration`/`Normalising`/`ODPRecommender`/`StartODPReco`
   hardcode 73). The shipped catalog files are themselves inconsistent (72/73/74
@@ -108,9 +116,10 @@ that exploit this: ontology-to-ontology collaborative filtering reaches **MAP �
 
 ---
 
-## 3. What the evidence says
+## 3. What the legacy evidence said
 
-On `noOBO` (held-out, 30 % test split, MAP shown):
+On `noOBO` in the legacy run (held-out, one 30 % test split, 23 ontologies, MAP
+shown; superseded, see the note at the top):
 
 | Family | Method | MAP | Uses the dataset? |
 |---|---|---|---|
@@ -122,7 +131,8 @@ On `noOBO` (held-out, 30 % test split, MAP shown):
 | **dataset** | embedding ontology-kNN CF | 0.37 | yes |
 | **dataset** | Jaccard ontology-kNN CF | **0.43** | yes |
 
-Two clear conclusions:
+Two conclusions of that run (superseded; the v2.0.0 grouped run, with
+`CAVEATS.md`, decides what may be claimed):
 1. **Using the ground-truth reuse data is worth ~8–13× over content-only / fixed
    catalog** — the signal ODPReco ignores is the dominant one.
 2. **ODPReco's core ingredients are the weakest tested** — Doc2Vec scoring is
@@ -145,5 +155,6 @@ A better ODP recommender should:
   justifications — at a fraction of ODPReco's per-ontology cost and with none of
   its fixed-path brittleness.
 
-All four are implemented and benchmarked in [recobench/](recobench/); see
-[results_reco/](results_reco/) and the generated `REPORT.md`.
+The first three are implemented and benchmarked in [recobench/](recobench/)
+under the grouped protocol ([`PROTOCOL.md`](PROTOCOL.md)); the LLM backends
+exist but have not been ported to it.

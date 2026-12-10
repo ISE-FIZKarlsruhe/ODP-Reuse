@@ -1,23 +1,21 @@
 # Use case: ODP recommendation
 
-**Question this use case answers:** *does the ODP-Reuse dataset actually make an
-ontology-design-pattern recommender better?*
+**Question this use case answers:** *does the ODP-Reuse dataset make an
+ontology-design-pattern recommender better?* A recommender that may learn from
+the released ontology-to-pattern reuse matrix is compared with recommenders that
+see nothing or only the patterns' own documentation, on both released datasets
+(GitHub and Paper & Repository).
 
-**Answer:** yes, and by a large margin. A recommender that learns from the
-dataset's ontology→pattern reuse matrix reaches MAP 0.426, against 0.026 for a
-no-data floor and 0.028 for content-only pattern matching — a paired improvement
-of **+0.400 MAP** (95 % CI [0.258, 0.547], sign-test p < 0.001, winning on 19 of
-23 test ontologies and losing on none).
-
-This is the reusability demonstration for the resource: the dataset is not only
-an object of analysis, it is training signal that a downstream ontology
-engineering task can consume.
-
-> **Read [`CAVEATS.md`](CAVEATS.md) before citing any number from this
-> directory.** It is the citation gate. In particular: only the `noOBO`
-> (Paper/Repo) portion was evaluated, on 23 test ontologies; several claims that
-> appear in the raw reports do **not** survive a paired significance test; and
-> the original ODPReco jar was not run at scale.
+**Status.** The analysis is fixed in [`PROTOCOL.md`](PROTOCOL.md), frozen on 10
+December 2026 after a preview on v1.4.0 and before any run on v2.0.0. Its
+SHA-256 is in `PROTOCOL.sha256`; `recobench.run` refuses to run when the two
+differ and records the value in `run.json`. The numbers the paper reports come
+from the **v2.0.0** release, run with the commands under [Run it](#run-it);
+runs on v1.2.0 and v1.4.0 are kept only to describe what changed. Earlier
+results under `results/`, `results_hashed/` and `results_reco/` were produced
+by the legacy driver (harvest folders, regex ground truth, one split) and are
+superseded: see [`CAVEATS.md`](CAVEATS.md), the citation gate, before citing
+anything.
 
 ---
 
@@ -25,208 +23,301 @@ engineering task can consume.
 
 ```
 use-cases/odp-recommendation/
-├── README.md                     this file
-├── CAVEATS.md                    citation gate — what may and may not be cited
-├── DRAWBACKS.md                  code-level critique of the prior ODPReco system
-├── requirements.txt              Python dependencies
-├── pattern_catalog_map.json      GT pattern stem → ODPReco catalogue ODP
-│
-├── recobench/                    the benchmark (importable Python package)
-│   ├── core.py                   protocols, ranking metrics, data loading
-│   ├── baselines.py              random, popularity, Jaccard ontology-kNN CF
-│   ├── content.py                embedding CF, embedding item retrieval, Doc2Vec
-│   ├── llm.py                    local-LLM rerank / generative / pointwise
-│   ├── fusion.py                 reciprocal-rank fusion, learned LTR
-│   ├── finetune.py               contrastive adaptation of the encoder
-│   ├── stats.py                  bootstrap CIs and paired significance tests
-│   ├── run.py / run_phases.py    drivers
-│   ├── report.py                 renders REPORT.md
-│   └── .cache/noOBO_text.json    extracted ontology text (so a run needs no re-parse)
-│
-├── results/noOBO/                results with real identifiers
-│   ├── comparison.csv            master table, sorted by MAP
-│   ├── <backend>.json            summary + per-ontology rows
-│   ├── REPORT.md                 generated narrative report
-│   └── phases_report.md          improvement-phase report (see CAVEATS §3)
-│
-├── results_hashed/noOBO/         same results, hashed identifiers
-│   ├── <backend>.json            ontology ids and pattern stems hashed
-│   ├── comparison.csv            copied verbatim (holds no identifiers)
-│   └── id_map.csv                crosswalk: kind, original, hashed
-│
-├── stats/                        tidy CSVs derived from results/ — cite these
-│   ├── reco_headline_noOBO.csv   one row per recommender, with a citability flag
-│   ├── reco_ci_map_noOBO.csv     bootstrap 95 % CI of mean MAP
-│   ├── reco_paired_tests_noOBO.csv  paired deltas with CI + sign test
-│   └── catalog_coverage.csv      fixed-catalogue coverage of the GT vocabulary
-│
+├── README.md                 this file
+├── PROTOCOL.md               the frozen analysis protocol (data, recommenders, masks, views, statistics)
+├── PROTOCOL.sha256           its frozen SHA-256 (of the text with LF line ends)
+├── CAVEATS.md                citation gate: what may and may not be cited
+├── DRAWBACKS.md              code-level critique of the prior ODPReco system
+├── requirements.txt          Python dependencies
+├── groups/                   cross-validation groups (see groups/README.md)
+│   ├── noOBO_families.csv    Paper & Repository project families, with the basis
+│   └── v2.0.0/               the frozen groups of v2.0.0, both datasets (groups.csv,
+│                             near_duplicates.csv, summary.json)
+├── recobench/                the benchmark (importable package)
+│   ├── release.py            population + truth from a release (MANIFEST, views/*-reuse/pairs.csv)
+│   ├── features.py           token bags, texts and entity sets; the pattern-vocabulary mask
+│   ├── library.py            pattern libraries: stem -> the file declaring the pattern IRI,
+│   │                         ODPA pages, content-ODP categories, pattern documents
+│   ├── groups.py             repository / family groups, near-duplicate merging, frozen groups
+│   ├── protocol.py           grouped repeated k-fold CV, fold files, masking
+│   ├── baselines.py          random, popularity, Jaccard ontology-kNN CF
+│   ├── content.py            embedding CF, embedding retrieval, Doc2Vec
+│   ├── stats.py              cluster bootstrap, group sign test, Holm
+│   ├── run.py                the driver (release mode; --legacy-loader for the old one)
+│   └── llm.py, fusion.py, finetune.py, run_phases.py, report.py   legacy extensions
+├── tests/                    pytest suite (python -m pytest use-cases/odp-recommendation/tests)
 └── tools/
-    ├── make_stats.py             regenerates everything under stats/
-    ├── hash_reco_results.py      regenerates results_hashed/ from results/
-    └── run_odpreco_eval.py       harness for the original ODPReco jar (see CAVEATS §3)
+    ├── build_groups.py       the frozen groups of a release (both datasets)
+    ├── make_stats.py         tidy statistics CSVs from a run
+    ├── make_table.py         the paper's UC2 table (both datasets) from those CSVs
+    ├── hash_reco_results.py  hashed-identifier copy of a result tree
+    └── run_odpreco_eval.py   harness for the original ODPReco jar (not run at scale)
 ```
-
-### Hashed vs plain
-
-The dataset is released in a plain form and a hashed form. `MultiSource/hash_iris.py`
-rewrites IRIs *inside* RDF files but preserves directory and file names, so a
-results file keyed by ontology directory name and pattern stem still carries the
-original names. `tools/hash_reco_results.py` closes that gap: it applies the same
-SHA-1 + URL-safe-base64 function to the ontology identifiers and pattern stems in
-the result rows, so `results_hashed/` can be consumed alongside the hashed dataset
-release. Metric values are copied through untouched — only identifiers change.
-`id_map.csv` is the crosswalk.
 
 ---
 
 ## The task
 
-A **recommendation** is a ranked list of ODP stems (`dul`, `agentrole`,
-`partof`, …). The **ground truth** for an ontology is the set of patterns it
-actually reused — the files in its `patterns/` directory. At test time the
-recommender sees only the ontology's own content (labels and local names of its
-classes and properties) and never its reused patterns: a realistic cold-start
-setting.
+A **recommendation** is a ranked list of the top 10 pattern stems (`dul`,
+`agentrole`, `partof`, ...). The **ground truth** of an ontology is its
+released reuse pairs: the rows of `views/<dataset>-reuse/pairs.csv` with
+`n_reused_entities > 0`. The **population** is exactly the gated ontologies of
+the dataset in `MANIFEST.csv`; the loader fails if a gated ontology has no
+pairs, if pairs name an ontology that is not gated, or if a file is missing
+(`--verify-sha` also checks every file against `content_sha256`). The
+**catalogue** is every stem that occurs in the dataset's truth. Stems are
+dataset-specific: the same stem can name different patterns in the two
+datasets, and `pattern_map.csv` gives each stem's IRI and file.
 
-Pattern **stems** are the ground-truth key rather than IRIs, because many GitHub
-pattern files carry corrupted internal IRIs. This is a deliberate robustness
-choice and is why this use case is stem-keyed while the extraction benchmark
-(UC on automatic ODP extraction) is IRI-keyed.
+**Metrics.** Per ontology: MAP, P@k, R@k, nDCG@k, MRR, hits@k (k = 1, 3, 5,
+10), each averaged over the CV repeats, so every ontology counts once. Every
+test is on MAP; P@1, R@10, nDCG@10 and MRR are descriptive.
 
-**Metrics.** Macro-averaged over test ontologies: precision@k, recall@k, f1@k,
-hits@k for k ∈ {1,3,5,10}, MRR, MAP, nDCG@k, R-precision. The headline is **MAP**.
+### What each recommender sees
 
-**Protocol.** `--protocol split` (70/30, seed 13) for the stored results;
-`--protocol loo` (leave-one-ontology-out) is also implemented.
+| Backend | Name in tables | Test ontology | Training ontologies | Reuse matrix | Pattern documents |
+|---|---|---|---|---|---|
+| `random` | random | nothing | nothing | no | no |
+| `popularity` | popularity | nothing | their reuse pairs | yes | no |
+| `cf_jaccard` | CF (Jaccard) | token bag | token bags + reuse pairs | yes | no |
+| `embed_knn` | CF (embedding) | text | texts + reuse pairs | yes | no |
+| `doc2vec` | Doc2Vec | text | texts, unlabelled | no | yes |
+| `embed_item` | embedding retrieval | text | nothing | no | yes |
+
+A token bag is the set of words of the ontology's terms: every URI that is a
+subject, or a predicate or object of a non-annotation triple, contributes the
+words of its local name and of its `rdfs:label`, `rdfs:comment`, SKOS and
+Dublin Core labels. RDF, RDFS, OWL and XSD built-ins are not terms. The file
+name, which carries owner and repository names, is never a feature, and an IRI
+that resolves to the file itself (a relative `<>`) contributes no words. The
+text is the token bag in alphabetical order.
+
+**Empty text.** An ontology whose masked text is empty is represented by an
+empty text, never by its identifier. Doc2Vec and embedding retrieval then
+return the random baseline's ranking for the same ontology and repeat: an
+empty text is no evidence, and a guess is the neutral answer (the alphabetical
+order used before put DUL 10th of 45 Paper & Repository stems but 17th of 49
+GitHub stems, so it was not neutral). Both CF rows have no neighbours and rank
+by their popularity tie-breaker (CF-Jaccard because the overlap is 0,
+CF-embedding by rule, since a sentence model would embed `""` next to the
+shortest training texts). Under `query` this applies to the ontologies made
+only of pattern vocabulary: `run.json` gives their number
+(`mask.n_empty_after_mask`).
+
+**Doc2Vec** (`doc2vec`) is a gensim re-implementation of ODPReco's
+content-matching idea, not ODPReco itself: PV-DM (`dm=1`, `window=5`), 100
+dimensions, 40 epochs, one worker, seed 1 + repeat. It is trained, in every
+fold, on the texts of the training ontologies (unlabelled) plus the pattern
+documents. Each document is its token *set* in alphabetical order, so the
+context window sees alphabetical neighbours, not word order. It ranks the
+pattern documents by cosine similarity to the inferred test vector.
+
+**Masking** (`--masks`):
+
+* `query` (headline): in the **test** ontology, every term that is pattern
+  vocabulary is removed together with its label and comment words. The
+  training ontologies are unmasked. This is a new ontology that has not reused
+  a pattern yet.
+* `none`: nothing masked (sensitivity check).
+* `both`: test and training ontologies masked (implemented; not part of the
+  protocol).
+
+Pattern vocabulary is decided by the patterns' own IRIs, never by the host's
+(`library.pattern_mask`): the entity IRIs of every library file and of every
+pattern file attached to the population, and every IRI in the namespace
+(`<iri>#`, `<iri>/`) of an ontology IRI that such a file declares or that the
+gate's pattern catalogue (`pipeline/odpqual/pattern_catalogue.csv`) lists. IRIs
+are compared without scheme, `www.` and host case. No library domain is masked
+wholesale: ontologydesignpatterns.org also hosts ontologies that are not
+patterns (Framester, dilemmas, ...). A host's own namespace is masked only for
+exact pattern entity IRIs, so such a host keeps its own vocabulary. The gate's
+library namespaces (`odpqual.gate.PATTERN_LIBRARY_NAMESPACES`) are imported,
+not copied, and serve diagnostics only.
+
+### Pattern documents
+
+`doc2vec` and `embed_item` rank stems by the similarity between the test
+ontology and each pattern's own documentation. One rule for both datasets
+(`library.resolve_stem`):
+
+* The pattern's IRI is the searched IRI (`--search-set`, the harvest's
+  label -> IRI searches) or, for a stem nobody searched (all Paper &
+  Repository stems), the ontology IRI its attached files declare. Never a label.
+* The document is the library file that declares that IRI as its ontology IRI
+  (any of the four libraries; when several copies do,
+  `MultiSource/pattern_files.py`, the release builder's rule, chooses),
+  otherwise the attached file.
+* Its text is the words of the file's local names and literals, the stem's
+  words, and the ODPA submission page (name, intent, competency questions,
+  solution, consequences, scenarios, elements) that lists the IRI as its
+  building block, else the page in the library file's own folder named after
+  the stem, when there is one.
+
+`pattern_map.csv` records, per stem, the IRI and how it was found
+(`iri_basis`), the file and its sha256, the source (`library` or `attached`),
+how many attached copies declare another IRI, the page and the stem's category.
+
+### Views
+
+* `all` (headline): every stem of the catalogue.
+* `content` (secondary analysis): content ODPs only. A stem is a content ODP
+  unless its file lies in a part of the ODPA namespace that is not `/cp/owl/`
+  (reference ontologies such as DUL, IOLite, d0 under `/ont/`; the annotation
+  schema `cpannotationschema` under `/schemas/`; examples), or is a W3C
+  standard ontology (`w3.org/ns/`). The `category` and `basis` columns of
+  `pattern_map.csv` give the reason per stem.
+* `nodul` (sensitivity check of the secondary analysis): the DUL stem removed.
+
+A view keeps the ontologies with at least one of its stems in their truth, on
+both sides of every split, and uses the same folds.
 
 ---
 
-## The recommenders
+## Protocol
 
-| Module | Backend | Idea | Uses the dataset? |
-|---|---|---|---|
-| `baselines` | `random` | shuffle the catalogue — the floor | no |
-| `baselines` | `popularity` | rank by reuse frequency in the training ontologies | yes |
-| `baselines` | `ontology_knn_cf` | patterns of the most term-similar (Jaccard) training ontologies | yes |
-| `content` | `embed_ontology_knn_cf` | the same CF with sentence-embedding similarity | yes |
-| `content` | `embed_item` | embed ontology against each ODP document; catalogue is swappable between the dataset's own patterns and ODPReco's fixed 73 | yes / no |
-| `content` | `doc2vec` | a correct gensim re-implementation of ODPReco's Doc2Vec idea | content only |
-| `llm` | `llm_rerank` | embedding-CF shortlist, reranked by a local Qwen-2.5-7B | yes |
-| `llm` | `llm_generative` | Qwen picks from a bounded ODP menu (RAG) | yes |
-| `fusion` | `RRFusion` / `FusionRecommender` | reciprocal-rank fusion; learned learning-to-rank | yes |
-| `finetune` | — | contrastive domain adaptation of the encoder on the reuse signal | yes |
+[`PROTOCOL.md`](PROTOCOL.md) is the reference; this is a summary.
 
-The comparison that isolates the dataset's contribution is `embed_item` with the
-**dataset-derived catalogue** vs. the **fixed 73-ODP catalogue**, holding the
-embedding model constant. Note in `CAVEATS.md` §3 that this particular
-comparison is directional, not significant, at n = 23.
+* **Groups.** One frozen file for both datasets,
+  [`groups/v2.0.0/groups.csv`](groups/README.md), built by
+  `tools/build_groups.py` and read by UC2 and UC1 alike. GitHub: one group per
+  repository (`repository` column of `release-iri/provenance.csv`). Paper &
+  Repository: one group per project family (`groups/noOBO_families.csv`:
+  shared namespace, shared authors, or one module importing another that is
+  not itself a catalogue pattern; the `basis` column says which). Groups
+  joined by a **near-duplicate** pair are merged: Jaccard >= 0.9 between the
+  gate's WIDE entity sets (built-ins removed) or between the raw token bags.
+  The run recomputes the near-duplicates and stops when the frozen file is
+  stale. `--groups` also accepts a plain CSV (`ontology_id` and a group column)
+  whose groups are merged at run time; that is not the protocol.
+* **Folds.** Grouped 5-fold CV repeated 5 times. Each repeat shuffles the groups
+  with a string-seeded generator, then places them, largest first, into the
+  currently smallest fold. The assignment is written once to
+  `folds_<release>.csv` (`ontology_id, group, repeat, fold`), published, and read
+  back by every later run; a fold file that does not match the population is
+  refused.
+* **Determinism.** The driver re-launches itself with `PYTHONHASHSEED=0`; the
+  random baseline is seeded per (repeat, ontology) with a string; Doc2Vec uses
+  one worker, CRC-32 hashing and a hash-independent inference start; all ties
+  are broken by stem or ontology id. `run.json` records the protocol's sha256,
+  package versions, the git SHA, the release, the library digest, the pattern
+  map's hash, the mask, the group report and the fold file's hash, all with
+  repository-relative locations.
+
+## Statistics
+
+`tools/make_stats.py` works on per-ontology metrics, with the CV group as the
+unit of every verdict (PROTOCOL.md, section 4):
+
+* `reco_headline.csv`: MAP and P@1 with a 95 % **cluster bootstrap** CI (5,000
+  resamples of groups, seed 0; the statistic is the ontology-level mean of the
+  drawn groups), plus the ontology-level CI as a contrast.
+* `reco_paired_tests.csv`: the fixed family of 10 comparisons for every
+  (dataset, view, mask): CF (Jaccard) vs popularity, CF (embedding) vs
+  popularity, CF (Jaccard) vs CF (embedding), popularity vs Doc2Vec,
+  popularity vs embedding retrieval, CF (Jaccard) vs Doc2Vec, popularity vs
+  random, embedding retrieval vs Doc2Vec, Doc2Vec vs random, embedding
+  retrieval vs random. Each row has the mean per-ontology delta with its
+  cluster CI, the exact sign test over **groups** (each group's mean delta)
+  with its **Holm**-adjusted p, and the ontology-level CI and sign test as a
+  contrast. Holm and the verdict use the exact p-values; the CSV shows 6
+  decimals.
+* **The rule.** A comparison is a finding (`verdict` `a>b` or `a<b`,
+  `both_tests_holm = yes`) when the Holm-adjusted group sign test and the
+  unadjusted 95 % cluster CI, pointing the same way, both hold: the CI
+  excludes 0 on the side where most non-tied groups lie, and the adjusted p is
+  below 0.05. Otherwise the verdict is "not shown". `a<b` is a significant loss
+  of the first method. The sign test gives every group one vote and the CI
+  weighs every ontology, which is why both are required.
+* **Fixed family.** A missing backend stops the script; `--allow-missing`
+  (previews only) writes the comparison as "missing" with p = 1, still counted
+  by Holm. `--family without-popularity-vs-retrieval` gives the family of 9
+  without the comparison added before the v2.0.0 run; its rows differ only by
+  that comparison and the Holm multipliers.
+* `reco_power.csv` and the columns `n_nontied_groups`, `best_possible_p_holm`,
+  `can_reach_alpha`: with g non-tied groups all in one direction the best
+  sign-test p is 2^(1−g), and Holm multiplies the smallest p of a family of 10
+  by 10, so a comparison needs at least 9 non-tied groups to pass.
+* Descriptive only, no test: `reco_dul_split.csv` (mean MAP and P@1 of every
+  recommender on the ontologies whose truth includes DUL and on the others,
+  view `all`; the strata are defined by the outcome) and `reco_dul_rank.csv`
+  (the share of top-10 lists that contain DUL, and that rank it first, per
+  recommender).
+
+`tools/make_table.py` renders the paper's table for both datasets from
+`reco_headline.csv` (n and number of groups in the header, read from the data).
 
 ---
 
 ## Install
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r use-cases/odp-recommendation/requirements.txt
 ```
 
-The LLM backends additionally need [Ollama](https://ollama.com) with the models
-pulled:
-
-```bash
-ollama pull qwen2.5:7b-instruct
-ollama pull embeddinggemma          # optional, for the Phase 1 encoder swap
-```
-
-No GPU is required. Everything except the LLM backends runs on CPU in minutes.
-
----
+No GPU and, once `all-MiniLM-L6-v2` is cached, no network are needed.
 
 ## Run it
 
-All commands are run from this directory.
+From `use-cases/odp-recommendation` (PowerShell; one dataset per call). The
+libraries are the four pattern libraries of the release (`odpa` must be the
+ODPA checkout the release names, because it also supplies the submission
+pages). The run stops at once if `PROTOCOL.md` differs from `PROTOCOL.sha256`
+or if the frozen groups are stale.
 
-```bash
-cd use-cases/odp-recommendation
+```powershell
+$lib = @("--library", "odpa=<ODPA checkout, commit bab4d82>",
+         "--library", "manchester=<Manchester ODP checkout>",
+         "--library", "dos-dp=<DOS-DP checkout>",
+         "--library", "industrial=<IS-ODP checkout>")
+$common = @("--release", "..\..\release-iri", "--corpus", "<v2.0.0 corpus root>",
+            "--groups", "groups\v2.0.0\groups.csv", "--verify-sha",
+            "--masks", "query,none", "--views", "all,content,nodul",
+            "--n-jobs", "4", "--cache-dir", "<cache dir>", "--out", "<results dir>")
+# --expect-n: the gated count of the dataset in MANIFEST.csv, e.g.
+#   (Import-Csv ..\..\release-iri\MANIFEST.csv | ? { $_.dataset -eq 'noOBO' -and -not $_.drop_reason }).Count
+python -m recobench.run @common @lib --dataset noOBO --expect-n <n>
+python -m recobench.run @common @lib --dataset github --expect-n <n> `
+    --search-set ..\..\MultiSource\report\github.csv `
+    --search-set <harvest run 1>\report\results.csv --search-set <harvest run 2>\report\results.csv
+python tools\make_stats.py --results <results dir>
+python tools\make_table.py --stats-dir <results dir>\stats
 ```
 
-**Reproduce the stored results** (Thread 1 + the non-LLM backends, on `noOBO`):
+* `--corpus`: the release's complete corpus (`<corpus>/<dataset>/<id>/`). On
+  Windows put it on a short path (for example `C:\tmp\v200\corpus`): deep
+  ontology folders exceed 260 characters under the repository. A missing or
+  changed file stops the run (`--verify-sha`); it is never skipped.
+* `--search-set`: every search-result CSV the release builder used (the
+  `label -> IRI` searches). A stem without a searched IRI is resolved by the
+  IRI its attached files declare; `pattern_map.csv` shows the basis per stem.
+* `--groups`: the frozen groups of the release. Rebuild them with
+  `tools/build_groups.py` (see `groups/README.md`) whenever the release or the
+  gate's parser changes.
+* Splitting a run: a backend can run in its own call (for example
+  `--backends doc2vec`, the slowest) with `--folds` set to the fold file of the
+  first call and another `--out`; copy its JSONs into the main tree. The
+  `run.json` files of the calls must agree on the fold sha256, `mask.digest`
+  and `pattern_map.sha256`.
 
-```bash
-python -m recobench.run --dataset noOBO --protocol split --fixed-catalog
-```
+Outputs, per dataset, under `--out`: `run.json`, `pattern_map.csv`,
+`groups.csv`, `near_duplicates.csv`, `folds_<release>.csv`, and
+`<view>/<mask>/<backend>.json` (summary and per-ontology rows with the group,
+the truth and the top-10 list of every repeat). Publish the fold files with the
+results and pass them back with `--folds` on any rerun.
 
-**Add the local-LLM backends** (slow on CPU, ~110 s per call):
+**Legacy driver** (pre-v2 numbers only): `python -m recobench.run
+--legacy-loader --dataset noOBO --protocol split ...`; see
+`python -m recobench.run --legacy-loader --help`.
 
-```bash
-python -m recobench.run --dataset noOBO --protocol split --fixed-catalog \
-    --with-llm --llm-sample 23
-```
+### Hashed identifiers
 
-**Leave-one-out instead of a single split** (recommended — see `CAVEATS.md` §4):
-
-```bash
-python -m recobench.run --dataset noOBO --protocol loo --fixed-catalog
-```
-
-**Run the GitHub portion** (not yet done; the single most valuable extension):
-
-```bash
-python -m recobench.run --dataset github --protocol split --limit 600 --fixed-catalog
-```
-
-**Improvement phases** (0 = CIs and significance, 1 = better encoder,
-2 = hybrid LLM, 4 = fusion, 5 = fine-tuning):
-
-```bash
-python -m recobench.run_phases --phases 0 4 5                       # CPU-fast, no LLM
-python -m recobench.run_phases --phases 1 --embspecs st:all-MiniLM-L6-v2 ollama:embeddinggemma
-python -m recobench.run_phases --phases 1 2 --llm-sample 8          # Qwen backends
-```
-
-**Render the human-readable report:**
-
-```bash
-python -m recobench.report --dataset noOBO
-```
-
-**Regenerate the derived artifacts** (do this after any new run):
-
-```bash
-python tools/make_stats.py --dataset noOBO
-python tools/hash_reco_results.py --in-dir results/noOBO --out-dir results_hashed/noOBO
-```
-
-### Pointing at the data
-
-`recobench` reads the dataset from the repository's ontology directories, where
-each ontology is a directory containing its OWL file and a `patterns/`
-subdirectory holding the patterns it reuses — the layout under
-`Ontologies_reusingODPs/`. Override the root with `--ontologies-dir` if your
-copy lives elsewhere. The first run extracts and caches ontology text under
-`recobench/.cache/`; `noOBO_text.json` is shipped so the stored results can be
-reproduced without re-parsing.
+`tools/hash_reco_results.py` applies the release's SHA-1 + URL-safe-base64
+function to the ontology ids, groups and pattern stems of a result tree, so
+results can be read alongside the hashed release; metric values are copied
+unchanged and `id_map.csv` is the crosswalk.
 
 ### Running the original ODPReco jar
 
-`tools/run_odpreco_eval.py` is a complete harness for the prior ODPReco system,
-including a mode that rebuilds its fixed catalogue from the dataset's own
-patterns. It requires a separate checkout of ODPReco (a ~1.8 GB Java project,
-not vendored here) and a JRE. See the flag reference inside the script and the
-constraints in `DRAWBACKS.md`. **No outputs from this harness are included in
-this release** — see `CAVEATS.md` §3.
-
----
-
-## Citing
-
-The two supported claims, with the files backing them:
-
-- Dataset-informed CF vs. no-data floor: ΔMAP **+0.400**, 95 % CI [0.258, 0.547],
-  sign-test p < 0.001, 19/0/4 → `stats/reco_paired_tests_noOBO.csv`, row 1.
-- CF vs. content-only matching: ΔMAP **+0.398**, 95 % CI [0.250, 0.555],
-  sign-test p < 0.001, 18/0/5 → `stats/reco_paired_tests_noOBO.csv`, row 4.
-
-Absolute MAP with confidence intervals: `stats/reco_ci_map_noOBO.csv`.
-
-Everything else: check `CAVEATS.md` first.
+`tools/run_odpreco_eval.py` is a harness for the prior ODPReco system. It needs a
+separate ODPReco checkout and a JRE; it was not run at scale, and no output of
+it is part of any table (see `CAVEATS.md`).

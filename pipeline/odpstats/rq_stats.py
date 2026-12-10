@@ -1,118 +1,101 @@
 """
-RQ1-RQ4 statistics over the quality-gated corpus.
+RQ1-RQ3 measures over the quality-gated corpus, read from the release layout.
 
-Every ontology considered here has passed the gate in ``odpqual/gate.py``; the
-population is defined by MANIFEST.csv and nothing else. Each RQ writes one tidy
-CSV plus the LaTeX table used in the paper.
+The population is defined by MANIFEST.csv (rows with an empty ``drop_reason``)
+and the files by the release corpus: ``<corpus>/<dataset>/<ontology_id>/``
+holding the ontology file and ``patterns/*``, exactly as inside ``corpus.zip``.
+The ontology file is the one the MANIFEST row names (``path``, relative to the
+corpus root from v2.0.0 on). A manifest row that cannot be analysed is never
+dropped silently: it is returned in ``skipped`` with a reason.
 
-RQ1  Extent of reuse
-     Per dataset: ontologies and distinct patterns in the reuse set and the
-     complete-reuse subset; distribution over reuse thresholds (>=10..100% of a
-     pattern's entities present); mean patterns reused per ontology; top-k most
-     reused patterns.
+Row-level outputs (one function, ``analyse``)
+    pairs      one row per attached (ontology, pattern file): the views' reuse
+               measures (n_reused = the views' n_reused_entities, coverage_pct)
+               plus whether the host imports the pattern.
+    per_onto   one row per ontology: entity counts, "beyond pattern", imports,
+               and the v1.x role counts recounted once per ontology (occ_*).
+    units      one row per (ontology, pattern, reused entity) with the RQ2 forms
+               of that entity in the host under both partner rules, and the
+               copied_verbatim_only flag (odpstats.forms).
+    skipped    manifest rows not analysed, with the reason.
 
-RQ2  Forms of reuse
-     For each reused pattern entity, the structural role it plays in the host:
-     direct occurrence, subclass / superclass of a pattern class, sub- /
-     superproperty, usage as a property in a triple, inside an OWL restriction,
-     or in an equivalence axiom. One entity can occupy several roles, so
-     percentages are over role occurrences, not entities.
+Dataset tables are built from those rows (rq1, rq1_top_patterns,
+coverage_table, beyond_pattern_table here; the RQ2 tables in odpstats.forms;
+RQ3 in odpstats.owlapi), so partial runs can be merged and tables rebuilt
+without re-parsing.
 
-RQ3  Sources of complexity
-     Presence of expressive OWL constructs on the pattern side vs the ontology
-     side, and an approximate DL expressivity label per side. The question is
-     whether the additional complexity of an ODP-reusing ontology comes from the
-     pattern or from the ontology.
-
-RQ4  Ontology expansion
-     How many classes / object properties / datatype properties an ontology adds
-     beyond the patterns it reuses.
+RQ1  Extent of reuse: ontologies and distinct patterns with any reuse and with
+     complete reuse, thresholds, mean patterns per ontology, top patterns.
+RQ2  Forms of reuse, in one unit (the reused entity); see odpstats.forms.
+RQ3  Sources of complexity, from OWL API construct sets; see odpstats.owlapi.
+Coverage and beyond pattern: coverage_table, beyond_pattern_table.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from rdflib import OWL, RDF, RDFS, Graph, URIRef
 
 from odpqual.entities import collect_entities, parse_graph, strip_annotations
-from odpqual.gate import main_ontology_file, pattern_files
+from odpqual.gate import PATTERN_LIBRARY_NAMESPACES, main_ontology_file, pattern_files
+
+from .forms import (
+    ANONYMOUS_ONTOLOGY_PREFIX,
+    BREAKDOWN,
+    FORMS,
+    LEGACY_ROLES,
+    PARTNER_RULES,
+    axiom_keys,
+    entity_form_variants,
+    graph_iris,
+    imported_iris,
+    imports_pattern,
+    ontology_iris,
+    unit_column,
+)
 
 THRESHOLDS = (10, 30, 50, 70, 90, 100)
 
-# ---------------------------------------------------------------- RQ2 roles
-ROLES = ("direct", "subclass_of_pattern", "superclass_of_pattern",
-         "subproperty_of_pattern", "superproperty_of_pattern",
-         "used_as_property", "in_restriction", "equivalence")
+# Windows without long-path support cannot open paths of 260 characters or
+# more: Path.is_file() is simply False there, which used to drop ontologies
+# without a trace. Such paths are now reported as "path_too_long".
+MAX_PATH = 260
 
-# ---------------------------------------------------------------- RQ3 constructs
-CONSTRUCTS = {
-    "someValuesFrom": OWL.someValuesFrom,
-    "allValuesFrom": OWL.allValuesFrom,
-    "cardinality": OWL.cardinality,
-    "minCardinality": OWL.minCardinality,
-    "maxCardinality": OWL.maxCardinality,
-    "qualifiedCardinality": OWL.qualifiedCardinality,
-    "complementOf": OWL.complementOf,
-    "unionOf": OWL.unionOf,
-    "intersectionOf": OWL.intersectionOf,
-    "oneOf": OWL.oneOf,
-    "disjointWith": OWL.disjointWith,
-    "equivalentClass": OWL.equivalentClass,
-    "inverseOf": OWL.inverseOf,
-    "TransitiveProperty": OWL.TransitiveProperty,
-    "SymmetricProperty": OWL.SymmetricProperty,
-    "FunctionalProperty": OWL.FunctionalProperty,
-    "hasValue": OWL.hasValue,
-}
+# Skips that follow from an option the user chose; every other skip of a
+# gated row is unexpected and makes the run fail (exit status 2).
+EXPECTED_SKIPS = frozenset({"size_limit"})
 
 
-def dl_label(present: set[str]) -> str:
-    """Coarse DL expressivity label from the constructs observed.
-
-    Deliberately approximate and documented as such: a full DL classifier needs
-    a reasoner. The label orders corpora, it does not certify them.
-    """
-    has_neg = bool(present & {"complementOf", "disjointWith"})
-    has_union = "unionOf" in present
-    has_card = bool(present & {"cardinality", "minCardinality", "maxCardinality",
-                               "qualifiedCardinality"})
-    has_inv = "inverseOf" in present
-    has_role_ax = bool(present & {"TransitiveProperty", "SymmetricProperty"})
-    has_func = "FunctionalProperty" in present
-    has_exist = bool(present & {"someValuesFrom", "allValuesFrom"})
-
-    if not present:
-        return "RDFS"
-    if not (has_neg or has_union or has_card or has_inv):
-        return "EL" if has_exist else "RDFS"
-    base = "ALC" if (has_neg or has_union) else "AL"
-    s = base
-    if has_role_ax:
-        s += "H"
-    if has_inv:
-        s += "I"
-    if has_card or has_func:
-        s += "Q"
-    return s
+class Skip(Exception):
+    def __init__(self, reason: str, detail: str = ""):
+        super().__init__(reason)
+        self.reason = reason
+        self.detail = detail
 
 
-def constructs_in(g: Graph) -> set[str]:
-    out = set()
-    for name, pred in CONSTRUCTS.items():
-        if name in ("TransitiveProperty", "SymmetricProperty", "FunctionalProperty"):
-            if next(g.triples((None, RDF.type, pred)), None) is not None:
-                out.add(name)
-        elif next(g.triples((None, pred, None)), None) is not None:
-            out.add(name)
-    return out
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def reuse_roles(g: Graph, host_ents: set[str],
                 pattern_ents: set[str]) -> Counter:
-    """Count the structural roles reused pattern entities play in the host."""
+    """The v1.x role counter: occurrences of the roles reused entities play.
+
+    v1.x called it once per (ontology, pattern) pair and summed, which counted a
+    host triple once for every pattern containing the IRI (the DOS-DP
+    inflation). ``analyse`` now calls it once per ontology with ``p_union``;
+    the result is kept only for the "what changed" table
+    (forms.occurrences_table). ``direct`` counts entities, the other roles
+    count triples: a mixed unit.
+    """
     roles: Counter = Counter()
     reused = host_ents & pattern_ents
     if not reused:
@@ -161,139 +144,280 @@ def entity_kinds(g: Graph) -> dict[str, set[str]]:
 # main analysis
 # ----------------------------------------------------------------------
 
-def analyse(manifest: Path, data_root: Path, datasets: dict[str, str],
-            strip_annots: bool = True, max_mb: float = 0.0,
-            population: str = "all",
-            approved_labels: set[tuple[str, str, str]] | None = None) -> dict:
-    """Re-parse ontologies and compute per-pair RQ measures.
+def select_rows(manifest: Path, population: str = "gated",
+                datasets: list[str] | None = None,
+                ontologies: list[str] | None = None) -> list[dict]:
+    """Manifest rows to analyse.
 
-    population="all"    every ontology that parses, whether or not it passed the
-                        quality gate. This is what the RQ statistics report:
-                        the real corpus as it exists, not a curated view of it.
-                        Each row carries `gate_passed` and `drop_reason`, so any
-                        table can be recomputed for either population.
-    population="gated"  only ontologies that passed the gate.
-
-    Reporting the real data matters: "37% of the corpus is stubs" is a finding
-    about ODP reuse in the wild, and it disappears if the stubs are filtered out
-    before the statistics are computed.
-
-    ``approved_labels`` holds (dataset, ontology, pattern) triples whose
-    label-only matches a human adjudicated as genuine reuse. For those pairs the
-    reused set becomes the union of IRI-matched and label-matched entities;
-    every other pair stays exact-IRI. This mirrors ``gate.py`` exactly -- it
-    calls the same ``gt_by_label`` with the same guards -- so the manifest and
-    these statistics cannot describe different ground truths. Without it, running
-    the RQ statistics over an iri+label manifest would silently report IRI-only
-    measures for a label-extended population.
+    population="gated"  rows with an empty drop_reason (the paper's population)
+    population="all"    every row whose file parsed (no G1_parse drop)
     """
-    allrows = list(csv.DictReader(manifest.open(encoding="utf-8")))
+    with Path(manifest).open(encoding="utf-8") as fh:
+        allrows = list(csv.DictReader(fh))
     if population == "gated":
         rows = [r for r in allrows if not r["drop_reason"]]
+    elif population == "all":
+        rows = [r for r in allrows if not r["drop_reason"].startswith("G1_parse")]
     else:
-        # everything that parsed -- an unparseable file yields no measures at all
-        rows = [r for r in allrows
-                if not r["drop_reason"].startswith("G1_parse")]
-    pairs: list[dict] = []
-    per_onto: list[dict] = []
+        raise ValueError(f"unknown population {population!r}")
+    if datasets:
+        rows = [r for r in rows if r["dataset"] in set(datasets)]
+    if ontologies:
+        rows = [r for r in rows if r["ontology_id"] in set(ontologies)]
+    return rows
 
-    for i, r in enumerate(rows, 1):
-        ds, oid = r["dataset"], r["ontology_id"]
-        onto_dir = data_root / datasets[ds] / oid
-        if not onto_dir.is_dir():
-            continue
+
+def _rel(path: Path, root: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def manifest_main_file(corpus: Path, ds: str, oid: str, path: str) -> Path | None:
+    """The main file a MANIFEST row names: its ``path`` when that is
+    ``<dataset>/<ontology_id>/<file>``, relative to the corpus root (the
+    release MANIFEST from v2.0.0 on), else None. v1.x manifests held the build
+    machine's folder instead; for them the gate's folder rule applies
+    (``odpqual.gate.main_ontology_file``: the file named after the folder,
+    else the largest RDF file)."""
+    p = str(path or "").replace("\\", "/")
+    prefix = f"{ds}/{oid}/"
+    name = p[len(prefix):] if p.startswith(prefix) else ""
+    if not name or "/" in name:
+        return None
+    return Path(corpus) / ds / oid / name
+
+
+def analyse_one(corpus: Path, ds: str, oid: str, drop_reason: str = "",
+                strip_annots: bool = True, max_mb: float = 0.0,
+                approved_labels: set[tuple[str, str, str]] | None = None,
+                manifest_path: str = ""
+                ) -> tuple[list[dict], dict, list[dict]]:
+    """Pairs, per-ontology row and RQ2 units of one ontology. Raises Skip.
+
+    The main file is the one the MANIFEST row names (``manifest_path``, see
+    ``manifest_main_file``); a named file the corpus lacks is a skip
+    (``missing_file``), never replaced by another file of the folder."""
+    onto_dir = Path(corpus) / ds / oid
+    where = f"{ds}/{oid}"                 # skip details name no local paths
+    if len(str(onto_dir)) >= MAX_PATH:
+        raise Skip("path_too_long", f"{where} ({len(str(onto_dir))} characters here)")
+    if not onto_dir.is_dir():
+        raise Skip("missing_dir", where)
+    main = manifest_main_file(corpus, ds, oid, manifest_path)
+    if main is None:
         main = main_ontology_file(onto_dir)
         if main is None:
-            continue
-        if max_mb > 0 and main.stat().st_size > max_mb * 1024 * 1024:
-            continue
-        g, err = parse_graph(main)
-        if g is None:
-            continue
-        if strip_annots:
-            g, _ = strip_annotations(g)
-        host = set(collect_entities(g, wide=True))
-        hk = entity_kinds(g)
-        h_constructs = constructs_in(g)
+            raise Skip("no_main_file", where)
+    if len(str(main)) >= MAX_PATH:
+        raise Skip("path_too_long", f"{where}/{main.name} ({len(str(main))} characters here)")
+    if not main.is_file():
+        raise Skip("missing_file", f"{where}/{main.name}")
+    size = main.stat().st_size
+    if max_mb > 0 and size > max_mb * 1024 * 1024:
+        raise Skip("size_limit", f"{size} bytes > {max_mb} MB")
+    raw, err = parse_graph(main)
+    if raw is None:
+        raise Skip("parse_error", err)
 
-        p_union: set[str] = set()
-        n_pat_reused = 0
-        for pf in pattern_files(onto_dir):
-            pg, _ = parse_graph(pf)
-            if pg is None:
-                continue
-            if strip_annots:
-                pg, _ = strip_annotations(pg)
-            pents = set(collect_entities(pg, wide=True))
-            if not pents:
-                continue
-            inter = host & pents
-            # Human-confirmed label matches extend this pair only. Same call and
-            # same guards as odpqual/gate.py, so the two agree by construction.
-            n_label_extra = 0
-            if approved_labels and (ds, oid, pf.stem) in approved_labels:
-                from odpqual.gtmodes import gt_by_label
-                extra = gt_by_label(g, host, pg) - inter
-                if extra:
-                    n_label_extra = len(extra)
-                    pents = pents | extra
-                    inter = inter | extra
-            cov = 100.0 * len(inter) / len(pents)
-            roles = reuse_roles(g, host, pents)
-            pk = entity_kinds(pg)
-            p_constructs = constructs_in(pg)
-            if inter:
-                n_pat_reused += 1
-                p_union |= pents
-            pairs.append({
-                "dataset": ds, "ontology": oid, "pattern": pf.stem,
-                "gate_passed": int(not r["drop_reason"]),
-                "drop_reason": r["drop_reason"],
-                "n_pattern_entities": len(pents), "n_reused": len(inter),
-                # how much of n_reused came from a human-confirmed label match
-                # rather than an IRI match; 0 for every pair under iri mode, so
-                # the strict subset stays recoverable from the released CSV.
-                "n_label_confirmed": n_label_extra,
-                "coverage_pct": round(cov, 2), "complete": int(cov >= 100.0),
-                **{f"role_{k}": roles.get(k, 0) for k in ROLES},
-                "pattern_dl": dl_label(p_constructs),
-                "ontology_dl": dl_label(h_constructs),
-                "pattern_constructs": "|".join(sorted(p_constructs)),
-                "ontology_constructs": "|".join(sorted(h_constructs)),
-                "constructs_only_in_ontology": "|".join(
-                    sorted(h_constructs - p_constructs)),
-                "n_pattern_C": len(pk["C"]), "n_pattern_OP": len(pk["OP"]),
-                "n_pattern_DP": len(pk["DP"]),
-            })
-        per_onto.append({
-            "dataset": ds, "ontology": oid,
-            "gate_passed": int(not r["drop_reason"]),
-            "drop_reason": r["drop_reason"],
-            "n_entities_wide": len(host),
-            "n_patterns_reused": n_pat_reused,
-            "n_C": len(hk["C"]), "n_OP": len(hk["OP"]), "n_DP": len(hk["DP"]),
-            "added_C": len(hk["C"] - p_union),
-            "added_OP": len(hk["OP"] - p_union),
-            "added_DP": len(hk["DP"] - p_union),
-            "ontology_dl": dl_label(h_constructs),
+    # owl:imports must be read before stripping: strip_annotations drops every
+    # triple whose subject is the owl:Ontology node.
+    host_imports = imported_iris(raw)
+    g = strip_annotations(raw)[0] if strip_annots else raw
+    del raw
+    host = set(collect_entities(g, wide=True))
+    hk = entity_kinds(g)
+
+    pairs: list[dict] = []
+    p_union: set[str] = set()
+    reused_sets: dict[str, set[str]] = {}
+    pattern_iris: set[str] = set()       # every IRI of the reused patterns (RQ2 rule)
+    pattern_axioms: set[str] = set()     # their top-level axioms (copied verbatim)
+    n_pattern_errors = 0
+    n_attached = 0
+    for pf in pattern_files(onto_dir):
+        n_attached += 1
+        if len(str(pf)) >= MAX_PATH:
+            n_pattern_errors += 1
+            continue
+        praw, _perr = parse_graph(pf)
+        if praw is None:
+            n_pattern_errors += 1
+            continue
+        piris = ontology_iris(praw)
+        pg = strip_annotations(praw)[0] if strip_annots else praw
+        del praw
+        pents = set(collect_entities(pg, wide=True))
+        if not pents:
+            continue
+        inter = host & pents
+        # Human-confirmed label matches extend this pair only. Same call and
+        # same guards as odpqual/gate.py, so the two agree by construction.
+        n_label_extra = 0
+        if approved_labels and (ds, oid, pf.stem) in approved_labels:
+            from odpqual.gtmodes import gt_by_label
+            extra = gt_by_label(g, host, pg) - inter
+            if extra:
+                n_label_extra = len(extra)
+                pents = pents | extra
+                inter = inter | extra
+        cov = 100.0 * len(inter) / len(pents)
+        pk = entity_kinds(pg)
+        named = sorted(i for i in piris if not i.startswith(ANONYMOUS_ONTOLOGY_PREFIX))
+        if inter:
+            p_union |= pents
+            reused_sets[pf.stem] = inter
+            pattern_iris |= graph_iris(pg)
+            pattern_axioms |= axiom_keys(pg)
+        pairs.append({
+            "dataset": ds, "ontology": oid, "pattern": pf.stem,
+            "pattern_file": _rel(pf, Path(corpus)),
+            "pattern_sha256": sha256_file(pf),
+            "gate_passed": int(not drop_reason), "drop_reason": drop_reason,
+            "n_pattern_entities": len(pents), "n_reused": len(inter),
+            "n_label_confirmed": n_label_extra,
+            "coverage_pct": round(cov, 2), "complete": int(cov >= 100.0),
+            "imports_pattern": int(imports_pattern(host_imports, piris)),
+            "pattern_has_iri": int(bool(named)),
+            "pattern_ontology_iri": named[0] if named else "",
+            "n_pattern_C": len(pk["C"]), "n_pattern_OP": len(pk["OP"]),
+            "n_pattern_DP": len(pk["DP"]),
         })
-        if i % 50 == 0:
-            print(f"  analysed {i}/{len(rows)}", flush=True)
 
-    return {"pairs": pairs, "per_onto": per_onto}
+    # RQ2, once per ontology against the union of its reused patterns, under
+    # both partner rules (odpstats.forms).
+    reused_entities = host & p_union
+    variants = (entity_form_variants(g, reused_entities, p_union, pattern_iris,
+                                     pattern_axioms) if reused_entities else {})
+    occ = reuse_roles(g, host, p_union) if p_union else Counter()
+    in_patterns = Counter(e for s in reused_sets.values() for e in s)
+    units = []
+    for stem in sorted(reused_sets):
+        for e in sorted(reused_sets[stem]):
+            v = variants.get(e, {})
+            row = {"dataset": ds, "ontology": oid, "pattern": stem, "entity": e,
+                   "n_reused_patterns": in_patterns[e]}
+            for rule in PARTNER_RULES:
+                fs = v.get(rule, set())
+                row.update({unit_column(f, rule): int(f in fs) for f in FORMS + BREAKDOWN})
+            row["copied_verbatim_only"] = int(bool(v.get("copied_verbatim_only")))
+            units.append(row)
+
+    n_own = len(host - p_union)
+    onto_row = {
+        "dataset": ds, "ontology": oid,
+        "gate_passed": int(not drop_reason), "drop_reason": drop_reason,
+        "main_file": _rel(main, Path(corpus)), "main_sha256": sha256_file(main),
+        "n_entities": len(host), "n_reused_entities": len(reused_entities),
+        "n_own_entities": n_own,
+        "beyond_pattern_pct": round(100.0 * n_own / len(host), 2) if host else 0.0,
+        "n_patterns_attached": n_attached, "n_patterns_reused": len(reused_sets),
+        "n_pattern_errors": n_pattern_errors,
+        "n_imports": len(host_imports),
+        "imports_library_namespace": int(any(
+            i.startswith(PATTERN_LIBRARY_NAMESPACES) for i in host_imports)),
+        "n_C": len(hk["C"]), "n_OP": len(hk["OP"]), "n_DP": len(hk["DP"]),
+        "added_C": len(hk["C"] - p_union),
+        "added_OP": len(hk["OP"] - p_union),
+        "added_DP": len(hk["DP"] - p_union),
+        **{f"occ_{r}": occ.get(r, 0) for r in LEGACY_ROLES},
+    }
+    return pairs, onto_row, units
 
 
-def write_csv(path: Path, rows: list[dict]) -> None:
-    if not rows:
-        print(f"[WARN] no rows for {path.name}")
-        return
+def analyse(manifest: Path, corpus: Path, population: str = "gated",
+            datasets: list[str] | None = None, ontologies: list[str] | None = None,
+            strip_annots: bool = True, max_mb: float = 0.0,
+            approved_labels: set[tuple[str, str, str]] | None = None,
+            progress=print) -> dict:
+    """Parse every selected ontology once and return the row-level outputs.
+
+    Each row's files are ``<corpus>/<dataset>/<ontology_id>/``: the main file
+    the MANIFEST names (``path``; ``manifest_main_file``) and ``patterns/*``.
+    A row that cannot be analysed goes to ``skipped`` with its reason:
+    missing_dir, missing_file (the named main file is not in the corpus),
+    no_main_file, path_too_long (260 characters or more), parse_error, or
+    size_limit (only with ``max_mb``; the one expected reason).
+
+    ``approved_labels`` holds (dataset, ontology, pattern) triples whose
+    label-only matches a human adjudicated as genuine reuse; for those pairs the
+    reused set is the union of IRI- and label-matched entities, exactly as in
+    odpqual/gate.py. Omit it for the IRI track.
+    """
+    rows = select_rows(manifest, population, datasets, ontologies)
+    out: dict = {"pairs": [], "per_onto": [], "units": [], "skipped": [],
+                 "considered": dict(Counter(r["dataset"] for r in rows))}
+    for i, r in enumerate(rows, 1):
+        ds, oid = r["dataset"], r["ontology_id"]
+        try:
+            pairs, onto, units = analyse_one(corpus, ds, oid, r["drop_reason"],
+                                             strip_annots, max_mb, approved_labels,
+                                             manifest_path=r.get("path", ""))
+        except Skip as exc:
+            out["skipped"].append({"dataset": ds, "ontology": oid,
+                                   "reason": exc.reason, "detail": exc.detail})
+            if progress:
+                progress(f"  [skip] {ds}/{oid}: {exc.reason} {exc.detail[:120]}")
+            continue
+        out["pairs"] += pairs
+        out["per_onto"].append(onto)
+        out["units"] += units
+        if progress and (i % 50 == 0 or i == len(rows)):
+            progress(f"  analysed {i}/{len(rows)}")
+    return out
+
+
+def unexpected_skips(skipped: list[dict]) -> list[dict]:
+    return [s for s in skipped if s["reason"] not in EXPECTED_SKIPS]
+
+
+# ----------------------------------------------------------------------
+# CSV io
+# ----------------------------------------------------------------------
+
+# Columns that hold text even when they look numeric (ids, hashes, paths).
+TEXT_COLUMNS = frozenset({
+    "dataset", "ontology", "pattern", "entity", "drop_reason", "pattern_file",
+    "pattern_sha256", "pattern_ontology_iri", "main_file", "main_sha256",
+    "reason", "detail", "form", "unit", "largest_ontology", "path", "sha256",
+    "role", "status", "error", "measured_as",
+})
+
+
+def write_csv(path: Path, rows: list[dict], columns: list[str] | None = None) -> None:
+    """Write rows (an empty list still gets a header when ``columns`` is given)."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    cols = columns or (list(rows[0]) if rows else [])
     with path.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
-    print(f"[OK] {path.name}  ({len(rows)} rows)")
 
+
+def _coerce(v: str):
+    try:
+        return int(v)
+    except ValueError:
+        pass
+    try:
+        return float(v)
+    except ValueError:
+        return v
+
+
+def read_csv(path: Path) -> list[dict]:
+    """Read a row-level CSV written by this module, restoring numbers."""
+    if not path.is_file():
+        return []
+    with path.open(encoding="utf-8", newline="") as fh:
+        return [{k: (v if k in TEXT_COLUMNS else _coerce(v)) for k, v in r.items()}
+                for r in csv.DictReader(fh)]
+
+
+# ----------------------------------------------------------------------
+# dataset tables
+# ----------------------------------------------------------------------
 
 def rq1(pairs, per_onto) -> list[dict]:
     out = []
@@ -345,67 +469,96 @@ def rq1_top_patterns(pairs, k: int = 10) -> list[dict]:
     return out
 
 
-def rq2(pairs) -> list[dict]:
-    out = []
-    by_ds = defaultdict(Counter)
-    for p in pairs:
-        if p["n_reused"] == 0:
-            continue
-        for r in ROLES:
-            by_ds[p["dataset"]][r] += p[f"role_{r}"]
-    for ds, c in sorted(by_ds.items()):
-        total = sum(c.values()) or 1
-        row = {"dataset": ds, "total_role_occurrences": total}
-        for r in ROLES:
-            row[r] = c[r]
-            row[f"{r}_pct"] = round(100.0 * c[r] / total, 2)
-        out.append(row)
-    return out
+def _median(xs: list[float]) -> float:
+    s = sorted(xs)
+    n = len(s)
+    if not n:
+        return 0.0
+    return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2.0
 
 
-def rq3(pairs) -> list[dict]:
-    out = []
-    by_ds = defaultdict(list)
+def coverage_table(pairs: list[dict]) -> list[dict]:
+    """Coverage of a pattern by an ontology. Unit: reused (ontology, pattern) pair.
+
+    coverage_pct = 100 * n_reused / n_pattern_entities, the views'
+    ``coverage_pct`` (``n_reused`` is the views' ``n_reused_entities``: the WIDE
+    entities the pattern and the ontology share). Columns, per dataset:
+    n_reused_pairs; mean_coverage_pct and median_coverage_pct over those pairs;
+    n_complete_pairs (coverage 100, i.e. the pattern is contained in the host)
+    and pct_complete_pairs; mean_n_reused_entities and median_n_reused_entities.
+    """
+    by_ds: dict[str, list[dict]] = defaultdict(list)
     for p in pairs:
-        if p["n_reused"] > 0:
+        if int(p["n_reused"]) > 0:
             by_ds[p["dataset"]].append(p)
-    for ds, ps in sorted(by_ds.items()):
-        n = len(ps) or 1
-        p_dl = Counter(p["pattern_dl"] for p in ps)
-        o_dl = Counter(p["ontology_dl"] for p in ps)
-        only_o = Counter()
-        for p in ps:
-            for c in filter(None, p["constructs_only_in_ontology"].split("|")):
-                only_o[c] += 1
+    out = []
+    for ds in sorted(by_ds):
+        ps = by_ds[ds]
+        cov = [float(p["coverage_pct"]) for p in ps]
+        nre = [int(p["n_reused"]) for p in ps]
+        n_complete = sum(1 for p in ps if int(p["complete"]))
         out.append({
-            "dataset": ds, "n_pairs": n,
-            "pattern_dl_mode": p_dl.most_common(1)[0][0] if p_dl else "",
-            "ontology_dl_mode": o_dl.most_common(1)[0][0] if o_dl else "",
-            "pattern_dl_dist": ";".join(f"{k}={v}" for k, v in p_dl.most_common()),
-            "ontology_dl_dist": ";".join(f"{k}={v}" for k, v in o_dl.most_common()),
-            "pairs_ontology_more_expressive": sum(
-                1 for p in ps if p["constructs_only_in_ontology"]),
-            "pct_ontology_more_expressive": round(100.0 * sum(
-                1 for p in ps if p["constructs_only_in_ontology"]) / n, 2),
-            "top_constructs_only_in_ontology": ";".join(
-                f"{k}={v}" for k, v in only_o.most_common(6)),
+            "dataset": ds, "unit": "reused pair",
+            "n_reused_pairs": len(ps),
+            "mean_coverage_pct": round(sum(cov) / len(cov), 2),
+            "median_coverage_pct": round(_median(cov), 2),
+            "n_complete_pairs": n_complete,
+            "pct_complete_pairs": round(100.0 * n_complete / len(ps), 2),
+            "mean_n_reused_entities": round(sum(nre) / len(nre), 2),
+            "median_n_reused_entities": _median(nre),
         })
     return out
 
 
-def rq4(per_onto) -> list[dict]:
-    out = []
-    by_ds = defaultdict(list)
+def beyond_pattern_table(per_onto: list[dict]) -> list[dict]:
+    """How much of an ontology its reused patterns do not account for.
+    Unit: ontology. A size measure, not a complexity measure.
+
+    Per ontology (``per_ontology.csv``): n_entities = |H|, the host's WIDE
+    entity set; n_reused_entities = |H ∩ P_o| with P_o the union of its reused
+    patterns' entity sets (the union of its views' reused-entity sets);
+    n_own_entities = |H − P_o| (the MANIFEST's n_own_entities);
+    beyond_pattern_pct = 100 * n_own_entities / n_entities.
+
+    Columns, per dataset:
+    mean_beyond_pattern_pct     mean of the per-ontology shares (each ontology
+                                counts once; this is what "x % of an ontology's
+                                entities" means)
+    median_beyond_pattern_pct   their median
+    pooled_beyond_pattern_pct   100 * Σ n_own_entities / Σ n_entities (large
+                                ontologies weigh more)
+    mean_n_entities, mean_n_reused_entities, mean_n_own_entities
+    v1.x decomposition by declared kind (the paper's "33.9 classes ... of which
+    31.3"): mean_n_C / OP / DP = IRIs typed owl:Class or rdfs:Class,
+    owl:ObjectProperty, owl:DatatypeProperty in the host; mean_added_* = those
+    not in P_o; pooled_declared_added_pct = 100 * Σ added / Σ declared, the
+    v1.x "Beyond pattern" column (91.60 % on v1.2.0 GitHub).
+    """
+    by_ds: dict[str, list[dict]] = defaultdict(list)
     for o in per_onto:
         by_ds[o["dataset"]].append(o)
-    for ds, os_ in sorted(by_ds.items()):
-        n = len(os_) or 1
+    kinds = ("n_C", "n_OP", "n_DP", "added_C", "added_OP", "added_DP")
+    out = []
+    for ds in sorted(by_ds):
+        os_ = by_ds[ds]
+        n = len(os_)
+        shares = [float(o["beyond_pattern_pct"]) for o in os_]
+        n_ent = sum(int(o["n_entities"]) for o in os_)
+        n_own = sum(int(o["n_own_entities"]) for o in os_)
+        declared = sum(int(o["n_C"]) + int(o["n_OP"]) + int(o["n_DP"]) for o in os_)
+        added = sum(int(o["added_C"]) + int(o["added_OP"]) + int(o["added_DP"])
+                    for o in os_)
         out.append({
-            "dataset": ds, "n_ontologies": n,
-            **{f"mean_{k}": round(sum(o[k] for o in os_) / n, 2)
-               for k in ("n_C", "n_OP", "n_DP", "added_C", "added_OP", "added_DP")},
-            "pct_entities_added": round(100.0 * sum(
-                o["added_C"] + o["added_OP"] + o["added_DP"] for o in os_) / max(sum(
-                    o["n_C"] + o["n_OP"] + o["n_DP"] for o in os_), 1), 2),
+            "dataset": ds, "unit": "ontology", "n_ontologies": n,
+            "mean_beyond_pattern_pct": round(sum(shares) / n, 2),
+            "median_beyond_pattern_pct": round(_median(shares), 2),
+            "pooled_beyond_pattern_pct": round(100.0 * n_own / n_ent, 2) if n_ent else 0.0,
+            "mean_n_entities": round(n_ent / n, 2),
+            "mean_n_reused_entities": round(
+                sum(int(o["n_reused_entities"]) for o in os_) / n, 2),
+            "mean_n_own_entities": round(n_own / n, 2),
+            **{f"mean_{k}": round(sum(int(o[k]) for o in os_) / n, 2) for k in kinds},
+            "pooled_declared_added_pct": round(100.0 * added / declared, 2)
+            if declared else 0.0,
         })
     return out

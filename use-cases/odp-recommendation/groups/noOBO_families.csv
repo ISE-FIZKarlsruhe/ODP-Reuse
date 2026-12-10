@@ -1,0 +1,79 @@
+ontology_id,family,basis
+BCI,san,BCI imports SAN; SAN reuses ObjectWithStates IRIs (neither is a catalogue stem)
+BornDigitalArchivesPattern,own:borndigitalarchivespattern,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+CEONactor,ceon,w3id.org/CEON namespace; one author; the modules import each other's ODP modules
+CEONcvn,ceon,w3id.org/CEON namespace; one author; the modules import each other's ODP modules
+CEONmaterial,ceon,w3id.org/CEON namespace; one author; the modules import each other's ODP modules
+CEONplan,ceon,w3id.org/CEON namespace; one author; the modules import each other's ODP modules
+CEONprocess,ceon,w3id.org/CEON namespace; one author; the modules import each other's ODP modules
+CEONproduct,ceon,w3id.org/CEON namespace; one author; the modules import each other's ODP modules
+CEONvalue,ceon,w3id.org/CEON namespace; one author; the modules import each other's ODP modules
+ComponencyPattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
+CulturalGemsOntology,arco,icon and CulturalGemsOntology use ArCo IRIs
+CurseOfKnowledge,own:curseofknowledge,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+DMRO-AgentParticipantRole,dmro,e-lico.eu DMRO namespace
+DMRO-Annotation,dmro,e-lico.eu DMRO namespace
+DMRO-Place,dmro,e-lico.eu DMRO namespace
+DMRO-Resource,dmro,e-lico.eu DMRO namespace
+Device_mIO,mio,cenitmio.es namespace (mIO! network); same authors
+HazardEventClassificationData,gicentre,w3id.org/gicentre namespace
+HighLevelMapOntology,own:highlevelmapontology,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+Hydrography,own:hydrography,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+IOLite,dul_lmm,"ODPA /ont/dul/ modules of DUL, and LMM_L2, which ontopic imports"
+LMM_L2,dul_lmm,"ODPA /ont/dul/ modules of DUL, and LMM_L2, which ontopic imports"
+MONaction,mon,w3id.org/MON namespace; cga uses MON action IRIs
+MaterialTransformationPattern,own:materialtransformationpattern,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+ObjectWithStates,san,BCI imports SAN; SAN reuses ObjectWithStates IRIs (neither is a catalogue stem)
+Onto4drone,datacron_kotis,Onto4drone imports datAcron; Onto4drone and helpdeskOnto share their author
+PermutationPattern,lop,bdi.si.ehu.eus LOP namespace; the list pattern imports the permutation pattern
+PolifoniaOntologyNetwork,polifonia,same author (Polifonia project)
+ProductPart,own:productpart,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+QualityDependenceCompositionData,gicentre,w3id.org/gicentre namespace
+RSCtx,own:rsctx,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+SAN,san,BCI imports SAN; SAN reuses ObjectWithStates IRIs (neither is a catalogue stem)
+Service_mIO,mio,cenitmio.es namespace (mIO! network); same authors
+SmartEnv,smartenv,object.owl is a SmartEnv module (w3id.org/smartenvironment IRIs)
+SystemsLitePattern,dul_lmm,"ODPA /ont/dul/ modules of DUL, and LMM_L2, which ontopic imports"
+TheMusicNoteOntology,polifonia,same author (Polifonia project)
+TopDatAcronOnto_SSN_FM,datacron_kotis,Onto4drone imports datAcron; Onto4drone and helpdeskOnto share their author
+agentrolePattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
+arco,arco,icon and CulturalGemsOntology use ArCo IRIs
+calibration,metaclip,metaclip.org namespace; verification imports calibration
+catchrecordPattern,odpa_fsdas,ODPA /cp/owl/fsdas/ (FAO fishery patterns); catchrecord imports speciesfactsheets
+cco,own:cco,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+cga,mon,w3id.org/MON namespace; cga uses MON action IRIs
+cito,spar,purl.org/spar namespace (SPAR ontologies); same authors; pso imports tvc
+collectionentityPattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
+conference-ontology-alignments,own:conference-ontology-alignments,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+datacite,spar,purl.org/spar namespace (SPAR ontologies); same authors; pso imports tvc
+demkg-edit,own:demkg-edit,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+ei2a,own:ei2a,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+eventexample,own:eventexample,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+helpdeskOnto,datacron_kotis,Onto4drone imports datAcron; Onto4drone and helpdeskOnto share their author
+icon,arco,icon and CulturalGemsOntology use ArCo IRIs
+id3,own:id3,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+iot-lite,own:iot-lite,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+irw,irw,ODPA /ont/web/ namespace; ldow2irw imports irw
+ldow2irwPattern,irw,ODPA /ont/web/ namespace; ldow2irw imports irw
+linnaeantaxonomyPattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
+listOfPermutationsPattern,lop,bdi.si.ehu.eus LOP namespace; the list pattern imports the permutation pattern
+naryparticipation,own:naryparticipation,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+newsEvents,own:newsevents,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+object,smartenv,object.owl is a SmartEnv module (w3id.org/smartenvironment IRIs)
+ontopicPattern,dul_lmm,"ODPA /ont/dul/ modules of DUL, and LMM_L2, which ontopic imports"
+openiot,own:openiot,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+persp,own:persp,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+pgxo,own:pgxo,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+pso,spar,purl.org/spar namespace (SPAR ontologies); same authors; pso imports tvc
+pwo,spar,purl.org/spar namespace (SPAR ontologies); same authors; pso imports tvc
+recurrentsituationseriesPattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
+reportingevent,own:reportingevent,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+semioticsPattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
+speciesfactsheetsPattern,odpa_fsdas,ODPA /cp/owl/fsdas/ (FAO fishery patterns); catchrecord imports speciesfactsheets
+ssn,own:ssn,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+timeindexedclassificationPattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
+timeindexedpartofPattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
+timeindexedsituationPattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
+tvc,spar,purl.org/spar namespace (SPAR ontologies); same authors; pso imports tvc
+urwriters,own:urwriters,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+verification,metaclip,metaclip.org namespace; verification imports calibration

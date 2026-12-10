@@ -31,18 +31,29 @@ Checks:
   4. every ontology_id in a view resolves to a directory under corpus/
   5. every pattern_file in a view resolves to a file under corpus/
   6. MANIFEST.csv accounts for every ontology, and its kept set matches the views
-  7. corpus-hashed/, if present, covers the same ontologies as corpus/
+     (every kept ontology is in a view, every ontology of a view is kept)
+  7. corpus-hashed/, if present, holds exactly the corpus's files: every RDF
+     file of corpus/ has its .nt, a row in hash_failures.csv, or a row in
+     licence_exclusions.csv (left out under its licence); every file below
+     corpus-hashed/'s top level has its source in corpus/; no file the gate
+     parsed (MANIFEST.csv) is among the failures; and every file listed in
+     licence_exclusions.csv is in corpus/ and not in corpus-hashed/
+  8. provenance.csv has exactly one row per MANIFEST.csv row, and every table
+     in evidence/ names only released ontologies, with their released
+     verdicts, and (pairs_evidence.csv) only the pairs the views release
 
 Exits non-zero if any check fails.
 """
 import csv
 import sys
-from pathlib import Path
+from collections import Counter
+from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
 CORPUS = HERE / "corpus"
 VIEWS = HERE / "views"
 RDF = (".owl", ".ttl", ".rdf", ".xml", ".nt", ".n3", ".trig", ".jsonld")
+BS = chr(92)   # a backslash: write_release_readme.py writes this file from a string
 errors, warnings = [], []
 
 
@@ -51,6 +62,130 @@ def read(p):
         return None
     with p.open(encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
+
+
+def files_under(root):
+    """The files below root, as relative forward-slash paths. On Windows the
+    walk goes through the extended-length prefix: a plain walk silently skips
+    paths over 260 characters, and a corpus-hashed/ path is longer than its
+    corpus/ source by the directory's name."""
+    base = root.resolve()
+    if sys.platform == "win32" and not str(base).startswith(BS * 2):
+        base = Path(BS * 2 + "?" + BS + str(base))
+    return {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file()}
+
+
+def hashed_name(plain):
+    """hash_corpus.py's output name for a corpus file: the same path, .nt."""
+    return PurePosixPath(plain).with_suffix(".nt").as_posix()
+
+
+def check_hashed(hashed):
+    plain = {f for f in files_under(CORPUS) if f.lower().endswith(RDF)}
+    # format_map.csv, hash_failures.csv, licence_exclusions.csv and README.md sit
+    # at the top level; every file below it is a hashed file
+    have = {f for f in files_under(hashed) if "/" in f}
+    fails = read(hashed / "hash_failures.csv") or []
+    # relative to the corpus; with backslashes up to v1.4.0
+    failed = {r["file"].replace(BS, "/") for r in fails}
+    # files left out on purpose: their licence forbids the modified copy
+    excluded = {r["path"].replace(BS, "/")
+                for r in read(hashed / "licence_exclusions.csv") or []}
+
+    def listed(f):
+        return f in failed or any(x.endswith("/" + f) for x in failed)
+
+    missing = sorted(f for f in plain
+                     if hashed_name(f) not in have and not listed(f) and f not in excluded)
+    extra = sorted(have - {hashed_name(f) for f in plain})
+    unknown = sorted(excluded - plain)
+    still = sorted(f for f in excluded & plain if hashed_name(f) in have)
+    if unknown:
+        errors.append(f"corpus-hashed/licence_exclusions.csv: {len(unknown)} file(s) "
+                      f"not in corpus/: {', '.join(unknown[:5])}")
+    if still:
+        errors.append(f"corpus-hashed/licence_exclusions.csv: {len(still)} file(s) left "
+                      f"out under their licence are in the twin: {', '.join(still[:5])}")
+    # a file the gate parsed is parseable, so the twin must hold it (MANIFEST
+    # paths are relative to corpus/ from v2.0.0 on)
+    man = read(HERE / "MANIFEST.csv") or []
+    parsed = {r["path"].replace(BS, "/") for r in man if r.get("parsed") == "ok" and r.get("path")}
+    lost = sorted(failed & parsed)
+    if missing:
+        errors.append(f"corpus-hashed/: {len(missing)} file(s) of corpus/ neither hashed "
+                      f"nor listed in hash_failures.csv: {', '.join(missing[:5])}")
+    if extra:
+        errors.append(f"corpus-hashed/: {len(extra)} file(s) with no source in corpus/: "
+                      f"{', '.join(extra[:5])}")
+    if lost:
+        errors.append(f"corpus-hashed/: {len(lost)} file(s) the gate parsed are listed in "
+                      f"hash_failures.csv, so the twin lacks them: {', '.join(lost[:5])}")
+    if fails:
+        warnings.append(f"corpus-hashed/: {len(fails)} file(s) could not be hashed "
+                        f"(see hash_failures.csv); these are unparseable in "
+                        f"the plain corpus too")
+    print(f"corpus-hashed/: {len(have)} hashed files for {len(plain)} RDF files of corpus/, "
+          f"{len(fails)} listed in hash_failures.csv, {len(excluded)} file(s) left out "
+          f"under their licence (licence_exclusions.csv)")
+
+
+def keys(rows):
+    return [(r.get("dataset", ""), r.get("ontology_id", "")) for r in rows]
+
+
+def label(k):
+    return "/".join(k[:2]) + (f" ({k[2]})" if len(k) > 2 else "")
+
+
+def verdict(r):
+    return r["drop_reason"].split(":", 1)[0] if r.get("drop_reason") else "KEPT"
+
+
+def check_provenance(man):
+    """One row per MANIFEST.csv row: the source and licence of every corpus file."""
+    prov = read(HERE / "provenance.csv")
+    if prov is None:
+        warnings.append("provenance.csv is absent: the source and licence of the "
+                        "corpus files are not recorded in this copy")
+        return
+    count, want = Counter(keys(prov)), set(keys(man))
+    for what, ks in (("row(s) for no MANIFEST.csv row", set(count) - want),
+                     ("MANIFEST.csv row(s) without a row", want - set(count)),
+                     ("ontologies with more than one row", {k for k, n in count.items() if n > 1})):
+        if ks:
+            errors.append(f"provenance.csv: {len(ks)} {what}: "
+                          f"{', '.join(label(k) for k in sorted(ks)[:5])}")
+    print(f"provenance.csv: {len(prov)} rows for {len(want)} MANIFEST.csv rows")
+
+
+def check_evidence(man, pairs):
+    """evidence/ (owl:imports and full-library matches, evidence only) describes
+    released rows only, with their released verdicts, and released pairs only."""
+    ev = HERE / "evidence"
+    if not ev.is_dir():
+        return
+    released = {k: verdict(r) for k, r in zip(keys(man), man)}
+    n = 0
+    for f in sorted(ev.glob("*.csv")):
+        rows = read(f) or []
+        if not rows or "ontology_id" not in rows[0]:
+            continue
+        n += len(rows)
+        ks = keys(rows)
+        unknown = {k for k in ks if k not in released}
+        other = {k + (r["verdict"],) for k, r in zip(ks, rows)
+                 if k in released and r.get("verdict") and r["verdict"] != released[k]}
+        unpaired = set()
+        if f.name == "pairs_evidence.csv":
+            unpaired = {k + (r.get("pattern", ""),) for k, r in zip(ks, rows)
+                        if k in released and k + (r.get("pattern", ""),) not in pairs}
+        for what, bad in (("ontologies not in MANIFEST.csv", unknown),
+                          ("row(s) with another verdict than MANIFEST.csv", other),
+                          ("pair(s) no view releases", unpaired)):
+            if bad:
+                errors.append(f"evidence/{f.name}: {len(bad)} {what}: "
+                              f"{', '.join(label(k) for k in sorted(bad)[:5])}")
+    print(f"evidence/: {n} rows, about released ontologies and pairs only")
 
 
 def check_view(d):
@@ -105,8 +240,10 @@ def check_view(d):
         warnings.append("corpus/ is absent -- tables validated, files not "
                         "(download the corpus archive to check them)")
 
+    portion = name.rsplit("-", 1)[0]
     return {"name": name, "n_ontologies": len(onto_ids), "n_pairs": len(pairs),
-            "ids": onto_ids}
+            "ids": onto_ids,
+            "pairs": {(portion, r["ontology_id"], r.get("pattern", "")) for r in pairs}}
 
 
 def main():
@@ -143,22 +280,17 @@ def main():
         if union - kept:
             errors.append(f"{len(union - kept)} ontologies appear in a view but "
                           f"are marked dropped in MANIFEST.csv")
+        if kept - union:
+            errors.append(f"{len(kept - union)} ontologies are kept in MANIFEST.csv "
+                          f"but appear in no view: {', '.join(sorted(kept - union)[:5])}")
         print(f"\\nMANIFEST.csv: {len(man)} ontologies considered, {len(kept)} kept; "
               f"{len(union)} appear in at least one view")
+        check_provenance(man)
+        check_evidence(man, set().union(*(r["pairs"] for r in built.values())))
 
     hashed = HERE / "corpus-hashed"
     if hashed.is_dir() and CORPUS.is_dir():
-        a = {p.name for p in CORPUS.iterdir() if p.is_dir()}
-        b = {p.name for p in hashed.iterdir() if p.is_dir()}
-        if a != b:
-            errors.append(f"corpus-hashed/ covers different portions than corpus/ "
-                          f"({sorted(a ^ b)})")
-        fails = hashed / "hash_failures.csv"
-        if fails.is_file():
-            n = len(read(fails) or [])
-            warnings.append(f"corpus-hashed/: {n} file(s) could not be hashed "
-                            f"(see hash_failures.csv); these are unparseable in "
-                            f"the plain corpus too")
+        check_hashed(hashed)
 
     print()
     for w in warnings:
@@ -198,6 +330,21 @@ every exclusion.
 
 @@HASHED@@
 
+## Versions
+
+Every version is a Zenodo version under the concept DOI and a git tag of the
+source repository. `history.csv` has one row per version, with its counts and its
+DOI, and `archive.json` names the Zenodo record and the git tag of this version.
+
+- A **minor** version only adds: the new GitHub ontologies a scheduled harvest
+  found, listed in `additions/v<version>.csv`. No row, file or verdict of an
+  earlier version changes.
+- A **major** version changes the gate and re-gates every ontology of the
+  previous version: `changes/v<version>.csv` lists every ontology whose verdict
+  or pairs changed, with the cause.
+
+`CHANGELOG.md` in the source repository describes each version.
+
 ## Layout
 
 ```
@@ -207,18 +354,25 @@ release-iri/
 ├── FILTERS.md                 the gate in full: every rule, threshold and count
 ├── gate_summary.csv/.md       attrition per rule, per portion
 ├── dataset_statistics.csv     the six views side by side
+├── history.csv                one row per version: counts, DOI, what it added
+├── archive.json               the Zenodo record and git tag of this version
+├── provenance.csv             source and licence of every corpus file
 ├── validate_release.py        self-check (stdlib only)
 ├── zenodo.json                deposition metadata
+├── additions/v<version>.csv   the ontologies each minor version added
+├── changes/v<version>.csv     what each major version changed, and why
 ├── audit/
 │   ├── audit_summary.csv      independent re-derivation of every removal
 │   └── removed_<rule>.csv     the evidence, per rule
-├── corpus/                    THE FILES, shared by all six views
+├── evidence/                  owl:imports and full-library matches (evidence only;
+│                              the gate does not use them)
+├── corpus/                    THE FILES, shared by all six views (corpus.zip)
 │   └── <portion>/<id>/
 │       ├── <id>.owl               the ontology
 │       └── patterns/*.owl         the patterns it reuses
-├── corpus-hashed/             IRI-anonymised twin of corpus/ (N-Triples)
+├── corpus-hashed/             IRI-anonymised twin of corpus/ (corpus-hashed.zip)
 └── views/<portion>-<level>/
-    ├── README.md              self-contained description of this view
+    ├── README.md              this view's description
     ├── pairs.csv              WHICH PATTERN BELONGS TO WHICH ONTOLOGY
     ├── ontologies.csv         per-ontology metadata
     ├── statistics.csv/.md     this view's numbers
@@ -237,11 +391,12 @@ The ontology-to-pattern relation, one row per (ontology, pattern):
 | `ontology_id` | the ontology's id |
 | `ontology_dir` | its directory, **relative to this view directory** |
 | `pattern` | pattern stem (file name without extension) |
-| `pattern_file` | path to the pattern file, relative to the dataset directory |
+| `pattern_file` | path to the pattern file, relative to the view directory |
 | `n_pattern_entities` | entities declared by the pattern |
 | `n_reused_entities` | of those, how many occur in the ontology |
 | `coverage_pct` | `100 * n_reused / n_pattern_entities` |
 | `complete_reuse` | 1 if every pattern entity occurs in the ontology |
+| `n_label_entities` | entities added by a human-confirmed label match (0 in this exact-IRI release) |
 
 ## Using it in code
 
@@ -279,7 +434,8 @@ for r in by_onto[oid]:
 ### Ground truth for a detection or extraction task
 
 For each ontology, the ground-truth pattern instances are the pattern entities
-that occur in it. Reproduce them exactly as the paper does:
+that occur in it. Compute them as the gate and the use cases do, with the source
+repository's `pipeline/` on the path:
 
 ```python
 import sys; sys.path.insert(0, "pipeline")
@@ -296,29 +452,25 @@ for r in by_onto[oid]:
     gt[r["pattern"]] = host & pents      # the instance to be recovered
 ```
 
-Two conventions matter and are not optional if you want comparable numbers:
-entity sets use the **WIDE** definition, and **annotation vocabularies are
-stripped from both sides** (SKOS, DC, DCTERMS, CPANN, VANN, FOAF, …). Both are
-implemented in `pipeline/odpqual/entities.py`.
+Three conventions matter and are not optional if you want comparable numbers:
+entity sets use the **WIDE** definition; IRIs of the `xsd:`, `rdf:`, `rdfs:` and
+`owl:` vocabularies are **not entities**; and **annotation vocabularies are
+stripped from both sides** (SKOS, DC, DCTERMS, CPANN, VANN, FOAF, …). All three
+are implemented in `pipeline/odpqual/entities.py`.
 
 ### Worked examples
 
-Two complete, runnable use cases ship with the source repository:
+Two runnable use cases ship with the source repository. Each folder's README
+gives the commands for this version, and its `CAVEATS.md` says which of its
+numbers may be cited; no result is restated here.
 
 - **ODP recommendation** — `use-cases/odp-recommendation/`. Given an ontology,
-  recommend the ODPs it should reuse. Shows this dataset as *training signal*: a
-  recommender built on the reuse matrix beats the best that pattern documentation
-  alone supports by **+0.805 MAP** (95% CI [+0.729, +0.874], sign test
-  *p* < 0.001, 83 wins / 3 losses / 3 ties over 89 paired gate-passing
-  ontologies). Read its `CAVEATS.md` before citing any number.
-- **Automatic ODP extraction** —
-  `use-cases/odp-extraction/tools/run_extraction_eval.py`. Embeds each
-  ontology (OWL2Vec\\*, RDF2Vec), clusters, and scores clusters against the ground
-  truth by Hungarian matching. Reports both an **oracle** figure (hyper-parameters
-  chosen using the ground truth — an upper bound) and an **unsupervised** figure
-  (chosen by silhouette, never consulting the answer). On 442 gate-passing GitHub
-  ontologies these are F1 **0.453** and **0.321**. Prior work reported only the
-  former; the gap between them is the contribution of oracle model selection.
+  recommend the ODPs it should reuse; recommenders built on the reuse relation are
+  compared with ones that read only the pattern documentation, under
+  repository-grouped cross-validation.
+- **Automatic ODP extraction** — `use-cases/odp-extraction/`. Embeds each
+  ontology (OWL2Vec\\*, RDF2Vec), clusters its entities, and scores the clusters
+  against the ground truth above, on the plain and on the IRI-anonymised corpus.
 
 ## How the gate works
 
@@ -332,60 +484,86 @@ Each ontology is attributed to the **first** rule it fails, so the columns of
 `FILTERS.md` states each rule in full, with its threshold, its sub-reasons, and how
 sensitive the corpus is to it.
 
-**G2 is the one that changes the numbers.** The previously published
-complete-reuse set of 49 ontologies contained 14 verbatim copies of `bag.owl`,
-`list.owl`, `agentrole.owl`, `persons.owl`, `timeindexedsituation.owl` and others,
-matched against the patterns they *are*. They are excluded here, which is why the
-complete-reuse datasets are much smaller than previously reported. The shrinkage
-is the correction, not a loss.
+**G2 is the one that changes the numbers.** The complete-reuse set published with
+v1.0.0 (49 ontologies) contained 14 verbatim copies of `bag.owl`, `list.owl`,
+`agentrole.owl`, `persons.owl`, `timeindexedsituation.owl` and others, matched
+against the patterns they *are*. Up to v1.4.0, test (a) never fired, because the
+gate read the ontology IRI after removing the ontology header; from v2.0.0 on it
+does, and `changes/v2.0.0.csv` lists every ontology it removed (cause `G2(a)`).
+The shrinkage is the correction, not a loss.
 
 ## Reproducing this release
 
-```bash
-cd pipeline
-pip install -r requirements.txt
+From the source repository at the tag `archive.json` names, with this
+deposition's `corpus.zip`:
 
-python build_manifest.py  --data-root <corpus> --out out
-python audit_filters.py   --manifest out/MANIFEST.csv --data-root <corpus>
-python run_rq_stats.py    --manifest out/MANIFEST.csv --data-root <corpus> \\
-                          --out out/rq_iri_gated
-python build_release.py   --manifest out/MANIFEST.csv --data-root <corpus> \\
-                          --out ../release-iri
-python hash_corpus.py     --corpus ../release-iri/corpus
-python write_release_readme.py --release ../release-iri
+```bash
+pip install -r pipeline/requirements-reproduce.txt
+unzip -q corpus.zip -d archive
+
+# 1. every archived file is the one the gate hashed
+python pipeline/verify_reproduction.py hashes --manifest release-iri/MANIFEST.csv \\
+    --corpus archive/corpus
+
+# 2. the gate, re-run on the archive, gives MANIFEST.csv
+#    (build_manifest.py reads <root>/github_dataset, <root>/noOBO and <root>/OBO)
+mkdir regate-root
+ln -s "$PWD/archive/corpus/github" regate-root/github_dataset
+ln -s "$PWD/archive/corpus/noOBO" regate-root/noOBO
+ln -s "$PWD/archive/corpus/OBO" regate-root/OBO
+python pipeline/build_manifest.py --data-root regate-root --out regate --max-mb 100
+python pipeline/verify_reproduction.py compare --release release-iri/MANIFEST.csv \\
+    --regated regate/MANIFEST.csv --additions release-iri/additions
+
+# 3. the views, the statistics and the manifest agree with the corpus
+ln -s "$PWD/archive/corpus" release-iri/corpus
+python release-iri/validate_release.py
 ```
 
-Seeds are fixed (embedders 42, K-Means `random_state=42`). The gate, the six
-views and the statistics reproduce exactly.
+`.github/workflows/reproduce.yml` runs these steps every month against the newest
+archived version. `--max-mb 100` skips re-parsing the few files above 100 MB (a
+hosted runner has too little memory for noOBO/cco); step 1 still checks them, and
+`--max-mb 0` re-parses everything. The gate is deterministic: the same files give
+the same `MANIFEST.csv`. In an unpacked deposition, `python validate_release.py`
+runs step 3 on its own.
 
-**One known limit, declared.** The extraction use case aggregates to within
-0.007 F1, but the *per-ontology selected configuration* depends on
-`PYTHONHASHSEED`: between 31% and 66% of ontologies can be assigned a different
-winning configuration from one run to the next. Aggregate figures are stable,
-per-ontology ones are not. `use-cases/odp-extraction/CAVEATS.md` records the
-measurement.
+Major versions are built by `pipeline/rebuild_release.py`, which re-gates every
+file of the previous version; minor versions by `pipeline/merge_harvest.py` and
+`pipeline/publish_harvest.py`, which `.github/workflows/harvest.yml` and
+`publish-release.yml` run. `pipeline/README.md` describes every step, including
+the research-question statistics (`pipeline/run_rq_stats.py`). The use cases fix
+their random seeds; each one's `CAVEATS.md` says which of its numbers reproduce
+exactly.
 
 The corpus itself is a snapshot — discovery queries live APIs (GitHub, Google,
 BioPortal, MatPortal, LOV), so re-harvesting will not reproduce it. The
 reproducible artefact is this archived deposition, not a re-run of the
 harvester.
 
-Verify an unpacked copy with:
-
-```bash
-python validate_release.py
-```
-
 ## Licence and citation
 
-Data: **CC BY 4.0**. Code: **MIT** (see `LICENSE` in the source repository). The
-third-party pattern libraries the pipeline reads are not redistributed here; each
-keeps its own licence.
+The tables, views, statistics and documentation are **CC BY 4.0**. Code: **MIT**
+(see `LICENSE` in the source repository). The ontology files and pattern files in
+`corpus/` are third-party files, redistributed as they were found; each keeps its
+own upstream licence, and many state none. `provenance.csv` gives the source and
+licence of every corpus file, and `THIRD_PARTY.md` in the source repository
+summarises them.
 
-Cite this deposition by its concept DOI, which always resolves to the latest
-version: **10.5281/zenodo.17751740**. Machine-readable metadata is in
-`CITATION.cff`. The accompanying paper is under review; its citation will be added
-once it is accepted.
+`corpus-hashed/` replaces every IRI of these files with a hash, so its copies are
+adaptations. Its copies of files under a share-alike licence (CC BY-SA) or the GPL
+are adaptations under those licences, not under CC BY 4.0. Files whose licence
+allows no adaptations (CC BY-ND) are in `corpus/` unchanged and left out of
+`corpus-hashed/`; `corpus-hashed/licence_exclusions.csv` lists them.
+
+A rights holder who wants a file removed can open an issue at
+https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/issues, naming the file by its
+`dataset` and `ontology_id`.
+
+Cite the version you used by its version DOI (`archive.json`, `history.csv`); the
+concept DOI, **10.5281/zenodo.17751740**, always resolves to the newest version.
+Machine-readable metadata is in `CITATION.cff` in the source repository. The
+accompanying paper is under review; its citation will be added once it is
+accepted.
 """
 
 
@@ -451,9 +629,11 @@ def main(argv=None) -> None:
     GATE = [
         ("G1", "parses as RDF", "dropped_G1_parse",
          "an unparseable file cannot be analysed"),
-        ("G2", "**is not itself a copy of a pattern** — its `owl:Ontology` IRI is "
-         "not in a pattern-library namespace, it is not byte-identical to one of "
-         "its patterns, and its entity set does not equal a pattern's",
+        ("G2", "**is not itself a copy of a pattern**: it is removed if (a) it "
+         "declares a pattern's ontology IRI as its own (one in "
+         "`pipeline/odpqual/pattern_catalogue.csv`, or one its own pattern files "
+         "declare), (b) it is byte-identical to one of its patterns, or (c) its "
+         "entity set equals a pattern's",
          "dropped_G2_pattern_copy",
          "a 100%-reuse criterion is *tautological* on a file that **is** the pattern"),
         ("G3", "is not a byte-identical duplicate of another ontology",
@@ -541,13 +721,22 @@ def main(argv=None) -> None:
             f"re-derivation of all removals, and validate_release.py checks an "
             f"unpacked copy for internal consistency.\n\n"
             f"Also included: a reproducible six-stage pipeline "
-            f"(discover, repair, normalise, gate, audit, publish) and two worked "
-            f"use cases showing the corpus is consumable rather than merely "
-            f"descriptive -- ODP recommendation, where a recommender built on the "
-            f"reuse matrix improves MAP by 0.805 over what pattern documentation "
-            f"alone supports, and unsupervised ODP extraction, reported both "
-            f"against an oracle upper bound and without ever consulting the "
-            f"ground truth."),
+            f"(discover, repair, normalise, gate, audit, publish); the source "
+            f"repository adds two worked use cases, ODP recommendation and "
+            f"automatic ODP extraction, each with its own protocol, statistics "
+            f"and caveats.\n\n"
+            f"Licences: the tables, views, statistics and documentation are "
+            f"CC BY 4.0. The ontology files and pattern files in the corpus and "
+            f"its IRI-anonymised twin are third-party files, redistributed under "
+            f"their own upstream licences; many state none. provenance.csv gives "
+            f"the source and licence of every corpus file. The twin's copies are "
+            f"adaptations: those of files under a share-alike licence (CC BY-SA) "
+            f"or the GPL are adaptations under those licences, and files whose "
+            f"licence allows no adaptations (CC BY-ND) are in the corpus but not "
+            f"in the twin (corpus-hashed/licence_exclusions.csv lists them).\n\n"
+            f"A rights holder who wants a file removed can open an issue at "
+            f"https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/issues, naming the "
+            f"file by its dataset and ontology_id."),
         "keywords": ["ontology design patterns", "ontology reuse", "benchmark",
                      "knowledge graphs", "semantic web", "OWL", "data quality",
                      "reproducibility"],

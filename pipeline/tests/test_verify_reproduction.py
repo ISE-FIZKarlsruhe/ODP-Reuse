@@ -273,3 +273,78 @@ def test_hash_check_reports_ontologies_missing_from_the_archive(tmp_path):
     res = vr.verify_hashes(rel, corpus)
 
     assert not res.ok and res.missing == [("github", "gone")]
+
+
+# ---- a major version re-gates the whole archive and is the base -----------
+#
+# A gate change is a major version (X.0.0): every row of the archive is
+# re-gated, in the order the release was built, and nothing is added. Its rows
+# are the base the later quarterly versions are gated against. If the version is
+# recorded with an additions file of its own (publish_harvest.py record writes
+# one per version), that file must not move the base's rows behind the earlier
+# versions' additions.
+
+def test_a_major_versions_own_additions_file_is_not_replayed(tmp_path):
+    # v1.2.0 published "old"; v1.3.0 added a copy "Anew"; v2.0.0 re-gated both
+    # and its additions file lists every row it holds.
+    rel = write_gated(tmp_path / "rel.csv", [gated("old", "S"), dup("Anew", "S", of="old")])
+    add = additions(tmp_path, **{"v1.3.0": [dup("Anew", "S", of="old")],
+                                 "v2.0.0": [gated("old", "S"), dup("Anew", "S", of="old")]})
+    new = write_gated(tmp_path / "new.csv", [dup("old", "S", of="Anew"), gated("Anew", "S")])
+
+    res = vr.compare_manifests(rel, new, additions=add)
+
+    assert res.ok, res.mismatches
+    assert res.replayed == [("base", 1), ("1.3.0", 1)]
+
+
+def test_quarterly_additions_after_a_major_version_are_gated_against_it(tmp_path):
+    # v2.0.0 (a re-gate of v1.2.0's "old" and v1.3.0's "mid") is the base;
+    # v2.1.0 then found "Acopy", identical to "old" and sorting first.
+    rel = write_gated(tmp_path / "rel.csv", [gated("old", "S"), gated("mid", "M"),
+                                             dup("Acopy", "S", of="old")])
+    add = additions(tmp_path, **{"v1.3.0": [gated("mid", "M")],
+                                 "v2.0.0": [],
+                                 "v2.1.0": [dup("Acopy", "S", of="old")]})
+    new = write_gated(tmp_path / "new.csv", [dup("old", "S", of="Acopy"), gated("mid", "M"),
+                                             gated("Acopy", "S")])
+
+    res = vr.compare_manifests(rel, new, additions=add)
+
+    assert res.ok, res.mismatches
+    assert res.replayed == [("base", 1), ("1.3.0", 1), ("2.1.0", 1)]
+
+
+def test_major_versions_are_those_numbered_x_0_0():
+    assert vr.is_major("2.0.0") and vr.is_major("10.0.0")
+    assert not vr.is_major("2.1.0") and not vr.is_major("1.4.0") and not vr.is_major("2.0.1")
+
+
+# ---- from v2.0.0 on, path is relative to the corpus and is compared --------
+
+def test_paths_relative_to_the_corpus_are_compared(tmp_path):
+    rel = write(tmp_path / "rel.csv", [row("a", path="github/a/a.owl"),
+                                       row("b", ds="noOBO", path="noOBO/b")])
+    same = write(tmp_path / "same.csv", [row("a", path="github/a/a.owl"),
+                                         row("b", ds="noOBO", path="noOBO/b")])
+    other = write(tmp_path / "other.csv", [row("a", path="github/a/b.owl"),
+                                           row("b", ds="noOBO", path="noOBO/b")])
+
+    assert vr.compare_manifests(rel, same).ok
+    res = vr.compare_manifests(rel, other)
+    assert not res.ok
+    assert res.mismatches == [(("github", "a"), ["path"])]
+    assert "`path`" not in vr.report_compare(res).split("Not compared:")[1].split("\n")[0]
+
+
+def test_absolute_paths_of_an_older_release_are_still_not_compared(tmp_path):
+    # v1.x rows name the machine that gated them (C:\..., ../harvest/...).
+    rel = write(tmp_path / "rel.csv", [row("a", path="C:/release/a/a.owl"),
+                                       row("b", path="../harvest/github_dataset/b/b.owl")])
+    new = write(tmp_path / "new.csv", [row("a", path="github/a/a.owl"),
+                                       row("b", path="github/b/b.owl")])
+
+    res = vr.compare_manifests(rel, new)
+
+    assert res.ok, res.mismatches
+    assert "`path`" in vr.report_compare(res)

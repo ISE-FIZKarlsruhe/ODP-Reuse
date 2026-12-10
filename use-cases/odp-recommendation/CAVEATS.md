@@ -1,114 +1,121 @@
 # CAVEATS — what may and may not be cited from this use case
 
 This file is the **citation gate** for the ODP recommendation use case. If a
-claim is not listed as citable below, it must not appear in a paper, table or
-slide. It follows the same convention as `PROVENANCE.md` in the PatternMiner
-repository.
-
-Every number below was recomputed from the stored per-ontology result files by
-`tools/make_stats.py`; none is transcribed from a prose report.
+claim is not covered below, it must not appear in a paper, table or slide.
+The analysis itself is fixed in [`PROTOCOL.md`](PROTOCOL.md), frozen before
+the v2.0.0 run.
 
 ---
 
-## 1. Scope limits that apply to everything here
+## 1. Which numbers may be cited at all
+
+* **Only the grouped benchmark on release v2.0.0**, run under the frozen
+  protocol (README, "Run it"; `run.json` records the protocol's sha256): the
+  CSVs `tools/make_stats.py` writes from that run and the table
+  `tools/make_table.py` renders from them. Every number there is recomputed
+  from per-ontology result files; none is typed in.
+* Runs of the same protocol on **v1.2.0 and v1.4.0** may be quoted only to say
+  what changed between releases, never as results. The same holds for any
+  "v2.0.0 approximation" computed from v1.4.0 results.
+* Everything produced by the **legacy driver** (`results/`, `results_hashed/`,
+  `results_reco/iri*`, `stats/`, `stats_iri*`, `REPORT.md`, `phases_report.md`)
+  is superseded and must not be cited. Its known defects:
+  * the ground truth was re-derived by a regex over harvest folders, not read
+    from the release (a post-hoc MANIFEST filter then left 298 of 442 gated
+    GitHub ontologies, not the released view);
+  * one 70/30 split at seed 13 (23 Paper & Repository and 89 GitHub test
+    ontologies), with ontologies of one repository on both sides of the split:
+    56 of the 89 GitHub test ontologies had a same-repository sibling in
+    training, and CF (Jaccard) reached MAP 0.991 on those against 0.748 on the
+    rest (review item M10);
+  * up to v1.4.0 the attached pattern file was the shortest library file whose
+    text mentioned the pattern IRI, so 284 of the 893 GitHub pairs of v1.4.0
+    were measured on a substitute (all 18 `cpannotationschema` pairs are really
+    `bag.owl`), and the documentation-only recommenders were built from those
+    files;
+  * significance was tested with ontologies as independent units and without a
+    multiple-comparison correction.
+
+## 2. Scope limits that apply to the v2.0.0 numbers
 
 | Limit | Detail |
 |---|---|
-| **One dataset only** | Only the `noOBO` (Paper/Repo) portion was evaluated. `github_dataset` was **not run**. No claim may be generalised to the GitHub portion. |
-| **Small test set** | 70/30 split, seed 13 → **23 test ontologies**, mean 2.3 ground-truth patterns each. |
-| **Single split** | One split, one seed. Not repeated splits, not leave-one-out (`--protocol loo` exists but the stored results are the split protocol). |
-| **LLM rows are a sample** | The Qwen backends were scored on **8** ontologies (Phase 2 in-context CF on **5**), not 23. LLM rows are never comparable to full-roster rows by raw MAP. |
-| **The ODPReco JAR was never run at scale** | See §3. There are **no** mode-A (real jar) results in this release. |
+| **Paper & Repository is small** | The v2.0.0 candidate has 35 gated ontologies in 22 CV groups (v1.4.0: 51 in 26). With g non-tied groups, all in one direction, the exact two-sided sign test cannot go below 2^(1−g), and Holm multiplies the smallest p of the family of 10 by 10, so a comparison needs at least 9 non-tied groups to pass (`reco_power.csv`). There, "not shown" is a statement about power, not evidence of no difference. Quote the group count from `reco_headline.csv` and the power statement with any Paper & Repository result. |
+| **Groups are approximations** | GitHub groups are repositories merged by near-duplicate files; Paper & Repository groups are curated families (`groups/noOBO_families.csv`, with the basis per row). Forks that change more than 10 % of their entities and tokens stay in different groups. |
+| **What the mask removes** | `query` masking removes from the test ontology every term that is pattern vocabulary by the patterns' own IRIs: the entity IRIs of the library and attached pattern files, and the namespaces of the patterns' ontology IRIs. Words a domain ontology shares with a pattern by chance (a local class named `Role`, say) remain: they are the ontology's own terms. A host whose own ontology IRI lies on ontologydesignpatterns.org keeps its own vocabulary. The `none` mask is a sensitivity check, not a headline. |
+| **Empty texts** | An ontology made only of pattern vocabulary has an empty text under `query` (`run.json`, `mask.n_empty_after_mask`). Doc2Vec and embedding retrieval then return the random baseline's ranking for that ontology and repeat; the CF rows fall back to their popularity tie-breaker. |
+| **Doc2Vec is a re-implementation** | The `doc2vec` row is a gensim re-implementation of ODPReco's content-matching idea, given the dataset's own catalogue and the patterns' documentation; it is not ODPReco's output. It is trained, per fold, on the training ontologies' texts (unlabelled) plus the pattern documents, each document being its token set in alphabetical order (PV-DM sees alphabetical neighbours, not word order). Give no causal story for its score unless a test supports it. |
+| **The family was fixed after a v1.4.0 preview** | The protocol, including the comparison "popularity vs embedding retrieval", was fixed after the v1.4.0 preview and before the v2.0.0 run. Say so. `make_stats.py --family without-popularity-vs-retrieval` shows the family without that comparison. |
+| **The ODPReco jar was not run at scale** | `tools/run_odpreco_eval.py` exists; there are no results from it. |
+| **Legacy backends** | `llm.py`, `fusion.py`, `finetune.py` and `run_phases.py` have not been ported to the grouped protocol; nothing they produced may be cited. |
 
-Consequence: this use case demonstrates **that the dataset is usable and
-useful**, not that any particular recommender is best. Write it that way.
+## 3. How a comparison may be stated
 
----
+From `reco_paired_tests.csv` of the v2.0.0 run:
 
-## 2. Claims that ARE supported
+* **Finding** (`verdict` `a>b` or `a<b`; `both_tests_holm = yes`): the
+  Holm-adjusted group sign test and the unadjusted 95 % cluster CI, pointing
+  the same way. That is, the 95 % cluster-bootstrap CI of the mean per-ontology
+  delta excludes zero on the side where most non-tied groups lie, and the exact
+  sign test over CV groups, Holm-adjusted within the fixed family of 10, has
+  p < 0.05. `a>b` means the first-named method is better, `a<b` that it is
+  significantly worse. State the delta, the CI, the group win/loss/tie count
+  and the adjusted p.
+* **Directional**: the CI excludes zero but the group sign test does not reach
+  the adjusted threshold, or the reverse, or the two point in opposite
+  directions. State both tests and say the rule is not met.
+* **No difference shown**: neither test. Do not rank the two methods.
 
-Both are paired, per-ontology comparisons on the same 23 test ontologies, with a
-95 % percentile-bootstrap CI (5000 resamples, seed 0) and an exact two-sided
-sign test. Source: `stats/reco_paired_tests_noOBO.csv`.
+The ontology-level CI and sign test (raw and Holm) are reported only to show
+how much the unit of analysis matters; they are never the rule.
 
-| Claim | ΔMAP | 95 % CI | sign-test p | W/L/T |
-|---|---|---|---|---|
-| **A dataset-informed recommender beats the no-data floor.** Ontology-kNN collaborative filtering over the ODP-Reuse reuse matrix vs. random ranking. | **+0.400** | [0.258, 0.547] | < 0.001 | 19/0/4 |
-| **Collaborative filtering over the reuse matrix beats content-only pattern matching.** Same CF vs. a correct gensim re-implementation of ODPReco's Doc2Vec scoring idea. | **+0.398** | [0.250, 0.555] | < 0.001 | 18/0/5 |
+What is reported where (PROTOCOL.md, section 5):
 
-These are the two claims the paper should rest on. Both are large, both have CIs
-that exclude zero by a wide margin, and both lose on **zero** ontologies.
+* **Headline**: view `all`, mask `query`, group unit. Report its verdicts as
+  computed, whatever they are.
+* **Secondary**, labelled as such: the `content` view, with `nodul` as its
+  sensitivity check; the `none` mask.
+* **Descriptive only**, never with a verdict: the DUL split
+  (`reco_dul_split.csv`; its strata are defined by the outcome, so a ranking
+  that merely demotes DUL "wins" one stratum and "loses" the other), the share
+  of top-10 lists that contain DUL (`reco_dul_rank.csv`), and any CF − random
+  figure (not in the family; popularity vs random is the tested equivalent).
+* **"The reuse data beats the documentation"** may be claimed only from the
+  comparisons of the reuse-matrix rows with *both* documentation rows (Doc2Vec
+  and embedding retrieval), not from Doc2Vec alone.
 
-Absolute values for context (`stats/reco_ci_map_noOBO.csv`), MAP with 95 % CI:
+Absolute values: MAP and P@1 with the cluster CI, with n and the number of
+groups (`reco_headline.csv`, `table_uc2.tex`).
 
-| Recommender | Uses ODP-Reuse data | MAP | 95 % CI |
-|---|---|---|---|
-| ontology_knn_cf (Jaccard) | yes | 0.426 | [0.286, 0.572] |
-| embed_ontology_knn_cf (MiniLM) | yes | 0.359 | [0.243, 0.482] |
-| popularity | yes | 0.353 | [0.240, 0.474] |
-| embed_item, dataset catalogue | yes | 0.200 | [0.109, 0.307] |
-| embed_item, ODPReco fixed catalogue | no | 0.129 | [0.053, 0.233] |
-| doc2vec (re-implementation) | content only | 0.028 | [0.002, 0.074] |
-| random | no | 0.026 | [0.006, 0.052] |
+## 4. Claims from earlier drafts that must not be repeated
 
----
-
-## 3. Claims that are NOT supported — do not make them
-
-| Claim as it appears in the source reports | Status | Why |
-|---|---|---|
-| *"A dataset-derived catalogue beats ODPReco's fixed 73-ODP catalogue by +55 % MAP."* | **NOT SIGNIFICANT** | Paired ΔMAP **+0.071**, CI **[−0.089, +0.218]**, sign-test p = **0.189**, 14/7/2. The CI includes zero. The +55 % is a ratio of two point estimates whose CIs overlap heavily (0.129 vs 0.200). State it as *directional* or drop it. |
-| *"CF beats the popularity prior."* | **NOT SIGNIFICANT** | ΔMAP +0.073, CI [−0.018, +0.168], p = 0.302, 10/5/8. A popularity prior is a genuinely strong baseline here — say so; it is an honest and interesting result. |
-| *"LLM reranking improves recommendation."* | **NOT SUPPORTED** | ΔMAP **−0.024** vs its own retrieval base, CI [−0.202, +0.141], p = 1.000, 3/4/1, and only n = 8. The local LLM does **not** beat collaborative filtering. |
-| *"embeddinggemma CF is the best method (MAP 0.458)."* | **NOT RE-DERIVABLE** | Reported in `results/noOBO/phases_report.md` but the per-ontology JSON for that run is **not in this release**, so no CI can be computed and `make_stats.py` cannot verify it. Cite only if the run is repeated and its JSON archived. |
-| *"In-context CF is the strongest LLM method (MAP 0.559)."* | **ANECDOTAL** | n = 5. Report as an observation, never as a result. |
-| Any number attributed to **ODPReco itself** | **UNAVAILABLE** | See below. |
-
-### The ODPReco jar was not run at scale
-
-`tools/run_odpreco_eval.py` implements a full harness for running the real
-ODPReco jar (mode A) and there are no stored outputs from it — the
-`results/results_<dataset>/` tree that harness writes does **not** exist in this
-release. The row labelled `doc2vec` is **a correct gensim re-implementation of
-ODPReco's Doc2Vec scoring idea**, written for this benchmark; it is *not*
-ODPReco's output, and it is deliberately a *stronger* implementation than
-ODPReco's (which re-fits Doc2Vec on one-line corpora per run).
-
-Therefore: **do not write "ODPReco scores MAP 0.03".** Write "a faithful
-re-implementation of ODPReco's content-matching approach scores MAP 0.03; the
-original implementation is expected to be no stronger, for the reasons set out
-in `DRAWBACKS.md`, but was not run at scale here."
-
-The `DRAWBACKS.md` critique of ODPReco's *design* is grounded in its source code
-and is citable as a code-level analysis. Its empirical rows inherit the caveats
-above.
+| Claim | Why not |
+|---|---|
+| Any number from the legacy single split (CF-Jaccard 0.863 vs Doc2Vec 0.058 on 89 GitHub test ontologies; 0.426 vs 0.026 on 23 Paper & Repository ones; "+0.805 MAP", "83 wins to 3") | Superseded; see section 1. |
+| Any verdict of the v1.4.0 preview ("CF (embedding) is significantly below popularity", "on Paper & Repository only popularity − Doc2Vec meets the rule", "CF helps on the non-DUL half") | v1.4.0 verdicts; some do not survive even an approximation of v2.0.0. Write the UC2 text from the v2.0.0 `make_stats.py` output. |
+| "The recommendation code applies its own overlap test, stricter than G5, so 298 of 442 ontologies enter the split" | The loader reads the released view; the population is exactly the gated set. |
+| "Doc2Vec was trained over the whole gated corpus" | It is trained per fold, on the training ontologies' texts and the pattern documents. |
+| "A dataset-derived catalogue beats ODPReco's fixed 73-ODP catalogue by +55 %" | Was not significant in the legacy run (delta +0.071, CI [-0.089, +0.218], sign test p = 0.189) and is not part of the grouped protocol. |
+| "LLM reranking improves recommendation", "embeddinggemma CF is best (MAP 0.458)", "in-context CF reaches MAP 0.559" | Legacy backends, n = 8 or 5, or no per-ontology results archived. |
+| Any number attributed to **ODPReco itself** | The jar was not run at scale. Write "a re-implementation of ODPReco's content-matching approach scores ...". |
 
 ### Catalogue coverage numbers
 
-`stats/catalog_coverage.csv` is derived from `pattern_catalog_map.json`, which
-is a **union across both datasets**: 38 of 74 observed pattern stems (51 %) map
-to an ODPReco catalogue entry. This is **not** a per-dataset figure.
+`pattern_catalog_map.json` (stem to ODPReco catalogue ODP) is a union across both
+datasets of an earlier stem vocabulary: 38 of 74 stems (51 %) map to an ODPReco
+catalogue entry. It is not a per-dataset figure, and the per-dataset ceilings in
+`DRAWBACKS.md` (about 39 % of GitHub stems, 29 % of Paper & Repository stems)
+come from the original analysis. Recompute both against the v2.0.0 catalogue
+before citing them.
 
-The per-dataset ceilings quoted in `recobench/README.md` — 39 % of github stems,
-29 % of noOBO stems; instance-weighted recall ceiling ~49 % github / ~33 % noOBO
-— come from the original analysis and are **not recomputed by
-`make_stats.py`**. Recompute them before citing, or attribute them to the
-harness README.
+## 5. Open items
 
----
+Done in the grouped protocol: the GitHub dataset is evaluated in full; repeated
+grouped cross-validation replaces the single split; the unit of every verdict
+is the group; Holm corrects, on the exact p-values, for a fixed family of 10
+comparisons; the protocol is frozen and checked by every run.
 
-## 4. How to strengthen this use case before submission
+Still open:
 
-In rough order of value per unit effort:
-
-1. **Run `github_dataset`.** The single biggest weakness is that only 23 test
-   ontologies were evaluated. The GitHub portion has hundreds. Command is in
-   `README.md` §Run it.
-2. **Use repeated splits or leave-one-out** instead of one seed-13 split, and
-   report the CI across splits. `--protocol loo` already exists.
-3. **Archive the per-ontology JSON for the phase runs** (embeddinggemma, RRF,
-   fine-tuning) so their numbers become verifiable rather than report-only.
-4. **Run the real ODPReco jar** on at least a sample, so the comparison is
-   against the actual prior system rather than a re-implementation.
-5. **Correct for multiple comparisons** once more than a handful of paired tests
-   are reported (Holm–Bonferroni over the family).
+1. Run the real ODPReco jar on at least a sample.
+2. Port or retire the legacy LLM, fusion and fine-tuning backends.

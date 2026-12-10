@@ -28,12 +28,16 @@ Both are cached per process. Heavy deps are imported lazily.
 """
 from __future__ import annotations
 
+import contextlib
+import hashlib
 import logging
+import zlib
 from pathlib import Path
 
 import numpy as np
 
-from .core import Ontology, Recommender, tokenize, _localname
+from .baselines import random_ranking, rank_from_neighbours
+from .core import Ontology, Recommender, pattern_popularity, tokenize, _localname
 
 log = logging.getLogger("recobench.content")
 
@@ -42,15 +46,55 @@ log = logging.getLogger("recobench.content")
 # Embedding providers
 # ----------------------------------------------------------------------
 
-class Embedder:
-    """Unified text->vector with a tiny in-process cache. spec = 'st:model' or
-    'ollama:model'. Default sentence-transformers all-MiniLM-L6-v2 (CPU, fast)."""
+_EMBEDDERS: dict[str, "Embedder"] = {}
 
-    def __init__(self, spec: str = "st:all-MiniLM-L6-v2"):
+
+def get_embedder(spec: str = "st:all-MiniLM-L6-v2",
+                 cache_path: Path | str | None = None) -> "Embedder":
+    """One shared Embedder per spec and process, so the 25 folds of a run
+    embed each text once (and, with ``cache_path``, once across runs)."""
+    e = _EMBEDDERS.get(spec)
+    if e is None:
+        e = _EMBEDDERS[spec] = Embedder(spec, cache_path=cache_path)
+    elif cache_path and e.cache_path is None:
+        e.attach_cache(cache_path)
+    return e
+
+
+class Embedder:
+    """Unified text->vector with an in-process cache. spec = 'st:model' or
+    'ollama:model'. Default sentence-transformers all-MiniLM-L6-v2 (CPU, fast).
+    With ``cache_path`` vectors are also kept on disk, keyed by SHA-1 of text."""
+
+    def __init__(self, spec: str = "st:all-MiniLM-L6-v2",
+                 cache_path: Path | str | None = None):
         self.spec = spec
         self.kind, self.model_name = spec.split(":", 1)
         self._model = None
         self._cache: dict[str, np.ndarray] = {}
+        self.cache_path = None
+        self._disk: dict[str, np.ndarray] = {}
+        self._disk_dirty = False
+        if cache_path:
+            self.attach_cache(cache_path)
+
+    @staticmethod
+    def _key(text: str) -> str:
+        return hashlib.sha1(text.encode("utf-8")).hexdigest()
+
+    def attach_cache(self, cache_path: Path | str) -> None:
+        self.cache_path = Path(cache_path)
+        if self.cache_path.is_file():
+            with np.load(self.cache_path) as z:
+                self._disk = {k: z[k] for k in z.files}
+
+    def save(self) -> None:
+        if self.cache_path and self._disk_dirty:
+            self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.cache_path.with_name(self.cache_path.stem + ".tmp.npz")
+            np.savez(tmp, **self._disk)
+            tmp.replace(self.cache_path)
+            self._disk_dirty = False
 
     def _ensure(self):
         if self._model is not None or self.kind == "ollama":
@@ -65,7 +109,15 @@ class Embedder:
         return np.asarray(r["embedding"], dtype=np.float32)
 
     def embed(self, texts: list[str]) -> np.ndarray:
-        todo = [t for t in texts if t not in self._cache]
+        if self._disk:
+            for t in texts:
+                if t not in self._cache:
+                    hit = self._disk.get(self._key(t))
+                    if hit is not None:
+                        self._cache[t] = hit
+        todo = list(dict.fromkeys(t for t in texts if t not in self._cache))
+        if todo and self.cache_path is not None:
+            log.info("embedding %d new texts with %s", len(todo), self.spec)
         if todo:
             if self.kind == "st":
                 self._ensure()
@@ -79,6 +131,10 @@ class Embedder:
                     v = self._embed_one_ollama(t)
                     n = np.linalg.norm(v)
                     self._cache[t] = v / n if n else v
+            if self.cache_path is not None:
+                for t in todo:
+                    self._disk[self._key(t)] = self._cache[t]
+                self._disk_dirty = True
         mat = np.vstack([self._cache[t] for t in texts])
         return mat
 
@@ -150,21 +206,30 @@ def build_pattern_docs(train: list[Ontology], max_files_per_stem: int = 6
 class EmbeddingItemRecommender(Recommender):
     """Embed ontology vs each catalog item's document; rank by cosine.
 
+    ``pattern_docs`` (stem -> documentation text, see recobench.library) makes
+    this a documentation-only recommender over the dataset catalogue: it never
+    sees the reuse matrix. Without it, the legacy behaviour applies (documents
+    built from the training ontologies' attached ``patterns/`` files).
     item_docs / item_to_stem override the dataset catalog -> lets the SAME model
     run over ODPReco's FIXED catalog (pass the 73 ODP descriptions + the map).
     """
     uses_dataset = True
+    information = "documentation"
 
     def __init__(self, embspec: str = "st:all-MiniLM-L6-v2",
                  item_docs: dict[str, str] | None = None,
                  item_to_stem: dict[str, str] | None = None,
-                 label: str | None = None):
-        self.emb = Embedder(embspec)
+                 label: str | None = None,
+                 pattern_docs: dict[str, str] | None = None,
+                 embedder=None, fallback_seed: int = 0):
+        self.emb = embedder if embedder is not None else get_embedder(embspec)
+        self.fallback_seed = fallback_seed
         self._fixed_docs = item_docs
         self._fixed_map = item_to_stem
+        self._pattern_docs = pattern_docs
         self.name = label or f"embed_item[{embspec}]"
-        if item_docs is not None:
-            self.uses_dataset = False  # fixed catalog = not learned from data
+        if item_docs is not None or pattern_docs is not None:
+            self.uses_dataset = False  # fixed catalog / documentation only
 
     def fit(self, train, catalog):
         self.catalog = list(catalog)
@@ -172,6 +237,10 @@ class EmbeddingItemRecommender(Recommender):
             self.items = list(self._fixed_docs.keys())
             self.item_to_stem = dict(self._fixed_map or {})
             docs = [self._fixed_docs[i] for i in self.items]
+        elif self._pattern_docs is not None:
+            self.items = sorted(catalog)
+            self.item_to_stem = {s: s for s in self.items}
+            docs = [self._pattern_docs.get(s) or s for s in self.items]
         else:
             pdocs = build_pattern_docs(train)
             self.items = [s for s in catalog if s in pdocs] or list(catalog)
@@ -180,9 +249,18 @@ class EmbeddingItemRecommender(Recommender):
         self.item_mat = self.emb.embed(docs)
 
     def recommend(self, onto: Ontology, top_n: int = 10):
-        q = self.emb.embed([onto.text or onto.name])
+        text = onto.text or ""
+        if not text.strip():
+            # an empty (e.g. fully masked) text matches no document; a sentence
+            # model would still embed it close to the shortest documents.
+            # No evidence: the random baseline's ranking for this repeat
+            # (``fallback_seed``), as Doc2Vec does
+            stems = {self.item_to_stem.get(i) for i in self.items}
+            return random_ranking([s for s in stems if s], self.fallback_seed,
+                                  onto.name)[:top_n]
+        q = self.emb.embed([text])
         sims = _cos(q, self.item_mat)[0]
-        order = np.argsort(-sims)
+        order = np.argsort(-sims, kind="stable")
         out, seen = [], set()
         for idx in order:
             stem = self.item_to_stem.get(self.items[idx])
@@ -195,32 +273,65 @@ class EmbeddingItemRecommender(Recommender):
 
 
 class EmbeddingOntologyKNN(Recommender):
-    """CF with embedding-cosine ontology similarity (vs the Jaccard baseline)."""
+    """CF with embedding-cosine ontology similarity (vs the Jaccard baseline).
+
+    Scoring is shared with the Jaccard CF (``baselines.rank_from_neighbours``),
+    including the 0.01 x popularity tie-breaker that fills the ranking, so the
+    two CF rows differ only in how similarity is measured.
+    """
     name = "embed_ontology_knn_cf"
     uses_dataset = True
+    information = "reuse_matrix"
 
-    def __init__(self, embspec: str = "st:all-MiniLM-L6-v2", k: int = 15):
-        self.emb = Embedder(embspec)
+    def __init__(self, embspec: str = "st:all-MiniLM-L6-v2", k: int = 15,
+                 embedder=None, pop_weight: float = 0.01):
+        self.emb = embedder if embedder is not None else get_embedder(embspec)
         self.k = k
+        self.pop_weight = pop_weight
 
     def fit(self, train, catalog):
         self.catalog = list(catalog)
-        self.train = train
-        self.train_mat = self.emb.embed([o.text or o.name for o in train])
+        self._catset = set(catalog)
+        self.train = sorted(train, key=lambda o: o.name)
+        self.train_mat = self.emb.embed([o.text or "" for o in self.train])
+        self.pop = pattern_popularity(self.train)
+        self._maxpop = max(self.pop.values()) if self.pop else 1
 
     def recommend(self, onto: Ontology, top_n: int = 10):
-        q = self.emb.embed([onto.text or onto.name])
-        sims = _cos(q, self.train_mat)[0]
-        order = np.argsort(-sims)[: self.k]
-        score: dict[str, float] = {}
-        for idx in order:
-            s = float(sims[idx])
-            if s <= 0:
-                continue
-            for stem in self.train[idx].gt_stems:
-                score[stem] = score.get(stem, 0.0) + s
-        ranked = sorted(score, key=lambda x: score[x], reverse=True)
-        return ranked[:top_n]
+        text = onto.text or ""
+        if not text.strip():
+            # an empty (e.g. fully masked) text is similar to nothing, as an
+            # empty bag is for the Jaccard CF: no neighbours, so the popularity
+            # tie-breaker alone ranks (a sentence model would embed "" close
+            # to the shortest training texts and vote for their patterns)
+            neighbours = []
+        else:
+            q = self.emb.embed([text])
+            sims = _cos(q, self.train_mat)[0]
+            order = np.argsort(-sims, kind="stable")[: self.k]
+            neighbours = [(float(sims[i]), self.train[i]) for i in order
+                          if float(sims[i]) > 0]
+        return rank_from_neighbours(neighbours, self.catalog, self._catset,
+                                    self.pop, self._maxpop, self.pop_weight, top_n)
+
+
+def _crc32_hash(s: str) -> int:
+    return zlib.crc32(s.encode("utf-8"))
+
+
+@contextlib.contextmanager
+def _deterministic_inference():
+    """gensim's infer_vector seeds its starting vector with Python's salted
+    ``hash()``; swap in CRC-32 so inference does not depend on PYTHONHASHSEED."""
+    import functools
+    from gensim.models import doc2vec as _d2v
+    from gensim.models.keyedvectors import pseudorandom_weak_vector as _prv
+    old = _d2v.pseudorandom_weak_vector
+    _d2v.pseudorandom_weak_vector = functools.partial(_prv, hashfxn=_crc32_hash)
+    try:
+        yield
+    finally:
+        _d2v.pseudorandom_weak_vector = old
 
 
 class Doc2VecRecommender(Recommender):
@@ -228,16 +339,30 @@ class Doc2VecRecommender(Recommender):
 
     Trains one Doc2Vec model on the multi-line corpus of TRAIN ontology docs +
     pattern docs, infers a vector for the test ontology, ranks pattern docs by
-    cosine. Unlike ODPReco (1-line corpora, model thrown away each run, hardcoded
-    73), this trains a real model over the whole dataset.
+    cosine. With ``pattern_docs`` (recobench.library) the pattern documents are
+    the patterns' own documentation and the recommender never sees the reuse
+    matrix; the training ontologies contribute unlabelled text only.
+    Deterministic: words in sorted order, CRC-32 hashing, one worker.
+
+    What it is trained on: PV-DM (``dm=1``, ``window=5``) over the texts of the
+    TRAINING folds (unlabelled) plus the pattern documents, each document being
+    its token SET in alphabetical order -- the context window sees alphabetical
+    neighbours, not word order. An empty query text gets the random baseline's
+    ranking for the repeat (``fallback_seed``).
     """
     name = "doc2vec"
     uses_dataset = True
+    information = "documentation"
 
-    def __init__(self, vector_size: int = 100, epochs: int = 40, seed: int = 1):
+    def __init__(self, vector_size: int = 100, epochs: int = 40, seed: int = 1,
+                 pattern_docs: dict[str, str] | None = None, fallback_seed: int = 0):
         self.vector_size = vector_size
         self.epochs = epochs
         self.seed = seed
+        self.fallback_seed = fallback_seed
+        self._pattern_docs = pattern_docs
+        if pattern_docs is not None:
+            self.uses_dataset = False
 
     def fit(self, train, catalog):
         # gensim<4.3.3 imports triu/tril from scipy.linalg, removed in scipy>=1.13.
@@ -248,18 +373,23 @@ class Doc2VecRecommender(Recommender):
             _sla.tril = np.tril
         from gensim.models.doc2vec import Doc2Vec, TaggedDocument
         self.catalog = list(catalog)
-        pdocs = build_pattern_docs(train)
-        self.stems = [s for s in catalog if s in pdocs] or list(catalog)
+        if self._pattern_docs is not None:
+            pdocs = self._pattern_docs
+            self.stems = sorted(catalog)
+        else:
+            pdocs = build_pattern_docs(train)
+            self.stems = [s for s in catalog if s in pdocs] or list(catalog)
         docs = []
-        for o in train:
-            docs.append(TaggedDocument(list(tokenize(o.text or o.name)),
+        for o in sorted(train, key=lambda o: o.name):
+            docs.append(TaggedDocument(sorted(tokenize(o.text or "")),
                                        [f"O::{o.name}"]))
         for s in self.stems:
-            docs.append(TaggedDocument(list(tokenize(pdocs.get(s, s))),
+            docs.append(TaggedDocument(sorted(tokenize(pdocs.get(s) or s)),
                                        [f"P::{s}"]))
         self.model = Doc2Vec(docs, vector_size=self.vector_size,
                              min_count=1, epochs=self.epochs, workers=1,
-                             seed=self.seed, dm=1, window=5)
+                             seed=self.seed, dm=1, window=5,
+                             hashfxn=_crc32_hash)
         self.pat_vecs = {}
         for s in self.stems:
             tag = f"P::{s}"
@@ -269,12 +399,14 @@ class Doc2VecRecommender(Recommender):
                 self.pat_vecs[s] = v / n if n else v
 
     def recommend(self, onto: Ontology, top_n: int = 10):
-        toks = list(tokenize(onto.text or onto.name))
+        toks = sorted(tokenize(onto.text or ""))
         if not toks or not self.pat_vecs:
-            return self.stems[:top_n]
-        q = self.model.infer_vector(toks, epochs=self.epochs)
+            # no text, no evidence: the random baseline's ranking for this repeat
+            return random_ranking(self.stems, self.fallback_seed, onto.name)[:top_n]
+        with _deterministic_inference():
+            q = self.model.infer_vector(toks, epochs=self.epochs)
         n = np.linalg.norm(q)
         q = q / n if n else q
         scored = sorted(self.pat_vecs.items(),
-                        key=lambda kv: float(q @ kv[1]), reverse=True)
+                        key=lambda kv: (-float(q @ kv[1]), kv[0]))
         return [s for s, _ in scored[:top_n]]

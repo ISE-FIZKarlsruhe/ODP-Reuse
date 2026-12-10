@@ -139,6 +139,14 @@ class Ontology:
     gt_stems: set[str]                 # ground-truth reused pattern stems
     text: str = ""                     # labels + local names (for content/LLM)
     tokens: set[str] = field(default_factory=set)   # normalised term bag (CF)
+    # --- filled by recobench.release / recobench.features (release protocol)
+    sha256: str = ""                   # content hash of owl_path
+    text_masked: str = ""              # `text` without pattern-library vocabulary
+    tokens_masked: set[str] = field(default_factory=set)
+    entities: frozenset = frozenset()  # gate WIDE entity IRIs, built-ins removed
+    n_terms: int = 0                   # IRIs that contributed features
+    n_terms_masked: int = 0            # of which pattern-library IRIs (masked)
+    group: str = ""                    # cross-validation group (repo / family)
 
 
 def _localname(iri: str) -> str:

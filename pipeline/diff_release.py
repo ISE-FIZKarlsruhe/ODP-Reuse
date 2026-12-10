@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 diff_release.py -- compare a fresh harvest against the published release and
-report what changed, as the monthly harvest's run summary.
+report what changed, as the quarterly harvest's run summary.
 
 Answers, for a new harvest:
 

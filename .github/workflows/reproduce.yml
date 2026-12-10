@@ -15,8 +15,11 @@ name: Reproduce the release
 #   1. download corpus.zip from Zenodo and check it against Zenodo's MD5
 #   2. hashes   every ontology file is byte-identical to the one the gate hashed
 #   3. re-gate  run build_manifest.py on the archive and compare every row
-#               with the release (path, error_detail and pattern_errors name
-#               files by absolute path and are not compared). The rows are
+#               with the release. error_detail and pattern_errors (the
+#               parser's messages) are not compared. path is compared from
+#               v2.0.0 on, which writes it relative to the corpus
+#               (<dataset>/<id>/<file>); earlier versions named files by
+#               absolute path, so for them it is not compared. The rows are
 #               gated in the order the release was built: first the ontologies
 #               no release-iri/additions/v*.csv lists, then each version's
 #               additions against what was already published -- a new copy of a

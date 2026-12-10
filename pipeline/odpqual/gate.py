@@ -13,20 +13,35 @@ not evaluated (so counts partition cleanly).
 
   G2  NOT A PATTERN COPY  (the decisive rule)
       The ontology must not itself be a pattern. It fails if
-        (a) any IRI it declares as owl:Ontology lies in a pattern-library
-            namespace, or
+        (a) an IRI it declares as owl:Ontology is the ontology IRI of a
+            pattern: one listed in pattern_catalogue.csv (every IRI that a file
+            of the four libraries, or a pattern file attached to a Paper &
+            Repository or DOS-DP entry, declares as its ontology or version
+            IRI; regenerated only with the gate, from the pinned sources that
+            pattern_catalogue_sources.csv records) or one that its own pattern
+            files declare, or
         (b) its file is byte-identical to one of its own pattern files, or
         (c) its WIDE entity set equals a pattern's WIDE entity set.
+      Tested in that order; the first that holds is recorded:
+      G2_pattern_copy:declares_pattern_iri(<pattern>), :identical_file,
+      :identical_entities(<pattern>).
       Justification: a 100%-exact-IRI-match criterion is tautological on such
-      files -- the "reuse" is the file being a copy of the pattern. 14 of the 49
-      ontologies in the previously published complete-reuse set fail (a) and 6
-      fail (b), 16 distinct once combined with G3 duplicates. Without this rule
-      the benchmark measures file duplication, not reuse.
+      files -- the "reuse" is the file being a copy of the pattern. On the
+      previously published complete-reuse set of 49 ontologies, the namespace
+      form of (a) flagged 14 and (b) 6, 16 distinct once combined with G3
+      duplicates. Without this rule the benchmark measures file duplication,
+      not reuse.
 
       Measured strictly: (a) tests the IRI the file declares as owl:Ontology, not
-      any IRI it mentions. Testing "any rdf:about containing a pattern namespace"
-      over-counts to 27/49, because it also flags ontologies that legitimately
-      REFERENCE pattern classes -- which is the reuse being studied.
+      any IRI it mentions, and tests equality with a pattern's IRI after
+      normalisation (scheme, a leading "www.", host case and a trailing "#" or
+      "/" ignored), never a namespace prefix. Testing "any rdf:about containing
+      a pattern namespace" over-counts to 27/49, because it also flags
+      ontologies that legitimately REFERENCE pattern classes -- which is the
+      reuse being studied -- and a namespace also holds ontologies that are not
+      patterns (Framester on ontologydesignpatterns.org). The declared IRIs are
+      read before strip_annotations, which removes the owl:Ontology header; up
+      to v1.4.0 they were read after it, so (a) never fired.
 
   G3  NOT A DUPLICATE
       Among files with identical content hashes, one representative is kept
@@ -44,7 +59,8 @@ not evaluated (so counts partition cleanly).
 
   G5  HAS GROUND TRUTH
       At least one pattern must have a non-empty entity intersection with the
-      ontology.
+      ontology. Built-ins (xsd:, rdf:, rdfs:, owl:) are not entities
+      (entities.py), so a shared datatype is not an intersection.
       Justification: required for any evaluation; an ontology with no pattern
       overlap carries no reuse signal and no ground truth to score against.
 
@@ -58,19 +74,25 @@ not evaluated (so counts partition cleanly).
 
 from __future__ import annotations
 
+import csv
 import hashlib
+import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 from .entities import (
     collect_entities,
     declared_ontology_iris,
     parse_graph,
+    relative_location,
     strip_annotations,
 )
 
-# Namespaces of the four integrated pattern libraries. An ontology declaring its
-# own IRI inside one of these is a copy of a pattern, not a consumer of one.
+# Namespaces of the four integrated pattern libraries. No gate rule reads them:
+# G2(a) compares exact ontology IRIs with PATTERN_CATALOGUE_CSV, because a
+# namespace also holds ontologies that are not patterns (Framester and others
+# on ontologydesignpatterns.org). odpstats.rq_stats reports imports into them.
 PATTERN_LIBRARY_NAMESPACES: tuple[str, ...] = (
     "http://www.ontologydesignpatterns.org/",
     "http://ontologydesignpatterns.org/",
@@ -78,8 +100,17 @@ PATTERN_LIBRARY_NAMESPACES: tuple[str, ...] = (
     "https://ontologydesignpatterns.org/",
     "http://www.gong.manchester.ac.uk/odp/",
     "http://purl.obolibrary.org/obo/dosdp/",
-    "http://www.hsu-hh.de/aut/ontologies/",
+    "http://www.hsu-ifa.de/ontologies/",     # IS-ODP (up to v1.4.0 wrongly hsu-hh.de/aut/)
 )
+
+# Every IRI that a pattern file declares as its ontology IRI (or version IRI):
+# the files of the four libraries and the pattern files attached to the Paper &
+# Repository and DOS-DP entries (GitHub attachments are library copies that each
+# harvest takes from the library's HEAD, so they are not read). Generated by
+# MultiSource/pattern_files.py catalogue, which writes the sources' versions and
+# file digests to pattern_catalogue_sources.csv beside it. G2(a) reads two
+# columns, norm_iri and pattern; the others document the row.
+PATTERN_CATALOGUE_CSV = Path(__file__).resolve().with_name("pattern_catalogue.csv")
 
 RDF_SUFFIXES = (".owl", ".ttl", ".rdf", ".xml", ".n3", ".nt", ".trig", ".jsonld")
 
@@ -96,8 +127,63 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def in_pattern_library(iri: str) -> bool:
-    return any(iri.startswith(ns) for ns in PATTERN_LIBRARY_NAMESPACES)
+def is_web_iri(iri: str) -> bool:
+    return str(iri).lower().startswith(("http://", "https://"))
+
+
+def norm_iri(iri: str) -> str:
+    """Scheme-, ``www.``-, host-case- and trailing-``#``/``/``-insensitive form
+    of an IRI; the path keeps its case. Same as MultiSource/pattern_files.py."""
+    s = (iri or "").strip()
+    s = re.sub(r"^https?://", "", s, flags=re.I)
+    host, sep, rest = s.partition("/")
+    host = host.lower()
+    if host.startswith("www."):
+        host = host[4:]
+    return (host + sep + rest).rstrip("#/")
+
+
+@lru_cache(maxsize=None)
+def _read_catalogue(path: str) -> dict[str, str]:
+    with open(path, encoding="utf-8", newline="") as fh:
+        return {r["norm_iri"]: r["pattern"] for r in csv.DictReader(fh)}
+
+
+def load_pattern_catalogue(path: Path | None = None) -> dict[str, str]:
+    """{normalised pattern ontology IRI: pattern name} from the catalogue CSV
+    (default PATTERN_CATALOGUE_CSV). Read once per path; do not modify it."""
+    return _read_catalogue(str(path or PATTERN_CATALOGUE_CSV))
+
+
+def in_pattern_library(iri: str, catalogue: dict[str, str] | None = None) -> bool:
+    """True when ``iri`` is, after normalisation, a pattern's ontology IRI.
+
+    Exact membership in the catalogue, never a namespace prefix: an entity
+    (``agentrole.owl#Agent``) or another ontology in a library's namespace is
+    not a pattern.
+    """
+    cat = load_pattern_catalogue() if catalogue is None else catalogue
+    return is_web_iri(iri) and norm_iri(iri) in cat
+
+
+def pattern_declared(iris, attached: dict[str, str],
+                     catalogue: dict[str, str]) -> str:
+    """The pattern whose ontology IRI is one of ``iris``, or "".
+
+    ``iris`` are the IRIs an ontology declares as owl:Ontology; ``attached``
+    maps the normalised IRIs its own pattern files declare to their stems and
+    ``catalogue`` those of every known pattern (load_pattern_catalogue). An
+    attached pattern names the match before the catalogue does.
+    """
+    for i in sorted(iris):
+        if not is_web_iri(i):
+            continue
+        n = norm_iri(i)
+        if n in attached:
+            return attached[n]
+        if n in catalogue:
+            return catalogue[n]
+    return ""
 
 
 @dataclass
@@ -117,7 +203,7 @@ class OntologyRecord:
     n_entities_wide: int = 0
     declared_iris: str = ""
 
-    self_match_reason: str = ""          # "" | declared_iri | identical_file | identical_entities
+    self_match_reason: str = ""          # "" | declares_pattern_iri | identical_file | identical_entities
     duplicate_of: str = ""
 
     n_own_entities: int = 0              # WIDE entities not supplied by any pattern
@@ -165,10 +251,40 @@ def pattern_files(onto_dir: Path) -> list[Path]:
                   if p.is_file() and p.suffix.lower() in RDF_SUFFIXES)
 
 
+def _add_pattern_iris(attached: dict[str, str], pattern_graph, stem: str) -> None:
+    """Record the web IRIs a parsed (unstripped) pattern declares, under its stem."""
+    for i in declared_ontology_iris(pattern_graph, with_versions=True):
+        if is_web_iri(i):
+            attached.setdefault(norm_iri(i), stem)
+
+
+def pattern_copy_by_iri(onto_dir: Path, catalogue: dict[str, str] | None = None
+                        ) -> tuple[str, list[str]]:
+    """G2(a) from the files alone, for re-checks such as audit_filters.py.
+
+    Returns (the pattern whose ontology IRI the ontology declares, or "";
+    the IRIs the ontology declares as owl:Ontology). ``catalogue`` as in
+    analyse_ontology (None reads PATTERN_CATALOGUE_CSV).
+    """
+    main = main_ontology_file(onto_dir)
+    g = parse_graph(main)[0] if main is not None else None
+    if g is None:
+        return "", []
+    iris = declared_ontology_iris(g)
+    attached: dict[str, str] = {}
+    for pf in pattern_files(onto_dir):
+        pg = parse_graph(pf)[0]
+        if pg is not None:
+            _add_pattern_iris(attached, pg, pf.stem)
+    cat = load_pattern_catalogue() if catalogue is None else catalogue
+    return pattern_declared(iris, attached, cat), iris
+
+
 def analyse_ontology(onto_dir: Path, dataset: str,
                      strip_annots: bool = True,
                      max_mb: float = 0.0,
-                     approved_labels: set[tuple[str, str]] | None = None
+                     approved_labels: set[tuple[str, str]] | None = None,
+                     pattern_catalogue: dict[str, str] | None = None,
                      ) -> OntologyRecord:
     """Parse one ontology and its patterns; fill everything except G3.
 
@@ -178,15 +294,22 @@ def analyse_ontology(onto_dir: Path, dataset: str,
     entities; every other pair stays exact-IRI. Unadjudicated label matches are
     never admitted -- only 21.5% of them proved genuine, so accepting them
     wholesale would corrupt the ground truth rather than extend it.
+
+    ``pattern_catalogue`` maps the normalised ontology IRIs of known patterns to
+    their names, for G2(a); None reads PATTERN_CATALOGUE_CSV.
     """
-    rec = OntologyRecord(ontology_id=onto_dir.name, dataset=dataset,
-                         path=str(onto_dir))
+    catalogue = load_pattern_catalogue() if pattern_catalogue is None else pattern_catalogue
+    # Paths are relative to the corpus root (release-iri/corpus/<dataset>/...),
+    # so no row names the machine the gate ran on.
+    where = f"{dataset}/{onto_dir.name}"
+    rec = OntologyRecord(ontology_id=onto_dir.name, dataset=dataset, path=where)
 
     main = main_ontology_file(onto_dir)
     if main is None:
         rec.parsed = "NoOntologyFile"
         rec.drop_reason = "G1_parse:NoOntologyFile"
         return rec
+    rec.path = f"{where}/{main.name}"
 
     rec.content_sha256 = sha256(main)
     pats = pattern_files(onto_dir)
@@ -199,7 +322,7 @@ def analyse_ontology(onto_dir: Path, dataset: str,
 
     # ---- G1 parse. The exact exception message is kept in error_detail; the
     # short type goes in parsed/drop_reason so the summary tallies stay readable.
-    g, err = parse_graph(main)
+    g, err = parse_graph(main, name=rec.path)
     if g is None:
         short = err.split(":", 1)[0]
         rec.parsed = short
@@ -208,6 +331,13 @@ def analyse_ontology(onto_dir: Path, dataset: str,
         return rec
     rec.parsed = "ok"
     rec.n_triples = len(g)
+    # Read before stripping: strip_annotations removes the owl:Ontology header
+    # (up to v1.4.0 this ran after it, so G2(a) never fired). An IRI written
+    # relative to the file (rdf:about="") resolves against the file's fixed
+    # base (entities.base_iri), file:///odp-reuse/corpus/<dataset>/<id>/<file>,
+    # never against the folder the gate runs in; relative_location is a guard.
+    iris = declared_ontology_iris(g)
+    rec.declared_iris = ";".join(relative_location(i, main, rec.path) for i in iris[:5])
     if strip_annots:
         g, removed = strip_annotations(g)
         rec.n_triples_annotation = removed
@@ -217,34 +347,38 @@ def analyse_ontology(onto_dir: Path, dataset: str,
     rec.entities = ents
     rec.n_entities_wide = len(ents)
 
-    iris = declared_ontology_iris(g)
-    rec.declared_iris = ";".join(iris[:5])
-
-    # ---- G2 (a) the ontology declares itself inside a pattern library
-    if any(in_pattern_library(i) for i in iris):
-        rec.self_match_reason = "declared_iri"
-        rec.drop_reason = "G2_pattern_copy:declared_iri"
-        return rec
-
-    # ---- parse patterns
+    # ---- parse patterns: their own IRIs (for G2(a)) and entity sets
     main_hash = rec.content_sha256
+    identical_file = False
+    attached: dict[str, str] = {}        # normalised declared IRI -> pattern stem
     for pf in pats:
-        if sha256(pf) == main_hash:
-            rec.self_match_reason = "identical_file"
-            rec.drop_reason = "G2_pattern_copy:identical_file"
-            return rec
-        pg, _perr = parse_graph(pf)
+        identical_file = identical_file or sha256(pf) == main_hash
+        pg, _perr = parse_graph(pf, name=f"{where}/patterns/{pf.name}")
         if pg is None:
             # An unparseable PATTERN file is not fatal for the ontology, but it
             # must not vanish: it means one candidate pattern could not be
             # checked, which affects G5/G6. Recorded verbatim.
             rec.pattern_errors.append(f"{pf.name}: {_perr}")
             continue
+        _add_pattern_iris(attached, pg, pf.stem)
         if strip_annots:
             pg, _ = strip_annotations(pg)
         pents = set(collect_entities(pg, wide=True))
         if pents:
             rec.patterns[pf.stem] = pents
+
+    # ---- G2 (a) the ontology's own IRI is a pattern's ontology IRI
+    hit = pattern_declared(iris, attached, catalogue)
+    if hit:
+        rec.self_match_reason = "declares_pattern_iri"
+        rec.drop_reason = f"G2_pattern_copy:declares_pattern_iri({hit})"
+        return rec
+
+    # ---- G2 (b) byte-identical to one of its pattern files
+    if identical_file:
+        rec.self_match_reason = "identical_file"
+        rec.drop_reason = "G2_pattern_copy:identical_file"
+        return rec
 
     # ---- G2 (c) entity sets identical to a pattern
     for stem, pents in rec.patterns.items():

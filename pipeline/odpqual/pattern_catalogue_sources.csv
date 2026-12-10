@@ -1,0 +1,6 @@
+source,version,files,n_files,files_sha256,n_iris
+ODPA,commit bab4d8293991cd5d0e0043f357abaeb8f119ece7,ODPA,278,b50222bdb0fb156d9f76446c622e3d7a747bcd853464e47a5912585453c25243,148
+MANCHESTER,"unversioned copy, files dated 2026-07-29",MANCHESTER,17,3ed3d43597704de00692dec16f734ce7f11ebcf6e5ae234211f630d8345b2acb,17
+DOSDP,"unversioned copy, files dated 2026-07-29",DOSDP,477,553a84d083a56b29ed78d7773cf92f0e6ee81481e0f823450f034bb80e7c0f6f,0
+ISODP,commit a5b202164f0fdce41b14d48c99b59ded8d82f1f0,ISODP,10,33fea3dd44e7a9c369114f600e151895dcc6fed2d243e11564414ab841459f77,13
+attached,corpus v2.0.0,"corpus/noOBO, corpus/OBO",1154,fd465f9b77b851b74d35eff550e3693c1922bbce732d14caeb3be695063f17a1,19

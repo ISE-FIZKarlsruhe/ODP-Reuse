@@ -14,7 +14,16 @@ WIDE   (the authoritative set; PatternMiner's clean run used ODP_WIDE_ENTITIES=1
     subClassOf objects, equivalentClass/disjointWith on either side, restriction
     fillers (someValuesFrom / allValuesFrom / onClass / onProperty), rdfs:domain
     and rdfs:range, intersectionOf / unionOf members, and owl:NamedIndividual.
-    owl:Thing and owl:Nothing are removed.
+
+BUILT-INS ARE NOT ENTITIES   (from v2.0.0)
+    No IRI of the xsd:, rdf:, rdfs: or owl: vocabularies (``BUILTIN_NAMESPACES``)
+    is an entity, in either set. Up to v1.4.0 only owl:Thing and owl:Nothing were
+    removed (and only from WIDE), so a datatype in a range position --
+    xsd:integer, xsd:dateTime -- was an "entity" that a host could share with a
+    pattern: 36 kept GitHub ontologies and 1 Paper & Repo ontology of v1.4.0
+    passed G5 on datatypes alone. Every rule reading an entity set (G2(c), G4,
+    G5, complete reuse) and every n_* count therefore excludes them. This is the
+    one point where the sets are no longer byte-compatible with PatternMiner's.
 
 ANNOTATION PREPROCESSING
     PatternMiner filters annotation vocabularies on the *pattern* side
@@ -27,6 +36,8 @@ ANNOTATION PREPROCESSING
 """
 
 from __future__ import annotations
+
+import warnings
 
 from rdflib import BNode, Graph, Literal, OWL, RDF, RDFS, URIRef
 from rdflib.collection import Collection
@@ -61,6 +72,19 @@ ANNOTATION_PREDICATES: frozenset[URIRef] = frozenset({
 
 DECLARED_TYPES = (OWL.Class, RDFS.Class, OWL.ObjectProperty, OWL.DatatypeProperty)
 
+# The language's own vocabularies: their IRIs are never entities (module doc).
+BUILTIN_NAMESPACES: tuple[str, ...] = (
+    "http://www.w3.org/2001/XMLSchema#",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "http://www.w3.org/2000/01/rdf-schema#",
+    "http://www.w3.org/2002/07/owl#",
+)
+
+
+def is_builtin(iri: str) -> bool:
+    """True for an IRI of the xsd:, rdf:, rdfs: or owl: vocabulary."""
+    return str(iri).startswith(BUILTIN_NAMESPACES)
+
 
 def is_annotation_predicate(p: URIRef) -> bool:
     if p in ANNOTATION_PREDICATES:
@@ -92,7 +116,8 @@ def strip_annotations(g: Graph) -> tuple[Graph, int]:
 
 
 def collect_entities(g: Graph, wide: bool = True) -> list[str]:
-    """Entity IRIs of ``g``. See module docstring for NARROW vs WIDE."""
+    """Entity IRIs of ``g``, built-ins excluded. See module docstring for
+    NARROW vs WIDE."""
     ents: set[str] = set()
 
     for t in DECLARED_TYPES:
@@ -104,7 +129,7 @@ def collect_entities(g: Graph, wide: bool = True) -> list[str]:
             ents.add(str(s))
 
     if not wide:
-        return sorted(ents)
+        return sorted(e for e in ents if not is_builtin(e))
 
     for _s, o in g.subject_objects(RDFS.subClassOf):
         if isinstance(o, URIRef):
@@ -132,21 +157,118 @@ def collect_entities(g: Graph, wide: bool = True) -> list[str]:
         if isinstance(s, URIRef):
             ents.add(str(s))
 
-    ents.discard(str(OWL.Thing))
-    ents.discard(str(OWL.Nothing))
-    return sorted(ents)
+    # owl:Thing and owl:Nothing are built-ins like the rest
+    return sorted(e for e in ents if not is_builtin(e))
 
 
-def declared_ontology_iris(g: Graph) -> list[str]:
-    """IRIs declared as owl:Ontology (used by the self-match test)."""
-    return sorted(str(s) for s in g.subjects(RDF.type, OWL.Ontology)
-                  if isinstance(s, URIRef))
+def declared_ontology_iris(g: Graph, with_versions: bool = False) -> list[str]:
+    """IRIs declared as owl:Ontology, and with ``with_versions`` their
+    owl:versionIRI too (used by the pattern-copy test G2(a)).
+
+    Read them from the graph as parsed: ``strip_annotations`` removes the
+    owl:Ontology header, so a stripped graph declares nothing.
+    """
+    out: set[str] = set()
+    for s in g.subjects(RDF.type, OWL.Ontology):
+        if isinstance(s, URIRef):
+            out.add(str(s))
+            if with_versions:
+                out.update(str(v) for v in g.objects(s, OWL.versionIRI)
+                           if isinstance(v, URIRef))
+    return sorted(out)
 
 
 _RDF_SUFFIXES = (".owl", ".ttl", ".rdf", ".xml", ".n3", ".nt", ".trig", ".jsonld")
 
 
-def parse_graph(path) -> tuple[Graph | None, str]:
+def _spellings(path) -> list[str]:
+    """Ways a message or a resolved IRI can write ``path``'s absolute location:
+    the file URI rdflib builds (percent-encoded), unquoted, and the plain path."""
+    from pathlib import Path
+    from urllib.parse import unquote
+    a = Path(path).absolute()
+    uri = a.as_uri()
+    out = {uri, unquote(uri), "file://" + a.as_posix(), a.as_posix(), str(a)}
+    try:
+        from rdflib.util import _iri2uri
+        out.add(_iri2uri(uri))
+    except Exception:  # noqa: BLE001 - a private helper; the other spellings remain
+        pass
+    return sorted((s for s in out if s), key=len, reverse=True)
+
+
+def relative_location(text: str, path, name: str | None = None) -> str:
+    """``text`` with ``path``'s absolute location replaced by ``name`` (default:
+    the file name) and its folder's location by ``name``'s folder.
+
+    Parser messages quote the file's URI (``file:///C:/Users/...``), and an IRI
+    written relative to the file (``rdf:about=""`` without ``xml:base``)
+    resolves to it; neither should publish the machine's path.
+    """
+    from pathlib import Path
+    if not text:
+        return text
+    p = Path(path)
+    name = name or p.name
+    for s in _spellings(p):
+        text = text.replace(s, name)
+    folder = name.rsplit("/", 1)[0] + "/" if "/" in name else ""
+    for s in _spellings(p.parent):
+        text = text.replace(s + "/", folder).replace(s + "\\", folder)
+    return text
+
+
+# ---- a fixed base for relative IRIs
+#
+# rdflib resolves an IRI written relative to its file ("#x", "x", "../x",
+# rdf:about="") against the file's location. That was the absolute path of the
+# machine that parsed it (file:///C:/Users/..., file:///home/runner/...), so one
+# file gave other entity IRIs, another hashed twin and another ground truth on
+# every machine and in every folder. Every corpus and library file is parsed
+# against a base built from its place in the release layout alone:
+#
+#     file:///odp-reuse/corpus/<dataset>/<ontology_id>/[patterns/]<file>
+#     file:///odp-reuse/libraries/<library>/<path in the library>
+#
+# * A file: URI, as the resolved IRIs were before: every test of the scheme
+#   (G2(a) and the pattern catalogue read http(s) IRIs only) treats them as
+#   before, and no reader mistakes them for web IRIs.
+# * Hierarchical: "#x", "x" and "../x" resolve relative to the file's position
+#   exactly as against the real path (a reference climbing above the corpus
+#   root stops at the base's root instead of in the machine's folders).
+# * The tail is percent-encoded as pathlib's as_uri() encodes a path, so an IRI
+#   resolved against the base differs from the old one by its prefix only.
+CORPUS_BASE = "file:///odp-reuse/corpus/"
+LIBRARY_BASE = "file:///odp-reuse/libraries/"
+# build_manifest.py reads the GitHub portion from github_dataset/ and the gate
+# names it github/, as the release corpus does
+DATASET_FOLDERS = {"github_dataset": "github"}
+
+
+def base_iri(name: str, root: str = CORPUS_BASE) -> str:
+    """The fixed base IRI of the file at ``name``: its path relative to the
+    corpus root (``root`` CORPUS_BASE) or to a library's folder named after
+    the library (LIBRARY_BASE), with forward slashes."""
+    from urllib.parse import quote
+    return root + quote(str(name).replace("\\", "/").lstrip("/"), safe="/")
+
+
+def corpus_name(path) -> str:
+    """``<dataset>/<ontology_id>/<file>``, or ``.../patterns/<file>`` for a
+    pattern file: the place of ``path`` in a corpus of the release layout, read
+    from its last components (build_manifest's github_dataset/ is github/)."""
+    from pathlib import Path
+    p = Path(path).absolute()
+    parts = p.parts[1:] if p.anchor else p.parts
+    n = 4 if len(parts) >= 2 and parts[-2] == "patterns" else 3
+    tail = list(parts[-n:])
+    if len(tail) == n:
+        tail[0] = DATASET_FOLDERS.get(tail[0], tail[0])
+    return "/".join(tail)
+
+
+def parse_graph(path, name: str | None = None,
+                base: str | None = None) -> tuple[Graph | None, str]:
     """Parse an RDF file, trying formats in turn.
 
     Returns ``(graph, "")`` on success, or ``(None, error)`` on failure where
@@ -155,10 +277,18 @@ def parse_graph(path) -> tuple[Graph | None, str]:
     The exception MESSAGE is preserved, not just the type. A bare
     ``"BadSyntax"`` tells a user nothing actionable about a file that failed to
     parse; the message names the line and the offending token. Callers that want
-    only the type can split on the first ``": "``.
+    only the type can split on the first ``": "``. The message names the file
+    ``name`` (the gate passes ``<dataset>/<ontology_id>/<file>``; default: the
+    file name), never by its absolute location (``relative_location``).
+
+    Relative IRIs resolve against ``base``; by default the fixed base of the
+    file's place in the corpus, ``base_iri(name)`` when ``name`` is given, else
+    ``base_iri(corpus_name(path))``. A library file passes
+    ``base_iri("<library>/<path>", LIBRARY_BASE)``.
     """
     from pathlib import Path
     p = Path(path)
+    public = base or base_iri(name if name else corpus_name(p))
     suffix = p.suffix.lower()
     order = {
         ".ttl": ("turtle", "xml", "n3"),
@@ -175,10 +305,15 @@ def parse_graph(path) -> tuple[Graph | None, str]:
     for i, fmt in enumerate(order):
         g = Graph()
         try:
-            g.parse(p.as_posix(), format=fmt)
+            with warnings.catch_warnings():
+                # rdflib's own n3 parser trips its Dataset.default_context deprecation
+                warnings.simplefilter("ignore", DeprecationWarning)
+                # publicID sets the base; the parser still names the file by
+                # its location in a message, which relative_location replaces
+                g.parse(p.as_posix(), format=fmt, publicID=public)
             return g, ""
         except Exception as exc:  # noqa: BLE001
-            msg = " ".join(str(exc).split())[:300]
+            msg = relative_location(" ".join(str(exc).split()), p, name)[:300]
             err = f"{type(exc).__name__}: {msg}" if msg else type(exc).__name__
             if i == 0:
                 first_error = err

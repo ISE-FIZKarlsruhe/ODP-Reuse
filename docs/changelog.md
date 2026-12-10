@@ -69,7 +69,7 @@ are not comparable with later versions.
 
 ```mermaid
 flowchart TB
-  subgraph month["Every month"]
+  subgraph quarter["Every quarter"]
     direction LR
     H["Harvest<br/>GitHub code search"] --> G["Download, repair,<br/>quality gate"] --> N{"New<br/>ontologies?"}
   end
@@ -82,7 +82,7 @@ flowchart TB
 ```
 
 **The corpus grows; it never shrinks.** `harvest.yml` re-runs discovery,
-repair and the gate for the GitHub portion every month, searching the release's
+repair and the gate for the GitHub portion every quarter, searching the release's
 pattern IRIs plus any the ODPA has published since. A harvest queries live APIs
 and is a partial sample, not a census: code search returns at most 1,000 files
 per query, and a file a harvest does not return is usually still there. So a

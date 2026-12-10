@@ -17,12 +17,15 @@ corpus downloaded from Zenodo.
                    --manifest ../release-iri/MANIFEST.csv --corpus ../release-iri/corpus
 
   compare  a re-run of build_manifest.py gives the released row for every
-           ontology. ``path``, ``error_detail`` and ``pattern_errors`` (the
-           parser's messages, which name files by absolute path) are
-           machine-specific and not compared; ``parsed`` still carries the error
-           type and ``n_pattern_errors`` the number of pattern files that failed
-           to parse. Rows the re-run skipped with --max-mb are listed, not failed:
-           their hash check stands in for them.
+           ontology. ``error_detail`` and ``pattern_errors`` (the parser's
+           messages, whose wording depends on the parser) are not compared;
+           ``parsed`` still carries the error type and ``n_pattern_errors`` the
+           number of pattern files that failed to parse. ``path`` is compared
+           when the release writes it relative to the corpus
+           (``<dataset>/<id>/<file>``, from v2.0.0 on); a release that wrote
+           absolute paths (up to v1.4.0) named the machine that gated it, so
+           its paths are not compared. Rows the re-run skipped with --max-mb
+           are listed, not failed: their hash check stands in for them.
 
                python verify_reproduction.py compare \\
                    --release ../release-iri/MANIFEST.csv --regated out/MANIFEST.csv \\
@@ -39,6 +42,13 @@ corpus downloaded from Zenodo.
            A row skipped for size enters the replay as its released row (its
            file is hash-verified), so the duplicates of a large file still
            point at it.
+
+           A major version (X.0.0) changes the gate: it re-gates every row of
+           the archive in exactly this order (rebuild_release.py) and adds no
+           ontology, so it is the base the later versions are gated against,
+           and the quarterly additions after it are replayed on top of it. An
+           additions file of a major version is therefore not replayed: the
+           base's own order is that of the versions before it.
 
            With --corrected (main's MANIFEST.csv), a released row the re-run
            does not reproduce is listed, not failed, when main already holds
@@ -62,9 +72,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from odpqual.gate import main_ontology_file, sha256  # noqa: E402
 
-# Each embeds an absolute path: error_detail and pattern_errors name the file in
-# the parser's message. parsed and n_pattern_errors still carry what they report.
-MACHINE_SPECIFIC = {"path", "error_detail", "pattern_errors"}
+# The parser's messages: their wording depends on the parser, and up to v1.4.0
+# they named files by absolute path. parsed and n_pattern_errors still carry
+# what they report.
+MACHINE_SPECIFIC = {"error_detail", "pattern_errors"}
 SIZE_SKIP = "G1_parse:SizeLimitExceeded"
 
 Key = tuple[str, str]
@@ -87,6 +98,7 @@ class CompareResult:
     size_skipped: list[Key] = field(default_factory=list)
     replayed: list[tuple[str, int]] = field(default_factory=list)  # (version, rows)
     corrected: list[tuple[Key, list[str]]] = field(default_factory=list)
+    not_compared: list[str] = field(default_factory=lambda: sorted(MACHINE_SPECIFIC))
 
     @property
     def ok(self) -> bool:
@@ -95,6 +107,25 @@ class CompareResult:
 
 def _version(name: str) -> tuple:
     return tuple(int(p) if p.isdigit() else p for p in name.split("."))
+
+
+def is_major(version: str) -> bool:
+    """X.0.0: a version that changed the gate and re-gated the whole archive."""
+    parts = version.lstrip("v").split(".")
+    return len(parts) == 3 and parts[0].isdigit() and parts[1:] == ["0", "0"]
+
+
+def path_is_relative(r: dict) -> bool:
+    """The row's path is relative to the corpus: <dataset>/<id>[/<file>]."""
+    p, here = r.get("path") or "", f"{r['dataset']}/{r['ontology_id']}"
+    return p == here or p.startswith(here + "/")
+
+
+def not_compared(release_rows) -> set[str]:
+    """Columns a re-run on another machine cannot reproduce (module doc)."""
+    rows = list(release_rows)
+    return MACHINE_SPECIFIC | (set() if rows and all(path_is_relative(r) for r in rows)
+                               else {"path"})
 
 
 def load_additions(directory: Path) -> list[tuple[str, set[Key]]]:
@@ -115,6 +146,9 @@ def replay(regated: dict[Key, dict], release: dict[Key, dict],
 
     rows = {k: release[k] if r.get("drop_reason", "").startswith(SIZE_SKIP) and k in release
             else r for k, r in regated.items()}
+    # A major version re-gated the archive in this very order and added nothing:
+    # it is the base of the versions after it, not one more step.
+    versions = [(v, keys) for v, keys in versions if not is_major(v)]
     later = set().union(*(keys for _v, keys in versions))
     base = [r for k, r in rows.items() if k not in later]
     done = merge_harvest.regate(base, [], min_own_entities)
@@ -133,9 +167,10 @@ def compare_manifests(release: Path, regated: Path, additions: Path | None = Non
     fixed = load(corrected)[1] if corrected is not None else {}
     datasets = sorted({ds for ds, _ in raw})
     rel = {k: r for k, r in rel.items() if k[0] in set(datasets)}
-    cols = [c for c in rel_cols if c in set(new_cols) and c not in MACHINE_SPECIFIC]
+    skip = not_compared(rel.values())
+    cols = [c for c in rel_cols if c in set(new_cols) and c not in skip]
 
-    res = CompareResult(datasets=datasets)
+    res = CompareResult(datasets=datasets, not_compared=sorted(skip))
     new = raw
     if additions is not None:
         new, res.replayed = replay(raw, rel, load_additions(additions))
@@ -212,8 +247,9 @@ def report_compare(res: CompareResult) -> str:
         steps = ", then ".join(f"{n} {'first' if v == 'base' else 'added in v' + v}"
                                for v, n in res.replayed)
         L += [f"Gated in version order, as the release was built: {steps}.", ""]
-    L += ["Not compared: `path`, `error_detail`, `pattern_errors` (they name files by "
-          "absolute path).", ""]
+    L += ["Not compared: " + ", ".join(f"`{c}`" for c in res.not_compared)
+          + " (parser messages" + ("; this release's paths name the machine that gated it"
+                                   if "path" in res.not_compared else "") + ").", ""]
     if res.mismatches:
         L += ["**Differing rows** (first 30):", ""]
         L += [f"- `{ds}/{oid}`: {', '.join(cols)}" for (ds, oid), cols in res.mismatches[:30]]

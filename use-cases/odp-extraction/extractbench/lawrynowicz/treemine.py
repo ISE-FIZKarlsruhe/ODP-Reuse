@@ -194,7 +194,13 @@ def mine(forests: list[list[FlatTree]], min_support: int,
                     occ.add(frozenset((i,)))
 
     level = {c: p for c, p in level.items() if support(p) >= min_support}
-    all_patterns: dict = dict(level)
+    # Only maximal patterns are returned, and a level's maximality is final
+    # once the next level is known: from then on its non-maximal patterns --
+    # nearly all of them, with every occurrence -- are released instead of
+    # being kept to the end (more than 3.6 GB on the v1.4.0 corpus).  Maximal
+    # patterns are collected level by level, so the output order is unchanged.
+    maximal: list[MinedPattern] = []
+    n_frequent = len(level)
     stats = {"levels": [len(level)],
              "occurrences": [sum(p.n_occurrences() for p in level.values())],
              "hit_max_size": 0,
@@ -230,6 +236,7 @@ def mine(forests: list[list[FlatTree]], min_support: int,
                                 occ = np_.occurrences[fid][tid]
                                 if len(occ) < max_occ:
                                     occ.add(new_img)
+        del seen
         nxt = {c: p for c, p in nxt.items() if support(p) >= min_support}
 
         # A frequent (k+1)-pattern makes every k-pattern obtainable from it by
@@ -240,20 +247,21 @@ def mine(forests: list[list[FlatTree]], min_support: int,
                 if pp is not None:
                     pp.maximal = False
 
+        maximal.extend(p for p in level.values() if p.maximal)
+        n_frequent += len(nxt)
+        level = nxt
+        size += 1
         stats["levels"].append(len(nxt))
         stats["occurrences"].append(sum(p.n_occurrences() for p in nxt.values()))
         if progress:
-            progress(f"    size {size + 1}: {len(nxt)} frequent patterns, "
+            progress(f"    size {size}: {len(nxt)} frequent patterns, "
                      f"{stats['occurrences'][-1]} occurrences")
-        all_patterns.update(nxt)
-        level = nxt
-        size += 1
 
     if level and size >= max_size:
         stats["hit_max_size"] = len(level)
 
-    maximal = [p for p in all_patterns.values() if p.maximal]
-    stats["n_frequent"] = len(all_patterns)
+    maximal.extend(level.values())      # the last level has no extension
+    stats["n_frequent"] = n_frequent
     stats["n_maximal"] = len(maximal)
     return maximal, stats
 

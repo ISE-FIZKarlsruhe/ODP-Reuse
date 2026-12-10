@@ -824,7 +824,7 @@ versions are reviewable as a pull request.
 
 The corpus contains single files above GitHub's 100 MB hard limit, and git would
 retain every version of a 2.8 GB payload forever. Keeping the tables in git and
-the corpus on Zenodo means a monthly update shows up as a readable diff instead
+the corpus on Zenodo means a quarterly update shows up as a readable diff instead
 of an opaque binary churn.
 
 ## Use it in code
@@ -990,7 +990,7 @@ their own DOIs. {lead}
 
 ```mermaid
 flowchart TB
-  subgraph month["Every month"]
+  subgraph quarter["Every quarter"]
     direction LR
     H["Harvest<br/>GitHub code search"] --> G["Download, repair,<br/>quality gate"] --> N{{"New<br/>ontologies?"}}
   end
@@ -1003,7 +1003,7 @@ flowchart TB
 ```
 
 **The corpus grows; it never shrinks.** `harvest.yml` re-runs discovery,
-repair and the gate for the GitHub portion every month, searching the release's
+repair and the gate for the GitHub portion every quarter, searching the release's
 pattern IRIs plus any the ODPA has published since. A harvest queries live APIs
 and is a partial sample, not a census: code search returns at most 1,000 files
 per query, and a file a harvest does not return is usually still there. So a

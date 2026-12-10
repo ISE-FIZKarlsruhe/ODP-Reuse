@@ -91,6 +91,25 @@ def hash_token(value: str) -> str:
     return base64.urlsafe_b64encode(h).decode("ascii").rstrip("=")
 
 
+def hash_protected() -> tuple[str, ...]:
+    """IRI prefixes the hash leaves intact, in the hashed views and the hashed
+    corpus (hash_corpus.py) alike.
+
+    The language's own vocabularies (rdf:, rdfs:, owl:, xsd:, xml:) keep a file
+    valid OWL. The annotation namespaces odpqual strips
+    (``odpqual.entities.ANNOTATION_NAMESPACES``, read here so that the two
+    cannot drift apart) are kept too: the gate recognises an annotation triple
+    by its predicate's namespace, so a hashed dcterms:source or skos:broader
+    would survive stripping on the hashed side only.
+    """
+    from rdflib.namespace import OWL, RDF, RDFS, XSD
+
+    from odpqual import entities
+    return (tuple(str(n) for n in (RDF, RDFS, OWL, XSD))
+            + ("http://www.w3.org/XML/1998/namespace",)
+            + tuple(entities.ANNOTATION_NAMESPACES))
+
+
 def longpath(p: Path) -> str:
     """Windows-safe path string for file I/O.
 
@@ -281,31 +300,32 @@ DATASET_README = """\
 
 {source_label} — **{level_desc}**
 
-Part of the **ODP-Reuse** release. This directory is self-contained: it holds the
-ontologies, the ODP files they reuse, and the mapping between them.
+Part of the **ODP-Reuse** release. This directory holds tables only: the
+ontologies and the ODP files they reuse are in the release's unfiltered corpus,
+`../../corpus/<portion>/<id>/`, which the tables point into.
 
 ## Contents
 
 | Path | What it is |
 |---|---|
-| `ontologies/<id>/<id>.<ext>` | the ontology |
-| `ontologies/<id>/patterns/*` | the ODP files this ontology reuses |
 | `pairs.csv` | **the ontology-to-pattern mapping** — one row per (ontology, pattern) |
 | `ontologies.csv` | per-ontology metadata (entity counts, reuse measures) |
-| `statistics.csv`, `statistics.md` | the numbers reported in the paper for this dataset |
+| `statistics.csv`, `statistics.md` | this view's numbers (`../../dataset_statistics.csv` has all six views) |
 | `top_patterns.csv` | the most frequently reused patterns here |
 
 ## `pairs.csv` columns
 
 | Column | Meaning |
 |---|---|
-| `ontology_id` | directory name under `ontologies/` |
+| `ontology_id` | directory name under `../../corpus/<portion>/` |
+| `ontology_dir` | path to the ontology's directory, relative to this directory |
 | `pattern` | pattern stem (its file name without extension) |
 | `pattern_file` | path to the pattern file, relative to this directory |
 | `n_pattern_entities` | entities declared by the pattern |
 | `n_reused_entities` | of those, how many occur in the ontology |
 | `coverage_pct` | `100 * n_reused / n_pattern_entities` |
 | `complete_reuse` | 1 if every pattern entity occurs in the ontology |
+| `n_label_entities` | entities added by a human-confirmed label match (0 in the exact-IRI release) |
 
 ## Headline statistics
 
@@ -313,38 +333,38 @@ ontologies, the ODP files they reuse, and the mapping between them.
 
 ## How this dataset was built
 
-Every ontology here passed the quality gate in `pipeline/odpqual/gate.py`:
+Every ontology here passed the quality gate (`pipeline/odpqual/gate.py` in the source
+repository; `../../FILTERS.md` states every rule in full):
 
 1. **G1** it parses as RDF;
-2. **G2** it is *not itself a copy of a pattern* — its `owl:Ontology` IRI is not in
-   a pattern-library namespace, it is not byte-identical to one of its patterns,
-   and its entity set does not equal a pattern's;
+2. **G2** it is *not itself a copy of a pattern* — its `owl:Ontology` IRI is not the
+   ontology IRI of a known pattern (`pipeline/odpqual/pattern_catalogue.csv`, or one
+   of its own pattern files), it is not byte-identical to one of its patterns, and
+   its entity set does not equal a pattern's;
 3. **G3** it is not a byte-identical duplicate of another ontology (forks and
-   mirrors collapse to one representative);
-4. **G4** it contributes at least 10 entities of its own beyond its patterns;
+   mirrors collapse to one representative: the copy published first);
+4. **G4** it contributes at least 1 entity of its own beyond its patterns;
 5. **G5** at least one pattern has a non-empty entity overlap.
 {level_gate}
 
 Rule G2 matters most. A 100%-exact-IRI criterion is *tautological* on a file that
-is a verbatim copy of a pattern, and the previously published complete-reuse set
+is a verbatim copy of a pattern, and the complete-reuse set published with v1.0.0
 contained 14 such files out of 49. They are excluded here.
 
 Entity sets use the WIDE definition (declared classes and properties, plus IRIs
-occurring only in a class/property/individual position). Annotation vocabularies
+occurring only in a class/property/individual position). IRIs of the `xsd:`, `rdf:`,
+`rdfs:` and `owl:` vocabularies are not entities, so a shared datatype such as
+`xsd:dateTime` is not reuse. Annotation vocabularies
 (SKOS, DC, DCTERMS, CPANN, VANN, FOAF, …) are stripped from **both** the ontology
 and the pattern before comparison, so the two sides are treated identically.
 
-## Reproducing it
+## Checking it
 
-```bash
-cd pipeline
-python build_manifest.py --data-root <corpus> --out out
-python build_release.py --manifest out/MANIFEST.csv --data-root <corpus> --out ../release
-```
-
-`../MANIFEST.csv` in this release records **every** ontology considered, including
+`../../MANIFEST.csv` in this release records **every** ontology considered, including
 the ones the gate dropped and why — so these counts can be audited rather than
-taken on trust.
+taken on trust. `../../validate_release.py` checks this view against the corpus and
+the manifest, and the release's `../../README.md` shows how to re-run the gate on
+the archived corpus and compare the result with `../../MANIFEST.csv`.
 """
 
 
@@ -443,61 +463,58 @@ def write_view(dest: Path, source: str, level: str, kept: list[dict],
 
 # ----------------------------------------------------------------------
 
+def twin_path(value: str) -> str:
+    """A view's path into ``../../corpus/`` as the same path into the twin,
+    ``../../corpus-hashed/`` (hash_corpus.py): directory and file names are
+    kept, and an RDF file is its ``.nt``. Any other value is returned as is."""
+    plain = "../../corpus/"
+    if not value.startswith(plain):
+        return value
+    rest = value[len(plain):]
+    head, _, name = rest.rpartition("/")
+    stem, dot, suffix = name.rpartition(".")
+    if dot and "." + suffix.lower() in RDF_SUFFIXES and head.count("/") >= 1:
+        name = stem + ".nt"
+    return "../../corpus-hashed/" + (f"{head}/{name}" if head else name)
+
+
+RDF_SUFFIXES = (".owl", ".ttl", ".rdf", ".xml", ".nt", ".n3", ".trig", ".jsonld")
+
+
 def hash_dataset(plain: Path, hashed: Path, max_mb: float = 0.0,
                  skip_existing: bool = False, progress_every: int = 0) -> dict:
-    """IRI-hash every RDF file of a plain dataset directory.
+    """The IRI-anonymised sibling of a view: ``views/<name>`` -> ``<name>-hashed``.
 
-    Identifiers in pairs.csv / ontologies.csv are hashed with the same function,
-    so the mapping still resolves. Failures are recorded, never silent.
+    A view holds tables that point into ``corpus/``. Its hashed sibling holds
+    the same tables with the ontology ids and pattern stems hashed (hash_token;
+    ``id_map.csv`` is the crosswalk) and every path pointing at the same file of
+    the twin, ``corpus-hashed/`` (twin_path), whose names are those of the
+    corpus. Every other value is copied.
 
-    ``skip_existing`` makes the walk resumable: a file whose output already
-    exists is counted and not re-parsed. That matters when the input is the full
-    corpus rather than a view -- 6,345 files and gigabytes of OWL, where a crash
-    two thirds of the way through would otherwise mean starting over.
-    ``progress_every`` prints a heartbeat every N files so a long background run
-    is observable instead of silent.
+    An RDF file found in ``plain`` is hashed with the twin's own function
+    (hash_corpus.hash_one: the same protected namespaces, the file's fixed base
+    for relative IRIs, blank nodes numbered in order of first appearance) into
+    ``<file>.nt``, so it is the twin's bytes for the same file. Failures are
+    recorded in ``hash_failures.csv``, never silent. ``skip_existing`` makes the
+    walk resumable; ``progress_every`` prints a heartbeat every N files. Every
+    file is written with LF line endings.
     """
-    from rdflib import BNode, Graph, URIRef
-    from rdflib.namespace import OWL, RDF, RDFS, XSD
+    import hash_corpus
+    from odpqual.entities import relative_location
 
-    protected = tuple(str(n) for n in (RDF, RDFS, OWL, XSD)) + (
-        "http://www.w3.org/XML/1998/namespace",)
     hashed.mkdir(parents=True, exist_ok=True)
     id_map: dict[tuple[str, str], str] = {}
     failures: list[dict] = []
     n_files = 0
-
-    def hash_graph(g: Graph) -> Graph:
-        out = Graph()
-        imap: dict[URIRef, URIRef] = {}
-        bmap: dict[BNode, BNode] = {}
-
-        def m(t):
-            if isinstance(t, URIRef):
-                s = str(t)
-                if s.startswith(protected):
-                    return t
-                if t not in imap:
-                    imap[t] = URIRef(hash_iri(s))
-                return imap[t]
-            if isinstance(t, BNode):
-                if t not in bmap:
-                    bmap[t] = BNode(f"b{hash_token(str(t))}")
-                return bmap[t]
-            return t
-
-        for s, p, o in g:
-            out.add((m(s), m(p), m(o)))
-        return out
+    sink_cls = None
 
     candidates = [p for p in sorted(plain.rglob("*"))
-                  if p.is_file() and p.suffix.lower() in
-                  (".owl", ".ttl", ".rdf", ".xml", ".nt", ".n3", ".trig", ".jsonld")]
+                  if p.is_file() and p.suffix.lower() in RDF_SUFFIXES]
     n_seen = n_resumed = 0
 
     for src in candidates:
         rel = src.relative_to(plain)
-        dst = hashed / rel
+        dst = (hashed / rel).with_suffix(".nt")
         n_seen += 1
         if progress_every and n_seen % progress_every == 0:
             print(f"[..] {hashed.name}: {n_seen}/{len(candidates)} seen, "
@@ -508,37 +525,26 @@ def hash_dataset(plain: Path, hashed: Path, max_mb: float = 0.0,
             n_files += 1
             continue
         if max_mb > 0 and src.stat().st_size > max_mb * 1024 * 1024:
-            failures.append({"file": str(rel), "reason": "file_too_large",
+            failures.append({"file": rel.as_posix(), "reason": "file_too_large",
                              "detail": f"{src.stat().st_size / 1e6:.0f}MB"})
             continue
-        g, err = parse_graph(src)
-        if g is None:
-            failures.append({"file": str(rel), "reason": "parse_error",
-                             "detail": err})
+        sink_cls = sink_cls or hash_corpus.make_sink_class()
+        _n, err = hash_corpus.hash_one(src, dst, sink_cls)
+        if err:
+            failures.append({"file": rel.as_posix(), "reason": "parse_error",
+                             "detail": relative_location(err, src, rel.as_posix())})
             continue
-        try:
-            hg = hash_graph(g)
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            fmt = {".ttl": "turtle", ".n3": "n3", ".nt": "nt",
-                   ".trig": "trig", ".jsonld": "json-ld"}.get(
-                       src.suffix.lower(), "xml")
-            hg.serialize(destination=longpath(dst), format=fmt)
-            n_files += 1
-        except MemoryError:
-            failures.append({"file": str(rel), "reason": "out_of_memory",
-                             "detail": f"{src.stat().st_size / 1e6:.0f}MB"})
-        except Exception as exc:  # noqa: BLE001
-            failures.append({"file": str(rel), "reason": "serialize_error",
-                             "detail": type(exc).__name__})
+        n_files += 1
 
-    # identifier-level tables: hash the ids so the mapping still resolves
+    # identifier-level tables: hash the ids so the mapping still resolves, and
+    # point every path at the twin
     for fname, idcols in (("pairs.csv", ("ontology_id", "pattern")),
                           ("ontologies.csv", ("ontology_id",)),
                           ("top_patterns.csv", ("pattern",))):
         srcf = plain / fname
         if not srcf.is_file():
             continue
-        with srcf.open(encoding="utf-8") as fh:
+        with srcf.open(encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
         for r in rows:
             for c in idcols:
@@ -546,10 +552,11 @@ def hash_dataset(plain: Path, hashed: Path, max_mb: float = 0.0,
                     kind = "ontology" if c == "ontology_id" else "pattern"
                     id_map[(kind, r[c])] = hash_token(r[c])
                     r[c] = id_map[(kind, r[c])]
-            if "pattern_file" in r and r["pattern_file"]:
-                r["pattern_file"] = "(see hashed ontologies/ tree)"
+            for c in ("ontology_dir", "pattern_file"):
+                if r.get(c):
+                    r[c] = twin_path(r[c])
         if rows:
-            write_csv(hashed / fname, rows, list(rows[0]))
+            write_csv(hashed / fname, rows, list(rows[0]), eol="\n")
 
     for fname in ("statistics.csv", "statistics.md", "top_patterns.csv"):
         s = plain / fname
@@ -557,27 +564,31 @@ def hash_dataset(plain: Path, hashed: Path, max_mb: float = 0.0,
             copy_file(s, hashed / fname)
 
     with (hashed / "id_map.csv").open("w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["kind", "original", "hashed"])
         for (kind, orig), h in sorted(id_map.items()):
             w.writerow([kind, orig, h])
 
     if failures:
         write_csv(hashed / "hash_failures.csv", failures,
-                  ["file", "reason", "detail"])
+                  ["file", "reason", "detail"], eol="\n")
 
     (hashed / "README.md").write_text(f"""\
 # {hashed.name}
 
-IRI-anonymised form of [`{plain.name}`](../{plain.name}). **Identical content and
-identical reuse relations** — only identifiers differ.
+IRI-anonymised form of the view [`{plain.name}`](../{plain.name}): the same
+tables, with the ontology ids and pattern stems hashed and every path pointing
+into the hashed corpus, `corpus-hashed/`, instead of `corpus/`.
 
-Every IRI is replaced by `{HASH_PREFIX}` + URL-safe base64 of its SHA-1, using the
-same function as `MultiSource/hash_iris.py`, so this release and the ontology
-dumps interoperate. RDF, RDFS, OWL and XSD IRIs are left intact. Blank node
-labels are hashed deterministically. Ontology ids and pattern stems in
-`pairs.csv`, `ontologies.csv` and `top_patterns.csv` are hashed with the same
-function; `id_map.csv` is the crosswalk.
+In `corpus-hashed/` every IRI is replaced by `{HASH_PREFIX}` + URL-safe base64 of
+its SHA-1, using the same function as `MultiSource/hash_iris.py`. RDF, RDFS, OWL
+and XSD IRIs are left intact, and so are the annotation vocabularies the gate
+strips (SKOS, DC, DCTERMS, CPANN, VANN, FOAF, ...), so that stripping removes
+the same triples there as from the plain form. Its directory and file names are
+those of `corpus/` (an RDF file is its `.nt`), so the paths here resolve and
+still align with `MANIFEST.csv`. Ontology ids and pattern stems in `pairs.csv`,
+`ontologies.csv` and `top_patterns.csv` are hashed with the same function;
+`id_map.csv` is the crosswalk. The numbers are those of the plain view.
 
 ## Why an anonymised form exists
 
@@ -590,9 +601,10 @@ plain form to **inspect** or **curate**.
 Because the hash is deterministic, identical IRIs stay aligned across ontologies
 and patterns: an entity reused by two ontologies still has one identifier.
 
-Files: {n_files} RDF files rewritten{
-    f"; {len(failures)} could not be processed (see `hash_failures.csv`)" if failures else ""}.
-""", encoding="utf-8")
+Files: {n_files} RDF files of this view rewritten{
+    f"; {len(failures)} could not be processed (see `hash_failures.csv`)" if failures else ""}
+(a view holds tables only; the hashed ontologies are in `corpus-hashed/`).
+""", encoding="utf-8", newline="\n")
 
     print(f"[OK] {hashed.name}: {n_files} RDF files hashed"
           + (f", {len(failures)} failures" if failures else ""))

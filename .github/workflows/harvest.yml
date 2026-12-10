@@ -1,10 +1,17 @@
-name: Monthly ODP-reuse harvest
+name: Quarterly ODP-reuse harvest
 
 # Re-runs discovery, repair and the quality gate for the GitHub portion of the
-# corpus every month, adds the ontologies the release does not have yet, and
+# corpus every quarter, adds the ontologies the release does not have yet, and
 # publishes them as the next minor version (publish-release.yml): a Zenodo
 # version, a git tag and a GitHub Release. Nothing is ever removed from the
-# release, and a month that finds nothing new publishes nothing.
+# release, and a quarter that finds nothing new publishes nothing.
+#
+# Quarterly since v2.0.0; v1.3.0 and v1.4.0 came from monthly runs. GitHub
+# disables the scheduled workflows of a public repository after 60 days without
+# repository activity, so a quarter that publishes nothing would switch this
+# schedule off before its next run. keepalive.yml re-enables it once a month.
+# The artifacts below are kept for 90 days, the most GitHub allows a public
+# repository: about one quarter.
 #
 # What this tests, and what it does not. It tests that the harvester still runs
 # end to end from a clean checkout, that its output still passes the gate and
@@ -37,8 +44,8 @@ name: Monthly ODP-reuse harvest
 
 on:
   schedule:
-    # 03:00 UTC on the 1st of every month
-    - cron: '0 3 1 * *'
+    # 03:00 UTC on the 1st of January, April, July and October
+    - cron: '0 3 1 1,4,7,10 *'
   workflow_dispatch:
     inputs:
       sources:
@@ -52,7 +59,7 @@ on:
         default: '150'
       publish:
         description: >-
-          Publish what the harvest adds: yes (as the monthly run does), dry-run
+          Publish what the harvest adds: yes (as the quarterly run does), dry-run
           (every check and the Zenodo upload, then discard; nothing public), or no
         type: choice
         options: ['yes', 'dry-run', 'no']
@@ -219,14 +226,21 @@ jobs:
           name: discovery-${{ github.run_number }}
           path: .
 
+      # Each hit gets the library file that declares the searched pattern IRI
+      # as its ontology IRI (v2.0.0's attachment rule), and files of the
+      # accounts in MultiSource/excluded_owners.csv are not downloaded. Both
+      # are build_github_dataset.py's defaults; the list is named here so
+      # that the exclusion is visible in the workflow.
       - name: Download candidate ontologies
         timeout-minutes: 240
         run: |
+          echo "DOWNLOAD_DATE=$(date -u +%F)" >> "$GITHUB_ENV"     # provenance.csv retrieved_at
           echo "- ODPA patterns-repository: \`$(cat harvest/report/odpa_commit.txt)\`" >> "$GITHUB_STEP_SUMMARY"
           cd MultiSource
           python build_github_dataset.py \
             --csv ../harvest/report/results.csv \
             --patterns-repo ../odpa/patterns-repository \
+            --excluded-owners excluded_owners.csv \
             --out-dir ../harvest/github_dataset
 
       # The harvester writes a pattern file even when the fetch returns nothing;
@@ -283,8 +297,18 @@ jobs:
       # file is a duplicate of the released row), their removals re-verified,
       # and appended to MANIFEST.csv, the views and the audit. Fails, writing
       # nothing, if a new removal cannot be re-verified.
+      #
+      # provenance.csv gets a row for each added ontology (its download, its
+      # repository's licence); the released rows are kept as they are. The
+      # licence of a repository not yet in the cache is asked of the GitHub
+      # API with this job's read-only token, and the cache travels with the
+      # release update so that publish-release.yml commits it. evidence/ is
+      # not extended here: it needs the Manchester and IS-ODP libraries, which
+      # are not on the runner, so it describes the rows of v2.0.0 only.
       - name: Add the new ontologies to the release
         id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           cd pipeline
           python merge_harvest.py \
@@ -294,6 +318,14 @@ jobs:
             --additions ../harvest/corpus-additions \
             --report ../harvest/merge \
             --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ -f ../harvest/merge/added.csv ]; then
+            python build_provenance.py --release ../release-iri \
+              --corpus ../harvest/corpus-additions/corpus \
+              --previous ../release-iri/provenance.csv \
+              --harvest-added ../harvest/merge/added.csv "${{ github.run_id }}" "$DOWNLOAD_DATE" ../harvest \
+              --licence-cache out/provenance/licences.json --fetch-licences \
+              --out ../release-iri/provenance.csv
+          fi
           python write_release_readme.py --release ../release-iri --keep-hashed-note
           python ../release-iri/validate_release.py
           cat ../harvest/merge/REPORT.md >> "$GITHUB_STEP_SUMMARY"
@@ -315,7 +347,8 @@ jobs:
           retention-days: 90
 
       # The merged tables, for publish-release.yml: release-iri without the
-      # corpus (which is not in git) and the merge's report and added.csv.
+      # corpus (which is not in git), the merge's report and added.csv, and
+      # the licence cache the provenance step extended.
       - uses: actions/upload-artifact@v4
         if: steps.merge.outputs.added != '0'
         with:
@@ -324,6 +357,7 @@ jobs:
             release-iri/
             !release-iri/corpus/
             harvest/merge/
+            pipeline/out/provenance/licences.json
           retention-days: 90
 
       # The added ontologies' files. The corpus is archived on Zenodo, not in

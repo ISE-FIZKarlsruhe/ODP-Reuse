@@ -1,9 +1,25 @@
 #!/usr/bin/env python3
-import argparse, csv, os, re, shutil, sys, time
+"""Download every GitHub hit of the discovery CSV and attach its pattern's file.
+
+The attached file is the library file that DECLARES the searched pattern IRI as
+its ontology IRI (pattern_files.py); up to v1.4.0 it was the shortest file whose
+text merely mentioned the IRI, which attached examples and importing patterns
+(AgentRole/ex1.owl, Bag/bag.owl) in place of the pattern.
+
+It is saved as patterns/<label><suffix>. Two IRIs searched under one label can
+resolve to different files (a quarterly harvest searches the library's HEAD), and
+two labels can differ only in case (one file name on Windows and macOS): the
+first file keeps the label's name and a different one is kept beside it as
+<label>-<8 hex digits of the IRI's sha256><suffix> (attach_pattern_file). Up to
+v2.0.0 the second copy overwrote the first without a word.
+"""
+import argparse, csv, hashlib, os, re, shutil, sys, time
 from pathlib import Path
-from typing import Optional, Tuple, List
+from typing import Optional, Tuple
 from urllib.parse import urlparse
 import requests
+
+from pattern_files import build_library_index, norm_iri, select_pattern_file
 
 UA = "odp-github-dataset/1.1"
 TIMEOUT = 60
@@ -47,6 +63,50 @@ def ensure_unique_path(base: Path) -> Path:
             return cand
         i += 1
 
+def iri_tag(iri: str) -> str:
+    """8 hex digits of the sha256 of the normalised IRI: the same IRI always
+    gets the same tag, whatever the order of the discovery file."""
+    return hashlib.sha256(norm_iri(iri).encode("utf-8")).hexdigest()[:8]
+
+
+def attach_pattern_file(hit: Path, patt_dir: Path, label: str, iri: str) -> Tuple[str, str]:
+    """Copy the pattern file ``hit`` into ``patt_dir``; return (its name there, a note).
+
+    The name is <label><suffix>. If another row of the same ontology already put
+    a DIFFERENT file under that name -- compared case-insensitively, as Windows
+    and macOS compare names -- this one is kept beside it as
+    <label>-<iri_tag(iri)><suffix> and the note says so ("label_collision").
+    A file already there with the same bytes is not copied again.
+
+    Why keep both rather than stop: the harvest runs unattended every quarter,
+    and the clash comes from a third-party library the run cannot change.
+    Stopping would lose the whole quarter's harvest for one label; overwriting
+    (up to v2.0.0) silently measured one IRI's ontology against another IRI's
+    file. Both files are kept under names that the same IRI always gets, the
+    gate sees two patterns, and download_log.csv names the clash.
+    """
+    patt_dir.mkdir(parents=True, exist_ok=True)
+    suffix = hit.suffix.lower() or ".owl"
+    plain = f"{sanitize_label(label)}{suffix}"
+    present = {p.name.casefold(): p for p in patt_dir.iterdir() if p.is_file()}
+    data = hit.read_bytes()
+    there = present.get(plain.casefold())
+    if there is None:
+        shutil.copy2(hit, patt_dir / plain)
+        return plain, ""
+    if there.read_bytes() == data:
+        return there.name, ""
+    alt = f"{sanitize_label(label)}-{iri_tag(iri)}{suffix}"
+    note = f"label_collision: {there.name} holds another file; attached as {alt}"
+    other = present.get(alt.casefold())
+    if other is not None:
+        if other.read_bytes() == data:
+            return other.name, note
+        raise RuntimeError(f"{alt} already holds another file")   # an 8-digit tag clash
+    shutil.copy2(hit, patt_dir / alt)
+    return alt, note
+
+
 def download_file(url: str, out_path: Path) -> Tuple[bool, str, Optional[str]]:
     session = requests.Session()
     session.headers.update({"User-Agent": UA})
@@ -70,25 +130,38 @@ def download_file(url: str, out_path: Path) -> Tuple[bool, str, Optional[str]]:
             time.sleep(attempt)
     return False, last_err, None
 
-def read_pattern_texts(patterns_repo: Path) -> List[Tuple[Path, str]]:
-    """Every .owl/.ttl file in the pattern repository with its text, read once."""
-    out: List[Tuple[Path, str]] = []
-    if not patterns_repo.is_dir():
-        return out
-    for p in patterns_repo.rglob("*"):
-        if p.is_file() and p.suffix.lower() in (".owl", ".ttl"):
-            try:
-                with open(p, "r", encoding="utf-8", errors="ignore") as f:
-                    out.append((p, f.read()))
-            except Exception:
-                pass
-    return out
+# Owners whose files are never harvested, each with its reason (owner,reason).
+EXCLUDED_OWNERS_CSV = Path(__file__).resolve().with_name("excluded_owners.csv")
+RX_GITHUB_OWNER = re.compile(
+    r"^https?://(?:www\.)?(?:github\.com|raw\.githubusercontent\.com)/([^/?#]+)/", re.I)
 
 
-def find_pattern_files_by_iri(pattern_texts: List[Tuple[Path, str]], pattern_iri: str) -> List[Path]:
-    if not pattern_iri:
-        return []
-    return [p for p, text in pattern_texts if pattern_iri in text]
+def github_owner(url: str) -> Optional[str]:
+    """The owner in a github.com/<owner>/... or raw.githubusercontent.com/<owner>/... URL."""
+    m = RX_GITHUB_OWNER.match((url or "").strip())
+    return m.group(1) if m else None
+
+
+def load_excluded_owners(path: Path = EXCLUDED_OWNERS_CSV) -> dict:
+    """{owner, lower case: reason}. GitHub owner names are case-insensitive."""
+    with open(path, newline="", encoding="utf-8") as fh:
+        return {r["owner"].strip().casefold(): (r.get("reason") or "").strip()
+                for r in csv.DictReader(fh) if (r.get("owner") or "").strip()}
+
+
+def rows_from_excluded_owners(rows, owners: Optional[dict] = None) -> list:
+    """The GitHub rows (of MANIFEST.csv, say) whose files come from an excluded owner.
+
+    A folder is named sanitize_label("<owner>/<repo>") + "_" + file stem, and a
+    GitHub owner name holds only letters, digits and hyphens, so the owner is the
+    ontology_id up to its first underscore.
+    """
+    owners = load_excluded_owners() if owners is None else owners
+    owners = {o.casefold() for o in owners}
+    return [r for r in rows
+            if r.get("dataset") == "github" and "_" in r["ontology_id"]
+            and r["ontology_id"].split("_", 1)[0].casefold() in owners]
+
 
 def url_filename_stem(url_or_path: str, fallback: str = "unknown") -> str:
     p = urlparse(url_or_path).path or url_or_path
@@ -104,6 +177,8 @@ def main():
     ap.add_argument("--out-dir", default="github_dataset", help="Root output directory")
     ap.add_argument("--patterns-repo", required=True, help="Local patterns-repository path")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--excluded-owners", type=Path, default=EXCLUDED_OWNERS_CSV,
+                    help="CSV (owner,reason) of GitHub owners whose files are skipped")
     args = ap.parse_args()
 
     csv_path = Path(args.csv)
@@ -115,8 +190,9 @@ def main():
 
     # The same ontology file is listed once per pattern it matched (4,828 rows,
     # 2,881 files in the release harvest), and every row needs a pattern lookup:
-    # read the pattern repository once and download each file once.
-    pattern_texts = read_pattern_texts(patt_repo)
+    # index the pattern repository once and download each file once.
+    pattern_index = build_library_index([patt_repo])
+    excluded = load_excluded_owners(args.excluded_owners)
     downloaded: dict = {}   # url -> (msg, saved_path) for successful downloads
 
     log_path = out_root / "download_log.csv"
@@ -141,6 +217,12 @@ def main():
             url           = (row.get("url") or "").strip()
             details       = (row.get("details") or "").strip()
             if not url:
+                continue
+
+            # --- SKIP files from an excluded owner (excluded_owners.csv)
+            owner = github_owner(url)
+            if owner and owner.casefold() in excluded:
+                log(f"[SKIP] excluded owner {owner} ({excluded[owner.casefold()]}) → skipping {url}")
                 continue
 
             # --- Build directory name and file stem
@@ -171,20 +253,22 @@ def main():
                 msg, saved_path = downloaded[url]
                 msg = f"already downloaded this run | {msg}"
 
-            # --- Copy pattern file if found
+            # --- Copy the pattern's file: the library file declaring the IRI
             copied = 0
-            hits = find_pattern_files_by_iri(pattern_texts, pattern_iri)
-            if hits:
-                hit = sorted(hits, key=lambda p: (len(str(p)), p.name))[0]
-                dest_name = f"{sanitize_label(pattern_label)}{hit.suffix.lower() or '.owl'}"
-                dst = patt_dir / dest_name
+            hit = select_pattern_file(pattern_index, pattern_iri, pattern_label)
+            if hit is not None:
                 try:
-                    shutil.copy2(hit, dst)
+                    _name, note = attach_pattern_file(hit, patt_dir, pattern_label, pattern_iri)
                     copied = 1
+                    if note:
+                        log(f"[pattern] {folder_name}: {note} ({pattern_iri})")
+                        msg += f" | {note}"
                 except Exception as e:
-                    log(f"[copy] failed {hit} -> {dst}: {e}")
+                    log(f"[copy] failed {hit} -> {patt_dir}: {e}")
                     msg += f" | copy_error: {e}"
             else:
+                log(f"[pattern] no library file declares {pattern_iri} ({pattern_label}); "
+                    f"nothing attached to {folder_name}")
                 msg += " | pattern_not_found_in_repo"
 
             logwriter.writerow({

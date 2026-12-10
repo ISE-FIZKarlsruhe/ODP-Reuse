@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-run_rq5_recommendation.py -- RQ5: what does the ODP-Reuse dataset buy an existing
+run_uc_recommendation.py -- RQ5: what does the ODP-Reuse dataset buy an existing
 ODP recommender?
+
+SUPERSEDED from dataset v2.0.0 on; kept only to re-read pre-v2.0.0 results.
+It reads the git-ignored legacy folder use-cases/odp-recommendation/results/
+(so it stops on a fresh clone), and no number it produces is reported for
+v2.0.0. Use case 2 (pattern recommendation) is now run under the protocol
+frozen in use-cases/odp-recommendation/PROTOCOL.md, from that folder:
+
+    python -m recobench.run ...          (one run per dataset)
+    python tools/make_stats.py --results <results dir>
+    python tools/make_table.py --stats-dir <results dir>/stats
+
+The full commands are in use-cases/odp-recommendation/README.md.
 
 The question is not "which recommender is best" but "does having a corpus of
 confirmed ontology-to-pattern reuse improve ODP recommendation over the prior
@@ -38,7 +50,7 @@ results needed for paired tests:
 
 Usage
 -----
-    python run_rq5_recommendation.py --use-case ../use-cases/odp-recommendation \\
+    python run_uc_recommendation.py --use-case ../use-cases/odp-recommendation \\
         --dataset noOBO --out out/rq5_reco
 """
 

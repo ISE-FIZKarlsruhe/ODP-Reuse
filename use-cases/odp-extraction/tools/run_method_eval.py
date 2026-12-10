@@ -3,9 +3,8 @@
 """
 run_method_eval.py -- UC1 for the methods the benchmark was built for.
 
-``run_extraction_eval.py`` evaluates embedding + clustering baselines. This
-runner evaluates, on the same population, with the same ground truth and the
-same Hungarian entity-level metric:
+``run_uc1.py`` runs the embedding + clustering baselines of the v2.0.0
+protocol. This runner runs, on the same population:
 
   asprino_cc      Asprino, Carriero & Presutti (K-CAP 2021), step 1, run from
                   the authors' own code (third_party/conceptual_components/).
@@ -18,6 +17,17 @@ same Hungarian entity-level metric:
 Both cited methods are deterministic and select no hyper-parameter against the
 ground truth, so each gets one number, not an oracle/unsupervised pair.
 
+With ``--emit-predictions`` every partition is written to
+``predictions.jsonl``, which ``score_uc1.py`` scores (ARI, CEAF-e, both
+matched F1) against the frozen ground truth of ``make_gt.py``; the matched-F1
+files written here (``methods_per_ontology.jsonl``, ``methods_results.csv``)
+are the legacy v1.x measurement.  Lawrynowicz et al. are mined at the paper's
+support rule, 1% of the non-empty forests rounded up
+(``--law-min-support-pct``, ``extractbench/lawrynowicz/support.py``);
+``--law-min-support 4 --row-suffix :support4`` gives the labelled sensitivity
+rows.  ``run_meta.json`` and ``lawrynowicz_mining_stats.json`` name inputs by
+file name and SHA-256 and record the code state, never a local path.
+
 CORPUS
 ------
 ``--corpus-layout source`` reads the harvest tree (``github_dataset/``,
@@ -26,12 +36,12 @@ CORPUS
 ``release-iri/corpus-hashed`` is evaluated. Running both answers "which corpus
 was UC1 run on" with two numbers instead of a claim.
 
-Usage
+Usage (README, "Run the v2.0.0 protocol")
 -----
-    python tools/run_method_eval.py \
-        --manifest ../../pipeline/out/MANIFEST.csv \
-        --data-root /path/to/MultiSource --out results/methods-iri \
-        --datasets github noOBO --subset reuse
+    python -I tools/run_method_eval.py --manifest ../../release-iri/MANIFEST.csv \
+        --data-root C:/odp200/hashed --corpus-layout release \
+        --datasets github noOBO --subset reuse --emit-predictions \
+        --corpus-name hashed --out results/uc1-v200-methods-hashed
 """
 
 from __future__ import annotations
@@ -40,6 +50,7 @@ import argparse
 import csv
 import json
 import logging
+import os
 import sys
 import time
 from pathlib import Path
@@ -51,12 +62,27 @@ sys.path.insert(0, str(_USECASE))
 sys.path.insert(0, str(_PIPELINE))
 sys.path.insert(0, str(_USECASE / "tools"))
 
+# Asprino et al.'s step 1 (SPARQL over an rdflib store, then networkx) and the
+# Lawrynowicz forest iterate hash-ordered containers, so a run is reproducible
+# only under a fixed PYTHONHASHSEED. Pin it -- and one BLAS/OpenMP thread --
+# before anything heavy is imported; importing this module stays side-effect
+# free (run_extraction_eval imports walk_corpus from it).
+from extractbench import provenance as P  # noqa: E402
+from extractbench.runenv import (interpreter_flags, pinned_env,  # noqa: E402
+                                 reexec_if_unpinned)
+
+if __name__ == "__main__":
+    _rc = reexec_if_unpinned()
+    if _rc is not None:
+        sys.exit(_rc)
+
 logging.getLogger("rdflib").setLevel(logging.ERROR)
 
 from build_manifest import DATASETS  # noqa: E402
 from extractbench import asprino, structural  # noqa: E402
 from extractbench.evaluate import match_and_score  # noqa: E402
 from extractbench.lawrynowicz import extract as law_extract, fit_corpus  # noqa: E402
+from extractbench.lawrynowicz.support import min_support_from_rule  # noqa: E402
 from extractbench.lawrynowicz.axiom_trees import forest as _axiom_forest  # noqa: E402
 from extractbench.lawrynowicz.treemine import FlatTree  # noqa: E402
 from odpqual.entities import collect_entities, parse_graph, strip_annotations  # noqa: E402
@@ -121,18 +147,22 @@ def walk_corpus(root: Path) -> list[dict]:
     return rows
 
 
-def _load(onto_dir: Path, strip_annots: bool, main_f: Path | None = None):
+def _load(onto_dir: Path, strip_annots: bool, main_f: Path | None = None,
+          name: str | None = None):
     """Parse one ontology; return (raw_graph, stripped_graph, entities) or a reason.
 
     ``main_f`` names the file explicitly, which a flat corpus directory needs:
     there, every ontology shares one directory and ``main_ontology_file`` would
-    return the same (largest) file for all of them.
+    return the same (largest) file for all of them.  ``name`` is the gate's
+    name for the file (``<dataset>/<ontology_id>/<file>``): odpqual resolves
+    relative IRIs against a fixed base built from it, so the entities are the
+    ones of the frozen ground truth.
     """
     if main_f is None:
         main_f = main_ontology_file(onto_dir)
     if main_f is None:
         return None, "no_ontology_file", ""
-    g, err = parse_graph(main_f)
+    g, err = parse_graph(main_f, name=name)
     if g is None:
         return None, "parse_error", err
     gs = strip_annotations(g)[0] if strip_annots else g
@@ -188,8 +218,22 @@ def main() -> None:
                          "still run on that ontology.")
     ap.add_argument("--keep-annotations", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--law-min-support", type=int, default=4,
-                    help="sigma_F: ontologies a subtree must occur in (paper: 4)")
+    ap.add_argument("--ids", type=Path, default=None,
+                    help="only the ontologies of this file ('dataset/"
+                         "ontology_id' lines), e.g. for a preview")
+    ap.add_argument("--row-suffix", default="",
+                    help="appended to every method name written, to label a "
+                         "sensitivity run (e.g. ':support4')")
+    ap.add_argument("--law-min-support-pct", type=float, default=1.0,
+                    help="sigma_F by the paper's rule: this percentage of the "
+                         "non-empty forests of the population, rounded up "
+                         "(SWJ 2018: '4 forests (i.e., 1%% of 331 non-empty "
+                         "forests)'); recomputed for every population")
+    ap.add_argument("--law-min-support", type=int, default=None,
+                    help="an absolute sigma_F instead of the rule: a "
+                         "sensitivity setting (label its rows with "
+                         "--row-suffix), or a preview population too small "
+                         "for the rule")
     ap.add_argument("--law-sigma-cf", type=int, default=4,
                     help="sigma_CF: classes an itemset must hold for (paper: 4)")
     ap.add_argument("--law-support-unit", choices=("forest", "tree"),
@@ -198,8 +242,9 @@ def main() -> None:
                          "counted in ontologies); 'tree' = its per-ontology run "
                          "(support counted in axioms, relative threshold 1%%)")
     ap.add_argument("--law-max-size", type=int, default=12,
-                    help="subtree size cap; the paper's observed cross-corpus "
-                         "range is 2-12")
+                    help="subtree size cap, an implementation guard (the "
+                         "paper sets none; its observed cross-corpus range is "
+                         "2-12); reported whenever it binds")
     ap.add_argument("--approved-labels", type=Path, default=None)
     args = ap.parse_args()
 
@@ -213,17 +258,20 @@ def main() -> None:
     if not args.corpus and not (args.manifest and args.data_root):
         ap.error("give either --corpus DIR, or --manifest and --data-root")
 
-    # Resolve every input path before it is used. A relative --data-root turns
-    # each ontology path into cwd + "\..\..\" + the relative tail, and Windows
-    # applies its 260-character limit to that un-normalised string: directory
-    # listings then come back missing files that plainly exist, and the ontology
-    # is recorded as "no_ontology_file". Eighteen ontologies of the
-    # IRI-anonymised corpus were lost this way before this line existed.
+    # Make every input path absolute and normalised before it is used. A
+    # relative --data-root turns each ontology path into cwd + "\..\..\" + the
+    # relative tail, and Windows applies its 260-character limit to that
+    # un-normalised string: directory listings then come back missing files
+    # that plainly exist, and the ontology is recorded as "no_ontology_file".
+    # Eighteen ontologies of the IRI-anonymised corpus were lost this way.
+    # Links are NOT followed (os.path.abspath, not Path.resolve): a short link
+    # such as C:/tmp/h -> .../release-iri/corpus-hashed is the other half of
+    # the same remedy, and resolving it walks the long path again.
     for _attr in ("data_root", "corpus", "manifest", "out", "top_level",
-                  "approved_labels"):
+                  "approved_labels", "ids"):
         _v = getattr(args, _attr, None)
         if isinstance(_v, Path):
-            setattr(args, _attr, _v.resolve())
+            setattr(args, _attr, Path(os.path.abspath(_v)))
 
     args.out.mkdir(parents=True, exist_ok=True)
     strip_annots = not args.keep_annotations
@@ -240,6 +288,11 @@ def main() -> None:
         print(f"population ({args.subset}): {len(pop)} ontologies across "
               f"{sorted({r['dataset'] for r in pop})}; corpus={corpus}",
               flush=True)
+    if args.ids:
+        keep = {l.strip() for l in args.ids.read_text(encoding="utf-8")
+                .splitlines() if l.strip() and not l.startswith("#")}
+        pop = [r for r in pop if f"{r['dataset']}/{r['ontology_id']}" in keep]
+        print(f"--ids: {len(pop)} ontologies kept", flush=True)
     if args.limit:
         pop = pop[:args.limit]
 
@@ -274,7 +327,9 @@ def main() -> None:
             skipped.append((ds, oid, "file_too_large",
                             f"{mf.stat().st_size / 1e6:.0f}MB>{args.max_mb}MB"))
             continue
-        got, reason, detail = _load(onto_dir, strip_annots, mf)
+        got, reason, detail = _load(
+            onto_dir, strip_annots, mf,
+            name=f"{ds}/{oid}/{mf.name}" if mf is not None else None)
         if got is None:
             skipped.append((ds, oid, reason, detail))
             continue
@@ -338,17 +393,49 @@ def main() -> None:
     fitted = None
     law_stats: dict = {}
     if any(m.startswith("law_") for m in args.methods) and loaded:
+        # The paper's support rule (review C-1): 1% of the non-empty forests of
+        # this population, rounded up; an absolute value only when asked for.
+        # (The per-ontology 'tree' configuration counts axioms inside each
+        # forest with its own 1% threshold, set in fit_corpus.)
+        if args.law_support_unit == "forest":
+            try:
+                support = min_support_from_rule(
+                    [forests[k] for k in forests],
+                    pct=args.law_min_support_pct,
+                    absolute=args.law_min_support)
+            except ValueError as exc:
+                print(f"[lawrynowicz] {exc}", flush=True)
+                return 2
+        else:
+            support = {"support_rule": "tree", "support_pct": 1.0,
+                       "n_forests": len(forests),
+                       "n_nonempty_forests": sum(1 for f in forests.values()
+                                                 if f),
+                       "min_support": 1}
         t = time.time()
-        print("[lawrynowicz] mining the corpus", flush=True)
+        rule = (f"{support['support_pct']}% of the non-empty forests"
+                if support["support_rule"] == "pct" else support["support_rule"])
+        print(f"[lawrynowicz] mining the corpus: minimum support "
+              f"{support['min_support']} ({rule}; "
+              f"{support['n_nonempty_forests']} non-empty forests of "
+              f"{support['n_forests']})", flush=True)
         fitted = fit_corpus(
-            forests, min_support=args.law_min_support,
+            forests, min_support=support["min_support"],
             sigma_cf=args.law_sigma_cf, support_unit=args.law_support_unit,
             max_size=args.law_max_size, pre_encoded=True,
             progress=lambda m: print(m, flush=True))
-        law_stats = dict(fitted.stats)
+        law_stats = {**support, **dict(fitted.stats)}
+        if args.law_support_unit == "forest":
+            law_stats["min_support"] = support["min_support"]
+        law_stats["cap_binds"] = bool(law_stats.get("hit_max_size"))
+        law_stats["row_suffix"] = args.row_suffix
         law_stats["fit_seconds"] = round(time.time() - t, 1)
         (args.out / "lawrynowicz_mining_stats.json").write_text(
             json.dumps(law_stats, indent=2), encoding="utf-8")
+        if law_stats["cap_binds"]:
+            print(f"[lawrynowicz] WARNING: the size cap of {args.law_max_size} "
+                  f"binds: {law_stats['hit_max_size']} patterns are still "
+                  f"frequent at that size", flush=True)
         print(f"[lawrynowicz] fit in {law_stats['fit_seconds']}s", flush=True)
 
     # ---------------- stage 3: score every method ----------------------
@@ -381,7 +468,7 @@ def main() -> None:
                 if pf is not None:
                     pf.write(json.dumps({
                         "corpus": corpus, "dataset": ds, "ontology": oid,
-                        "method": m, "n_entities": len(ents),
+                        "method": m + args.row_suffix, "n_entities": len(ents),
                         "n_clusters": len(clusters),
                         "scored": bool(gt),
                         "clusters": [sorted(c) for c in clusters.values()],
@@ -394,7 +481,8 @@ def main() -> None:
                     continue
                 s = match_and_score(clusters, gt)
                 rec = {"corpus": corpus, "dataset": ds, "ontology": oid,
-                       "method": m, "n_entities": len(ents), "n_gt": len(gt),
+                       "method": m + args.row_suffix, "n_entities": len(ents),
+                       "n_gt": len(gt),
                        "precision": round(s["precision"], 4),
                        "recall": round(s["recall"], 4),
                        "f1": round(s["f1"], 4),
@@ -423,6 +511,32 @@ def main() -> None:
         pf.close()
         print(f"[OK] {pred_path} ({unscored} (ontology, method) predictions "
               f"written without a score)")
+
+    # What produced these predictions, so a number can be traced to its run.
+    # Archived with them (review C-4): inputs by name and SHA-256, the code by
+    # commit, dirty flag and digest -- never a local path.
+    import platform
+    import networkx
+    import rdflib
+    code = P.code_state(_REPO, "run_method_eval.py")
+    (args.out / "run_meta.json").write_text(json.dumps({
+        "tool": "run_method_eval.py", "corpus": corpus,
+        "argv": P.sanitize_argv(["run_method_eval.py", *sys.argv[1:]], _REPO),
+        "inputs": {"corpus": args.corpus.name if args.corpus else "",
+                   "data_root": args.data_root.name if args.data_root else "",
+                   "manifest": (P.file_ref(args.manifest) if args.manifest
+                                else ""),
+                   "ids": P.file_ref(args.ids) if args.ids else ""},
+        "row_suffix": args.row_suffix,
+        "env": pinned_env(), **interpreter_flags(), "code": code,
+        "git_commit": code["commit"],
+        "versions": {"python": platform.python_version(),
+                     "rdflib": rdflib.__version__,
+                     "networkx": networkx.__version__},
+        "methods": args.methods, "n_loaded": len(loaded),
+        "n_skipped": len(skipped), "seconds": round(time.time() - t0, 1),
+        "lawrynowicz": law_stats,
+    }, indent=2), encoding="utf-8")
 
     if not recs:
         print("No ontology in this run had ground truth, so nothing was scored. "
@@ -464,4 +578,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -13,6 +13,11 @@ survive a clone.
 
     python pipeline/check_repo_claims.py
     python pipeline/check_repo_claims.py --paper paper-iri
+    python pipeline/check_repo_claims.py --paper <manuscript folder outside the repository>
+
+A manuscript kept outside the repository is checked the same way; its sources
+are named relative to the folder that holds it, and its notes (.md) count, as
+git cannot say whether they are published.
 
 Exit code is 1 if any cited path is missing or ignored.
 """
@@ -99,6 +104,16 @@ def git_ignored(rel: str) -> bool:
     return r.returncode == 0
 
 
+def source_name(src: Path, paper: Path) -> tuple[str, bool]:
+    """How the report names a manuscript source, and whether it is in the
+    repository: relative to the repository, else to the manuscript's folder's
+    parent (no machine path in the output)."""
+    try:
+        return str(src.relative_to(ROOT)).replace("\\", "/"), True
+    except ValueError:
+        return str(src.relative_to(paper.parent)).replace("\\", "/"), False
+
+
 def resolve(rel: str) -> tuple[bool, str]:
     """Does this path exist, allowing for globs and directory forms?"""
     p = ROOT / rel
@@ -123,7 +138,7 @@ def main() -> None:
                     help="restrict to one manuscript directory")
     args = ap.parse_args()
 
-    papers = ([ROOT / args.paper] if args.paper else
+    papers = ([(ROOT / args.paper).resolve()] if args.paper else
               sorted(p for p in ROOT.glob("paper-*") if p.is_dir()))
 
     problems: list[tuple[str, str, str]] = []
@@ -136,13 +151,13 @@ def main() -> None:
             f for f in (paper / "PROVENANCE.md", paper / "README.md")
             if f.is_file()]
         for src in srcs:
+            name, inside = source_name(src, paper)
             # Only claims a reader can actually encounter count. A `.tex` always
             # counts: it is unpublished during review but becomes the PDF, so a
             # path it cites is a promise to whoever reads the paper. A `.md`
             # counts only if it is itself published -- an ignored README is an
             # internal note, and a path it mentions misleads nobody.
-            if src.suffix != ".tex" and git_ignored(
-                    str(src.relative_to(ROOT)).replace("\\", "/")):
+            if src.suffix != ".tex" and inside and git_ignored(name):
                 continue
             text = src.read_text(encoding="utf-8", errors="replace")
             toks = {clean(t) for t in TOKEN_RE.findall(text)}
@@ -150,12 +165,10 @@ def main() -> None:
                 toks |= {clean(t) for t in re.findall(r"`([^`]+)`", text)}
             for tok in toks:
                 if looks_like_path(tok):
-                    seen.setdefault(canonical(tok), set()).add(
-                        str(src.relative_to(ROOT)).replace("\\", "/"))
+                    seen.setdefault(canonical(tok), set()).add(name)
             # URLs into this repository, resolved to the paths they promise
             for m in SELF_URL.finditer(text.replace("\\_", "_")):
-                seen.setdefault(m.group("path").rstrip("/"), set()).add(
-                    str(src.relative_to(ROOT)).replace("\\", "/") + " [url]")
+                seen.setdefault(m.group("path").rstrip("/"), set()).add(name + " [url]")
 
     print(f"== repository claims: {len(seen)} distinct paths cited by "
           f"{', '.join(p.name for p in papers if p.is_dir())} ==\n")

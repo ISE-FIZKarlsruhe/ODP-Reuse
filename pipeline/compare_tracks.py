@@ -33,8 +33,8 @@ TRACKS = {
         "gate": HERE / "out" / "gate_summary.csv",
         "rq_gated": HERE / "out" / "rq_iri_gated",
         "rq_all": HERE / "out" / "rq_iri_all",
-        "uc2": REPO / "use-cases/odp-extraction/results/iri/rq5_results.csv",
-        "uc1": REPO / "use-cases/odp-recommendation/results_reco/iri",
+        "uc1": REPO / "use-cases/odp-extraction/results/iri/rq5_results.csv",
+        "uc2": REPO / "use-cases/odp-recommendation/results_reco/iri",
     },
     "iri-label": {
         "label": "iri + adjudicated label",
@@ -42,8 +42,8 @@ TRACKS = {
         "gate": HERE / "out_iri_label" / "gate_summary.csv",
         "rq_gated": HERE / "out" / "rq_iri-label_gated",
         "rq_all": HERE / "out" / "rq_iri-label_all",
-        "uc2": REPO / "use-cases/odp-extraction/results/iri-label/rq5_results.csv",
-        "uc1": REPO / "use-cases/odp-recommendation/results_reco/iri-label",
+        "uc1": REPO / "use-cases/odp-extraction/results/iri-label/rq5_results.csv",
+        "uc2": REPO / "use-cases/odp-recommendation/results_reco/iri-label",
     },
 }
 PORTION = {"github": "GitHub", "noOBO": "Paper &amp; Repo", "OBO": "DOS-DP"}
@@ -148,9 +148,9 @@ def main() -> None:
                 f"| {fnum(b.get('mean_patterns_per_onto')):.2f} |" if b else "| — |")
         L.append("")
 
-    # ---------------------------------------------------------------- UC2
-    ua, ub = read(TRACKS["iri"]["uc2"]), read(TRACKS["iri-label"]["uc2"])
-    L += ["## UC2 · automatic extraction", ""]
+    # ---------------------------------------------------------------- UC1
+    ua, ub = read(TRACKS["iri"]["uc1"]), read(TRACKS["iri-label"]["uc1"])
+    L += ["## UC1 · automatic extraction", ""]
     if ua or ub:
         ka = {(r["dataset"], r["method"], r["clusterer"]): r for r in ua}
         kb = {(r["dataset"], r["method"], r["clusterer"]): r for r in ub}
@@ -170,16 +170,16 @@ def main() -> None:
     else:
         L += ["_pending_", ""]
 
-    # ---------------------------------------------------------------- UC1
-    L += ["## UC1 · recommendation", ""]
-    any_uc1 = False
+    # ---------------------------------------------------------------- UC2
+    L += ["## UC2 · recommendation", ""]
+    any_uc2 = False
     for portion in ("noOBO", "github"):
-        fa = Path(TRACKS["iri"]["uc1"]) / portion / "comparison.csv"
-        fb = Path(TRACKS["iri-label"]["uc1"]) / portion / "comparison.csv"
+        fa = Path(TRACKS["iri"]["uc2"]) / portion / "comparison.csv"
+        fb = Path(TRACKS["iri-label"]["uc2"]) / portion / "comparison.csv"
         ra, rb = read(fa), read(fb)
         if not ra or not rb:
             continue
-        any_uc1 = True
+        any_uc2 = True
         A = {r["recommender"]: r for r in ra}
         B = {r["recommender"]: r for r in rb}
         n_a = num(ra[0].get("n_ontologies"))
@@ -193,7 +193,7 @@ def main() -> None:
                 x, y = fnum(A[k]["mean_map"]), fnum(B[k]["mean_map"])
                 L.append(f"| {k[:46]} | {x:.4f} | {y:.4f} | {y - x:+.4f} |")
         L.append("")
-    if not any_uc1:
+    if not any_uc2:
         L += ["_pending_", ""]
 
     # ---------------------------------------------------------------- reading

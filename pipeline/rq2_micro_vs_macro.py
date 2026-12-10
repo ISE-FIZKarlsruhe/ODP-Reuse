@@ -1,4 +1,14 @@
-"""RQ2: are the reuse-form shares micro or macro averages, and does it matter?
+"""RETIRED for v2.0.0 -- kept for the v1.x record only; do not cite its output.
+
+Superseded by ``odpstats.forms.forms_table`` (run by ``pipeline/run_rq_stats.py``):
+``rq2_forms.csv`` reports ``micro_pct``, ``macro_pct`` and ``median_pct`` side
+by side for every form, over reused-entity units, under both partner rules;
+``rq2_occurrences.csv`` (``odpstats.forms.occurrences_table``) keeps the v1.x
+occurrence counting, once per ontology, for the comparison with v1.x. This
+script reads the v1.x output ``pipeline/out/rq_iri_gated/pairs.csv`` and its
+``role_*`` columns.
+
+RQ2: are the reuse-form shares micro or macro averages, and does it matter?
 
 The paper reports shares over pooled role occurrences (micro). A reviewer
 recomputed them per ontology and averaged (macro) and found direct
@@ -10,7 +20,7 @@ import pathlib
 import statistics
 from collections import Counter, defaultdict
 
-ROOT = pathlib.Path(r"C:\Users\eno\Documents\PhD\odp-reuse-benchmark")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 ROLES = ["direct", "subclass_of_pattern", "superclass_of_pattern",
          "subproperty_of_pattern", "superproperty_of_pattern",
          "used_as_property", "in_restriction", "equivalence"]

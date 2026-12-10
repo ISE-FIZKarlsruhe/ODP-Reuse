@@ -134,15 +134,18 @@ jobs:
       # it is absent, and zenodo_publish.py clears the files a new version
       # inherits. Publishing anyway would make the newest version -- the one
       # the concept DOI resolves to -- hold metadata and code but no corpus.
-      # Refuse; publish that version from a machine that has the full corpus.
+      # Such a version (v2.0.0, say) is deposited from a machine that has the
+      # full corpus, with pipeline/zenodo_publish.py, before its tag is pushed.
+      # Without a corpus archive this step therefore skips with a notice: that
+      # is the expected path, not a failure.
       - name: Zenodo version
         if: env.ZENODO_TOKEN != ''
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
         run: |
           if ! ls dist/odp-reuse-corpus-*.tar.gz >/dev/null 2>&1; then
-            echo "::error::No corpus archive in dist/: a Zenodo version without the corpus would replace it with metadata only. Publish it locally with the full corpus (pipeline/zenodo_publish.py)."
-            exit 1
+            echo "::notice::No corpus archive in dist/, so no Zenodo version from this run: a version without the corpus would replace it with metadata only. The version's corpus is deposited locally with pipeline/zenodo_publish.py."
+            exit 0
           fi
           python pipeline/zenodo_publish.py \
             --concept "${{ env.ZENODO_CONCEPT }}" \
@@ -151,8 +154,12 @@ jobs:
             --files dist/*.tar.gz \
             ${{ (github.event.inputs.publish_zenodo == 'true' || startsWith(github.ref, 'refs/tags/')) && '--publish' || '' }}
 
+      # The secret is mapped into this step's env as well; without it the
+      # condition never sees the token and the warning appeared on every run.
       - name: Note when Zenodo is not configured
         if: env.ZENODO_TOKEN == ''
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
         run: |
           echo "::warning::ZENODO_TOKEN not set — GitHub Release created, Zenodo skipped."
           echo "Add a personal token (scopes: deposit:write, deposit:actions) as the ZENODO_TOKEN secret."

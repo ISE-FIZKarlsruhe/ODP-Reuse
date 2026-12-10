@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import csv
 import logging
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -40,13 +41,13 @@ logging.getLogger("rdflib").setLevel(logging.ERROR)
 from build_manifest import DATASETS  # noqa: E402
 from odpqual.entities import (  # noqa: E402
     collect_entities,
-    declared_ontology_iris,
     parse_graph,
+    relative_location,
     strip_annotations,
 )
 from odpqual.gate import (  # noqa: E402
-    in_pattern_library,
     main_ontology_file,
+    pattern_copy_by_iri,
     pattern_files,
     sha256,
 )
@@ -83,36 +84,62 @@ def verify_g1(d: Path, r: dict) -> tuple[str, dict]:
                         "file": main.name, "size_mb": size}
 
 
+G2_TESTS = ("declares_pattern_iri", "identical_file", "identical_entities")
+
+
 def verify_g2(d: Path, r: dict) -> tuple[str, dict]:
-    """Re-check all three pattern-copy tests independently."""
+    """Re-check a pattern-copy removal from the files.
+
+    A row that records the test that removed it (MANIFEST.csv's
+    self_match_reason) is re-checked on that test alone: a removal recorded as
+    one test and reproduced only by another is a disagreement to inspect, so it
+    is DISPUTED, and the evidence names the test that does hold. A row with no
+    recorded test is re-checked on (a), (b), (c) in the gate's order.
+
+    rebuild_release.py and merge_harvest.py run this function too: it is the one
+    re-check of a G2 removal."""
     main = main_ontology_file(d)
     if main is None:
         return "DISPUTED", {"evidence": "no ontology file"}
     g, err = load(main)
     if g is None:
         return "DISPUTED", {"evidence": f"does not parse: {err}"}
-    iris = declared_ontology_iris(g)
-    hits = [i for i in iris if in_pattern_library(i)]
-    if hits:
-        return "ok", {"test": "declared_iri", "evidence": hits[0],
-                      "declared_iris": ";".join(iris[:3])}
-    mh = sha256(main)
-    for pf in pattern_files(d):
-        if sha256(pf) == mh:
-            return "ok", {"test": "identical_file", "evidence": pf.name,
-                          "declared_iris": ";".join(iris[:3])}
-    ents = set(collect_entities(g, wide=True))
-    for pf in pattern_files(d):
-        pg, _ = load(pf)
-        if pg is None:
-            continue
-        pe = set(collect_entities(pg, wide=True))
-        if pe and pe == ents:
-            return "ok", {"test": "identical_entities",
-                          "evidence": f"{pf.stem} ({len(pe)} entities)",
-                          "declared_iris": ";".join(iris[:3])}
+    # (a) reads the files unstripped: stripping removes the owl:Ontology header
+    hit, declared = pattern_copy_by_iri(d)
+    iris = ";".join([relative_location(i, main) for i in declared][:3])
+
+    def identical_file() -> str:
+        mh = sha256(main)
+        return next((pf.name for pf in pattern_files(d) if sha256(pf) == mh), "")
+
+    def identical_entities() -> str:
+        ents = set(collect_entities(g, wide=True))
+        for pf in pattern_files(d):
+            pg, _ = load(pf)
+            if pg is None:
+                continue
+            pe = set(collect_entities(pg, wide=True))
+            if pe and pe == ents:
+                return f"{pf.stem} ({len(pe)} entities)"
+        return ""
+
+    tests = {"declares_pattern_iri": lambda: hit, "identical_file": identical_file,
+             "identical_entities": identical_entities}
+    recorded = (r.get("self_match_reason") or "").strip()
+    if recorded in tests:
+        evidence = tests[recorded]()
+        if evidence:
+            return "ok", {"test": recorded, "evidence": evidence, "declared_iris": iris}
+        holding = [t for t in G2_TESTS if t != recorded and tests[t]()]
+        return "DISPUTED", {"test": "", "declared_iris": iris, "evidence": (
+            f"the recorded test {recorded} does not hold"
+            + (f"; {', '.join(holding)} does" if holding else "; no pattern-copy test fires"))}
+    for t in G2_TESTS:
+        evidence = tests[t]()
+        if evidence:
+            return "ok", {"test": t, "evidence": evidence, "declared_iris": iris}
     return "DISPUTED", {"test": "", "evidence": "no pattern-copy test fires",
-                        "declared_iris": ";".join(iris[:3])}
+                        "declared_iris": iris}
 
 
 def verify_g3(d: Path, r: dict, keeper_dir: Path | None) -> tuple[str, dict]:
@@ -178,6 +205,19 @@ def verify_g5(d: Path, r: dict) -> tuple[str, dict]:
                       "n_entities_wide": len(ents), "n_pattern_files": n_pat}
     return "DISPUTED", {"evidence": f"overlap {best} with {best_p}",
                         "n_entities_wide": len(ents), "n_pattern_files": n_pat}
+
+
+def audit_error(exc: BaseException, d: Path, name: str) -> str:
+    """The evidence for a re-check that raised. The exception can quote a file
+    by its absolute location (an OSError quotes it as a repr, so on Windows with
+    its backslashes doubled); that location is replaced by its place in the
+    corpus. ``name`` is the ontology folder's: <dataset>/<ontology_id>."""
+    text = " ".join(f"{type(exc).__name__}: {exc}".split()).replace("\\\\", "\\")
+    text = relative_location(text, d, name)
+    # a path below the folder, or below its dataset: forward slashes, as MANIFEST.csv
+    folder = re.escape(name.split("/", 1)[0] + "/")
+    text = re.sub(folder + r"[^\s'\"]*", lambda m: m.group(0).replace("\\", "/"), text)
+    return f"audit error: {text}"
 
 
 def verify_removal(rule: str, d: Path, r: dict, keeper_dir: Path | None,
@@ -256,8 +296,8 @@ def main() -> None:
                                   by_id.get((r["dataset"], r["duplicate_of"]), r))
                 v, ev = verify_removal(rule, d, r, kd, args.min_own_entities)
             except Exception as exc:  # noqa: BLE001
-                v, ev = "DISPUTED", {"evidence": f"audit error: "
-                                                 f"{type(exc).__name__}: {exc}"}
+                v, ev = "DISPUTED", {"evidence": audit_error(
+                    exc, d, f"{r['dataset']}/{r['ontology_id']}")}
             base.update({"verified": v, **ev})
             verdicts[v] += 1
             out_rows.append(base)

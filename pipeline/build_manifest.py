@@ -165,7 +165,9 @@ def main() -> None:
                         approved_labels=approved or None,
                     )
                 except Exception as exc:  # noqa: BLE001
-                    rec = OntologyRecord(ontology_id=d.name, dataset=ds, path=str(d))
+                    # relative to the corpus root, as the gate writes it
+                    rec = OntologyRecord(ontology_id=d.name, dataset=ds,
+                                         path=f"{ds}/{d.name}")
                     rec.parsed = type(exc).__name__
                     rec.drop_reason = f"G1_parse:{type(exc).__name__}"
                 recs.append(rec)

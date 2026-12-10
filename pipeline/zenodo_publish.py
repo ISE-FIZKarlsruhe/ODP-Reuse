@@ -31,7 +31,7 @@ VERSIONING POLICY (see --version)
     PATCH  corrections that do not change membership -- repaired files,
            metadata, documentation.
 
-The monthly harvest publishes MINOR bumps (publish-release.yml). A gate change
+The quarterly harvest publishes MINOR bumps (publish-release.yml). A gate change
 is always MAJOR and is made by a human.
 
 STEPS
