@@ -256,7 +256,9 @@ def hash_one(src: Path, dst: Path, sink_cls,
             return n, ""
         except Exception as exc:  # noqa: BLE001
             if i == 0:
-                msg = " ".join(str(exc).split())[:300]
+                # whole: the caller replaces the machine's path, then cuts
+                # (cut_detail)
+                msg = " ".join(str(exc).split())
                 first_error = f"{type(exc).__name__}: {msg}" if msg else type(exc).__name__
             try:
                 Path(longpath(tmp)).unlink()
@@ -451,16 +453,32 @@ def map_row(src: Path, rel: Path) -> dict:
 
 
 def failure_row(src: Path, rel: Path, err: str) -> dict:
-    """hash_failures.csv's row: the parser's message names the file by its
-    place in the corpus, never by the machine's path (the walk reads through
-    the long-path prefix, so both spellings are replaced)."""
+    """hash_failures.csv's row, of the twin and of a hashed view: the parser's
+    message names the file by its place in the corpus, never by the machine's
+    path. hash_one opens the file as longpath(src), with the long-path prefix
+    on Windows, so that spelling, the plain one and ``src`` itself are all
+    replaced; only then is the message cut (cut_detail)."""
     from odpqual.entities import relative_location
     name = rel.as_posix()
     prefix = "\\\\?\\"
-    plain = str(src)[len(prefix):] if str(src).startswith(prefix) else str(src)
-    for p in (src, Path(plain)):
-        err = relative_location(err, p, name)
-    return {"file": name, "reason": "parse_error", "detail": err}
+    opened = longpath(src)
+    for s in (opened, str(src)):
+        plain = s[len(prefix):] if s.startswith(prefix) else s
+        for p in (Path(s), Path(plain)):
+            err = relative_location(err, p, name)
+    return {"file": name, "reason": "parse_error", "detail": cut_detail(err)}
+
+
+def cut_detail(err: str, limit: int = 300) -> str:
+    """``err`` ("Kind: message") with its message cut to ``limit`` characters.
+
+    Cut only once the machine's path in it is replaced: a message cut first was
+    cut at another place under every root, so two builds of one corpus gave
+    other hash_failures.csv bytes, and under a deep root (the ~100-character
+    ids repeat in the path) the cut went through the path and left part of it.
+    """
+    kind, sep, msg = err.partition(": ")
+    return kind + sep + msg[:limit] if sep else err[:limit]
 
 
 def read_exclusions(path: Path) -> list[dict]:

@@ -433,6 +433,52 @@ def test_the_twin_is_the_same_bytes_from_any_root(tmp_path, monkeypatch):
             assert machine.encode() not in data, (name, machine)
 
 
+# A parser message is cut to 300 characters. The cut was made before the
+# machine's path in the message was replaced, so it fell at another place under
+# every root: two builds of one corpus gave other hash_failures.csv bytes, and
+# under a deep root (the ~100-character ids repeat in the path) the cut went
+# through the path and left part of it. The message here quotes a 300-character
+# namespace, so it is over the cap under any root.
+REPEATED_NODES = ('<?xml version="1.0"?>\n'
+                  '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"\n'
+                  '         xmlns:owl="http://www.w3.org/2002/07/owl#"\n'
+                  '         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"\n'
+                  '         xmlns:x="http://example.org/' + "c" * 300 + '#">\n'
+                  '  <owl:Class rdf:about="http://example.org/A">\n'
+                  '    <rdfs:subClassOf>\n'
+                  '      <owl:Class rdf:about="http://example.org/B"/>\n'
+                  '      <x:C rdf:about="http://example.org/C"/>\n'
+                  '    </rdfs:subClassOf>\n'
+                  '  </owl:Class>\n'
+                  '</rdf:RDF>\n')
+
+
+def test_a_long_parser_message_is_the_same_from_any_root(tmp_path, monkeypatch):
+    files = {"github/b/b.owl": REPEATED_NODES}
+    one = build(tmp_path / "one", monkeypatch, files)
+    two = build(tmp_path / "two" / "a deeper folder", monkeypatch, files)
+
+    detail = rows(one / "hash_failures.csv")[0]["detail"]
+    assert detail == rows(two / "hash_failures.csv")[0]["detail"]
+    assert detail.startswith("ParserError: github/b/b.owl:")
+    assert len(detail) == len("ParserError: ") + 300      # the cap still holds
+
+
+def test_a_long_parser_message_of_a_view_is_the_same_from_any_root(tmp_path):
+    import build_release
+    details = []
+    for root in (tmp_path / "one", tmp_path / "two" / "a deeper folder"):
+        src = root / "view" / "github" / "b" / "b.owl"
+        src.parent.mkdir(parents=True)
+        src.write_text(REPEATED_NODES, encoding="utf-8")
+        build_release.hash_dataset(root / "view", root / "hashed")
+        details.append(rows(root / "hashed" / "hash_failures.csv")[0]["detail"])
+
+    assert details[0] == details[1]
+    assert details[0].startswith("ParserError: github/b/b.owl:")
+    assert len(details[0]) == len("ParserError: ") + 300
+
+
 def test_hashing_a_file_twice_gives_the_same_bytes(tmp_path):
     src = tmp_path / "corpus" / "github" / "o" / "o.ttl"
     src.parent.mkdir(parents=True)

@@ -500,7 +500,6 @@ def hash_dataset(plain: Path, hashed: Path, max_mb: float = 0.0,
     file is written with LF line endings.
     """
     import hash_corpus
-    from odpqual.entities import relative_location
 
     hashed.mkdir(parents=True, exist_ok=True)
     id_map: dict[tuple[str, str], str] = {}
@@ -531,8 +530,7 @@ def hash_dataset(plain: Path, hashed: Path, max_mb: float = 0.0,
         sink_cls = sink_cls or hash_corpus.make_sink_class()
         _n, err = hash_corpus.hash_one(src, dst, sink_cls)
         if err:
-            failures.append({"file": rel.as_posix(), "reason": "parse_error",
-                             "detail": relative_location(err, src, rel.as_posix())})
+            failures.append(hash_corpus.failure_row(src, rel, err))
             continue
         n_files += 1
 
