@@ -44,12 +44,20 @@ constant:
   2. STRUCTURAL COHERENCE -- an ODP is a CONNECTED fragment, so its reuse should
      be connected too. Among >=2 label-matched host entities, only the largest
      connected component is kept (edges = direct IRI->IRI triples plus one hop
-     through a restriction/anonymous node). Scattered coincidental matches are
-     dropped. This is a topological criterion, not a tuned one.
+     through a restriction/anonymous node); of two equally large ones, the one
+     holding the smallest IRI. Scattered coincidental matches are dropped. This
+     is a topological criterion, not a tuned one.
 
 Adapted from PatternMiner `rq_0_cache/shared_utils.py` (`_load_gt_from_labels`,
 `_norm_label`, `_structurally_coherent`) so that ground truth is identical across
-the two papers.
+the two papers. This repository holds two copies of the guard: this module and
+`use-cases/odp-recommendation/recobench/_shared_utils.py` (vendored). Both meet
+the components in sorted IRI order, so they agree on a tie too
+(`pipeline/tests/test_gtmodes.py`,
+`use-cases/odp-recommendation/tests/test_uc2_shared_utils.py`). PatternMiner's
+own copy, outside this repository, is not checked: if it still iterates the
+set, its ground truth can differ from this one for a pair whose largest
+components tie (10 of the 71 approved label pairs of v2.0.0).
 
 REMAINING RISK, TO BE MEASURED NOT ASSUMED
 ------------------------------------------
@@ -114,8 +122,13 @@ def structurally_coherent(graph: Graph, iris: set[str]) -> set[str]:
     An ODP is a connected fragment; reuse of it should be connected too. Edges are
     direct IRI->IRI triples plus one hop through a blank node (restrictions). A
     single match passes through unchanged. Parameter-free.
+
+    The components are met in sorted order of their IRIs, so a tie between
+    components of the largest size goes to the one met first: the one that
+    holds the smallest IRI (code-point order). Iterating the set itself let the
+    tie follow PYTHONHASHSEED, which differs per process and per worker.
     """
-    S = list(iris)
+    S = sorted(iris)
     if len(S) <= 1:
         return set(S)
     Sset = set(S)

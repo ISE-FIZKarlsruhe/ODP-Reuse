@@ -25,5 +25,13 @@
    "ODPA": 145
   }
  },
- "seconds": 208.7
+ "seconds": 1097.4,
+ "environment": {
+  "python": "3.11.18",
+  "rdflib": "7.6.0",
+  "pyparsing": "3.0.9",
+  "libexpat": "expat_2.9.0",
+  "html5rdf": null,
+  "system": "Windows"
+ }
 }

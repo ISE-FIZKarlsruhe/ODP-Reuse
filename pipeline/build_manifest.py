@@ -39,6 +39,7 @@ from odpqual.gate import (  # noqa: E402
     analyse_ontology,
     apply_gate,
     gate_summary,
+    name_order,
 )
 
 logging.getLogger("rdflib").setLevel(logging.ERROR)
@@ -74,6 +75,12 @@ def load_cache(path: Path) -> dict[str, dict]:
             except Exception:  # noqa: BLE001
                 continue
     return out
+
+
+def ontology_dirs(root: Path) -> list[Path]:
+    """The ontology folders of one dataset, in the order MANIFEST.csv lists them:
+    odpqual.gate.name_order, the same on every OS."""
+    return sorted((p for p in root.iterdir() if p.is_dir()), key=name_order)
 
 
 def record_from_cache(d: dict) -> OntologyRecord:
@@ -141,7 +148,7 @@ def main() -> None:
         if not root.is_dir():
             print(f"[WARN] {ds}: {root} not found, skipping")
             continue
-        dirs = sorted(p for p in root.iterdir() if p.is_dir())
+        dirs = ontology_dirs(root)
         if args.limit:
             dirs = dirs[:args.limit]
 

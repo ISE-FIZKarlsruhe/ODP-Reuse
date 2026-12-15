@@ -515,3 +515,24 @@ def test_rdflib_warnings_about_ill_typed_literals_stay_out_of_the_log(tmp_path, 
 
     assert info["status"] == "ok"
     assert [r.getMessage()[:40] for r in caplog.records if r.name.startswith("rdflib")] == []
+
+
+def test_every_output_ends_its_lines_with_lf_on_every_os(tmp_path):
+    # the tables are written with "\n"; summary.json must not take the OS's line end
+    fx = build(tmp_path)
+    run(tmp_path, fx)
+    for f in sorted((tmp_path / "out").iterdir()):
+        assert b"\r\n" not in f.read_bytes(), f.name
+
+
+def test_the_summary_records_the_environment_it_ran_in(tmp_path):
+    # rdflib, pyparsing and the libexpat beneath rdflib decide what a file
+    # parses to; the release README states the versions evidence/ was computed
+    # with only from this record, the one rebuild_release.py writes for the tables
+    import verify_reproduction
+    fx = build(tmp_path)
+    run(tmp_path, fx)
+
+    summary = ev.read_summary(tmp_path / "out")
+    assert summary["environment"] == verify_reproduction.build_environment()
+    assert set(summary["environment"]) >= {"python", "rdflib", "pyparsing", "libexpat", "html5rdf"}

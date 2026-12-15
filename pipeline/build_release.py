@@ -77,7 +77,8 @@ SOURCE_LABEL = {
     "OBO": "DOS-DP portion (OBO-family ontologies built from YAML templates)",
 }
 
-# Same hash as MultiSource/hash_iris.py so the two releases interoperate.
+# The one hash of the release's anonymised forms: hash_iri for an IRI of the
+# twin (hash_corpus.py) or of a hashed view, hash_token (no prefix) for an id.
 HASH_PREFIX = "http://www.mydata.org/"
 
 
@@ -386,7 +387,9 @@ def render_stats_table(stats: dict) -> str:
 
 def build_dataset(source: str, level: str, rows: list[dict], data_root: Path,
                   out_root: Path,
-                  approved: dict[tuple[str, str], set[str]] | None = None) -> dict:
+                  approved: dict[tuple[str, str], set[str]] | None = None,
+                  eol: str | None = None) -> dict:
+    """Select and write one view; ``eol`` as in write_view (main passes "\\n")."""
     name = f"{source}-{level}"
     dest = out_root / "views" / name
     dest.mkdir(parents=True, exist_ok=True)
@@ -414,7 +417,7 @@ def build_dataset(source: str, level: str, rows: list[dict], data_root: Path,
         all_pairs.extend(prs)
         kept.append(r)
 
-    stats = write_view(dest, source, level, kept, all_pairs)
+    stats = write_view(dest, source, level, kept, all_pairs, eol=eol)
     print(f"[OK] {name}: {stats['n_ontologies']} ontologies, "
           f"{stats['n_pairs']} pairs, {stats['n_distinct_patterns']} patterns")
     return {"dataset": name, **stats}
@@ -507,8 +510,12 @@ def hash_dataset(plain: Path, hashed: Path, max_mb: float = 0.0,
     n_files = 0
     sink_cls = None
 
-    candidates = [p for p in sorted(plain.rglob("*"))
-                  if p.is_file() and p.suffix.lower() in RDF_SUFFIXES]
+    # in the twin's order (hash_corpus.rdf_files): by the path's components,
+    # compared as strings; sorted paths compare without regard to case on
+    # Windows only, so hash_failures.csv had another row order there
+    candidates = sorted((p for p in plain.rglob("*")
+                         if p.is_file() and p.suffix.lower() in RDF_SUFFIXES),
+                        key=lambda p: p.relative_to(plain).parts)
     n_seen = n_resumed = 0
 
     for src in candidates:
@@ -575,26 +582,44 @@ def hash_dataset(plain: Path, hashed: Path, max_mb: float = 0.0,
 # {hashed.name}
 
 IRI-anonymised form of the view [`{plain.name}`](../{plain.name}): the same
-tables, with the ontology ids and pattern stems hashed and every path pointing
-into the hashed corpus, `corpus-hashed/`, instead of `corpus/`.
+tables, with the ontology ids and pattern stems in their own columns hashed,
+and every path pointing into the hashed corpus, `corpus-hashed/`, instead of
+`corpus/` (the paths themselves are not hashed: below).
 
-In `corpus-hashed/` every IRI is replaced by `{HASH_PREFIX}` + URL-safe base64 of
-its SHA-1, using the same function as `MultiSource/hash_iris.py`. RDF, RDFS, OWL
-and XSD IRIs are left intact, and so are the annotation vocabularies the gate
-strips (SKOS, DC, DCTERMS, CPANN, VANN, FOAF, ...), so that stripping removes
-the same triples there as from the plain form. Its directory and file names are
-those of `corpus/` (an RDF file is its `.nt`), so the paths here resolve and
-still align with `MANIFEST.csv`. Ontology ids and pattern stems in `pairs.csv`,
-`ontologies.csv` and `top_patterns.csv` are hashed with the same function;
-`id_map.csv` is the crosswalk. The numbers are those of the plain view.
+In `corpus-hashed/` every IRI, as subject, predicate or object and as the
+datatype of a literal, is replaced by `{HASH_PREFIX}` +
+URL-safe base64 of its SHA-1 (`build_release.hash_iri`). Only the IRIs of the
+language's own vocabularies (RDF, RDFS, OWL, XSD, XML) and of the annotation
+vocabularies the gate strips, CPANN apart (SKOS, DC, DCTERMS, VANN, FOAF, ...;
+`corpus-hashed/README.md` lists them), are left as they are, so that the gate
+strips a statement whose predicate is in one of them from a hashed file as from
+its plain original. Two kinds of statement are left out: every statement that
+uses an IRI of CPANN, the annotation schema of ontologydesignpatterns.org, and
+every statement that RDF does not allow (a literal as subject, a predicate that
+is not an IRI); `corpus-hashed/README.md` counts them. Literal text is kept.
+The directory and file names of `corpus-hashed/` are those of `corpus/` (an RDF
+file is its `.nt`), so the paths here resolve and still align with
+`MANIFEST.csv`. Ontology ids and pattern stems in `pairs.csv`, `ontologies.csv`
+and `top_patterns.csv` are hashed the same way, without the prefix
+(`build_release.hash_token`); `id_map.csv` is the crosswalk. The numbers are
+those of the plain view.
+
+**Paths are not hashed.** `ontology_dir` and `pattern_file` point into
+`corpus-hashed/`, whose directory and file names are those of `corpus/`, so
+they still carry the ontology ids and pattern stems that `ontology_id` and
+`pattern` hash. If an experiment must not see ontology identity, drop these
+two columns, or read the files through `corpus-hashed/format_map.csv` and
+rename them.
 
 ## Why an anonymised form exists
 
 An ODP-detection method evaluated on the plain form can cheat: it can recognise
-`ontologydesignpatterns.org` namespace prefixes instead of learning structure. On
-the hashed form that shortcut is unavailable, so a score reflects structural and
-semantic signal. Use the hashed form to **evaluate** detection methods and the
-plain form to **inspect** or **curate**.
+`ontologydesignpatterns.org` namespaces instead of learning structure. In the
+hashed form no identifier names an ODP namespace, but literal text is kept and
+can still mention ontologydesignpatterns.org. An evaluation that must exclude
+such hints should drop literals first: `odpqual.entities.strip_annotations`
+drops every statement with a literal object. Use the hashed form to
+**evaluate** detection methods and the plain form to **inspect** or **curate**.
 
 Because the hash is deterministic, identical IRIs stay aligned across ontologies
 and patterns: an entity reused by two ontologies still has one identifier.
@@ -644,15 +669,16 @@ def main() -> None:
     if not args.no_copy:
         publish_corpus(rows, args.data_root, args.out / "corpus", args.sources)
 
-    # 2. the six views over it
+    # 2. the six views over it, with LF line ends on every OS, as
+    # rebuild_release.py and merge_harvest.py write them
     summary: list[dict] = []
     for source in args.sources:
         for level in args.levels:
             sel = select(rows, source, level)
             summary.append(build_dataset(source, level, sel, args.data_root,
-                                         args.out, approved=approved or None))
+                                         args.out, approved=approved or None, eol="\n"))
 
-    write_csv(args.out / "dataset_statistics.csv", summary)
+    write_csv(args.out / "dataset_statistics.csv", summary, eol="\n")
 
     # the full gate record travels with the release: dropped rows included
     copy_file(args.manifest, args.out / "MANIFEST.csv")

@@ -79,7 +79,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from pathlib import Path
+from pathlib import Path, PurePath
 
 from .entities import (
     collect_entities,
@@ -231,24 +231,36 @@ class OntologyRecord:
         return d
 
 
+def name_order(p: PurePath) -> tuple[str, str]:
+    """The order of the files of one folder, the same on every OS: Windows'
+    pathlib order (names compared case-insensitively, by ``str.lower``), ties
+    broken by the name. Sorting the paths themselves compares them
+    case-sensitively on POSIX, and a folder lists its entries in its file
+    system's order, so the release built on Windows and a rebuild on Linux
+    ordered pairs.csv rows differently."""
+    return p.name.lower(), p.name
+
+
 def main_ontology_file(onto_dir: Path) -> Path | None:
-    """The ontology's own file: prefer <dirname>.<ext>, else the largest RDF file."""
-    cands = [p for p in onto_dir.iterdir()
-             if p.is_file() and p.suffix.lower() in RDF_SUFFIXES]
+    """The ontology's own file: prefer <dirname>.<ext> (by RDF_SUFFIXES), else
+    the largest RDF file; a tie goes to the first in name_order."""
+    cands = sorted((p for p in onto_dir.iterdir()
+                    if p.is_file() and p.suffix.lower() in RDF_SUFFIXES), key=name_order)
     if not cands:
         return None
     exact = [p for p in cands if p.stem == onto_dir.name]
     if exact:
-        return sorted(exact, key=lambda p: RDF_SUFFIXES.index(p.suffix.lower()))[0]
+        return min(exact, key=lambda p: RDF_SUFFIXES.index(p.suffix.lower()))
     return max(cands, key=lambda p: p.stat().st_size)
 
 
 def pattern_files(onto_dir: Path) -> list[Path]:
+    """The RDF files of ``onto_dir``/patterns, in name_order."""
     pdir = onto_dir / "patterns"
     if not pdir.is_dir():
         return []
-    return sorted(p for p in pdir.iterdir()
-                  if p.is_file() and p.suffix.lower() in RDF_SUFFIXES)
+    return sorted((p for p in pdir.iterdir()
+                   if p.is_file() and p.suffix.lower() in RDF_SUFFIXES), key=name_order)
 
 
 def _add_pattern_iris(attached: dict[str, str], pattern_graph, stem: str) -> None:

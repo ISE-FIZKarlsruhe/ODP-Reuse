@@ -282,6 +282,16 @@ def read_rows(path) -> list[dict]:
         return list(csv.DictReader(fh))
 
 
+def main_file(d: Path, oid: str):
+    """The ontology file of the folder ``d``: the one named after the folder,
+    else the first RDF file; None if there is none. Files are taken in the
+    gate's order (odpqual.gate.name_order: names compared case-insensitively,
+    ties by the name), so that the choice is the same on every OS."""
+    files = sorted((p for p in d.iterdir() if p.is_file() and p.suffix.lower() in RDF_SUFFIXES),
+                   key=lambda p: (p.name.lower(), p.name)) if d.is_dir() else []
+    return next((p for p in files if p.stem == oid), files[0] if files else None)
+
+
 def build(a, skip=frozenset()) -> list[dict]:
     """Rows for the MANIFEST rows whose (dataset, ontology_id) is not in ``skip``."""
     rel = Path(a.release)
@@ -298,9 +308,7 @@ def build(a, skip=frozenset()) -> list[dict]:
     original = read_log(a.original_log) if a.original_log else {}
     mains = {}
     for m in manifest:
-        d = Path(a.corpus) / m["dataset"] / m["ontology_id"]
-        files = sorted(p for p in d.iterdir() if p.is_file() and p.suffix.lower() in RDF_SUFFIXES) if d.is_dir() else []
-        main = next((p for p in files if p.stem == m["ontology_id"]), files[0] if files else None)
+        main = main_file(Path(a.corpus) / m["dataset"] / m["ontology_id"], m["ontology_id"])
         mains[m["dataset"], m["ontology_id"]] = main if main is not None and m["content_sha256"] else None
     sizes = lambda github: {oid: p.stat().st_size for (ds, oid), p in mains.items()  # noqa: E731
                             if p is not None and (ds == "github") == github}

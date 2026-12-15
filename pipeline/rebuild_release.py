@@ -119,10 +119,11 @@ from odpqual.gate import (  # noqa: E402
     OntologyRecord,
     analyse_ontology,
     main_ontology_file,
+    name_order,
     pattern_files,
     sha256,
 )
-from verify_reproduction import load_additions, replay  # noqa: E402
+from verify_reproduction import build_environment, load_additions, replay  # noqa: E402
 
 Key = tuple[str, str]
 EOL = "\n"
@@ -147,12 +148,13 @@ def log(*a) -> None:
 # ------------------------------------------------------------------ analysis
 
 def corpus_dirs(corpus: Path) -> dict[Key, Path]:
-    """{(dataset, ontology_id): folder} of a corpus in release layout."""
+    """{(dataset, ontology_id): folder} of a corpus in release layout, each
+    dataset's folders in name_order (the same on every OS)."""
     out: dict[Key, Path] = {}
     for ds in build_release.SOURCES:
         root = corpus / ds
         if root.is_dir():
-            for d in sorted(p for p in root.iterdir() if p.is_dir()):
+            for d in sorted((p for p in root.iterdir() if p.is_dir()), key=name_order):
                 out[(ds, d.name)] = d
     return out
 
@@ -827,7 +829,10 @@ def _view_pairs_task(t: tuple) -> list[dict]:
 
 
 def file_sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    """sha256 of a file of the repository as git stores it, with LF line ends:
+    a Windows checkout (core.autocrlf) has CRLF, and the same commit must give
+    the same digest on every machine."""
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def inputs() -> dict[str, str]:
@@ -1054,6 +1059,7 @@ def main(argv=None) -> int:
         "seconds": {"analyse": round(t_analyse), "audit": round(t_audit),
                     "changes": round(t_changes), "total": round(time.time() - t_start)},
         "inputs": inputs(),
+        "environment": build_environment(),
     }
     a.work.mkdir(parents=True, exist_ok=True)
     (a.work / f"v{version}-summary.json").write_text(

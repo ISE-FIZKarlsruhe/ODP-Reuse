@@ -185,6 +185,34 @@ Each ontology is attributed to the **first** rule it fails, so the columns of
 `FILTERS.md` states each rule in full, with its threshold, its sub-reasons, and how
 sensitive the corpus is to it.
 
+**What G1 removes.** G1 removes an ontology folder whose ontology file rdflib cannot
+parse, and one that holds no RDF file (`parsed` is `NoOntologyFile` in
+`MANIFEST.csv`): in this version 425 folders, 372 whose file does not parse and 53
+with no RDF file. A file that does not parse is an OWL ontology in a syntax rdflib
+does not read (OWL/XML, functional or Manchester syntax), a file that is not RDF,
+RDF inside a Markdown or JSON wrapper, or malformed RDF; `error_detail` gives the
+parser's message. With libexpat before 2.11.0, the file of
+`github/nakamura196_portal_pro_NHK` does not parse (*Parser version*, below). A
+pattern file that does not parse removes no folder: the gate names it in its
+folder's `pattern_errors` (12 files in this version), and reads no pattern file of a
+folder G1 removes.
+
+**Parser version.** Whether a file passes G1 also depends on the XML parser beneath
+rdflib: rdflib reads RDF/XML through Python's `pyexpat`, so the libexpat that Python
+uses decides which element names are well-formed. `pipeline/evidence_imports.py`
+recomputed `evidence/` with CPython 3.11.18, libexpat 2.9.0, rdflib 7.6.0 and
+pyparsing 3.0.9, without html5rdf (its `summary.json` records them). The quarterly
+versions after v2.0.0 gate and hash their additions with the Python, rdflib and
+pyparsing the workflows pin, and stop if libexpat is 2.11.0 or later or html5rdf is
+installed (`pipeline/publish_harvest.py environment`). libexpat 2.11.0 and later
+accept the larger set of name characters of XML 1.0 (Fifth Edition); with them
+exactly one row of v2.0.0's `MANIFEST.csv` differs:
+`github/nakamura196_portal_pro_NHK`, an element name of which holds the full-width
+parentheses U+FF08 and U+FF09, parses (869 triples) and is dropped at G4 instead of
+G1, so GitHub's G1 and G4 counts read 423 and 1,659 instead of 424 and 1,658. No
+kept ontology, pair or view changes. To see which libexpat your Python uses, run
+`python -c "import pyexpat; print(pyexpat.EXPAT_VERSION)"`.
+
 **G2 is the one that changes the numbers.** The complete-reuse set published with
 v1.0.0 (49 ontologies) contained 14 verbatim copies of `bag.owl`, `list.owl`,
 `agentrole.owl`, `persons.owl`, `timeindexedsituation.owl` and others, matched
@@ -199,6 +227,8 @@ From the source repository at the tag `archive.json` names, with this
 deposition's `corpus.zip`:
 
 ```bash
+# a Python whose libexpat is older than 2.11.0, such as CPython 3.11.18
+# (check: python -c "import pyexpat; print(pyexpat.EXPAT_VERSION)")
 pip install -r pipeline/requirements-reproduce.txt
 unzip -q corpus.zip -d archive
 
@@ -224,9 +254,11 @@ python release-iri/validate_release.py
 `.github/workflows/reproduce.yml` runs these steps every month against the newest
 archived version. `--max-mb 100` skips re-parsing the few files above 100 MB (a
 hosted runner has too little memory for noOBO/cco); step 1 still checks them, and
-`--max-mb 0` re-parses everything. The gate is deterministic: the same files give
-the same `MANIFEST.csv`. In an unpacked deposition, `python validate_release.py`
-runs step 3 on its own.
+`--max-mb 0` re-parses everything. The gate is deterministic: the same files in
+the same environment (the versions of Python, libexpat, rdflib and pyparsing; see
+*Parser version* above) give the same rows of `MANIFEST.csv`
+(`verify_reproduction.py compare` ignores their order). In an unpacked
+deposition, `python validate_release.py` runs step 3 on its own.
 
 Major versions are built by `pipeline/rebuild_release.py`, which re-gates every
 file of the previous version; minor versions by `pipeline/merge_harvest.py` and
@@ -252,9 +284,12 @@ summarises them.
 
 `corpus-hashed/` replaces every IRI of these files with a hash, so its copies are
 adaptations. Its copies of files under a share-alike licence (CC BY-SA) or the GPL
-are adaptations under those licences, not under CC BY 4.0. Files whose licence
-allows no adaptations (CC BY-ND) are in `corpus/` unchanged and left out of
-`corpus-hashed/`; `corpus-hashed/licence_exclusions.csv` lists them.
+are adaptations under those licences, not under CC BY 4.0. A file whose recorded
+licence (`provenance.csv`, column `license_spdx`) or own licence statement
+(`license_in_file`) allows no adaptations, such as CC BY-ND or CC BY-NC-ND, is in
+`corpus/` unchanged and left out of `corpus-hashed/`;
+`corpus-hashed/licence_exclusions.csv` lists each one, with its licence and the
+reason.
 
 A rights holder who wants a file removed can open an issue at
 https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/issues, naming the file by its

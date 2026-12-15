@@ -372,6 +372,28 @@ def test_a_summary_records_the_counts_and_the_inputs(previous):
                                 "pipeline/odpqual/pattern_catalogue.csv"}
 
 
+def test_a_summary_records_the_build_environment(previous):
+    # what parses (G1) depends on the parser under rdflib as well as on rdflib:
+    # libexpat 2.11.0 and later accept names that earlier versions reject
+    import importlib.util
+    import platform
+    import pyexpat
+
+    import pyparsing
+    import rdflib
+    tmp_path, old, new, rel = previous
+    rebuild(tmp_path, old, new, rel)
+
+    s = json.loads((tmp_path / "work" / "v2.0.0-summary.json").read_text(encoding="utf-8"))
+    env = s["environment"]
+    assert env["python"] == platform.python_version()
+    assert env["rdflib"] == rdflib.__version__
+    assert env["pyparsing"] == pyparsing.__version__
+    assert env["libexpat"] == pyexpat.EXPAT_VERSION
+    assert (env["html5rdf"] is None) == (importlib.util.find_spec("html5rdf") is None)
+    assert env["system"] == platform.system()
+
+
 def test_rows_not_yet_analysed_stop_the_rebuild(previous):
     tmp_path, old, new, rel = previous
     # "keep" is the largest file here; leave it for later
@@ -670,6 +692,17 @@ def test_a_cache_of_the_previous_gates_counting_is_kept_apart(tmp_path):
 
     with pytest.raises(SystemExit, match="another gate"):
         rr.analyse_corpus(corpus, tmp_path / "cache")
+
+
+def test_the_code_is_identified_by_its_bytes_as_git_stores_them(tmp_path):
+    # a Windows checkout (core.autocrlf) ends its lines with CRLF where git and a
+    # Linux checkout have LF: one commit must give one digest in gate.json and in
+    # the summary's inputs, whatever machine checked it out
+    lf, crlf = tmp_path / "lf.py", tmp_path / "crlf.py"
+    lf.write_bytes(b"x = 1\ny = 2\n")
+    crlf.write_bytes(b"x = 1\r\ny = 2\r\n")
+
+    assert rr.file_sha(crlf) == rr.file_sha(lf) == hashlib.sha256(b"x = 1\ny = 2\n").hexdigest()
 
 
 def test_a_cache_that_records_no_gate_is_not_used(tmp_path):

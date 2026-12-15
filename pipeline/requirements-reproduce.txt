@@ -1,14 +1,25 @@
-# Exact versions for .github/workflows/reproduce.yml.
+# Exact versions of the RDF parser for every step that gates, audits or hashes:
+# .github/workflows/reproduce.yml installs them alone; harvest.yml (build job)
+# and publish-release.yml install them with the other requirements.
 #
 # The reproduce job re-runs the quality gate on the archived corpus and compares
 # every row with release-iri/MANIFEST.csv, so the RDF parser is pinned: a parser
 # upgrade can change what parses and how many triples a file yields, which
-# would show up as a failed reproduction rather than a changed dependency.
+# would show up as a failed reproduction rather than a changed dependency. The
+# hashed twin's bytes depend on rdflib as well (hash_corpus.py).
 #
 # These versions re-gated v1.2.0 locally (2026-11-05) with 1958 of 1965 compared
 # rows identical; the others differ only in pattern_errors and n_pattern_errors,
 # a --resume cache defect since fixed in build_manifest.py. Those 7 rows are
 # corrected on main for the version after v1.3.0 (CHANGELOG.md, Unreleased).
+#
+# libexpat, the XML parser under rdflib's RDF/XML parser, comes with Python and
+# cannot be pinned here. It must be older than 2.11.0 (decision D1, 14 Dec 2026):
+# from 2.11.0 on it accepts names (XML 1.0 Fifth Edition) that earlier versions
+# reject, so a file the release records as G1 would parse. The workflows pin
+# python-version 3.11.18, whose builds bundle libexpat 2.9.0, and stop before
+# they gate or hash in any other environment (publish_harvest.py environment).
+# html5rdf must not be installed: with it, rdflib rewrites rdf:HTML literals.
 #
 # The gate and verify_reproduction.py need nothing else from pipeline/requirements.txt.
 rdflib==7.6.0

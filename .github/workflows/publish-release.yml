@@ -16,8 +16,17 @@ name: Publish a harvest as a new version
 #      the new version is built on what is actually archived
 #   4. every added file matches the hash the gate recorded and none is already
 #      archived; after adding them, every file in the new archive matches
-#      MANIFEST.csv
+#      MANIFEST.csv. The additions are hashed as the archived twin was: in the
+#      same environment (decision D1; merge-hashed compares the two twins'
+#      READMEs), and without the files whose recorded licence or own licence
+#      statement allows no adaptations (decision D5)
 #   5. validate_release.py passes on the new tables with the new corpus
+#
+# Every step that gates or hashes runs in one environment (decision D1): Python
+# 3.11.18, whose builds bundle libexpat 2.9.0 (2.11.0 and later read RDF/XML
+# names earlier versions reject, so a file the release records as G1 would
+# parse), rdflib and pyparsing from pipeline/requirements-reproduce.txt, and no
+# html5rdf. setup-python has 3.11.18 for Ubuntu only, so the job runs on Ubuntu.
 #
 # The version these checks build on is the one release-iri/archive.json names
 # (release tag and Zenodo record). v2.0.0 re-gated the corpus with a changed
@@ -88,13 +97,24 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.11.18'     # bundles libexpat 2.9.0 (decision D1)
           cache: pip
 
+      # One resolver run, so that rdflib and pyparsing are the pinned versions
+      # and every other requirement is satisfied with them.
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt -r pipeline/requirements.txt requests
+          pip install -r requirements.txt -r pipeline/requirements.txt \
+            -r pipeline/requirements-reproduce.txt requests
+
+      # Records Python, libexpat, rdflib, pyparsing and html5rdf in the job
+      # summary, and stops if libexpat is 2.11.0 or later, html5rdf can be
+      # imported, or rdflib or pyparsing is not the pinned version.
+      - name: "Build environment (decision D1)"
+        run: |
+          python pipeline/publish_harvest.py environment \
+            --pins pipeline/requirements-reproduce.txt --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Zenodo token
         run: |
@@ -188,7 +208,26 @@ jobs:
         run: |
           python pipeline/publish_harvest.py add-files \
             --additions art/additions/corpus --corpus work/corpus --added "$ADDED"
-          python pipeline/hash_corpus.py --corpus art/additions/corpus --out work/hashed-new
+
+      # The twin of the additions, merged into the archived twin. Hashing adapts
+      # a file, so an addition whose recorded licence (provenance.csv,
+      # license_spdx, which harvest.yml wrote) or whose own licence statement
+      # (license_in_file) allows no adaptations is not hashed (decision D5), and
+      # licence_exclusions.csv lists it; an addition whose licence is not known
+      # stops the publication. An addition whose licence provenance.csv could
+      # not determine (NOASSERTION) is hashed, as v2.0.0 hashes such files, with
+      # a warning and a list in the job summary. merge-hashed refuses a twin
+      # built in another environment than the archived one, merges
+      # format_map.csv, hash_failures.csv, licence_exclusions.csv and
+      # dropped_statements.csv in the twin's order, and writes the twin's
+      # README.md for the merged tree.
+      - name: "Check 4a: hash the additions and merge them into the archived twin"
+        run: |
+          python pipeline/publish_harvest.py exclusions --added "$ADDED" \
+            --provenance art/update/release-iri/provenance.csv \
+            --out work/exclusions-new.csv --summary "$GITHUB_STEP_SUMMARY"
+          python pipeline/hash_corpus.py --corpus art/additions/corpus --out work/hashed-new \
+            --exclude work/exclusions-new.csv
           python pipeline/publish_harvest.py merge-hashed --new work/hashed-new --into work/corpus-hashed
 
       # provenance.csv comes with the tables (harvest.yml built its new rows);

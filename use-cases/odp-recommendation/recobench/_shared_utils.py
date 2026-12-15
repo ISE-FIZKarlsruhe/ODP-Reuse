@@ -285,7 +285,7 @@ def _structurally_coherent(graph, iris: set) -> set:
     A single match passes through (degenerate for clustering, but not a bloat risk).
     """
     from rdflib import URIRef, BNode
-    S = list(iris)
+    S = sorted(iris)
     if len(S) <= 1:
         return set(S)
     Sset = set(S)

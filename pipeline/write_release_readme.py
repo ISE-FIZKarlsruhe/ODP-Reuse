@@ -13,7 +13,11 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import shutil
+import sys
+import textwrap
+from collections import Counter
 from pathlib import Path
 
 VALIDATOR = '''#!/usr/bin/env python3
@@ -32,12 +36,31 @@ Checks:
   5. every pattern_file in a view resolves to a file under corpus/
   6. MANIFEST.csv accounts for every ontology, and its kept set matches the views
      (every kept ontology is in a view, every ontology of a view is kept)
-  7. corpus-hashed/, if present, holds exactly the corpus's files: every RDF
-     file of corpus/ has its .nt, a row in hash_failures.csv, or a row in
-     licence_exclusions.csv (left out under its licence); every file below
-     corpus-hashed/'s top level has its source in corpus/; no file the gate
-     parsed (MANIFEST.csv) is among the failures; and every file listed in
-     licence_exclusions.csv is in corpus/ and not in corpus-hashed/
+  7. corpus-hashed/, if present, is a finished twin of the corpus: it holds
+     format_map.csv and README.md, and no dropped_statements.journal or *.part
+     file (left by a run that was killed or is still going); its README.md
+     records the versions it was built with, as hash_corpus.py does from
+     v2.0.0 on (a twin hashed by older code keeps the statements decisions D2
+     and D4 leave out); every RDF file of corpus/ has its .nt, a row in
+     hash_failures.csv, or a row in licence_exclusions.csv (left out under its
+     licence), and no file has both its .nt and a row in hash_failures.csv;
+     every file below corpus-hashed/'s top level has its source in corpus/,
+     and every row of hash_failures.csv names an RDF file of corpus/; no file
+     the gate parsed (MANIFEST.csv: a main file, or a pattern file of a folder
+     past G1 that pattern_errors does not name) is among the failures, and
+     every file it could not parse (the file of a G1_parse row, a pattern file
+     named in pattern_errors) is among them or left out under its licence; the
+     main file of every ontology whose recorded licence or own licence
+     statement (provenance.csv: license_spdx, license_in_file) allows no
+     adaptations is left out and listed in licence_exclusions.csv, and every
+     row there names such a file, with the reason and the licence that leave
+     it out (decision D5: the recorded licence when it allows no adaptations,
+     else the file's own statement); every file listed there is in corpus/ and
+     not in corpus-hashed/; and every row of dropped_statements.csv
+     (statements the twin leaves out) names a file of corpus-hashed/ with
+     forward slashes, once per reason, with the reason cpann or not_rdf and a
+     positive count, the rows in the twin's order (by the components of the
+     path, then by reason) and the file with LF line ends
   8. provenance.csv has exactly one row per MANIFEST.csv row, and every table
      in evidence/ names only released ontologies, with their released
      verdicts, and (pairs_evidence.csv) only the pairs the views release
@@ -45,6 +68,7 @@ Checks:
 Exits non-zero if any check fails.
 """
 import csv
+import re
 import sys
 from collections import Counter
 from pathlib import Path, PurePosixPath
@@ -80,26 +104,249 @@ def hashed_name(plain):
     return PurePosixPath(plain).with_suffix(".nt").as_posix()
 
 
+# why the twin leaves a statement out (dropped_statements.csv): it uses an IRI of
+# the CPANN vocabulary, or RDF does not allow it (a literal subject, or a
+# predicate that is not an IRI)
+DROP_REASONS = ("cpann", "not_rdf")
+
+# a licence without the right to adapt: an SPDX id (CC-BY-ND-3.0,
+# CC-BY-NC-ND-4.0), a Creative Commons URL (by-nd, by-nc-nd, by-nd-nc) or name.
+# A copy of pipeline/publish_harvest.py's RX_NO_ADAPTATIONS: this file needs
+# only the standard library. Hashing adapts a file, so the twin leaves out the
+# main file of an ontology whose recorded licence (provenance.csv,
+# license_spdx) or own licence statement (license_in_file) is one (decision D5).
+RX_NO_ADAPTATIONS = re.compile(r"by[-_ ](?:nc[-_ ])?nd(?![a-z])|no[-_ ]?deriv", re.I)
+# The reasons licence_exclusions.csv gives (copies of publish_harvest.py's
+# NO_ADAPTATIONS and NO_ADAPTATIONS_IN_FILE)
+NO_ADAPTATIONS = "the licence allows no adaptations, and hashing adapts the file"
+NO_ADAPTATIONS_IN_FILE = ("the file's own licence statement allows no adaptations, and hashing "
+                          "adapts the file")
+
+
+def no_adaptations(licence):
+    """Whether ``licence`` (an SPDX id, a URL or a name) allows no adaptations."""
+    return bool(RX_NO_ADAPTATIONS.search(licence or ""))
+
+
+def no_adaptation_files(man, prov):
+    """The main files (MANIFEST.csv path) of the ontologies whose recorded
+    licence or own licence statement (provenance.csv) allows no adaptations,
+    each with the licence and the reason its row of licence_exclusions.csv
+    gives, as publish_harvest.py's licence_exclusions writes them and
+    hash_corpus.py copies them (without the white space around): the recorded
+    licence (license_spdx) and NO_ADAPTATIONS when it allows none, else the
+    file's own statement (license_in_file) and NO_ADAPTATIONS_IN_FILE."""
+    lic = {(r.get("dataset", ""), r.get("ontology_id", "")): r for r in prov}
+    out = {}
+    for r in man:
+        p = lic.get((r.get("dataset", ""), r.get("ontology_id", ""))) or {}
+        path = (r.get("path") or "").replace(BS, "/")
+        spdx, stated = p.get("license_spdx") or "", p.get("license_in_file") or ""
+        if path.count("/") < 2:
+            continue
+        if no_adaptations(spdx):
+            out[path] = (spdx.strip(), NO_ADAPTATIONS)
+        elif no_adaptations(stated):
+            out[path] = (stated.strip(), NO_ADAPTATIONS_IN_FILE)
+    return out
+
+
+# The sentence of the twin's README.md in which hash_corpus.py records the
+# versions it hashed with, which it writes from v2.0.0 on: the code that also
+# leaves out every statement that uses an IRI of CPANN and every statement RDF
+# does not allow (decisions D2 and D4). A twin whose README lacks it was hashed
+# by older code and keeps them. A copy of publish_harvest.py's RX_BUILT, matched
+# against the README's text with its white space joined, as there.
+RX_BUILT = re.compile(
+    r"This tree was built with Python (?P<python>\\S+), rdflib (?P<rdflib>\\S+), "
+    r"pyparsing (?P<pyparsing>.+?) and libexpat (?P<libexpat>\\S+) \\(`pyexpat\\.EXPAT_VERSION`\\), "
+    r"(?:without html5rdf|with html5rdf (?P<html5rdf>.+?) installed)\\.")
+
+
+def pattern_error_files(r):
+    """The pattern files a MANIFEST.csv row names in pattern_errors, as paths
+    relative to corpus/: each error is "<file>: <message>", the errors are
+    joined by " ; " and the column is cut at 1000 characters."""
+    out = []
+    for piece in (r.get("pattern_errors") or "").split(" ; "):
+        name, sep, _message = piece.partition(": ")
+        if sep and "/" not in name and BS not in name and name.lower().endswith(RDF):
+            out.append(f"{r.get('dataset', '')}/{r.get('ontology_id', '')}/patterns/{name}")
+    return out
+
+
+def unparsed_by_gate(man):
+    """The files the gate could not parse: the file of a G1_parse row (a
+    NoOntologyFile or SizeLimitExceeded row names no parse failure) and every
+    pattern file a row's pattern_errors names."""
+    out = set()
+    for r in man:
+        path = (r.get("path") or "").replace(BS, "/")
+        if ((r.get("drop_reason") or "").startswith("G1_parse")
+                and r.get("parsed") not in ("NoOntologyFile", "SizeLimitExceeded")
+                and path.count("/") >= 2):
+            out.add(path)
+        out.update(pattern_error_files(r))
+    return out
+
+
+def parsed_patterns(man, plain):
+    """The pattern files the gate parsed: every RDF file of <dataset>/<id>/patterns/
+    of a folder past G1 that the row's pattern_errors does not name. A row whose
+    pattern_errors names fewer files than n_pattern_errors (the column is cut)
+    is left out: which of its files the gate parsed is not known."""
+    by_dir = {}
+    for f in plain:
+        parts = f.split("/")
+        if len(parts) == 4 and parts[2] == "patterns":
+            by_dir.setdefault((parts[0], parts[1]), set()).add(f)
+    out = set()
+    for r in man:
+        if (r.get("drop_reason") or "").startswith("G1_parse"):
+            continue
+        named = pattern_error_files(r)
+        n = r.get("n_pattern_errors") or "0"
+        if n.isdigit() and len(named) < int(n):
+            continue
+        out |= by_dir.get((r.get("dataset", ""), r.get("ontology_id", "")), set()) - set(named)
+    return out
+
+
+def check_dropped(rows, have, raw):
+    """dropped_statements.csv: one row per (file, reason), for a file of the
+    twin, with a reason of DROP_REASONS and a positive count. hash_corpus.py
+    writes it with LF line ends, the paths relative to corpus/ with forward
+    slashes, and the rows in the twin's order: by the components of the path,
+    compared as strings, then by reason. ``raw`` is the file's bytes."""
+    seen, bad, top, prev, unordered = set(), [], [], None, False
+    if bytes((13, 10)) in raw:
+        top.append("CRLF line ends (the twin writes LF)")
+    for r in rows:
+        name = r.get("file") or ""
+        f = name.replace(BS, "/")
+        why, n = r.get("reason") or "", r.get("statements") or ""
+        if BS in name:
+            bad.append(f"{name}: a backslash in the path (the twin writes forward slashes)")
+        # the first row out of the twin's order (a second row for the same
+        # file and reason is reported below)
+        key = (f.split("/"), why)
+        if prev is not None and key < prev[0] and not unordered:
+            unordered = True
+            top.append(f"{f} ({why}) comes after {prev[1]}: the rows are not in the "
+                       f"twin's order (by the components of the path, then by reason)")
+        prev = (key, f"{f} ({why})")
+        if not f or hashed_name(f) not in have:
+            bad.append(f"{f or '(no file)'}: not in corpus-hashed/")
+        if why not in DROP_REASONS:
+            bad.append(f"{f}: reason {why or '(none)'} is not one of {', '.join(DROP_REASONS)}")
+        if not (n.isdigit() and int(n) > 0):
+            bad.append(f"{f}: {n or '(no count)'} statements")
+        if (f, why) in seen:
+            bad.append(f"{f}: a second row for {why}")
+        seen.add((f, why))
+    bad = top + bad
+    if bad:
+        errors.append(f"corpus-hashed/dropped_statements.csv: {len(bad)} problem(s): "
+                      f"{'; '.join(bad[:5])}")
+    return sum(int(r["statements"]) for r in rows if (r.get("statements") or "").isdigit())
+
+
+def check_exclusions(rows, d5, plain, excluded, have):
+    """Decision D5 against licence_exclusions.csv (``rows``), both ways: the
+    main file of every ontology whose recorded licence or own licence
+    statement allows no adaptations is left out and listed, and every row
+    names such a file, with the reason and the licence that leave it out.
+    ``d5`` maps each such file to that licence and reason
+    (no_adaptation_files), ``excluded`` holds the files the rows name, ``plain``
+    the RDF files of corpus/ and ``have`` the files of the twin."""
+    kept_in = sorted(f for f in d5.keys() & plain if f not in excluded or hashed_name(f) in have)
+    if kept_in:
+        errors.append(f"corpus-hashed/: {len(kept_in)} main file(s) whose recorded licence or "
+                      f"own licence statement (provenance.csv: license_spdx, license_in_file) "
+                      f"allows no adaptations are not left out of the twin (hashed, or not "
+                      f"listed in licence_exclusions.csv): {', '.join(kept_in[:5])}")
+    other, why, which = [], [], []
+    for r in rows:
+        f = (r.get("path") or "").replace(BS, "/")
+        if f not in plain:          # reported as a file not in corpus/
+            continue
+        licence, reason = r.get("licence") or "", r.get("reason") or ""
+        if f not in d5:
+            other.append(f)
+        elif reason != d5[f][1]:
+            why.append(f"{f} ({reason or 'no reason'})")
+        elif licence != d5[f][0]:
+            which.append(f"{f} ({licence or 'no licence'}, not {d5[f][0]})")
+    if other:
+        errors.append(f"corpus-hashed/licence_exclusions.csv: {len(other)} file(s) listed that "
+                      f"decision D5 does not leave out (it leaves out the main file of an "
+                      f"ontology whose recorded licence or own licence statement, in "
+                      f"provenance.csv, allows no adaptations): {', '.join(other[:5])}")
+    if why:
+        errors.append(f"corpus-hashed/licence_exclusions.csv: {len(why)} row(s) give another "
+                      f"reason than decision D5's ('{NO_ADAPTATIONS}' when the recorded licence, "
+                      f"license_spdx, allows no adaptations, else '{NO_ADAPTATIONS_IN_FILE}'): "
+                      f"{', '.join(why[:5])}")
+    if which:
+        errors.append(f"corpus-hashed/licence_exclusions.csv: {len(which)} row(s) give another "
+                      f"licence than the one that leaves the file out (provenance.csv: "
+                      f"license_spdx for the first reason, license_in_file for the second): "
+                      f"{', '.join(which[:5])}")
+
+
 def check_hashed(hashed):
     plain = {f for f in files_under(CORPUS) if f.lower().endswith(RDF)}
-    # format_map.csv, hash_failures.csv, licence_exclusions.csv and README.md sit
-    # at the top level; every file below it is a hashed file
-    have = {f for f in files_under(hashed) if "/" in f}
+    every = files_under(hashed)
+    # format_map.csv, hash_failures.csv, licence_exclusions.csv,
+    # dropped_statements.csv and README.md sit at the top level; every file
+    # below it is a hashed file. Every run of hash_corpus.py writes
+    # format_map.csv and README.md at its end; a run killed or still going
+    # leaves the journal of its walk and the *.part files it writes before
+    # moving them into place.
+    for name in ("format_map.csv", "README.md"):
+        if name not in every:
+            errors.append(f"corpus-hashed/{name} is missing: every run of hash_corpus.py "
+                          f"writes it at its end")
+    if "dropped_statements.journal" in every:
+        errors.append("corpus-hashed/dropped_statements.journal: the journal of a walk that "
+                      "did not finish (hash_corpus.py deletes it when the twin is done)")
+    readme = hashed / "README.md"
+    if readme.is_file() and not RX_BUILT.search(
+            " ".join(readme.read_text(encoding="utf-8", errors="replace").split())):
+        errors.append("corpus-hashed/README.md does not record the versions the twin was built "
+                      "with ('This tree was built with Python ..., rdflib ..., pyparsing ... and "
+                      "libexpat ...'), which hash_corpus.py writes from v2.0.0 on: the twin was "
+                      "hashed by older code, which keeps the statements decisions D2 and D4 "
+                      "leave out (those that use an IRI of CPANN, and those RDF does not allow)")
+    unfinished = sorted(f for f in every if f.endswith(".part"))
+    if unfinished:
+        errors.append(f"corpus-hashed/: {len(unfinished)} unfinished file(s) (*.part) of a run "
+                      f"of hash_corpus.py that was killed or is still going: "
+                      f"{', '.join(unfinished[:5])}")
+    have = {f for f in every if "/" in f and not f.endswith(".part")}
     fails = read(hashed / "hash_failures.csv") or []
     # relative to the corpus; with backslashes up to v1.4.0
     failed = {r["file"].replace(BS, "/") for r in fails}
     # files left out on purpose: their licence forbids the modified copy
-    excluded = {r["path"].replace(BS, "/")
-                for r in read(hashed / "licence_exclusions.csv") or []}
+    exclusions = read(hashed / "licence_exclusions.csv") or []
+    excluded = {r["path"].replace(BS, "/") for r in exclusions}
 
     def listed(f):
         return f in failed or any(x.endswith("/" + f) for x in failed)
 
     missing = sorted(f for f in plain
                      if hashed_name(f) not in have and not listed(f) and f not in excluded)
+    # a twin must not both hash a file and list it as a failure: a row added to
+    # hash_failures.csv while the file's .nt stays in the twin
+    both = sorted(f for f in plain if hashed_name(f) in have and listed(f))
     extra = sorted(have - {hashed_name(f) for f in plain})
     unknown = sorted(excluded - plain)
     still = sorted(f for f in excluded & plain if hashed_name(f) in have)
+    # every failure is a file of corpus/, named relative to it
+    junk = sorted(failed - plain)
+    if junk:
+        errors.append(f"corpus-hashed/hash_failures.csv: {len(junk)} row(s) name no RDF file "
+                      f"of corpus/: {', '.join(junk[:5])}")
     if unknown:
         errors.append(f"corpus-hashed/licence_exclusions.csv: {len(unknown)} file(s) "
                       f"not in corpus/: {', '.join(unknown[:5])}")
@@ -107,13 +354,36 @@ def check_hashed(hashed):
         errors.append(f"corpus-hashed/licence_exclusions.csv: {len(still)} file(s) left "
                       f"out under their licence are in the twin: {', '.join(still[:5])}")
     # a file the gate parsed is parseable, so the twin must hold it (MANIFEST
-    # paths are relative to corpus/ from v2.0.0 on)
+    # paths are relative to corpus/ from v2.0.0 on): a main file it parsed, and
+    # a pattern file of a folder past G1 that pattern_errors does not name
     man = read(HERE / "MANIFEST.csv") or []
     parsed = {r["path"].replace(BS, "/") for r in man if r.get("parsed") == "ok" and r.get("path")}
-    lost = sorted(failed & parsed)
+    lost = sorted(failed & (parsed | parsed_patterns(man, plain)))
+    # and a file of corpus/ the gate could not parse is not parseable, so
+    # hash_failures.csv must list it (unless its licence left it out): a twin
+    # that hashed it was built by a parser that reads more than the gate's
+    # (libexpat 2.11.0 and later read names earlier versions reject)
+    unparsed = sorted(f for f in unparsed_by_gate(man)
+                      if f in plain and not listed(f) and f not in excluded)
+    if unparsed:
+        errors.append(f"corpus-hashed/: {len(unparsed)} file(s) the gate could not parse "
+                      f"(MANIFEST.csv) are not listed in hash_failures.csv or "
+                      f"licence_exclusions.csv: {', '.join(unparsed[:5])}")
+    # decision D5, both ways (check_exclusions), from the licences in provenance.csv
+    prov = read(HERE / "provenance.csv")
+    if prov is not None:
+        check_exclusions(exclusions, no_adaptation_files(man, prov), plain, excluded, have)
+    elif exclusions:
+        warnings.append(f"corpus-hashed/licence_exclusions.csv: its {len(exclusions)} row(s) are "
+                        f"not checked against decision D5, which reads the licences in "
+                        f"provenance.csv, and provenance.csv is absent")
+    dropped = read(hashed / "dropped_statements.csv")
     if missing:
         errors.append(f"corpus-hashed/: {len(missing)} file(s) of corpus/ neither hashed "
                       f"nor listed in hash_failures.csv: {', '.join(missing[:5])}")
+    if both:
+        errors.append(f"corpus-hashed/: {len(both)} file(s) listed in hash_failures.csv are "
+                      f"hashed too: {', '.join(both[:5])}")
     if extra:
         errors.append(f"corpus-hashed/: {len(extra)} file(s) with no source in corpus/: "
                       f"{', '.join(extra[:5])}")
@@ -124,9 +394,14 @@ def check_hashed(hashed):
         warnings.append(f"corpus-hashed/: {len(fails)} file(s) could not be hashed "
                         f"(see hash_failures.csv); these are unparseable in "
                         f"the plain corpus too")
+    left_out = ""
+    if dropped is not None:
+        n = check_dropped(dropped, have, (hashed / "dropped_statements.csv").read_bytes())
+        left_out = (f"; {n} statement(s) of {len({r.get('file') for r in dropped})} "
+                    f"hashed file(s) left out (dropped_statements.csv)")
     print(f"corpus-hashed/: {len(have)} hashed files for {len(plain)} RDF files of corpus/, "
           f"{len(fails)} listed in hash_failures.csv, {len(excluded)} file(s) left out "
-          f"under their licence (licence_exclusions.csv)")
+          f"under their licence (licence_exclusions.csv)" + left_out)
 
 
 def keys(rows):
@@ -484,6 +759,10 @@ Each ontology is attributed to the **first** rule it fails, so the columns of
 `FILTERS.md` states each rule in full, with its threshold, its sub-reasons, and how
 sensitive the corpus is to it.
 
+@@G1@@
+
+@@PARSER@@
+
 **G2 is the one that changes the numbers.** The complete-reuse set published with
 v1.0.0 (49 ontologies) contained 14 verbatim copies of `bag.owl`, `list.owl`,
 `agentrole.owl`, `persons.owl`, `timeindexedsituation.owl` and others, matched
@@ -498,6 +777,8 @@ From the source repository at the tag `archive.json` names, with this
 deposition's `corpus.zip`:
 
 ```bash
+# a Python whose libexpat is older than 2.11.0, such as CPython 3.11.18
+# (check: python -c "import pyexpat; print(pyexpat.EXPAT_VERSION)")
 pip install -r pipeline/requirements-reproduce.txt
 unzip -q corpus.zip -d archive
 
@@ -523,9 +804,11 @@ python release-iri/validate_release.py
 `.github/workflows/reproduce.yml` runs these steps every month against the newest
 archived version. `--max-mb 100` skips re-parsing the few files above 100 MB (a
 hosted runner has too little memory for noOBO/cco); step 1 still checks them, and
-`--max-mb 0` re-parses everything. The gate is deterministic: the same files give
-the same `MANIFEST.csv`. In an unpacked deposition, `python validate_release.py`
-runs step 3 on its own.
+`--max-mb 0` re-parses everything. The gate is deterministic: the same files in
+the same environment (the versions of Python, libexpat, rdflib and pyparsing; see
+*Parser version* above) give the same rows of `MANIFEST.csv`
+(`verify_reproduction.py compare` ignores their order). In an unpacked
+deposition, `python validate_release.py` runs step 3 on its own.
 
 Major versions are built by `pipeline/rebuild_release.py`, which re-gates every
 file of the previous version; minor versions by `pipeline/merge_harvest.py` and
@@ -551,9 +834,12 @@ summarises them.
 
 `corpus-hashed/` replaces every IRI of these files with a hash, so its copies are
 adaptations. Its copies of files under a share-alike licence (CC BY-SA) or the GPL
-are adaptations under those licences, not under CC BY 4.0. Files whose licence
-allows no adaptations (CC BY-ND) are in `corpus/` unchanged and left out of
-`corpus-hashed/`; `corpus-hashed/licence_exclusions.csv` lists them.
+are adaptations under those licences, not under CC BY 4.0. A file whose recorded
+licence (`provenance.csv`, column `license_spdx`) or own licence statement
+(`license_in_file`) allows no adaptations, such as CC BY-ND or CC BY-NC-ND, is in
+`corpus/` unchanged and left out of `corpus-hashed/`;
+`corpus-hashed/licence_exclusions.csv` lists each one, with its licence and the
+reason.
 
 A rights holder who wants a file removed can open an issue at
 https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/issues, naming the file by its
@@ -580,6 +866,417 @@ def existing_hashed_note(readme: Path) -> str:
     return ""
 
 
+def existing_paragraph(readme: Path, start: str) -> str:
+    """The README's current paragraph that starts with ``start``, its lines as
+    they are, or "" if none."""
+    if not readme.is_file():
+        return ""
+    for para in readme.read_text(encoding="utf-8").split("\n\n"):
+        if para.startswith(start):
+            return para.strip("\n")
+    return ""
+
+
+def wrap(text: str) -> str:
+    """A generated paragraph, wrapped like the rest of the README."""
+    return textwrap.fill(text, width=84, break_long_words=False, break_on_hyphens=False)
+
+
+def count(n: int, noun: str) -> str:
+    """``n`` and ``noun``, plural unless ``n`` is 1: "1 file", "9 statements"."""
+    return f"{n:,} {noun}" + ("" if n == 1 else "s")
+
+
+# ------------------------------------------------- what G1 removes, and why
+#
+# Counted from the release at hand, never written in: the generator also runs
+# for the quarterly versions (harvest.yml, publish-release.yml), whose
+# MANIFEST.csv grows. The paragraph on the files that do not parse needs the
+# twin (its hash_failures.csv names the pattern files of the folders G1 removes,
+# which the gate does not read) and, for their kinds, the corpus; harvest.yml
+# has neither, so with --keep-hashed-note it keeps the paragraph the last full
+# run (publish-release.yml) wrote, as it keeps the twin's.
+
+G1_NOTE_START = "**What G1 removes.**"
+FAILURES_NOTE_START = "**Files that do not parse.**"
+NHK = ("github", "nakamura196_portal_pro_NHK")   # G1 only with libexpat before 2.11.0
+NO_PARSE_FAILURE = ("NoOntologyFile", "SizeLimitExceeded")   # G1 rows that parsed nothing
+OWL_NS = "http://www.w3.org/2002/07/owl#"
+RDF_NS = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+RX_XML_SKIP = re.compile(r"<\?.*?\?>|<!--.*?-->|<!DOCTYPE(?:[^\[>]|\[.*?\])*>", re.S)
+RX_XML_ROOT = re.compile(r"<([A-Za-z_][\w.\-]*(?::[\w.\-]+)?)(\s[^>]*)?/?>", re.S)
+RX_XMLNS = re.compile(r"""xmlns(?::([\w.\-]+))?\s*=\s*["']([^"']*)["']""")
+
+
+def is_g1(r: dict) -> bool:
+    return (r.get("drop_reason") or "").startswith("G1_parse")
+
+
+def g1_failures(mrows: list[dict]) -> set[str]:
+    """The ontology files G1 could not parse (paths relative to corpus/)."""
+    return {(r.get("path") or "").replace("\\", "/") for r in mrows
+            if is_g1(r) and r.get("parsed") not in NO_PARSE_FAILURE}
+
+
+def g1_note(mrows: list[dict]) -> str:
+    """'What G1 removes', counted from MANIFEST.csv's rows."""
+    g1 = [r for r in mrows if is_g1(r)]
+    n_none = sum(1 for r in g1 if r.get("parsed") == "NoOntologyFile")
+    n_size = sum(1 for r in g1 if r.get("parsed") == "SizeLimitExceeded")
+    n_pe = sum(int(r.get("n_pattern_errors") or 0) for r in mrows if not is_g1(r))
+    kinds = [f"{len(g1) - n_none - n_size:,} whose file does not parse",
+             f"{n_none:,} with no RDF file"]
+    if n_size:
+        kinds.append(f"{n_size:,} whose file is above the size limit the gate ran with "
+                     f"(`SizeLimitExceeded`)")
+    nhk = any((r.get("dataset"), r.get("ontology_id")) == NHK
+              and r.get("parsed") not in NO_PARSE_FAILURE for r in g1)
+    return wrap(
+        f"{G1_NOTE_START} G1 removes an ontology folder whose ontology file rdflib "
+        f"cannot parse, and one that holds no RDF file (`parsed` is `NoOntologyFile` in "
+        f"`MANIFEST.csv`): in this version {count(len(g1), 'folder')}, "
+        f"{', '.join(kinds[:-1])} and {kinds[-1]}. A file that does not parse is an OWL "
+        f"ontology in a syntax rdflib does not read (OWL/XML, functional or Manchester "
+        f"syntax), a file that is not RDF, RDF inside a Markdown or JSON wrapper, or "
+        f"malformed RDF; `error_detail` gives the parser's message."
+        + (f" With libexpat before 2.11.0, the file of `{NHK[0]}/{NHK[1]}` does not "
+           f"parse (*Parser version*, below)." if nhk else "")
+        + f" A pattern file that does not parse removes no folder: the gate names it in "
+          f"its folder's `pattern_errors` ({count(n_pe, 'file')} in this version), and "
+          f"reads no pattern file of a folder G1 removes.")
+
+
+def failure_class(head: bytes) -> str:
+    """What a file that does not parse is, by its first bytes (no parser):
+    "owl/xml", "functional" or "manchester" (an OWL syntax rdflib does not
+    read), "wrapped" (RDF in a Markdown code fence or a JSON string),
+    "malformed" (RDF/XML, Turtle or N-Triples that does not parse) or
+    "not rdf"."""
+    t = head.decode("utf-8", "replace").lstrip("\ufeff \t\r\n")
+    if t.startswith(("```", "{")):
+        low = t.lower()
+        return ("wrapped" if any(m in low for m in ("<?xml", "rdf:rdf", "@prefix", "owl:"))
+                else "not rdf")
+    if re.match(r"<[A-Za-z][\w+.\-]*://", t):      # an IRI term: Turtle or N-Triples
+        return "malformed"
+    if t.startswith("<"):
+        root = RX_XML_ROOT.search(RX_XML_SKIP.sub("", t))
+        if not root:
+            return "not rdf"
+        prefix, _, local = root.group(1).rpartition(":")
+        ns = dict(RX_XMLNS.findall(root.group(2) or "")).get(prefix, "")
+        if local == "Ontology" and ns == OWL_NS:
+            return "owl/xml"
+        return "malformed" if ns in (RDF_NS, OWL_NS) else "not rdf"
+    text = "\n".join(ln for ln in t.splitlines() if not ln.lstrip().startswith("#")).lstrip()
+    if text.startswith(("Prefix(", "Ontology(")):
+        return "functional"
+    if text.startswith(("Prefix:", "Ontology:")):
+        return "manchester"
+    if re.match(r"@prefix|@base|prefix\s|base\s", text, re.I):
+        return "malformed"
+    return "not rdf"
+
+
+def first_bytes(path: Path, n: int = 1 << 16) -> bytes:
+    """The first ``n`` bytes of ``path``; on Windows through the extended-length
+    prefix, as a corpus path can be longer than 260 characters."""
+    p = str(path.resolve())
+    if sys.platform == "win32" and not p.startswith("\\\\"):
+        p = "\\\\?\\" + p
+    with open(p, "rb") as fh:
+        return fh.read(n)
+
+
+def failures_note(rel: Path, mrows: list[dict]) -> str:
+    """The paragraph on the files of corpus/ that do not parse: those the twin
+    lists in hash_failures.csv and those it leaves out for their licence that G1
+    could not parse; sorted by kind when corpus/ is here."""
+    hashed = rel / "corpus-hashed"
+    failed = {(r.get("file") or "").replace("\\", "/")
+              for r in read_rows(hashed / "hash_failures.csv") or []}
+    left_out = {(r.get("path") or "").replace("\\", "/")
+                for r in read_rows(hashed / "licence_exclusions.csv") or []} & g1_failures(mrows)
+    files = failed | left_out
+    g1_dirs = {(r.get("dataset"), r.get("ontology_id")) for r in mrows if is_g1(r)}
+    pats = [f.split("/") for f in files if len(f.split("/")) == 4 and f.split("/")[2] == "patterns"]
+    in_g1 = sum(1 for p in pats if tuple(p[:2]) in g1_dirs)
+    text = (f"{FAILURES_NOTE_START} {count(len(files), 'file')} of `corpus/` do not parse, "
+            f"{count(len(files) - len(pats), 'ontology file')} and "
+            f"{count(len(pats), 'pattern file')}"
+            + (f": {len(pats) - in_g1:,} in folders past G1, which name them in "
+               f"`pattern_errors`, and {in_g1:,} in folders G1 removes, whose pattern files "
+               f"the gate does not read" if pats else "")
+            + ". The IRI-anonymised twin cannot hash them either: "
+              "`corpus-hashed/hash_failures.csv` lists them"
+            + (f", apart from {count(len(left_out), 'file')} left out of the twin for "
+               f"{'its' if len(left_out) == 1 else 'their'} licence (`licence_exclusions.csv`)"
+               if left_out else "") + ".")
+    corpus = rel / "corpus"
+    if corpus.is_dir():
+        kinds: Counter = Counter()
+        for f in sorted(files):
+            try:
+                kinds[failure_class(first_bytes(corpus / f))] += 1
+            except OSError:          # the validator names a row without its file
+                continue
+        owl = kinds["owl/xml"] + kinds["functional"] + kinds["manchester"]
+        text += (f" By their first bytes, {owl:,} are OWL ontologies in a syntax rdflib does "
+                 f"not read, OWL/XML ({kinds['owl/xml']:,}), functional syntax "
+                 f"({kinds['functional']:,}) or Manchester syntax ({kinds['manchester']:,}); "
+                 f"{kinds['not rdf']:,} are not RDF; {kinds['wrapped']:,} are RDF inside "
+                 f"Markdown or JSON wrappers; and {kinds['malformed']:,} are malformed RDF.")
+    return wrap(text)
+
+
+# ---------------------------------------------------------- parser version
+#
+# Decision D1 (14 Dec 2026) pins the versions every gate, audit, rebuild and
+# twin step of v2.0.0 runs with. A pin is a plan, not a record: the README
+# states the versions that built the tables, evidence/ and the twin only as a
+# record in the release gives them (rebuild_release.py's summary,
+# evidence/summary.json, the twin's README), and names none where there is no
+# record.
+
+ENV_KEYS = ("python", "libexpat", "rdflib", "pyparsing", "html5rdf")
+RX_SUMMARY = re.compile(r"v(\d+)\.(\d+)\.(\d+)-summary\.json")
+
+
+def recorded_environment(env: dict) -> dict:
+    """The versions of ENV_KEYS a record gives, as hash_corpus.py records them:
+    libexpat without "expat_" (pyexpat.EXPAT_VERSION's form), html5rdf "" when
+    it was not installed (None in verify_reproduction.build_environment)."""
+    rec = {k: str(env.get(k) or "") for k in ENV_KEYS}
+    rec["libexpat"] = rec["libexpat"].removeprefix("expat_")
+    return rec
+
+
+def summary_environment(rel: Path) -> tuple[str, dict] | None:
+    """(version, environment) of the newest rebuild_release.py summary the
+    release holds (v<version>-summary.json, at its top level or in changes/,
+    with an "environment" key; recorded_environment), or None."""
+    found = []
+    for p in [*rel.glob("v*-summary.json"), *(rel / "changes").glob("v*-summary.json")]:
+        m = RX_SUMMARY.fullmatch(p.name)
+        try:
+            env = json.loads(p.read_text(encoding="utf-8")).get("environment") if m else None
+        except (OSError, ValueError, AttributeError):
+            env = None
+        if isinstance(env, dict):
+            found.append((tuple(int(x) for x in m.groups()), env))
+    if not found:
+        return None
+    version, env = max(found, key=lambda x: x[0])
+    return ".".join(map(str, version)), recorded_environment(env)
+
+
+def evidence_environment(rel: Path) -> dict | None:
+    """The versions evidence/summary.json records (its "environment", which
+    evidence_imports.py writes from v2.0.0 on; recorded_environment), or None."""
+    try:
+        summary = json.loads((rel / "evidence" / "summary.json").read_text(encoding="utf-8"))
+        env = summary.get("environment")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return recorded_environment(env) if isinstance(env, dict) else None
+
+
+def twin_readme(hashed: Path) -> str | None:
+    """The text of the twin's README.md, None when there is none or it cannot
+    be read (not a file, not UTF-8)."""
+    try:
+        return (hashed / "README.md").read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return None
+
+
+def twin_environment(text: str) -> dict | None:
+    """The versions the text of a twin's README.md records ('This tree was
+    built with ...', publish_harvest.readme_environment; recorded_environment),
+    or None."""
+    import publish_harvest       # imports rdflib; only needed when the twin is here
+    env = publish_harvest.readme_environment(text)
+    return recorded_environment(env) if env else None
+
+
+def versions(env: dict) -> str:
+    """A record's versions as the README names them: CPython, libexpat, rdflib
+    and pyparsing, and html5rdf among them when it was installed ("with
+    CPython ..., with html5rdf ..." said "with" twice)."""
+    named = [f"CPython {env['python']}", f"libexpat {env['libexpat']}", f"rdflib {env['rdflib']}",
+             f"pyparsing {env['pyparsing']}"]
+    if env.get("html5rdf"):
+        return f"{', '.join(named)} and html5rdf {env['html5rdf']}"
+    return f"{', '.join(named[:-1])} and {named[-1]}, without html5rdf"
+
+
+def built_with(rel: Path, summary: tuple[str, dict] | None) -> str:
+    """Which versions built the tables, evidence/ and the twin, each only as its
+    record in the release gives them (``summary``, summary_environment's;
+    evidence_environment; the twin's README.md), "" with no record at all.
+    Versions are named once: a clause built with the versions of the clause
+    before it says "the same versions", and the next one "them"."""
+    clauses = []      # (what was built, its versions, how its record is named)
+    if summary:
+        version, env = summary
+        clauses.append((f"`pipeline/rebuild_release.py` rebuilt v{version}'s `MANIFEST.csv`, "
+                        f"`views/`, `dataset_statistics.csv`, `gate_summary.csv`/`.md`, "
+                        f"`audit/` and `changes/v{version}.csv`", env, ""))
+    evidence = evidence_environment(rel)
+    if evidence:
+        clauses.append(("`pipeline/evidence_imports.py` recomputed `evidence/`", evidence,
+                        " (its `summary.json` records them)"))
+    readme = twin_readme(rel / "corpus-hashed")
+    if readme is not None:       # no claim about a twin whose README cannot be read
+        clauses.append(("`pipeline/hash_corpus.py` built the twin", twin_environment(readme),
+                        " (its README records them)"))
+    said, before, how = [], None, ""
+    for what, env, record in clauses:
+        if env is None:          # a twin README that records no versions
+            said.append(f"{what} (its README records no versions)")
+            continue
+        if env == before:
+            how = "them" if how == "the same versions" else "the same versions"
+        else:
+            how = versions(env)
+        said.append(f"{what} with {how}{record}")
+        before = env
+    if not said:
+        return ""
+    if summary and len(said) > 1:      # the tables' clause holds commas of its own
+        return f"{said[0]}; {', and '.join(said[1:])}."
+    return f"{', and '.join(said)}."
+
+
+def parser_note(rel: Path) -> str:
+    """'Parser version': what libexpat 2.11.0 changes, and the versions that
+    built the tables, evidence/ and the twin as the release's records give
+    them (built_with)."""
+    summary = summary_environment(rel)
+    built = built_with(rel, summary)
+    # the version the tables' clause names, by name: once the clauses on
+    # evidence/ and the twin follow it, "after it" could be read as the twin
+    after = f"v{summary[0]}" if summary else "v2.0.0"
+    return wrap(
+        "**Parser version.** Whether a file passes G1 also depends on the XML parser "
+        "beneath rdflib: rdflib reads RDF/XML through Python's `pyexpat`, so the libexpat "
+        "that Python uses decides which element names are well-formed. "
+        + (f"{built} " if built else "")
+        + f"The quarterly versions after {after} gate "
+        "and hash their additions with the Python, rdflib and pyparsing the workflows "
+        "pin, and stop if libexpat is 2.11.0 or later or html5rdf is installed "
+        "(`pipeline/publish_harvest.py environment`). libexpat 2.11.0 and later accept "
+        "the larger set of name characters of XML 1.0 (Fifth Edition); with them exactly "
+        "one row of v2.0.0's `MANIFEST.csv` differs: `github/nakamura196_portal_pro_NHK`, "
+        "an element name of which holds the full-width parentheses U+FF08 and U+FF09, "
+        "parses (869 triples) and is dropped at G4 instead of G1, so GitHub's G1 and G4 "
+        "counts read 423 and 1,659 instead of 424 and 1,658. No kept ontology, pair or "
+        "view changes. To see which libexpat your Python uses, run "
+        '`python -c "import pyexpat; print(pyexpat.EXPAT_VERSION)"`.')
+
+
+def read_rows(path: Path) -> list[dict] | None:
+    """The rows of the CSV file at ``path``, None if there is no such file."""
+    if not path.is_file():
+        return None
+    with path.open(encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def left_out(dropped: list[dict], reason: str) -> str:
+    """"<n> statements in <m> files": what dropped_statements.csv's rows say the
+    twin left out for ``reason``."""
+    rows = [r for r in dropped if r.get("reason") == reason]
+    n = sum(int(r["statements"]) for r in rows if (r.get("statements") or "").isdigit())
+    return f"{count(n, 'statement')} in {count(len({r.get('file') for r in rows}), 'file')}"
+
+
+def odp_mentions(files: list[Path]) -> int:
+    """How many of the twin's .nt ``files`` mention ontologydesignpatterns.org,
+    in any letter case (hash_corpus.scan_nt reads each file). No vocabulary the
+    twin leaves readable is an ODP one and every other IRI is hashed, so each
+    such mention is in literal text."""
+    if not files:
+        return 0
+    import hash_corpus      # imports rdflib; only needed when the twin is here
+    return sum(1 for f in files if hash_corpus.scan_nt(f)[1])
+
+
+def files_left_out(excluded: list[dict] | None) -> str:
+    """The sentence about the files of corpus/ the twin leaves out for their
+    licence (decision D5), "" if licence_exclusions.csv lists none: how many,
+    then how many by reason and licence in the words of the twin's own README
+    (hash_corpus.licence_left_out: the recorded licence, then the file's own
+    licence statement, then any other wording, each group in name order, a
+    licence by its short name, hash_corpus.licence_name)."""
+    if not excluded:
+        return ""
+    import hash_corpus      # imports rdflib; only needed when the twin is here
+    by_licence, by_statement = hash_corpus.EXCLUDED_BY_LICENCE, hash_corpus.EXCLUDED_BY_STATEMENT
+    groups: dict[str, Counter] = {by_licence: Counter(), by_statement: Counter(), "": Counter()}
+    for r in excluded:
+        reason = r.get("reason") or ""
+        groups[reason if reason in groups else ""][
+            hash_corpus.licence_name(r.get("licence") or "")] += 1
+    clauses = []
+    for reason, names in groups.items():
+        for name, n in sorted(names.items()):
+            if reason == by_licence:
+                clauses.append(f"{n:,} under {name} by {'its' if n == 1 else 'their'} "
+                               "recorded licence")
+            elif reason == by_statement:
+                clauses.append(f"{n:,} whose own licence statement is {name}")
+            else:
+                clauses.append(f"{n:,} under {name}")
+    listed = ", ".join(clauses[:-1]) + " and " + clauses[-1] if len(clauses) > 1 else clauses[0]
+    one = len({name for names in groups.values() for name in names}) == 1
+    n = len(excluded)
+    return (f" {count(n, 'file')} of `corpus/` {'is' if n == 1 else 'are'} not in it "
+            f"(`corpus-hashed/licence_exclusions.csv`): {listed}; hashing adapts a file, and "
+            f"{'this licence allows' if one else 'these licences allow'} no adaptations.")
+
+
+def twin_note(nfiles: int, dropped: list[dict] | None, n_odp: int = 0,
+              excluded: list[dict] | None = None) -> str:
+    """The README's paragraph about corpus-hashed/, on one line (as
+    existing_hashed_note reads it back): what the twin hashes, keeps and leaves
+    out (decisions D2, D4 and D5 of v2.0.0), with the counts of the twin at
+    hand. ``dropped`` holds the rows of the twin's dropped_statements.csv, None
+    when it has none: hash_corpus.py writes it only when it leaves a statement
+    out. ``n_odp`` counts the twin's files whose literal text mentions
+    ontologydesignpatterns.org (odp_mentions); ``excluded`` holds the rows of
+    its licence_exclusions.csv."""
+    hint = (f"though literal text in {count(n_odp, 'file')} still mentions "
+            f"ontologydesignpatterns.org" if n_odp else
+            "and no literal text mentions ontologydesignpatterns.org")
+    if dropped is None:
+        cpann = not_rdf = ""
+        listed = "; no file of this twin has either kind"
+    else:
+        cpann = f" ({left_out(dropped, 'cpann')})"
+        not_rdf = f" ({left_out(dropped, 'not_rdf')})"
+        listed = "; `corpus-hashed/dropped_statements.csv` lists them per file"
+    return (
+        f"{HASHED_NOTE_START} of `corpus/`: {count(nfiles, 'file')} with every "
+        f"identifier hashed. Every IRI, as subject, predicate or object and as the "
+        f"datatype of a literal, is replaced by a deterministic hash, except those of "
+        f"the language's own vocabularies (RDF, RDFS, OWL, XSD, XML) and of the "
+        f"annotation vocabularies the gate strips. Literal text is not hashed, but "
+        f"rdflib writes a typed literal of a datatype it knows in its normalised form "
+        f"(`\"1\"^^xsd:boolean` as `\"true\"^^xsd:boolean`), so its text can differ from "
+        f"the source's. Two "
+        f"kinds of statement are left out: every statement that uses an IRI of CPANN, "
+        f"the annotation schema of ontologydesignpatterns.org{cpann}, and every "
+        f"statement RDF does not allow, such as a literal as subject or a predicate "
+        f"that is not an IRI{not_rdf}{listed}.{files_left_out(excluded)} Use **hashed "
+        f"to evaluate** a detection "
+        f"method — no identifier names an ODP namespace, {hint} — and **plain to "
+        f"inspect or curate**. Its files "
+        f"are N-Triples whatever the original serialisation was; `format_map.csv` "
+        f"records what each one was, and directory names are left unhashed so the tree "
+        f"still aligns with `MANIFEST.csv`.")
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--release", required=True, type=Path)
@@ -604,6 +1301,7 @@ def main(argv=None) -> None:
     table = "\n".join(lines)
 
     n_discovered = n_kept = 0
+    mrows: list[dict] = []
     man = rel / "MANIFEST.csv"
     if man.is_file():
         with man.open(encoding="utf-8") as fh:
@@ -661,40 +1359,41 @@ def main(argv=None) -> None:
     if kept_note:
         hashed_note = kept_note
     elif hashed.is_dir():
-        nfiles = sum(1 for _ in hashed.rglob("*.nt"))
-        hashed_note = (
-            f"`corpus-hashed/` is the IRI-anonymised twin of `corpus/`: "
-            f"{nfiles:,} files, same content and same reuse relations, every IRI "
-            f"replaced by a deterministic hash. Use **hashed to evaluate** a "
-            f"detection method — it removes the namespace-recognition shortcut "
-            f"— and **plain to inspect or curate**. Its files are N-Triples "
-            f"whatever the original serialisation was; `format_map.csv` records "
-            f"what each one was, and directory names are left unhashed so the tree "
-            f"still aligns with `MANIFEST.csv`.")
+        nts = list(hashed.rglob("*.nt"))
+        hashed_note = twin_note(len(nts), read_rows(hashed / "dropped_statements.csv"),
+                                odp_mentions(nts), read_rows(hashed / "licence_exclusions.csv"))
     else:
         hashed_note = (
             "An IRI-anonymised twin of the corpus can be built with "
             "`python pipeline/hash_corpus.py --corpus <release>/corpus`; it is not "
             "included in this deposition.")
+    if hashed.is_dir():
+        failures = failures_note(rel, mrows)
+    elif args.keep_hashed_note:
+        failures = existing_paragraph(rel / "README.md", FAILURES_NOTE_START)
+    else:
+        failures = ""
 
     body = README
-    for token, value in (
-            ("@@TABLE@@", table),
-            ("@@DISCOVERED@@", f"{n_discovered:,}"),
-            ("@@KEPT@@", f"{n_kept:,}"),
-            ("@@PCTKEPT@@",
-             f"{100.0 * n_kept / n_discovered:.1f}" if n_discovered else "0"),
-            ("@@GATEROWS@@", gate_rows),
-            ("@@HASHED@@", hashed_note)):
+    tokens = (
+        ("@@TABLE@@", table),
+        ("@@DISCOVERED@@", f"{n_discovered:,}"),
+        ("@@KEPT@@", f"{n_kept:,}"),
+        ("@@PCTKEPT@@",
+         f"{100.0 * n_kept / n_discovered:.1f}" if n_discovered else "0"),
+        ("@@GATEROWS@@", gate_rows),
+        ("@@HASHED@@", hashed_note),
+        ("@@G1@@", g1_note(mrows) + (f"\n\n{failures}" if failures else "")),
+        ("@@PARSER@@", parser_note(rel)))
+    for token, value in tokens:
         body = body.replace(token, value)
-    leftover = [tok for tok in ("@@TABLE@@", "@@DISCOVERED@@", "@@KEPT@@",
-                                "@@PCTKEPT@@", "@@GATEROWS@@", "@@HASHED@@")
-                if tok in body]
+    leftover = [tok for tok, _ in tokens if tok in body]
     assert not leftover, f"unsubstituted placeholders: {leftover}"
-    (rel / "README.md").write_text(body, encoding="utf-8")
+    # LF on every OS, like the release tables
+    (rel / "README.md").write_text(body, encoding="utf-8", newline="\n")
     print(f"[OK] {rel / 'README.md'}")
 
-    (rel / "validate_release.py").write_text(VALIDATOR, encoding="utf-8")
+    (rel / "validate_release.py").write_text(VALIDATOR, encoding="utf-8", newline="\n")
     print(f"[OK] {rel / 'validate_release.py'}")
 
     zenodo = {
@@ -731,9 +1430,11 @@ def main(argv=None) -> None:
             f"their own upstream licences; many state none. provenance.csv gives "
             f"the source and licence of every corpus file. The twin's copies are "
             f"adaptations: those of files under a share-alike licence (CC BY-SA) "
-            f"or the GPL are adaptations under those licences, and files whose "
-            f"licence allows no adaptations (CC BY-ND) are in the corpus but not "
-            f"in the twin (corpus-hashed/licence_exclusions.csv lists them).\n\n"
+            f"or the GPL are adaptations under those licences, and a file whose "
+            f"recorded licence or own licence statement (both in provenance.csv) "
+            f"allows no adaptations, such as CC BY-ND or CC BY-NC-ND, is in the "
+            f"corpus but not in the twin (corpus-hashed/licence_exclusions.csv "
+            f"lists each one, with its licence and the reason).\n\n"
             f"A rights holder who wants a file removed can open an issue at "
             f"https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/issues, naming the "
             f"file by its dataset and ontology_id."),
@@ -757,7 +1458,7 @@ def main(argv=None) -> None:
     }
     (rel / "zenodo.json").write_text(json.dumps(zenodo, indent=2,
                                                 ensure_ascii=False) + "\n",
-                                     encoding="utf-8")
+                                     encoding="utf-8", newline="\n")
     print(f"[OK] {rel / 'zenodo.json'}")
 
 

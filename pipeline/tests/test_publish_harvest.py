@@ -9,6 +9,7 @@ written from the same numbers.
 import csv
 import hashlib
 import json
+import os
 import shutil
 import zipfile
 from pathlib import Path
@@ -221,6 +222,44 @@ def test_recording_a_version_writes_every_record_from_the_same_numbers(tmp_path)
     assert "adds 1 ontology to the corpus" in (tmp_path / "notes.txt").read_text(encoding="utf-8")
 
 
+def test_every_file_the_commands_write_ends_its_lines_with_lf(tmp_path, monkeypatch):
+    # the release's files end their lines with LF on every OS, so that a
+    # version recorded on Windows shows added lines only
+    rel = history_release(tmp_path / "rel")
+    prev = {c: "" for c in ph.HISTORY_COLUMNS}
+    prev.update({"version": "1.2.0", "date": "2026-08-05", "github-reuse_ontologies": "442",
+                 "github-reuse_pairs": "669"})
+    write(rel / "history.csv", [prev], ph.HISTORY_COLUMNS)
+    added = tmp_path / "added.csv"
+    write(added, [mrow("c", path="github/c/c.owl")], COLS)
+    (tmp_path / "draft.json").write_text(json.dumps({"draft_id": 99, "doi": "10.5281/zenodo.99"}),
+                                         encoding="utf-8")
+    (tmp_path / "CITATION.cff").write_text("version: 1.2.0\ndate-released: 'x'\n", encoding="utf-8")
+    (tmp_path / "CHANGELOG.md").write_text(CHANGELOG_WITH_NOTE, encoding="utf-8")
+    provenance = tmp_path / "provenance.csv"
+    write(provenance, [prov("c", "CC-BY-ND-3.0")], list(prov("c", "")))
+    summary = tmp_path / "summary.md"
+    args = ["--release", str(rel), "--version", "1.3.0", "--date", "2026-12-01",
+            "--added", str(added), "--harvest-run", "https://run/1",
+            "--changelog", str(tmp_path / "CHANGELOG.md")]
+    monkeypatch.setattr(ph, "build_environment", lambda: dict(PINNED))
+
+    assert ph.main(["notes", *args, "--out", str(tmp_path / "notes.txt")]) == 0
+    assert ph.main(["record", *args, "--citation", str(tmp_path / "CITATION.cff"),
+                    "--draft", str(tmp_path / "draft.json"),
+                    "--notes-out", str(tmp_path / "release-notes.md")]) == 0
+    assert ph.main(["environment", "--summary", str(summary)]) == 0
+    assert ph.main(["exclusions", "--added", str(added), "--provenance", str(provenance),
+                    "--out", str(tmp_path / "ex.csv"), "--summary", str(summary)]) == 0
+
+    written = [tmp_path / n for n in ("notes.txt", "release-notes.md", "CITATION.cff",
+                                      "CHANGELOG.md", "summary.md", "ex.csv")]
+    written += [rel / "history.csv", rel / "archive.json", rel / "additions" / "v1.3.0.csv"]
+    for f in written:
+        data = f.read_bytes()
+        assert b"\n" in data and b"\r\n" not in data, f.name
+
+
 # ------------------------------------------------- corrections to released rows
 #
 # A correction to a released row (v1.2.0 shipped 7 garbled pattern_errors
@@ -332,30 +371,6 @@ def test_added_files_are_copied_into_the_corpus(tmp_path):
     assert (corpus / "github" / "c" / "patterns" / "p.owl").read_bytes() == b"pattern"
 
 
-def test_hashed_additions_keep_the_existing_format_map_rows(tmp_path):
-    hashed, new = tmp_path / "corpus-hashed", tmp_path / "new"
-    hashed.mkdir()
-    (hashed / "format_map.csv").write_bytes(
-        b"file_hashed,file_plain,original_format,bytes_plain\r\n"
-        b"github\\a\\a.nt,github\\a\\a.owl,owl,10\r\n")
-    (new / "github" / "c").mkdir(parents=True)
-    (new / "github" / "c" / "c.nt").write_text("<x> <y> <z> .\n", encoding="utf-8")
-    (new / "format_map.csv").write_text(
-        "file_hashed,file_plain,original_format,bytes_plain\n"
-        "github/c/c.nt,github/c/c.ttl,ttl,5\n", encoding="utf-8")
-    (new / "hash_failures.csv").write_text("file,reason,detail\ngithub/c/bad.owl,parse_error,x\n",
-                                           encoding="utf-8")
-
-    ph.merge_hashed(new, hashed)
-
-    fmap = (hashed / "format_map.csv").read_bytes().decode("utf-8")
-    assert fmap.startswith("file_hashed,file_plain,original_format,bytes_plain\r\n"
-                           "github\\a\\a.nt,github\\a\\a.owl,owl,10\r\n")
-    assert "github\\c\\c.nt,github\\c\\c.ttl,ttl,5\r\n" in fmap
-    assert (hashed / "github" / "c" / "c.nt").is_file()
-    assert "github\\c\\bad.owl,parse_error,x" in (hashed / "hash_failures.csv").read_text(encoding="utf-8")
-
-
 def test_zip_tree_writes_the_layout_the_archive_uses(tmp_path):
     root = tmp_path / "corpus"
     onto_dir(root, "c", b"C")
@@ -397,3 +412,574 @@ def test_the_recorded_history_matches_the_current_release():
     for s in ph.read_csv(REL / "dataset_statistics.csv"):
         assert int(last[f"{s['dataset']}_ontologies"]) == int(s["n_ontologies"])
         assert int(last[f"{s['dataset']}_pairs"]) == int(s["n_pairs"])
+
+
+# ------------------------------------------------------- the build environment
+#
+# Decision D1 (14 Dec 2026): every gate, audit and twin step runs with a
+# libexpat before 2.11.0. From 2.11.0 on, libexpat reads RDF/XML names (XML 1.0
+# Fifth Edition) that earlier versions reject, so one file of v2.0.0 (NHK) would
+# parse and no longer be G1. With html5rdf importable, rdflib rewrites rdf:HTML
+# literals, so the twin's bytes differ. CI pins python-version 3.11.18, which
+# bundles libexpat 2.9.0, records the versions in the job summary and stops
+# before it gates or hashes in another environment.
+
+REPO = Path(__file__).resolve().parents[2]
+PINNED = {"python": "3.11.18", "rdflib": "7.6.0", "pyparsing": "3.0.9", "libexpat": "2.9.0",
+          "html5rdf": ""}
+
+
+def test_a_libexpat_from_2_11_on_is_refused():
+    for version, refused in (("2.4.7", False), ("2.9.0", False), ("2.10.9", False),
+                             ("2.11.0", True), ("2.11.1", True), ("3.0.0", True)):
+        problems = ph.environment_problems({**PINNED, "libexpat": version})
+        assert bool(problems) == refused, version
+    (problem,) = ph.environment_problems({**PINNED, "libexpat": "2.11.0"})
+    assert "libexpat 2.11.0" in problem and "3.11.18" in problem
+
+
+def test_a_libexpat_version_that_is_not_three_numbers_is_refused():
+    # () >= (2, 11, 0) is False: a version the guard could not read passed it
+    for version in ("", "2.9", "unknown", "2.9.x", "2.9.0.1"):
+        problems = ph.environment_problems({**PINNED, "libexpat": version})
+
+        assert len(problems) == 1, version
+        assert f"libexpat {version!r}" in problems[0] and "three numbers" in problems[0]
+
+
+def test_another_python_than_the_pinned_one_is_a_warning_not_an_error(tmp_path, monkeypatch, capsys):
+    # the twin's README records the Python version and merge-hashed merges only
+    # twins that record the same one, so a person should know; the gate and the
+    # twin do not depend on it beyond libexpat, which is checked on its own
+    env = {**PINNED, "python": "3.11.0"}
+
+    assert ph.environment_problems(env) == []
+    (warning,) = ph.environment_warnings(env)
+    assert "Python 3.11.0" in warning and "3.11.18" in warning
+    assert ph.environment_warnings(PINNED) == []
+
+    summary = tmp_path / "summary.md"
+    monkeypatch.setattr(ph, "build_environment", lambda: dict(env))
+    capsys.readouterr()
+
+    assert ph.main(["environment", "--summary", str(summary)]) == 0
+
+    out = capsys.readouterr().out
+    assert out.count("::warning::") == 1 and "::error::" not in out
+    assert warning in summary.read_text(encoding="utf-8")
+
+
+def test_an_importable_html5rdf_is_refused():
+    (problem,) = ph.environment_problems({**PINNED, "html5rdf": "1.2.1"})
+
+    assert "html5rdf 1.2.1" in problem and "rdf:HTML" in problem
+
+
+def test_the_installed_rdflib_and_pyparsing_are_the_pinned_ones():
+    pins = ph.read_pins(REPO / "pipeline" / "requirements-reproduce.txt")
+
+    assert pins == {"rdflib": "7.6.0", "pyparsing": "3.0.9"}
+    assert ph.environment_problems(PINNED, pins) == []
+    (problem,) = ph.environment_problems({**PINNED, "rdflib": "7.5.0"}, pins)
+    assert "rdflib 7.5.0" in problem and "7.6.0" in problem
+
+
+def test_the_environment_record_is_this_pythons():
+    import platform
+    import pyexpat
+
+    import rdflib
+
+    env = ph.build_environment()
+
+    assert env["python"] == platform.python_version()
+    assert env["libexpat"] == pyexpat.EXPAT_VERSION.removeprefix("expat_")
+    assert env["rdflib"] == rdflib.__version__
+
+
+def test_the_environment_command_records_the_versions_and_stops_another_environment(
+        tmp_path, monkeypatch, capsys):
+    summary = tmp_path / "summary.md"
+    monkeypatch.setattr(ph, "build_environment", lambda: dict(PINNED))
+    pins = str(REPO / "pipeline" / "requirements-reproduce.txt")
+
+    assert ph.main(["environment", "--pins", pins, "--summary", str(summary)]) == 0
+
+    text = summary.read_text(encoding="utf-8")
+    for s in ("Python 3.11.18", "libexpat 2.9.0", "rdflib 7.6.0", "pyparsing 3.0.9",
+              "html5rdf: not importable"):
+        assert s in text, s
+    capsys.readouterr()
+    monkeypatch.setattr(ph, "build_environment",
+                        lambda: {**PINNED, "libexpat": "2.11.0", "html5rdf": "1.2.1"})
+
+    assert ph.main(["environment", "--pins", pins, "--summary", str(summary)]) == 1
+
+    assert capsys.readouterr().out.count("::error::") == 2
+    assert "libexpat 2.11.0" in summary.read_text(encoding="utf-8")
+
+
+# ------------------------------------------- additions a licence keeps out of the twin
+#
+# Hashing adapts a file. A file whose licence allows no adaptations (CC BY-ND,
+# CC BY-NC-ND) stays in the corpus unchanged and is left out of the twin, which
+# lists it in licence_exclusions.csv. An addition's licence is known at publish
+# time from the provenance.csv the harvest built (build_provenance.py
+# --harvest-added). Decision D5 (14 Dec 2026, a conservative rule): a file is
+# left out when its recorded licence (license_spdx: its repository's, or else
+# the one the file states) OR its own licence statement (license_in_file)
+# allows no adaptations. On v2.0.0 that is 15 files: the 13 CC BY-ND 3.0 files
+# and the two fair-workflows files that state CC BY-NC-ND 3.0 in a repository
+# under CC BY 4.0. An addition whose licence is not known there stops the
+# publication rather than have a no-derivatives file hashed.
+
+def prov(oid, spdx, source="github_repository", in_file=""):
+    return {"dataset": "github", "ontology_id": oid, "license_spdx": spdx,
+            "license_source": source, "license_in_file": in_file}
+
+
+def added_row(oid, name=None):
+    return mrow(oid, path=f"github/{oid}/{name or oid + '.owl'}")
+
+
+def test_no_derivatives_is_read_from_spdx_ids_urls_and_names():
+    for value in ("CC-BY-ND-3.0", "CC-BY-NC-ND-4.0", "CC-BY-NC-ND-3.0-IGO",
+                  "https://creativecommons.org/licenses/by-nd/4.0/",
+                  "http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0",
+                  "Creative Commons Attribution-NoDerivatives 4.0 International",
+                  "http://creativecommons.org/licenses/by-nd-nc/1.0/"):
+        assert ph.no_adaptations(value), value
+    for value in ("CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "CC0-1.0",
+                  "GPL-3.0", "Apache-2.0", "NONE", "NOASSERTION", "",
+                  "https://creativecommons.org/licenses/by-nc/4.0/"):
+        assert not ph.no_adaptations(value), value
+
+
+def test_an_addition_whose_licence_allows_no_adaptations_is_left_out_of_the_twin():
+    added = [added_row("b"), added_row("a", "a.ttl"), added_row("Q"), added_row("d"),
+             added_row("e")]
+    provenance = [prov("a", "CC-BY-ND-3.0", "file_header", "CC-BY-ND-3.0"),
+                  prov("b", "CC-BY-NC-ND-4.0"), prov("Q", "CC-BY-4.0"),
+                  prov("d", "NONE", "none_found"),
+                  prov("e", "NOASSERTION", "github_repository_unrecognised")]
+
+    rows, problems = ph.licence_exclusions(added, provenance)
+
+    assert problems == []
+    assert rows == [   # the twin's order: path components compared as strings
+        {"path": "github/a/a.ttl", "licence": "CC-BY-ND-3.0",
+         "reason": "the licence allows no adaptations, and hashing adapts the file"},
+        {"path": "github/b/b.owl", "licence": "CC-BY-NC-ND-4.0",
+         "reason": "the licence allows no adaptations, and hashing adapts the file"}]
+
+
+STATED_ND = "http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0"
+IN_FILE = "the file's own licence statement allows no adaptations, and hashing adapts the file"
+
+
+def test_a_file_whose_own_statement_allows_no_adaptations_is_left_out_too():
+    # license_spdx is the repository's licence when it has one. Two files of
+    # v2.0.0 (github/fair-workflows_openpredict_plex_tbox_0.1.1 and 0.1.2) state
+    # CC BY-NC-ND 3.0 in a repository under CC BY 4.0: the file's own statement
+    # decides (D5), and the row gives that statement as recorded
+    added = [added_row("a"), added_row("b"), added_row("c"), added_row("d")]
+    provenance = [prov("a", "CC-BY-4.0", in_file=STATED_ND),
+                  prov("b", "CC-BY-4.0", in_file="CC-BY-4.0"),
+                  prov("c", "MIT", in_file=""),                  # an empty column states nothing
+                  prov("d", "NONE", "none_found", in_file=" ")]
+
+    assert ph.NO_ADAPTATIONS_IN_FILE == IN_FILE
+    assert ph.licence_exclusions(added, provenance) == (
+        [{"path": "github/a/a.owl", "licence": STATED_ND, "reason": IN_FILE}], [])
+
+
+def test_a_file_both_licences_leave_out_is_listed_once_with_its_recorded_licence():
+    added = [added_row("a"), added_row("b")]
+    provenance = [prov("a", "CC-BY-ND-3.0", "file_header", "CC-BY-ND-3.0"),
+                  prov("b", "CC-BY-NC-ND-4.0", in_file=STATED_ND)]
+
+    rows, problems = ph.licence_exclusions(added, provenance)
+
+    assert problems == []
+    assert rows == [{"path": "github/a/a.owl", "licence": "CC-BY-ND-3.0", "reason": ph.NO_ADAPTATIONS},
+                    {"path": "github/b/b.owl", "licence": "CC-BY-NC-ND-4.0", "reason": ph.NO_ADAPTATIONS}]
+
+
+def test_the_rows_of_both_kinds_follow_the_twins_order():
+    # path components compared as strings, as hash_corpus.rdf_files lists
+    # files: "Q" before "a", and "d" before "d-x" although "-" sorts before "/"
+    added = [added_row("d-x"), added_row("a"), added_row("Q"), added_row("d"), added_row("m")]
+    provenance = [prov("d-x", "CC-BY-ND-3.0"), prov("a", "Apache-2.0", in_file=STATED_ND),
+                  prov("Q", "CC-BY-NC-ND-4.0"), prov("d", "MIT", in_file="CC BY-ND 4.0"),
+                  prov("m", "MIT")]
+
+    rows, problems = ph.licence_exclusions(added, provenance)
+
+    assert problems == []
+    assert [(r["path"], r["reason"]) for r in rows] == [
+        ("github/Q/Q.owl", ph.NO_ADAPTATIONS), ("github/a/a.owl", IN_FILE),
+        ("github/d/d.owl", IN_FILE), ("github/d-x/d-x.owl", ph.NO_ADAPTATIONS)]
+
+
+def test_an_unknown_licence_stops_the_publication_whatever_the_file_states():
+    added = [added_row("a"), added_row("b")]
+    provenance = [prov("a", "", in_file=STATED_ND),
+                  prov("b", "NOASSERTION", "github_repository_not_fetched", in_file=STATED_ND)]
+
+    rows, problems = ph.licence_exclusions(added, provenance)
+
+    assert [p.split(":")[0] for p in problems] == ["github/a", "github/b"]
+    assert rows == []
+
+
+def test_an_addition_whose_licence_is_not_known_stops_the_publication():
+    added = [added_row("a"), added_row("b"), added_row("c")]
+    provenance = [prov("a", "NOASSERTION", "github_repository_not_fetched"), prov("b", "")]
+
+    rows, problems = ph.licence_exclusions(added, provenance)
+
+    assert len(problems) == 3
+    assert [p.split(":")[0] for p in problems] == ["github/a", "github/b", "github/c"]
+    assert "github_repository_not_fetched" in problems[0]
+
+
+def test_an_addition_without_a_file_needs_no_licence():
+    no_file = mrow("a", path="github/a", content_sha256="", drop_reason="G1_parse:no_file")
+
+    assert ph.licence_exclusions([no_file], []) == ([], [])
+
+
+def test_the_exclusions_command_writes_the_list_hash_corpus_reads(tmp_path, capsys):
+    import hash_corpus
+
+    added, provenance, out = tmp_path / "added.csv", tmp_path / "provenance.csv", tmp_path / "ex.csv"
+    write(added, [added_row("b"), added_row("a")], COLS)
+    write(provenance, [prov("a", "CC-BY-ND-3.0"), prov("b", "MIT")], list(prov("a", "")))
+    cli = ["exclusions", "--added", str(added), "--provenance", str(provenance), "--out", str(out)]
+
+    assert ph.main(cli) == 0
+
+    data = out.read_bytes()
+    assert data.startswith(b"path,licence,reason\n") and b"\r\n" not in data
+    assert hash_corpus.read_exclusions(out) == [
+        {"path": "github/a/a.owl", "licence": "CC-BY-ND-3.0",
+         "reason": "the licence allows no adaptations, and hashing adapts the file"}]
+    out.unlink()
+    write(provenance, [prov("a", "CC-BY-ND-3.0")], list(prov("a", "")))
+    capsys.readouterr()
+
+    assert ph.main(cli) == 1                              # b's licence is not known
+
+    assert not out.exists()
+    assert "::error::github/b" in capsys.readouterr().out
+
+
+def test_the_exclusions_command_lists_a_file_left_out_for_its_own_statement(tmp_path, capsys):
+    added, provenance = tmp_path / "added.csv", tmp_path / "provenance.csv"
+    out, summary = tmp_path / "ex.csv", tmp_path / "summary.md"
+    write(added, [added_row("a"), added_row("b"), added_row("c")], COLS)
+    write(provenance, [prov("a", "CC-BY-4.0", in_file=STATED_ND), prov("b", "MIT"),
+                       prov("c", "CC-BY-ND-3.0")], list(prov("a", "")))
+
+    assert ph.main(["exclusions", "--added", str(added), "--provenance", str(provenance),
+                    "--out", str(out), "--summary", str(summary)]) == 0
+
+    assert out.read_bytes() == (
+        b"path,licence,reason\n"
+        b"github/a/a.owl,http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0,"
+        b"\"the file's own licence statement allows no adaptations, and hashing adapts the file\"\n"
+        b"github/c/c.owl,CC-BY-ND-3.0,"
+        b"\"the licence allows no adaptations, and hashing adapts the file\"\n")
+    assert "::warning::" not in capsys.readouterr().out   # the rule now covers such a file
+    text = summary.read_text(encoding="utf-8")
+    assert "2 of 3 " in text and "github/b/b.owl" not in text
+    assert f"`github/a/a.owl`: {STATED_ND}, the file's own statement" in text
+    assert "`github/c/c.owl`: CC-BY-ND-3.0\n" in text
+
+
+def test_the_exclusions_command_takes_a_release_manifest(tmp_path):
+    # the server lists v2.0.0's exclusions with this command, its additions
+    # being every row of release-iri/MANIFEST.csv: merge_harvest.py's added.csv
+    # has MANIFEST.csv's columns, and a row without a file has nothing to hash
+    manifest, provenance, out = tmp_path / "MANIFEST.csv", tmp_path / "provenance.csv", tmp_path / "ex.csv"
+    write(manifest, [added_row("b"), mrow("n", path="github/n", content_sha256=""),
+                     added_row("a"), mrow("o", dataset="OBO", path="OBO/o/o.owl")], COLS)
+    write(provenance, [prov("a", "CC-BY-ND-3.0"), prov("b", "MIT", in_file=STATED_ND),
+                       {**prov("o", "CC-BY-4.0", "file_header", "CC-BY-4.0"), "dataset": "OBO"}],
+          list(prov("a", "")))
+
+    assert ph.main(["exclusions", "--added", str(manifest), "--provenance", str(provenance),
+                    "--out", str(out)]) == 0
+
+    assert [(r["path"], r["reason"]) for r in hc.read_exclusions(out)] == [
+        ("github/a/a.owl", ph.NO_ADAPTATIONS), ("github/b/b.owl", IN_FILE)]
+
+
+def test_an_addition_whose_licence_was_not_determined_is_hashed_and_named(tmp_path, capsys):
+    # build_provenance.py records NOASSERTION when it cannot determine the
+    # licence: the repository's licence is one GitHub does not recognise, the
+    # file states one that maps to no SPDX id, or the repository is gone. The
+    # rule cannot tell whether such a licence allows adaptations; the file is
+    # hashed, as v2.0.0 hashes such files, and named for a person to look at.
+    added, provenance = tmp_path / "added.csv", tmp_path / "provenance.csv"
+    out, summary = tmp_path / "ex.csv", tmp_path / "summary.md"
+    write(added, [added_row(o) for o in ("a", "b", "c", "d", "e")], COLS)
+    write(provenance, [prov("a", "NOASSERTION", "github_repository_unrecognised"),
+                       prov("b", "NOASSERTION", "file_header", in_file="Private"),
+                       prov("c", "NONE", "none_found"),
+                       prov("d", "NOASSERTION", "file_header", in_file=STATED_ND),   # left out
+                       prov("e", "MIT")], list(prov("a", "")))
+
+    assert ph.main(["exclusions", "--added", str(added), "--provenance", str(provenance),
+                    "--out", str(out), "--summary", str(summary)]) == 0
+
+    assert [r["path"] for r in hc.read_exclusions(out)] == ["github/d/d.owl"]
+    warnings = [line for line in capsys.readouterr().out.splitlines() if "::warning::" in line]
+    assert len(warnings) == 1
+    assert warnings[0].startswith("::warning::2 file(s)") and "NOASSERTION" in warnings[0]
+    text = summary.read_text(encoding="utf-8")
+    assert "`github/a/a.owl`: github_repository_unrecognised" in text
+    assert "`github/b/b.owl`: file_header, the file states Private" in text
+    for other in ("github/c/c.owl", "github/e/e.owl"):
+        assert other not in text
+
+
+# ------------------------------------------------ merging the twin of the additions
+#
+# The quarterly additions are hashed on their own (hash_corpus.py on the added
+# files) and merged into the archived twin. The merged twin must be the twin of
+# the merged corpus: the files of both, each side table (format_map.csv,
+# hash_failures.csv, licence_exclusions.csv, dropped_statements.csv) holding
+# the rows of both in the twin's order -- path components compared as strings,
+# as hash_corpus.rdf_files lists files -- and a README whose counts describe
+# the whole tree. The README records the environment the files were built in
+# (D1), so twins built in other environments are not merged.
+
+import hash_corpus as hc  # noqa: E402
+from build_release import longpath  # noqa: E402
+
+TTL = ("@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+       "<http://ex.org/{0}> a owl:Ontology .\n<http://ex.org/{0}#X> a owl:Class .\n")
+CPANN_TTL = ("@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+             "@prefix cp: <http://www.ontologydesignpatterns.org/schemas/cpannotationschema.owl#> .\n"
+             '<http://ex.org/{0}> a owl:Ontology ; cp:hasIntent "to model roles" .\n'
+             "<http://ex.org/{0}#X> a owl:Class ;\n"
+             '  <http://www.w3.org/2000/01/rdf-schema#comment> "see OntologyDesignPatterns.org" .\n')
+NOT_RDF_TTL = ("@prefix ex: <http://ex.org/o#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+               'ex:A a ex:B .\n"2026-05-22"^^xsd:date a xsd:date .\n')
+BROKEN_XML = ('<?xml version="1.0"?>\n<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n'
+              '<rdf:Description rdf:about="x">\n</rdf:RDF>\n')
+OLD = {"OBO/o/o.ttl": TTL.format("o"),
+       "github/a/a.ttl": TTL.format("a"),
+       "github/a/patterns/p.ttl": CPANN_TTL.format("p"),      # cpann, and ODP named in a literal
+       "github/c/c.owl": BROKEN_XML,                          # cannot be parsed
+       "github/d/d.ttl": NOT_RDF_TTL,                         # not_rdf
+       "github/nd/nd.ttl": TTL.format("nd")}                  # left out for its licence
+NEW = {"github/Q/Q.ttl": CPANN_TTL.format("Q"),               # upper case: before a
+       "github/b/b.owl": BROKEN_XML,
+       "github/b/patterns/p.ttl": TTL.format("bp"),
+       "github/d-x/d-x.ttl": NOT_RDF_TTL,     # "-" sorts before "/", but "d" before "d-x"
+       "github/nd2/nd2.ttl": TTL.format("nd2"),
+       "noOBO/n/n.ttl": TTL.format("n")}
+EX_OLD = [{"path": "github/nd/nd.ttl", "licence": "CC-BY-ND-3.0", "reason": ph.NO_ADAPTATIONS}]
+EX_NEW = [{"path": "github/nd2/nd2.ttl", "licence": "CC-BY-NC-ND-4.0", "reason": ph.NO_ADAPTATIONS}]
+
+
+@pytest.fixture
+def any_environment(monkeypatch):
+    # hash_corpus.main() refuses an environment with html5rdf, which the
+    # Python running these tests may have
+    monkeypatch.setattr(hc, "environment_problems", lambda: [])
+
+
+def twin(root: Path, files: dict, excluded: list, monkeypatch) -> Path:
+    """hash_corpus.py's twin of ``files`` (root/corpus -> root/corpus-hashed)."""
+    import sys
+    corpus = root / "corpus"
+    for rel, text in files.items():
+        f = corpus.joinpath(*rel.split("/"))
+        os.makedirs(longpath(f.parent), exist_ok=True)       # paths past 260 characters too
+        with open(longpath(f), "w", encoding="utf-8") as fh:
+            fh.write(text)
+    ex = root / "exclude.csv"
+    write(ex, excluded, ph.EXCLUSION_COLUMNS)
+    monkeypatch.setattr(sys, "argv", ["hash_corpus.py", "--corpus", str(corpus),
+                                      "--out", str(root / "corpus-hashed"), "--exclude", str(ex)])
+    hc.main()
+    return root / "corpus-hashed"
+
+
+def tree(root: Path) -> dict:
+    base = Path(longpath(root))     # a plain walk misses paths past 260 characters on Windows
+    return {p.relative_to(base).as_posix(): p.read_bytes()
+            for p in sorted(base.rglob("*")) if p.is_file()}
+
+
+def test_merging_the_twin_of_the_additions_gives_the_twin_of_the_whole_corpus(
+        tmp_path, monkeypatch, any_environment):
+    old = twin(tmp_path / "old", OLD, EX_OLD, monkeypatch)
+    new = twin(tmp_path / "new", NEW, EX_NEW, monkeypatch)
+    whole = twin(tmp_path / "whole", {**OLD, **NEW}, EX_OLD + EX_NEW, monkeypatch)
+    before = tree(old)
+    for name in ("format_map.csv", "hash_failures.csv", "licence_exclusions.csv",
+                 "dropped_statements.csv"):
+        assert name in before and name in tree(new), name
+
+    ph.merge_hashed(new, old)
+
+    after = tree(old)
+    assert after == tree(whole)
+    assert after["README.md"] != before["README.md"]
+    for name in ("format_map.csv", "hash_failures.csv", "dropped_statements.csv"):
+        kept = after[name].decode("utf-8").splitlines()
+        assert all(line in kept for line in before[name].decode("utf-8").splitlines()), name
+
+
+PATH_COLUMNS = {"format_map.csv": ("file_hashed", "file_plain"), "hash_failures.csv": ("file",),
+                "licence_exclusions.csv": ("path",), "dropped_statements.csv": ("file",)}
+
+
+def windows_style(root: Path) -> None:
+    """Rewrite a twin's side tables as a twin written on Windows by other code
+    holds them (the archived format_map.csv up to v1.4.0 did): backslashes in
+    the columns that name a file, CRLF line ends."""
+    for name, cols in PATH_COLUMNS.items():
+        with (root / name).open(encoding="utf-8", newline="") as fh:
+            rd = csv.DictReader(fh)
+            header, rows = rd.fieldnames, list(rd)
+        for r in rows:
+            for c in cols:
+                r[c] = r[c].replace("/", "\\")
+        with (root / name).open("w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, header, lineterminator="\r\n")
+            w.writeheader()
+            w.writerows(rows)
+
+
+@pytest.mark.parametrize("rewritten", [("old",), ("new",), ("old", "new")])
+def test_the_merged_side_tables_name_files_with_forward_slashes(
+        tmp_path, monkeypatch, any_environment, rewritten):
+    # release-iri/validate_release.py reads a backslash as a slash, so it
+    # would not notice a merge that kept them
+    twins = {"old": twin(tmp_path / "old", OLD, EX_OLD, monkeypatch),
+             "new": twin(tmp_path / "new", NEW, EX_NEW, monkeypatch)}
+    whole = twin(tmp_path / "whole", {**OLD, **NEW}, EX_OLD + EX_NEW, monkeypatch)
+    for which in rewritten:
+        windows_style(twins[which])
+        assert b"\\" in (twins[which] / "format_map.csv").read_bytes()
+
+    ph.merge_hashed(twins["new"], twins["old"])
+
+    merged = tree(twins["old"])
+    assert merged == tree(whole)
+    for name in PATH_COLUMNS:
+        assert b"\\" not in merged[name] and b"\r\n" not in merged[name], name
+
+
+def test_the_environment_a_twin_records_is_read_back():
+    for html5rdf in ("", "1.2.1"):
+        env = {**PINNED, "html5rdf": html5rdf}
+        text = hc.readme("corpus-hashed", "corpus", n_hashed=1, n_files=1, n_statements=1,
+                         n_failed=0, excluded=[], dropped={}, n_odp=0, largest=1, env=env)
+
+        assert ph.readme_environment(text) == env
+    assert ph.readme_environment("# corpus-hashed\n\nThis tree was built with rdflib 7.6.0.\n") is None
+
+
+def test_twins_built_in_other_environments_are_not_merged(tmp_path, monkeypatch, any_environment):
+    old = twin(tmp_path / "old", OLD, EX_OLD, monkeypatch)
+    real = hc.build_environment()
+    monkeypatch.setattr(hc, "build_environment", lambda: {**real, "libexpat": "2.11.0"})
+    new = twin(tmp_path / "new", NEW, EX_NEW, monkeypatch)
+    before = tree(old)
+
+    with pytest.raises(ph.TwinMergeError, match="libexpat 2.11.0"):
+        ph.merge_hashed(new, old)
+
+    assert tree(old) == before
+
+
+def test_a_twin_that_does_not_record_its_environment_is_not_merged(
+        tmp_path, monkeypatch, any_environment):
+    # the twins up to v1.4.0 recorded rdflib's version only
+    old = twin(tmp_path / "old", OLD, EX_OLD, monkeypatch)
+    new = twin(tmp_path / "new", NEW, EX_NEW, monkeypatch)
+    (old / "README.md").write_text("# corpus-hashed\n\nThis tree was built with rdflib 7.6.0.\n",
+                                   encoding="utf-8")
+    before = tree(old)
+
+    with pytest.raises(ph.TwinMergeError, match="environment"):
+        ph.merge_hashed(new, old)
+
+    assert tree(old) == before
+
+
+# Windows without LongPathsEnabled (this laptop): pathlib's is_file() and
+# exists() are False for a path of 260 characters or more, so a plain walk left
+# such files out of the merge, its clash check and the README's counts without
+# an error. corpus-hashed/<source>/<id>/<id>.nt repeats the corpus's longest
+# ids (about 100 characters) and gets that long; CI merges on Linux.
+LONG = "l" * 110
+
+
+def test_a_twin_with_paths_past_260_characters_is_merged_whole(tmp_path, monkeypatch,
+                                                                any_environment):
+    added = {**NEW, f"github/{LONG}/{LONG}.ttl": CPANN_TTL.format("long"),
+             f"github/{LONG}/patterns/p.ttl": TTL.format("lp")}
+    old = twin(tmp_path / "old", OLD, EX_OLD, monkeypatch)
+    new = twin(tmp_path / "new", added, EX_NEW, monkeypatch)
+    whole = twin(tmp_path / "whole", {**OLD, **added}, EX_OLD + EX_NEW, monkeypatch)
+    assert len(str((old / "github" / LONG / f"{LONG}.nt").absolute())) >= 260
+    assert f"github/{LONG}/{LONG}.nt" in tree(whole)
+
+    ph.merge_hashed(new, old)
+
+    assert tree(old) == tree(whole)
+
+
+def test_a_long_path_already_in_the_twin_is_refused(tmp_path, monkeypatch, any_environment):
+    old = twin(tmp_path / "old", {**OLD, f"github/{LONG}/{LONG}.ttl": TTL.format("long")},
+               EX_OLD, monkeypatch)
+    new = twin(tmp_path / "new", {**NEW, f"github/{LONG}/{LONG}.ttl": TTL.format("long2")},
+               EX_NEW, monkeypatch)
+    before = tree(old)
+
+    with pytest.raises(ph.TwinMergeError, match=f"in the archived twin already: github/{LONG}/"):
+        ph.merge_hashed(new, old)
+
+    assert tree(old) == before
+
+
+def test_zip_tree_packs_files_past_260_characters(tmp_path):
+    # the same walk: zip_tree left such a file out of the archive, no error
+    root = tmp_path / "corpus-hashed"
+    names = ("README.md", f"github/{LONG}/{LONG}.nt")
+    for rel in names:
+        f = root.joinpath(*rel.split("/"))
+        os.makedirs(longpath(f.parent), exist_ok=True)
+        with open(longpath(f), "w", encoding="utf-8") as fh:
+            fh.write(rel)
+    assert len(str(root.joinpath(*names[1].split("/")).absolute())) >= 260
+
+    ph.zip_tree(root, "corpus-hashed", tmp_path / "t.zip")
+
+    with zipfile.ZipFile(tmp_path / "t.zip") as zf:
+        assert zf.namelist() == ["corpus-hashed/", "corpus-hashed/README.md", "corpus-hashed/github/",
+                                 f"corpus-hashed/github/{LONG}/", f"corpus-hashed/{names[1]}"]
+        assert zf.read(f"corpus-hashed/{names[1]}") == names[1].encode("utf-8")
+
+
+def test_a_file_already_in_the_twin_is_refused_before_anything_is_written(
+        tmp_path, monkeypatch, capsys, any_environment):
+    old = twin(tmp_path / "old", OLD, EX_OLD, monkeypatch)
+    new = twin(tmp_path / "new", {**NEW, "github/a/a.ttl": TTL.format("a2")}, EX_NEW, monkeypatch)
+    before = tree(old)
+    capsys.readouterr()
+
+    assert ph.main(["merge-hashed", "--new", str(new), "--into", str(old)]) == 1
+
+    out = capsys.readouterr().out
+    assert "::error::" in out and "github/a/a.nt" in out
+    assert tree(old) == before
+    with pytest.raises(ph.TwinMergeError, match="github/a/a"):
+        ph.merge_hashed(new, old)

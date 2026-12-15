@@ -105,6 +105,28 @@ class CompareResult:
         return not (self.mismatches or self.missing or self.extra)
 
 
+def build_environment() -> dict:
+    """What decides a verdict besides the gate's code and the files: the Python,
+    rdflib and the parsers under it. rdflib reads RDF/XML through pyexpat, and
+    libexpat 2.11.0 and later accept element names (XML 1.0 Fifth Edition) that
+    earlier versions reject, so one file of v2.0.0 parses with one and not with
+    the other. html5rdf, when installed, changes how rdflib reads rdf:HTML
+    literals ("html5rdf": its version, or None when it is not installed)."""
+    import importlib.metadata
+    import platform
+    import pyexpat
+
+    def installed(dist: str) -> str | None:
+        try:
+            return importlib.metadata.version(dist)
+        except importlib.metadata.PackageNotFoundError:
+            return None
+
+    return {"python": platform.python_version(), "rdflib": installed("rdflib"),
+            "pyparsing": installed("pyparsing"), "libexpat": pyexpat.EXPAT_VERSION,
+            "html5rdf": installed("html5rdf"), "system": platform.system()}
+
+
 def _version(name: str) -> tuple:
     return tuple(int(p) if p.isdigit() else p for p in name.split("."))
 
@@ -232,12 +254,26 @@ def _list(title: str, keys, limit: int = 30) -> list[str]:
     return out + [""]
 
 
-def report_compare(res: CompareResult) -> str:
+def environment_line(env: dict) -> str:
+    """build_environment()'s record as a report line: "Python 3.11.18, rdflib
+    7.6.0, pyparsing 3.0.9, libexpat 2.9.0, without html5rdf (Linux)"."""
+    h5 = f"html5rdf {env['html5rdf']}" if env.get("html5rdf") else "without html5rdf"
+    return (f"Python {env['python']}, rdflib {env['rdflib']}, pyparsing {env['pyparsing']}, "
+            f"libexpat {str(env['libexpat']).removeprefix('expat_')}, {h5} ({env['system']})")
+
+
+def report_compare(res: CompareResult, env: dict | None = None) -> str:
+    """The Markdown report of a comparison; with ``env`` (build_environment())
+    it names the versions it ran with, which a re-run in the same environment
+    shares: whether a file passes G1 depends on libexpat."""
     total = (res.n_identical + len(res.mismatches) + len(res.size_skipped)
              + len(res.corrected))
     L = [f"### Gate re-run vs released MANIFEST.csv ({', '.join(res.datasets)})", "",
          f"- identical rows: **{res.n_identical} of {total}**",
          f"- skipped for size (hash-verified only): {len(res.size_skipped)}"]
+    if env:
+        L.append(f"- compared with {environment_line(env)}; G1 depends on libexpat "
+                 f"(README, *Parser version*)")
     if res.corrected:
         L.append(f"- corrected on main since this release, as the re-run gives them: "
                  f"{len(res.corrected)}")
@@ -303,7 +339,7 @@ def main(argv=None) -> None:
         text = report_hashes(res, len(load(a.manifest)[1]))
     else:
         res = compare_manifests(a.release, a.regated, a.additions, a.corrected)
-        text = report_compare(res)
+        text = report_compare(res, build_environment())
     print(text)
     if a.summary:
         with a.summary.open("a", encoding="utf-8") as fh:

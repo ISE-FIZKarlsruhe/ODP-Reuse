@@ -13,11 +13,26 @@ something, so it carries the checks a reviewer would have made:
   latest        the newest Zenodo version of the concept
   fetch         download that version's corpus.zip and corpus-hashed.zip,
                 check their MD5 against Zenodo, unpack them
+  environment   record Python, libexpat, rdflib, pyparsing and html5rdf, and
+                refuse an environment the release is not built in (decision
+                D1: libexpat 2.11.0 or later or not three numbers, html5rdf
+                importable, rdflib or pyparsing other than
+                pipeline/requirements-reproduce.txt pins); a Python other than
+                3.11.18 is a warning
   add-files     copy the added ontologies into the unpacked corpus; refuses if
                 any is already there or does not match its recorded hash
-  merge-hashed  add the newly hashed files to corpus-hashed/, appending to
-                format_map.csv and hash_failures.csv so earlier rows stay as
-                they are
+  exclusions    the added files whose recorded licence (provenance.csv,
+                license_spdx) or own licence statement (license_in_file) allows
+                no adaptations (decision D5), for hash_corpus.py --exclude;
+                refuses if the licence of an added file is not known, and names
+                the files whose licence provenance.csv could not determine.
+                --added may be a release's MANIFEST.csv: the server lists
+                v2.0.0's exclusions that way
+  merge-hashed  merge the twin of the added files into corpus-hashed/: their
+                files, the rows of format_map.csv, hash_failures.csv,
+                licence_exclusions.csv and dropped_statements.csv in the twin's
+                order, and a README.md for the merged tree; refuses twins built
+                in different environments or holding the same file
   zip           re-pack a tree with the archive's layout (<prefix>/<portion>/...)
   record        write the version down: CITATION.cff, CHANGELOG.md,
                 release-iri/history.csv, release-iri/archive.json,
@@ -26,7 +41,7 @@ something, so it carries the checks a reviewer would have made:
 history.csv holds one row per version (counts per view, what the version
 added, its DOI); the site's changelog page draws the dataset's evolution from
 it. archive.json names the Zenodo record and git tag of the newest version;
-reproduce.yml checks that pair.
+reproduce.yml checks that pair. Every file written here ends its lines with LF.
 """
 
 from __future__ import annotations
@@ -34,7 +49,6 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import io
 import json
 import re
 import shutil
@@ -67,6 +81,13 @@ def write_csv(path: Path, rows: list[dict], cols: list[str]) -> None:
         w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
+
+
+def append_summary(path: Path, text: str) -> None:
+    """Append ``text`` to a job summary ($GITHUB_STEP_SUMMARY), LF line ends
+    like every file this module writes."""
+    with path.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
 
 
 def num(v) -> int:
@@ -252,6 +273,258 @@ def release_notes(row: dict, also: str = "") -> str:
     return text + (f"\n\nAlso in this version: {also}" if also else "")
 
 
+# -------------------------------------------------------------- environment
+#
+# Decision D1 (14 Dec 2026): every gate, audit and twin step runs with a
+# libexpat before 2.11.0. From 2.11.0 on, libexpat reads RDF/XML names (XML 1.0
+# Fifth Edition) that earlier versions reject, so a file the release records as
+# G1 (NHK) would parse. With html5rdf importable, rdflib rewrites rdf:HTML
+# literals and the twin's bytes differ. The workflows pin python-version
+# PINNED_PYTHON, whose builds bundle libexpat 2.9.0, and run `environment`
+# before they gate or hash. A libexpat version that is not three numbers cannot
+# be compared with EXPAT_LIMIT and is refused too; another Python is only a
+# warning (the twin's README records it, and merge-hashed compares it).
+
+EXPAT_LIMIT = (2, 11, 0)
+PINNED_PYTHON = "3.11.18"
+
+
+def build_environment() -> dict:
+    """The versions the twin's README records (hash_corpus.build_environment):
+    python, rdflib, pyparsing, libexpat (without "expat_") and html5rdf ("" when
+    it cannot be imported)."""
+    import hash_corpus
+    return hash_corpus.build_environment()
+
+
+def read_pins(path: Path) -> dict[str, str]:
+    """The ``name==version`` lines of a requirements file, by lower-case name."""
+    pins = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        name, sep, version = line.split("#", 1)[0].partition("==")
+        if sep:
+            pins[name.strip().lower()] = version.strip()
+    return pins
+
+
+def _expat_numbers(version: str) -> tuple[int, int, int] | None:
+    """libexpat's version as three numbers (2.9.0 -> (2, 9, 0)); None for
+    anything else, which the guard cannot compare with EXPAT_LIMIT."""
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version or "")
+    return (int(m[1]), int(m[2]), int(m[3])) if m else None
+
+
+def _installed(name: str) -> str | None:
+    import importlib.metadata
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def environment_problems(env: dict, pins: dict | None = None) -> list[str]:
+    """Why ``env`` (build_environment()) is not the environment the release is
+    built in; [] if it is. ``pins`` (read_pins) must be the installed versions."""
+    problems = []
+    expat = _expat_numbers(env["libexpat"])
+    if expat is None:
+        problems.append(
+            f"libexpat {env['libexpat']!r} (pyexpat.EXPAT_VERSION without 'expat_') is not a "
+            "version of three numbers, so it cannot be checked against 2.11.0 (decision D1). "
+            f"Use python-version '{PINNED_PYTHON}', which bundles libexpat 2.9.0.")
+    elif expat >= EXPAT_LIMIT:
+        problems.append(
+            f"libexpat {env['libexpat']} is 2.11.0 or later: it reads RDF/XML names (XML 1.0 "
+            "Fifth Edition) that earlier versions reject, so a file the release records as G1 "
+            f"would parse (decision D1). Use python-version '{PINNED_PYTHON}', which bundles "
+            "libexpat 2.9.0.")
+    if env.get("html5rdf"):
+        problems.append(
+            f"html5rdf {env['html5rdf']} can be imported: rdflib then rewrites rdf:HTML literals, "
+            "so the twin would not be the release's. Install pipeline/requirements-reproduce.txt "
+            "without it.")
+    for name, want in (pins or {}).items():
+        got = env[name] if name in env else _installed(name)
+        if got != want:
+            problems.append(f"{name} {got or 'absent'} is installed, but the release pins {want} "
+                            "(pipeline/requirements-reproduce.txt)")
+    return problems
+
+
+def environment_warnings(env: dict) -> list[str]:
+    """What a person should know about ``env`` that does not stop the job: a
+    Python other than PINNED_PYTHON (libexpat, which decides the gate, is
+    checked on its own)."""
+    if env["python"] == PINNED_PYTHON:
+        return []
+    return [f"Python {env['python']} is not {PINNED_PYTHON}, the version the workflows pin: "
+            "the twin's README records it, and merge-hashed merges only twins that record "
+            "the same one"]
+
+
+def environment_report(env: dict, problems: list[str], warnings: list[str] | None = None) -> str:
+    """The job summary's record of the environment (Markdown)."""
+    h5 = f"{env['html5rdf']} (importable)" if env.get("html5rdf") else "not importable"
+    L = ["### Build environment", "",
+         f"- Python {env['python']}",
+         f"- libexpat {env['libexpat']} (`pyexpat.EXPAT_VERSION`; the release needs one "
+         "before 2.11.0, decision D1)",
+         f"- rdflib {env['rdflib']}",
+         f"- pyparsing {env['pyparsing']}",
+         f"- html5rdf: {h5}", ""]
+    if warnings:
+        L += ["**Warning:**", ""] + [f"- {w}" for w in warnings] + [""]
+    if problems:
+        L += ["**This is not the release's environment; nothing is gated or hashed:**", ""]
+        L += [f"- {p}" for p in problems] + [""]
+    return "\n".join(L)
+
+
+def cmd_environment(a) -> int:
+    env = build_environment()
+    problems = environment_problems(env, read_pins(a.pins) if a.pins else None)
+    warnings = environment_warnings(env)
+    text = environment_report(env, problems, warnings)
+    print(text)
+    if a.summary:
+        append_summary(a.summary, text + "\n")
+    for w in warnings:
+        print(f"::warning::{w}")
+    for p in problems:
+        print(f"::error::{p}")
+    return 1 if problems else 0
+
+
+# ------------------------------------------------------- licence exclusions
+#
+# Hashing adapts a file, so a file whose licence allows no adaptations stays out
+# of the twin (hash_corpus.py --exclude; licence_exclusions.csv lists it). An
+# addition's licence is known at publish time from the provenance.csv the
+# harvest built. Decision D5 (14 Dec 2026, a conservative rule): a file is left
+# out when its recorded licence (license_spdx: its repository's, or else the one
+# the file states) OR its own licence statement (license_in_file) allows no
+# adaptations. licence_exclusions.csv then gives the recorded licence with
+# NO_ADAPTATIONS, or, when only the file's own statement allows none, that
+# statement as recorded with NO_ADAPTATIONS_IN_FILE. On v2.0.0 that is 15 files:
+# the 13 CC BY-ND 3.0 files, and fair-workflows_openpredict_plex_tbox_0.1.1 and
+# 0.1.2, which state CC BY-NC-ND 3.0 in a repository under CC BY 4.0. An
+# addition whose licence is not known stops the publication. One case the rule
+# cannot decide: a licence build_provenance.py could not determine (license_spdx
+# NOASSERTION: a statement it could not identify, a repository that is gone, a
+# Paper and Repository file that states none; THIRD_PARTY.md) and no statement
+# in the file that allows no adaptations. Such a file is hashed, as v2.0.0
+# hashes such files, and named in the job summary for a person to look at.
+
+# a licence without the right to adapt: an SPDX id (CC-BY-ND-3.0,
+# CC-BY-NC-ND-4.0), a Creative Commons URL (by-nd, by-nc-nd, by-nd-nc) or name
+RX_NO_ADAPTATIONS = re.compile(r"by[-_ ](?:nc[-_ ])?nd(?![a-z])|no[-_ ]?deriv", re.I)
+NO_ADAPTATIONS = "the licence allows no adaptations, and hashing adapts the file"
+NO_ADAPTATIONS_IN_FILE = ("the file's own licence statement allows no adaptations, and hashing "
+                          "adapts the file")
+EXCLUSION_COLUMNS = ["path", "licence", "reason"]          # hash_corpus.py --exclude
+UNDETERMINED = "NOASSERTION"     # build_provenance.py: a licence it could not determine
+
+
+def no_adaptations(licence: str) -> bool:
+    """Whether ``licence`` (an SPDX id, a URL or a name) allows no adaptations."""
+    return bool(RX_NO_ADAPTATIONS.search(licence or ""))
+
+
+def twin_order(path: str) -> tuple[str, ...]:
+    """The twin's order of files (hash_corpus.rdf_files): a path's components
+    compared as strings, POSIX's order on every OS."""
+    return tuple(path.split("/"))
+
+
+def _with_files(added: list[dict]) -> list[dict]:
+    """The added rows with a file to hash, in the twin's order (an added row
+    without a file has nothing to hash)."""
+    return sorted((r for r in added if r.get("content_sha256")),
+                  key=lambda r: twin_order(r["path"]))
+
+
+def licence_exclusions(added: list[dict], provenance: list[dict]) -> tuple[list[dict], list[str]]:
+    """The added files that stay out of the twin for their licence (decision
+    D5: the recorded licence, license_spdx, or the file's own statement,
+    license_in_file, allows no adaptations), as rows for hash_corpus.py
+    --exclude in the twin's order, and the added files whose licence
+    provenance.csv does not give."""
+    lic = {(r["dataset"], r["ontology_id"]): r for r in provenance}
+    rows, problems = [], []
+    for r in _with_files(added):
+        where = f"{r['dataset']}/{r['ontology_id']}"
+        p = lic.get((r["dataset"], r["ontology_id"]))
+        spdx = (p or {}).get("license_spdx") or ""
+        stated = (p or {}).get("license_in_file") or ""
+        if p is None:
+            problems.append(f"{where}: provenance.csv has no row for it")
+        elif not spdx:
+            problems.append(f"{where}: provenance.csv gives it no licence")
+        elif p.get("license_source") == "github_repository_not_fetched":
+            problems.append(f"{where}: the harvest could not ask the GitHub API for the licence "
+                            f"of its repository {p.get('repository') or ''} "
+                            "(license_source github_repository_not_fetched)")
+        elif no_adaptations(spdx):
+            rows.append({"path": r["path"], "licence": spdx, "reason": NO_ADAPTATIONS})
+        elif no_adaptations(stated):
+            rows.append({"path": r["path"], "licence": stated, "reason": NO_ADAPTATIONS_IN_FILE})
+    return rows, problems
+
+
+def undetermined_licences(added: list[dict], provenance: list[dict]) -> list[dict]:
+    """The added files the rule hashes although provenance.csv could not
+    determine their licence (license_spdx NOASSERTION), in the twin's order,
+    with license_source and license_in_file: hashed, as v2.0.0 hashes such
+    files, and named for a person to look at. (Asked once licence_exclusions
+    found every licence known.)"""
+    lic = {(r["dataset"], r["ontology_id"]): r for r in provenance}
+    out = []
+    for r in _with_files(added):
+        p = lic.get((r["dataset"], r["ontology_id"])) or {}
+        stated = p.get("license_in_file") or ""
+        if p.get("license_spdx") == UNDETERMINED and not no_adaptations(stated):
+            out.append({"path": r["path"], "license_source": p.get("license_source") or "",
+                        "license_in_file": stated.strip()})
+    return out
+
+
+def cmd_exclusions(a) -> int:
+    added, provenance = read_csv(a.added), read_csv(a.provenance)
+    rows, problems = licence_exclusions(added, provenance)
+    for x in problems:
+        print(f"::error::{x}")
+    if problems:
+        print(f"::error::the licence of {len(problems)} added file(s) is not known, so hashing "
+              "could adapt a file whose licence allows no adaptations; nothing is published. "
+              "Re-run the harvest's build job: build_provenance.py asks the GitHub API again "
+              "about every repository its licence cache lacks.")
+        return 1
+    write_csv(a.out, rows, EXCLUSION_COLUMNS)
+    n = sum(1 for r in added if r.get("content_sha256"))
+    text = (f"{len(rows)} of {n} file(s) left out of the twin for their licence (decision D5: "
+            "the recorded licence or the file's own statement allows no adaptations)"
+            + "".join(f"\n- `{r['path']}`: {r['licence']}"
+                      + (", the file's own statement" if r["reason"] == NO_ADAPTATIONS_IN_FILE
+                         else "") for r in rows))
+    unread = undetermined_licences(added, provenance)
+    if unread:
+        print(f"::warning::{len(unread)} file(s) are hashed although provenance.csv could not "
+              f"determine their licence (license_spdx {UNDETERMINED}), so the rule cannot tell "
+              "whether it allows adaptations; they are listed in this output and in the job "
+              "summary. Look at them before the next version.")
+        text += (f"\n\n{len(unread)} file(s) are hashed although provenance.csv could not "
+                 f"determine their licence (license_spdx {UNDETERMINED}), as v2.0.0 hashes such "
+                 "files; look at them before the next version (license_source, and the file's "
+                 "own statement if any):"
+                 + "".join(f"\n- `{u['path']}`: {u['license_source']}"
+                           + (f", the file states {u['license_in_file']}"
+                              if u["license_in_file"] else "") for u in unread))
+    print(text)
+    if a.summary:
+        append_summary(a.summary, text + "\n\n")
+    return 0
+
+
 # ------------------------------------------------------------------- corpus
 
 def add_files(additions: Path, corpus: Path, rows: list[dict]) -> list[str]:
@@ -278,58 +551,182 @@ def add_files(additions: Path, corpus: Path, rows: list[dict]) -> list[str]:
     return problems
 
 
-SIDE_FILES = ("format_map.csv", "hash_failures.csv", "README.md")
+# The twin's side tables (hash_corpus.py writes them at the twin's top level,
+# LF, files named relative to the corpus with forward slashes), each with the
+# column that names a plain file; their rows follow the twin's order, the
+# statements left out (CONTRACT of 14 Dec 2026) then by reason.
+SIDE_TABLES = {"format_map.csv": "file_plain", "hash_failures.csv": "file",
+               "licence_exclusions.csv": "path", "dropped_statements.csv": "file"}
+SIDE_FILES = (*SIDE_TABLES, "README.md")
+# every column that names a file; a twin written on Windows by other code used
+# backslashes there (the archived format_map.csv up to v1.4.0), and the merged
+# tables use forward slashes on every OS
+PATH_COLUMNS = {"format_map.csv": ("file_hashed", "file_plain"), "hash_failures.csv": ("file",),
+                "licence_exclusions.csv": ("path",), "dropped_statements.csv": ("file",)}
+RX_BUILT = re.compile(
+    r"This tree was built with Python (?P<python>\S+), rdflib (?P<rdflib>\S+), "
+    r"pyparsing (?P<pyparsing>.+?) and libexpat (?P<libexpat>\S+) \(`pyexpat\.EXPAT_VERSION`\), "
+    r"(?:without html5rdf|with html5rdf (?P<html5rdf>.+?) installed)\.")
 
 
-def _append_rows(target: Path, new_csv: Path, backslash: bool) -> None:
-    rows = read_csv(new_csv)
+class TwinMergeError(Exception):
+    """The twin of the additions cannot be merged into the archived twin."""
+
+
+def readme_environment(text: str) -> dict | None:
+    """The environment a twin's README.md records (hash_corpus.readme): python,
+    rdflib, pyparsing, libexpat and html5rdf ("" without it); None if it records
+    none, as the twins up to v1.4.0 do."""
+    m = RX_BUILT.search(" ".join(text.split()))
+    return {k: v or "" for k, v in m.groupdict().items()} if m else None
+
+
+def environment_text(env: dict) -> str:
+    h5 = f"html5rdf {env['html5rdf']}" if env.get("html5rdf") else "without html5rdf"
+    return (f"Python {env['python']}, rdflib {env['rdflib']}, pyparsing {env['pyparsing']}, "
+            f"libexpat {env['libexpat']}, {h5}")
+
+
+def _table(path: Path) -> tuple[list[str], list[list[str]]]:
+    """A side table's header and rows ([] and [] if absent), each field as
+    written, except that the columns naming a file (PATH_COLUMNS) get forward
+    slashes."""
+    if not path.is_file():
+        return [], []
+    with path.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.reader(fh))
     if not rows:
-        return
-    fix = (lambda s: s.replace("/", "\\")) if backslash else (lambda s: s)
-    if target.is_file():
-        text = target.read_bytes().decode("utf-8")
-        eol = "\r\n" if "\r\n" in text else "\n"
-        cols = next(csv.reader(io.StringIO(text)))
-    else:
-        text, eol, cols = "", "\r\n" if backslash else "\n", list(rows[0])
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator=eol)
-    if not text:
-        w.writerow(cols)
-    for r in rows:
-        w.writerow([fix(r.get(c, "")) if c.startswith("file") else r.get(c, "") for c in cols])
-    if text and not text.endswith(eol):
-        text += eol
-    target.write_bytes((text + buf.getvalue()).encode("utf-8"))
+        return [], []
+    header, body = rows[0], rows[1:]
+    named = [header.index(c) for c in PATH_COLUMNS.get(path.name, ()) if c in header]
+    for r in body:
+        for i in named:
+            if i < len(r):
+                r[i] = r[i].replace("\\", "/")
+    return header, body
 
 
-def merge_hashed(new: Path, hashed: Path) -> None:
-    """Add a hash_corpus.py output for the added ontologies to corpus-hashed/.
+def _twin_environment(root: Path, which: str, problems: list[str]) -> dict | None:
+    readme = root / "README.md"
+    env = readme_environment(readme.read_text(encoding="utf-8")) if readme.is_file() else None
+    if env is None:
+        problems.append(f"{which}'s README.md records no build environment (Python, rdflib, "
+                        "pyparsing, libexpat): it was built before v2.0.0 or by other code, and "
+                        "the merged twin's README could not say what it was built with")
+    return env
 
-    The archive's format_map.csv was written on Windows (backslashes, CRLF); new
-    rows follow whatever style the file already has, so earlier rows stay as
-    they are.
-    """
-    fmap = hashed / "format_map.csv"
-    first = read_csv(fmap)[:1] if fmap.is_file() else []
-    backslash = bool(first) and "\\" in first[0].get("file_plain", "")
-    for src in sorted(p for p in new.rglob("*") if p.is_file()):
-        rel = src.relative_to(new)
-        if len(rel.parts) == 1 and rel.name in SIDE_FILES:
+
+def merge_hashed(new: Path, hashed: Path) -> dict:
+    """Merge a hash_corpus.py twin of the added files (``new``) into the archived
+    twin (``hashed``), so that ``hashed`` becomes the twin of the merged corpus:
+    its files and those of ``new``; each side table with the rows of both in the
+    twin's order; and a README (hash_corpus.readme) whose counts describe the
+    merged tree. Both twins must record the same build environment, and no file
+    may be in both. Nothing is written when anything is wrong (TwinMergeError).
+    Returns the numbers of files and rows added.
+
+    Files are walked, tested and copied through build_release.longpath, as
+    hash_corpus.py walks the corpus: on Windows without LongPathsEnabled,
+    pathlib's is_file() and exists() are False for a path of 260 characters or
+    more, and corpus-hashed/<source>/<id>/<id>.nt gets that long."""
+    import hash_corpus
+    from build_release import longpath
+
+    new_root, root = Path(longpath(new)), Path(longpath(hashed))
+    problems: list[str] = []
+    env = _twin_environment(root, "the archived twin", problems)
+    env_new = _twin_environment(new_root, "the additions' twin", problems)
+    if env and env_new and env != env_new:
+        problems.append(f"the archived twin was built with {environment_text(env)}, the "
+                        f"additions' twin with {environment_text(env_new)}: a twin built in two "
+                        "environments is not the one its README describes (decision D1). Hash "
+                        "the additions in the archived twin's environment")
+    files = []
+    for src in sorted((p for p in new_root.rglob("*") if p.is_file()),
+                      key=lambda p: p.relative_to(new_root).parts):
+        rel = src.relative_to(new_root)
+        if len(rel.parts) > 1:
+            files.append(rel)
+        elif rel.name not in SIDE_FILES:
+            problems.append(f"{rel.name}: not a file of a twin's top level")
+    clash = [r.as_posix() for r in files if (root / r).exists()]
+    if clash:
+        problems.append(f"{len(clash)} file(s) of the additions' twin are in the archived twin "
+                        f"already: {', '.join(clash[:5])}")
+    tables = {}
+    for name, col in SIDE_TABLES.items():
+        (h_old, old_rows), (h_new, new_rows) = _table(root / name), _table(new_root / name)
+        if h_old and h_new and h_old != h_new:
+            problems.append(f"{name}: the archived twin's columns are {','.join(h_old)}, the "
+                            f"additions' {','.join(h_new)}")
             continue
-        dst = hashed / rel
-        if dst.exists():
-            raise FileExistsError(f"{rel.as_posix()} is already in {hashed}")
+        tables[name] = (h_old or h_new, old_rows, new_rows)
+
+    def listed(i: int) -> set[str]:      # the plain files a twin accounts for
+        out = set()
+        for name in ("format_map.csv", "licence_exclusions.csv"):
+            header, *rows = tables.get(name, ([], [], []))
+            if header:
+                c = header.index(SIDE_TABLES[name])
+                out |= {r[c] for r in rows[i]}
+        return out
+    both = sorted(listed(0) & listed(1), key=twin_order)
+    if both:
+        problems.append(f"{len(both)} plain file(s) are accounted for by both twins: "
+                        f"{', '.join(both[:5])}")
+    if problems:
+        raise TwinMergeError("; ".join(problems))
+
+    for rel in files:
+        dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
-    for name in ("format_map.csv", "hash_failures.csv"):
-        if (new / name).is_file():
-            _append_rows(hashed / name, new / name, backslash)
+        shutil.copyfile(new_root / rel, dst)
+    merged = {}
+    for name, (header, old_rows, new_rows) in tables.items():
+        if not header:
+            continue
+        c = header.index(SIDE_TABLES[name])
+        why = header.index("reason") if name == "dropped_statements.csv" else None
+        rows = sorted(old_rows + new_rows,
+                      key=lambda r: (twin_order(r[c]), r[why] if why is not None else ""))
+        merged[name] = [dict(zip(header, r)) for r in rows]
+        if rows or name == "format_map.csv":
+            with (root / name).open("w", encoding="utf-8", newline="") as fh:
+                w = csv.writer(fh, lineterminator="\n")
+                w.writerow(header)
+                w.writerows(rows)
+
+    nts = {p.relative_to(root).as_posix(): p for p in root.rglob("*.nt")
+           if p.is_file() and len(p.relative_to(root).parts) > 1}
+    n_statements = n_odp = 0
+    for p in nts.values():
+        n, mentions = hash_corpus.scan_nt(p)
+        n_statements += n
+        n_odp += mentions
+    fmap = merged.get("format_map.csv", [])
+    dropped: dict[str, tuple[int, int]] = {}
+    for r in merged.get("dropped_statements.csv", []):
+        n, f = dropped.get(r["reason"], (0, 0))
+        dropped[r["reason"]] = (n + int(r["statements"]), f + 1)
+    name = hashed.name
+    text = hash_corpus.readme(
+        name, name.removesuffix("-hashed") or name, n_hashed=len(nts), n_files=len(fmap),
+        n_statements=n_statements, n_failed=len(merged.get("hash_failures.csv", [])),
+        excluded=merged.get("licence_exclusions.csv", []), dropped=dropped, n_odp=n_odp,
+        largest=max((int(r["bytes_plain"]) for r in fmap if r["file_hashed"] in nts), default=0),
+        env=env)
+    (root / "README.md").write_text(text, encoding="utf-8", newline="\n")
+    return {"files": len(files),
+            **{name: len(tables[name][2]) for name in SIDE_TABLES if name in tables}}
 
 
 def zip_tree(root: Path, prefix: str, out: Path) -> None:
     """Pack ``root`` as ``prefix/...``: each directory entry, then its files,
-    then its subdirectories, all sorted -- the layout of the archived zips."""
+    then its subdirectories, all sorted -- the layout of the archived zips.
+    Walked through build_release.longpath, as merge_hashed walks: on Windows a
+    plain walk passes over files whose path is 260 characters or more."""
+    from build_release import longpath
+    root = Path(longpath(root))
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         def walk(d: Path, arc: str) -> None:
@@ -381,7 +778,7 @@ def cmd_notes(a) -> None:
                       record="", doi="", previous=history[-1] if history else {},
                       added=read_csv(a.added), harvest_run=a.harvest_run)
     notes = release_notes(row, unreleased_note(a.changelog))
-    a.out.write_text(notes + "\n", encoding="utf-8")
+    a.out.write_text(notes + "\n", encoding="utf-8", newline="\n")
     print(notes)
 
 
@@ -416,7 +813,7 @@ def cmd_record(a) -> None:
     a.citation.write_text(set_citation(a.citation.read_text(encoding="utf-8"), a.version, a.date),
                           encoding="utf-8", newline="\n")
     prepend_changelog(a.changelog, entry)
-    a.notes_out.write_text(entry, encoding="utf-8")       # the GitHub Release body
+    a.notes_out.write_text(entry, encoding="utf-8", newline="\n")     # the GitHub Release body
     print(f"[OK] v{a.version} recorded: +{row['added_kept']} ontologies, +{row['added_pairs']} pairs")
 
 
@@ -469,6 +866,19 @@ def main(argv=None) -> int:
     p.add_argument("--added", type=Path, required=True)
     p.add_argument("--harvest-run", default="")
     p.add_argument("--notes-out", type=Path, required=True)
+    p = sub.add_parser("exclusions")
+    p.add_argument("--added", type=Path, required=True,
+                   help="the added rows (merge_harvest.py's added.csv), or a release's "
+                        "MANIFEST.csv for every file of it; rows without content_sha256 "
+                        "have no file and are skipped")
+    p.add_argument("--provenance", type=Path, required=True,
+                   help="the provenance.csv with the added rows (the harvest's release update)")
+    p.add_argument("--out", type=Path, required=True, help="CSV for hash_corpus.py --exclude")
+    p.add_argument("--summary", type=Path, help="append the list here ($GITHUB_STEP_SUMMARY)")
+    p = sub.add_parser("environment")
+    p.add_argument("--pins", type=Path,
+                   help="requirements file whose name==version lines must be installed")
+    p.add_argument("--summary", type=Path, help="append the record here ($GITHUB_STEP_SUMMARY)")
     a = ap.parse_args(argv)
 
     if a.cmd == "check":
@@ -494,8 +904,13 @@ def main(argv=None) -> int:
             return 1
         print(f"[OK] added files copied into {a.corpus}")
     elif a.cmd == "merge-hashed":
-        merge_hashed(a.new, a.into)
-        print(f"[OK] hashed additions merged into {a.into}")
+        try:
+            added = merge_hashed(a.new, a.into)
+        except TwinMergeError as exc:
+            print(f"::error::the twin of the additions was not merged: {exc}")
+            return 1
+        print(f"[OK] hashed additions merged into {a.into}: " + ", ".join(
+            f"{n} {what}" for what, n in added.items()) + "; README.md regenerated")
     elif a.cmd == "zip":
         zip_tree(a.root, a.prefix, a.out)
         print(f"[OK] {a.out} ({a.out.stat().st_size / 1e6:.1f} MB)")
@@ -505,6 +920,10 @@ def main(argv=None) -> int:
         return cmd_corrections(a)
     elif a.cmd == "record":
         cmd_record(a)
+    elif a.cmd == "environment":
+        return cmd_environment(a)
+    elif a.cmd == "exclusions":
+        return cmd_exclusions(a)
     return 0
 
 

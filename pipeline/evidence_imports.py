@@ -38,7 +38,9 @@ blank where the ontology is larger than --max-mb and only its header is read),
 ontology_flags.csv, catalogue.csv and summary.json, whose "replication" block
 compares n_entities_wide, n_gt_patterns and the released pairs' n_reused_entities
 with what this script recomputes, and lists released pairs whose pattern file the
-corpus lacks.
+corpus lacks, and whose "environment" records the Python, rdflib, pyparsing,
+libexpat and html5rdf it ran with (verify_reproduction.build_environment, the
+record rebuild_release.py writes for the tables).
 
     python pipeline/evidence_imports.py --corpus <root>/corpus --manifest release-iri/MANIFEST.csv \\
         --views release-iri/views --library ODPA=<patterns-repository> --library MANCHESTER=<dir> \\
@@ -72,6 +74,7 @@ from pattern_files import (build_library_index, derive_label,  # noqa: E402
                            read_declared_iris, select_pattern_file)
 from patternstats.extract import _own_namespace  # noqa: E402  (the cache's own_ns rule)
 from patternstats.vocab import namespace_of  # noqa: E402
+from verify_reproduction import build_environment  # noqa: E402  (rebuild_release.py's record)
 
 logging.getLogger("rdflib").setLevel(logging.ERROR)   # ill-typed literals: a traceback each, no entity
 RX_IMPORT = re.compile(r'owl:imports\s+(?:rdf:resource\s*=\s*"([^"]+)"|<([^>]+)>)'
@@ -363,10 +366,13 @@ def evaluate(a) -> dict:
                 "n_reused_entities": n_reused, "n_reused_own_ns": n_own,
                 "evidence": "iri+imports" if imp else "iri"})
     counts = Counter(f"{r['dataset']}|{r['verdict']}" for r in tables["ontology_flags"])
+    # rdflib, pyparsing and the libexpat beneath rdflib decide what a file parses
+    # to: the versions, recorded as rebuild_release.py records the tables' (the
+    # release README states them from this record, write_release_readme.parser_note)
     summary = {"rows": dict(sorted(counts.items())), "replication": rep,
                "catalogue": {"identities": len(idents), "iris": len(by_norm),
                              "by_library": dict(sorted(Counter(r["library"] for r in idents.values()).items()))},
-               "seconds": round(time.time() - t0, 1)}
+               "seconds": round(time.time() - t0, 1), "environment": build_environment()}
     return {"tables": tables, "summary": summary}
 
 
@@ -394,7 +400,8 @@ def main(argv=None) -> int:
             w = csv.DictWriter(fh, fieldnames=COLUMNS[name], lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
-    (a.out / "summary.json").write_text(json.dumps(res["summary"], indent=1) + "\n", encoding="utf-8")
+    (a.out / "summary.json").write_text(json.dumps(res["summary"], indent=1) + "\n", encoding="utf-8",
+                                        newline="\n")
     s = res["summary"]
     print(json.dumps({"rows": s["rows"], "catalogue": s["catalogue"], "seconds": s["seconds"],
                       **{k: (len(v) if isinstance(v, list) else v) for k, v in s["replication"].items()}}))

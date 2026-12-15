@@ -49,6 +49,28 @@ def test_runs_on_different_machines_match(tmp_path):
     assert res.n_identical == 2 and res.mismatches == [] and res.size_skipped == []
 
 
+def test_the_compare_report_names_the_parser_versions_it_ran_with(tmp_path):
+    # whether a file passes G1 depends on libexpat (README, Parser version), so
+    # the job summary says which one the comparison ran with
+    import importlib.metadata
+    import pyexpat
+
+    import pytest
+    rel = write(tmp_path / "rel.csv", [row("a")])
+    new = write(tmp_path / "new.csv", [row("a")])
+    summary = tmp_path / "summary.md"
+
+    with pytest.raises(SystemExit) as done:
+        vr.main(["compare", "--release", str(rel), "--regated", str(new),
+                 "--summary", str(summary)])
+
+    assert done.value.code == 0
+    text = summary.read_text(encoding="utf-8")
+    assert f"libexpat {pyexpat.EXPAT_VERSION.removeprefix('expat_')}" in text
+    assert f"rdflib {importlib.metadata.version('rdflib')}" in text
+    assert f"pyparsing {importlib.metadata.version('pyparsing')}" in text
+
+
 def test_a_changed_verdict_fails_and_names_the_columns(tmp_path):
     rel = write(tmp_path / "rel.csv", [row("a")])
     new = write(tmp_path / "new.csv", [row("a", n_gt_patterns="0", stage_reached="substantive",
