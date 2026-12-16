@@ -6,7 +6,7 @@ which always resolves to the newest. The newest version is listed first. From
 v1.3.0 on, `publish-release.yml` writes each entry from the same numbers as
 `release-iri/history.csv`.
 
-## v2.0.0 — TODO-DATE
+## v2.0.0 — 2026-12-16
 
 A **major version**: the quality gate was corrected, so verdicts and counts are not
 comparable with v1.x. v2.0.0 adds no ontology. It re-gates every ontology of
@@ -152,7 +152,7 @@ environment`).
   `keepalive.yml` keeps the schedule enabled through quarters that publish
   nothing.
 
-Zenodo: [10.5281/zenodo.TODO](https://doi.org/10.5281/zenodo.TODO) · changed ontologies: `release-iri/changes/v2.0.0.csv`
+Zenodo: [10.5281/zenodo.25288706](https://doi.org/10.5281/zenodo.25288706) · changed ontologies: `release-iri/changes/v2.0.0.csv`
 
 ## v1.4.0 — 2026-12-02
 

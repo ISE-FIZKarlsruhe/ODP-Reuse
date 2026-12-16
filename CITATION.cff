@@ -7,7 +7,7 @@ message: >-
 type: dataset
 license: CC-BY-4.0
 version: 2.0.0
-date-released: 'TODO-DATE'
+date-released: '2026-12-16'
 repository-code: https://github.com/ISE-FIZKarlsruhe/ODP-Reuse
 url: https://doi.org/10.5281/zenodo.17751740
 abstract: >-
@@ -61,7 +61,7 @@ identifiers:
     value: 10.5281/zenodo.24734140
     description: Version 1.4.0
   - type: doi
-    value: 10.5281/zenodo.TODO
+    value: 10.5281/zenodo.25288706
     description: Version 2.0.0
 # preferred-citation is what a reader should put in their bibliography.
 # Update the status when the paper is accepted. Without this block, the message
