@@ -24,7 +24,7 @@ every exclusion.
 `*-reuse` — every gated ontology with at least one verified reused pattern entity.
 `*-complete` — the subset where at least one pattern is reused *in full*.
 
-`corpus-hashed/` is the IRI-anonymised twin of `corpus/`: 9,820 files, same content and same reuse relations, every IRI replaced by a deterministic hash. Use **hashed to evaluate** a detection method — it removes the namespace-recognition shortcut — and **plain to inspect or curate**. Its files are N-Triples whatever the original serialisation was; `format_map.csv` records what each one was, and directory names are left unhashed so the tree still aligns with `MANIFEST.csv`.
+`corpus-hashed/` is the IRI-anonymised twin of `corpus/`: 9,807 files with every identifier hashed. Every IRI, as subject, predicate or object and as the datatype of a literal, is replaced by a deterministic hash, except those of the language's own vocabularies (RDF, RDFS, OWL, XSD, XML) and of the annotation vocabularies the gate strips. Literal text is not hashed, but rdflib writes a typed literal of a datatype it knows in its normalised form (`"1"^^xsd:boolean` as `"true"^^xsd:boolean`), so its text can differ from the source's. Two kinds of statement are left out: every statement that uses an IRI of CPANN, the annotation schema of ontologydesignpatterns.org (47,949 statements in 3,567 files), and every statement RDF does not allow, such as a literal as subject or a predicate that is not an IRI (183 statements in 1 file); `corpus-hashed/dropped_statements.csv` lists them per file. 15 files of `corpus/` are not in it (`corpus-hashed/licence_exclusions.csv`): 13 under CC BY-ND 3.0 by their recorded licence and 2 whose own licence statement is CC BY-NC-ND 3.0; hashing adapts a file, and these licences allow no adaptations. Use **hashed to evaluate** a detection method — no identifier names an ODP namespace, though literal text in 2,216 files still mentions ontologydesignpatterns.org — and **plain to inspect or curate**. `pipeline/hash_corpus.py` built it with Python 3.11.18, libexpat 2.9.0, rdflib 7.6.0 and pyparsing 3.0.9, without html5rdf (its `README.md` records them). Its files are N-Triples whatever the original serialisation was; `format_map.csv` records what each one was, and directory names are left unhashed so the tree still aligns with `MANIFEST.csv`.
 
 ## Versions
 
@@ -197,21 +197,33 @@ pattern file that does not parse removes no folder: the gate names it in its
 folder's `pattern_errors` (12 files in this version), and reads no pattern file of a
 folder G1 removes.
 
+**Files that do not parse.** 396 files of `corpus/` do not parse, 372 ontology files
+and 24 pattern files: 12 in folders past G1, which name them in `pattern_errors`,
+and 12 in folders G1 removes, whose pattern files the gate does not read. The
+IRI-anonymised twin cannot hash them either: `corpus-hashed/hash_failures.csv` lists
+them, apart from 2 files left out of the twin for their licence
+(`licence_exclusions.csv`). By their first bytes, 191 are OWL ontologies in a syntax
+rdflib does not read, OWL/XML (138), functional syntax (50) or Manchester syntax
+(3); 133 are not RDF; 14 are RDF inside Markdown or JSON wrappers; and 58 are
+malformed RDF.
+
 **Parser version.** Whether a file passes G1 also depends on the XML parser beneath
 rdflib: rdflib reads RDF/XML through Python's `pyexpat`, so the libexpat that Python
-uses decides which element names are well-formed. `pipeline/evidence_imports.py`
-recomputed `evidence/` with CPython 3.11.18, libexpat 2.9.0, rdflib 7.6.0 and
-pyparsing 3.0.9, without html5rdf (its `summary.json` records them). The quarterly
-versions after v2.0.0 gate and hash their additions with the Python, rdflib and
-pyparsing the workflows pin, and stop if libexpat is 2.11.0 or later or html5rdf is
-installed (`pipeline/publish_harvest.py environment`). libexpat 2.11.0 and later
-accept the larger set of name characters of XML 1.0 (Fifth Edition); with them
-exactly one row of v2.0.0's `MANIFEST.csv` differs:
-`github/nakamura196_portal_pro_NHK`, an element name of which holds the full-width
-parentheses U+FF08 and U+FF09, parses (869 triples) and is dropped at G4 instead of
-G1, so GitHub's G1 and G4 counts read 423 and 1,659 instead of 424 and 1,658. No
-kept ontology, pair or view changes. To see which libexpat your Python uses, run
-`python -c "import pyexpat; print(pyexpat.EXPAT_VERSION)"`.
+uses decides which element names are well-formed. `pipeline/rebuild_release.py`
+rebuilt v2.0.0's `MANIFEST.csv`, `views/`, `dataset_statistics.csv`,
+`gate_summary.csv`/`.md`, `audit/` and `changes/v2.0.0.csv` with Python 3.11.18,
+libexpat 2.9.0, rdflib 7.6.0 and pyparsing 3.0.9, without html5rdf;
+`pipeline/evidence_imports.py` recomputed `evidence/` with the same versions (its
+`summary.json` records them). The quarterly versions after v2.0.0 gate and hash
+their additions with the Python, rdflib and pyparsing the workflows pin, and stop if
+libexpat is 2.11.0 or later or html5rdf is installed (`pipeline/publish_harvest.py
+environment`). libexpat 2.11.0 and later accept the larger set of name characters of
+XML 1.0 (Fifth Edition); with them exactly one row of v2.0.0's `MANIFEST.csv`
+differs: `github/nakamura196_portal_pro_NHK`, an element name of which holds the
+full-width parentheses U+FF08 and U+FF09, parses (869 triples) and is dropped at G4
+instead of G1, so GitHub's G1 and G4 counts read 423 and 1,659 instead of 424 and
+1,658. No kept ontology, pair or view changes. To see which libexpat your Python
+uses, run `python -c "import pyexpat; print(pyexpat.EXPAT_VERSION)"`.
 
 **G2 is the one that changes the numbers.** The complete-reuse set published with
 v1.0.0 (49 ontologies) contained 14 verbatim copies of `bag.owl`, `list.owl`,

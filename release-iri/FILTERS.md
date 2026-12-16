@@ -10,10 +10,9 @@ Complete inventory. Two kinds exist and they must not be confused:
 
 **There is no size filter on the dataset.** A 1 GB ontology is a legitimate
 corpus member. Size constrains only single computations. Verified: 0 ontologies
-are excluded for size. Two files were too large to parse on the machine that
-built v2.0.0 (DOS-DP `upheno`, Paper & Repository `cco`); they were not gated
-again and carry their v1.4.0 rows, with an empty `declared_iris` (cause
-`not re-gated` in `release-iri/changes/v2.0.0.csv`).
+are excluded for size. The two largest files, DOS-DP `upheno` and Paper &
+Repository `cco`, need more memory than a laptop has; v2.0.0 was built on a
+machine that parses them, so they are gated like every other file.
 
 Every number in this file is dataset v2.0.0's unless it names another version.
 `release-iri/history.csv` holds the totals of every version, and
@@ -251,9 +250,9 @@ re-gate with different thresholds. The gate ships as metadata in `MANIFEST.csv`,
 and the six views are filters *over* the published corpus rather than separate
 copies.
 
-The IRI-hashed twin (`corpus-hashed.zip`) leaves out the 13 files licensed under
-CC-BY-ND-3.0, which forbids adaptations; it lists them in its
-`licence_exclusions.csv`. `corpus.zip` holds them. See `THIRD_PARTY.md`.
+The IRI-hashed twin (`corpus-hashed.zip`) leaves out the 15 files whose licence
+forbids adaptations: the 13 licensed under CC-BY-ND-3.0, and 2 whose own licence
+statement is CC BY-NC-ND 3.0; it lists them in its `licence_exclusions.csv`. `corpus.zip` holds them. See `THIRD_PARTY.md`.
 
 ---
 
@@ -358,8 +357,8 @@ drops**; the remaining 53 are `NoOntologyFile`, for which there is no message to
 record. `duplicate_of` is populated for all 331 G3 drops and `self_match_reason`
 for all 206 G2 drops. `declared_iris` holds up to five of the ontology IRIs a
 file declares, `;`-separated, relative IRIs resolved against the fixed base: it
-is filled in 1,705 rows and empty where a file declares none, where it does not
-parse, and in the two rows carried from v1.4.0. `path` is relative to the
+is filled in 1,707 rows and empty where a file declares none or where it does
+not parse. `path` is relative to the
 corpus (`<dataset>/<ontology_id>/<file>`), and the reproduction check compares
 it.
 

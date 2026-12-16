@@ -226,9 +226,9 @@ state none. [`THIRD_PARTY.md`](THIRD_PARTY.md) says which files are third-party
 and summarises their licences; the release's `provenance.csv` gives the source and
 licence of every corpus file. The IRI-hashed twin (`corpus-hashed.zip`) holds
 adaptations of these files: its copies of share-alike (CC BY-SA) and GPL-licensed
-files are adaptations under those licences, not under CC BY 4.0, and the 13 files
-under CC BY-ND 3.0, whose licence allows no adaptations, are in `corpus.zip` but
-not in the twin.
+files are adaptations under those licences, not under CC BY 4.0, and the 15 files
+whose licence allows no adaptations (13 under CC BY-ND 3.0, 2 whose own licence
+statement is CC BY-NC-ND 3.0) are in `corpus.zip` but not in the twin.
 
 **Removal on request.** A rights holder who wants a file removed can open an
 issue at https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/issues, naming the file by

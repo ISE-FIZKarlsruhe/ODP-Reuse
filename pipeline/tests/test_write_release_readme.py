@@ -6,8 +6,10 @@ is absent. Without it the README's paragraph about `corpus-hashed/` would claim
 """
 import csv
 import json
+import os
 import re
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -124,6 +126,31 @@ def test_the_twin_paragraph_counts_the_files_whose_literal_text_names_odp(tmp_pa
     assert "literal text in 2 files still mentions ontologydesignpatterns.org" in note
 
 
+def long_path(p: Path) -> str:
+    """``p`` as open() needs it when it may be over 260 characters: on Windows
+    through the extended-length prefix."""
+    s = os.path.abspath(p)
+    return "\\\\?\\" + s if sys.platform == "win32" else s
+
+
+def test_the_twin_paragraph_counts_files_whose_path_is_over_260_characters(tmp_path):
+    # v1.3.0's and v1.4.0's harvests added ontology ids of ~90 characters, so a
+    # corpus-hashed/ path can pass 260 characters; a plain walk on Windows
+    # skips a directory whose path does, and the files in it, without a word
+    twin(tmp_path, ["github/a/a.nt"])
+    ident = "x" * 120
+    deep = tmp_path / "corpus-hashed" / "github" / ident / ident / f"{ident}.nt"
+    assert len(os.path.abspath(deep.parent)) > 260
+    os.makedirs(long_path(deep.parent))
+    with open(long_path(deep), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f'<http://www.mydata.org/x> {COMMENT} "see ontologydesignpatterns.org" .\n')
+    wrr.main(["--release", str(tmp_path)])
+
+    note = wrr.existing_hashed_note(tmp_path / "README.md")
+    assert "2 files with every" in note
+    assert "literal text in 1 file still mentions ontologydesignpatterns.org" in note
+
+
 def test_the_twin_paragraph_says_when_no_literal_text_names_odp(tmp_path):
     twin(tmp_path, ["github/a/a.nt"])
     wrr.main(["--release", str(tmp_path)])
@@ -196,6 +223,8 @@ def test_the_twin_paragraph_on_one_file_left_out(tmp_path):
      ["github/y/y.ttl", "CC-BY-ND-3.0", RECORDED]],
     [["github/x/x.ttl", "CC-BY-ND-3.0", RECORDED], ["github/z/z.ttl", "CC-BY-NC-ND-4.0", RECORDED]],
     [["github/f/f.owl", NC_ND, STATED], ["github/g/g.owl", "MIT", "another reason"]],
+    [["github/x/x.ttl", "CC-BY-ND-3.0", RECORDED], ["github/z/z.ttl", "CC-BY-NC-ND-4.0", RECORDED],
+     ["github/f/f.owl", NC_ND, STATED]],                    # three clauses: "a, b and c"
 ])
 def test_the_twin_paragraph_names_the_files_left_out_as_the_twins_readme_does(tmp_path, rows):
     # the same groups, numbers and licence names as the twin's own README.md
@@ -211,6 +240,30 @@ def test_the_twin_paragraph_names_the_files_left_out_as_the_twins_readme_does(tm
     own = " ".join(hash_corpus.licence_left_out(
         [dict(zip(["path", "licence", "reason"], r)) for r in rows], "corpus").split())
     assert f"hashing adapts a file: {listed}. " in own, (listed, own)
+
+
+def test_three_clauses_are_listed_with_commas_and_one_and(tmp_path):
+    twin(tmp_path, ["github/a/a.nt"])
+    exclusions(tmp_path, [["github/x/x.ttl", "CC-BY-ND-3.0", RECORDED],
+                          ["github/z/z.ttl", "CC-BY-NC-ND-4.0", RECORDED],
+                          ["github/f/f.owl", NC_ND, STATED]])
+    wrr.main(["--release", str(tmp_path)])
+
+    note = wrr.existing_hashed_note(tmp_path / "README.md")
+    listed = note.split("(`corpus-hashed/licence_exclusions.csv`): ", 1)[1].split(
+        "; hashing adapts a file", 1)[0]
+    assert listed.count(", ") == 1 and listed.count(" and ") == 1, listed
+
+
+def test_one_licence_under_both_reasons_is_this_licence(tmp_path):
+    # the same licence recorded for one file and stated in another is one licence
+    twin(tmp_path, ["github/a/a.nt"])
+    exclusions(tmp_path, [["github/x/x.ttl", "CC-BY-ND-3.0", RECORDED],
+                          ["github/y/y.ttl", "CC-BY-ND-3.0", STATED]])
+    wrr.main(["--release", str(tmp_path)])
+
+    note = wrr.existing_hashed_note(tmp_path / "README.md")
+    assert "hashing adapts a file, and this licence allows no adaptations." in note, note
 
 
 def test_the_twin_paragraph_names_no_licence_exclusions_the_twin_lacks(tmp_path):
@@ -240,17 +293,21 @@ PINNED = {"python": "3.11.18", "rdflib": "7.6.0", "pyparsing": "3.0.9",
           "libexpat": "expat_2.9.0", "html5rdf": None, "system": "Linux"}
 LAPTOP = {"python": "3.11.0", "rdflib": "7.6.0", "pyparsing": "3.3.2",
           "libexpat": "expat_2.4.7", "html5rdf": "1.2.1", "system": "Windows"}
-D1_TEXT = ("CPython 3.11.18, libexpat 2.9.0, rdflib 7.6.0 and pyparsing 3.0.9, "
+# "Python", as the records name it: none of them says which implementation ran
+D1_TEXT = ("Python 3.11.18, libexpat 2.9.0, rdflib 7.6.0 and pyparsing 3.0.9, "
            "without html5rdf")
-LAPTOP_TEXT = ("CPython 3.11.0, libexpat 2.4.7, rdflib 7.6.0, pyparsing 3.3.2 and "
+LAPTOP_TEXT = ("Python 3.11.0, libexpat 2.4.7, rdflib 7.6.0, pyparsing 3.3.2 and "
                "html5rdf 1.2.1")
 TABLES_BUILT = ("`pipeline/rebuild_release.py` rebuilt v2.0.0's `MANIFEST.csv`, `views/`, "
                 "`dataset_statistics.csv`, `gate_summary.csv`/`.md`, `audit/` and "
                 "`changes/v2.0.0.csv` with ")
 EVIDENCE_BUILT = "`pipeline/evidence_imports.py` recomputed `evidence/` with "
 EVIDENCE_RECORD = " (its `summary.json` records them)"
-TWIN_BUILT = "`pipeline/hash_corpus.py` built the twin"
-TWIN_RECORD = " (its README records them)"
+# the twin's versions are said in the twin's own paragraph, which
+# --keep-hashed-note keeps when the twin is absent (review-code-r3: in the
+# Parser version paragraph they were lost at the next run without the twin)
+TWIN_BUILT = "`pipeline/hash_corpus.py` built it with "
+TWIN_RECORD = " (its `README.md` records them)."
 BEFORE = "decides which element names are well-formed. "
 REST = ("The quarterly versions after ", " gate and hash their additions with the Python, "
         "rdflib and pyparsing the workflows pin, and stop if libexpat is 2.11.0 or later or "
@@ -280,10 +337,9 @@ def evidence_summary(release: Path, env: dict | None) -> None:
                                                        encoding="utf-8")
 
 
-def twin_readme(release: Path, env: dict | None) -> None:
-    """corpus-hashed/ with one file and a README.md whose build sentence (wrapped,
-    as hash_corpus.readme writes it) records ``env``; none with ``env`` None."""
-    twin(release, ["github/a/a.nt"])
+def write_twin_readme(release: Path, env: dict | None) -> None:
+    """corpus-hashed/README.md whose build sentence (wrapped, as hash_corpus.readme
+    writes it) records ``env``; none with ``env`` None."""
     if env is None:
         built = "This tree was built with rdflib 7.6.0."        # a twin up to v1.4.0
     else:
@@ -293,6 +349,12 @@ def twin_readme(release: Path, env: dict | None) -> None:
                  f"{env['libexpat'].removeprefix('expat_')}\n(`pyexpat.EXPAT_VERSION`), {h5}.")
     (release / "corpus-hashed" / "README.md").write_text(f"# corpus-hashed\n\n{built}\n",
                                                          encoding="utf-8")
+
+
+def twin_readme(release: Path, env: dict | None) -> None:
+    """corpus-hashed/ with one file and a README.md recording ``env`` (write_twin_readme)."""
+    twin(release, ["github/a/a.nt"])
+    write_twin_readme(release, env)
 
 
 def versions_sentence(release: Path) -> str:
@@ -322,7 +384,7 @@ def test_the_table_versions_come_from_the_rebuild_summary_the_release_holds(tmp_
     wrr.main(["--release", str(tmp_path)])
 
     assert versions_sentence(tmp_path) == (
-        f"{TABLES_BUILT}CPython 3.11.17, libexpat 2.8.1, rdflib 7.6.0 and pyparsing 3.0.9, "
+        f"{TABLES_BUILT}Python 3.11.17, libexpat 2.8.1, rdflib 7.6.0 and pyparsing 3.0.9, "
         "without html5rdf. ")
     # the version by name: "after it" could be read as the twin or a README
     assert "The quarterly versions after v2.0.0 gate" in paragraph(tmp_path, "**Parser version.**")
@@ -392,6 +454,7 @@ def test_no_readable_twin_readme_no_claim_about_the_twin(tmp_path, hashed, keep)
     assert sentence == (f"{TABLES_BUILT}{D1_TEXT}; {EVIDENCE_BUILT}the same versions"
                         f"{EVIDENCE_RECORD}. ")
     assert "twin" not in sentence
+    assert TWIN_BUILT not in (tmp_path / "README.md").read_text(encoding="utf-8")
 
 
 def test_a_twin_readme_that_cannot_be_read_gets_no_claim(tmp_path):
@@ -403,44 +466,75 @@ def test_a_twin_readme_that_cannot_be_read_gets_no_claim(tmp_path):
     wrr.main(["--release", str(tmp_path)])
 
     assert versions_sentence(tmp_path) == f"{TABLES_BUILT}{D1_TEXT}. "
+    assert TWIN_BUILT not in wrr.existing_hashed_note(tmp_path / "README.md")
 
 
-@pytest.mark.parametrize("env, claim", [
-    (PINNED, f"{TWIN_BUILT} with them{TWIN_RECORD}"),
-    ({**PINNED, "libexpat": "2.11.0"}, f"{TWIN_BUILT} with CPython 3.11.18, libexpat 2.11.0, "
-                                       f"rdflib 7.6.0 and pyparsing 3.0.9, without html5rdf{TWIN_RECORD}"),
-    (None, f"{TWIN_BUILT} (its README records no versions)"),
+@pytest.mark.parametrize("env, versions", [
+    (PINNED, D1_TEXT),                      # named even when the tables' are the same
+    ({**PINNED, "libexpat": "2.11.0"}, "Python 3.11.18, libexpat 2.11.0, rdflib 7.6.0 and "
+                                       "pyparsing 3.0.9, without html5rdf"),
+    (LAPTOP, LAPTOP_TEXT),
 ])
-def test_the_twin_versions_come_from_the_twins_readme(tmp_path, env, claim):
+def test_the_twin_paragraph_names_the_versions_its_readme_records(tmp_path, env, versions):
     rebuild_summary(tmp_path, PINNED)
     evidence_summary(tmp_path, PINNED)
     twin_readme(tmp_path, env)
     wrr.main(["--release", str(tmp_path)])
 
+    note = wrr.existing_hashed_note(tmp_path / "README.md")
+    assert f" {TWIN_BUILT}{versions}{TWIN_RECORD} " in note, note
+    # and the Parser version paragraph names only the tables' and evidence/'s
     assert versions_sentence(tmp_path) == (
-        f"{TABLES_BUILT}{D1_TEXT}; {EVIDENCE_BUILT}the same versions{EVIDENCE_RECORD}, and "
-        f"{claim}. ")
+        f"{TABLES_BUILT}{D1_TEXT}; {EVIDENCE_BUILT}the same versions{EVIDENCE_RECORD}. ")
 
 
-def test_the_twin_after_the_tables_alone_has_the_same_versions(tmp_path):
-    rebuild_summary(tmp_path, PINNED)
-    twin_readme(tmp_path, PINNED)
+def test_a_twin_readme_that_records_no_versions_gets_no_claim(tmp_path):
+    # a twin README without the build sentence (hashed by code before v2.0.0)
+    twin_readme(tmp_path, None)
     wrr.main(["--release", str(tmp_path)])
 
-    assert versions_sentence(tmp_path) == (
-        f"{TABLES_BUILT}{D1_TEXT}; {TWIN_BUILT} with the same versions{TWIN_RECORD}. ")
+    assert TWIN_BUILT not in (tmp_path / "README.md").read_text(encoding="utf-8")
+    assert "hash_corpus.py" not in versions_sentence(tmp_path)
 
 
-def test_a_twin_after_evidence_of_other_versions_names_its_own(tmp_path):
-    # "the same versions" after a clause naming other versions would be the evidence's
+def test_keep_hashed_note_keeps_the_twins_versions(tmp_path):
+    # review-code-r3: a full run (publish-release.yml, or the laptop with the twin)
+    # wrote the twin's versions into Parser version, and the next run without the
+    # twin (harvest.yml, --keep-hashed-note) dropped them, so the README changed
     rebuild_summary(tmp_path, PINNED)
-    evidence_summary(tmp_path, LAPTOP)
+    evidence_summary(tmp_path, PINNED)
     twin_readme(tmp_path, PINNED)
     wrr.main(["--release", str(tmp_path)])
+    full = (tmp_path / "README.md").read_text(encoding="utf-8")
+    shutil.rmtree(tmp_path / "corpus-hashed")
 
-    assert versions_sentence(tmp_path) == (
-        f"{TABLES_BUILT}{D1_TEXT}; {EVIDENCE_BUILT}{LAPTOP_TEXT}{EVIDENCE_RECORD}, and "
-        f"{TWIN_BUILT} with {D1_TEXT}{TWIN_RECORD}. ")
+    wrr.main(["--release", str(tmp_path), "--keep-hashed-note"])
+
+    assert TWIN_BUILT in full
+    assert (tmp_path / "README.md").read_text(encoding="utf-8") == full
+
+
+@pytest.mark.parametrize("env", [{}, {"python": "3.11.18"}, {**PINNED, "rdflib": ""},
+                                 {**PINNED, "libexpat": None}])
+def test_an_empty_or_partial_record_is_no_record(tmp_path, env):
+    # review-code-r3 P20: {} gave "with CPython , libexpat , rdflib and pyparsing ,"
+    rebuild_summary(tmp_path, env)
+    evidence_summary(tmp_path, env)
+    wrr.main(["--release", str(tmp_path)])
+
+    assert versions_sentence(tmp_path) == ""
+
+
+@pytest.mark.parametrize("where", ["evidence/summary.json", "changes/v2.0.0-summary.json",
+                                   "v2.0.0-summary.json"])
+def test_a_summary_that_is_not_a_json_object_is_no_record(tmp_path, where):
+    # review-code-r3 P18: valid JSON that is not an object has no "environment"
+    p = tmp_path / where
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("[1, 2]", encoding="utf-8")
+    wrr.main(["--release", str(tmp_path)])
+
+    assert versions_sentence(tmp_path) == ""
 
 
 SUMMARIES = {"no summary": None, "summary": PINNED}
@@ -464,16 +558,19 @@ def test_the_versions_sentence_reads_well_in_every_combination(tmp_path, s, e, t
     wrr.main(["--release", str(tmp_path)])
 
     sentence = versions_sentence(tmp_path)
-    # a claim for each record, and none without one
+    # a claim for each record, and none without one; the twin's in its own paragraph
     assert ("rebuild_release.py" in sentence) == bool(SUMMARIES[s])
     assert ("evidence_imports.py" in sentence) == isinstance(EVIDENCE[e], dict)
-    assert ("hash_corpus.py" in sentence) == (TWINS[t] not in ("absent", "bare"))
+    assert "hash_corpus.py" not in sentence
+    note = wrr.existing_hashed_note(tmp_path / "README.md")
+    assert (TWIN_BUILT in note) == isinstance(TWINS[t], dict), note
     assert sentence == "" or sentence.endswith(". ") and sentence[0] == "`"
-    for bad in (";,", ",;", "; ;", ", ,", ",.", ";.", "..", "  ", ", and .", "and and"):
+    for bad in (";,", ",;", "; ;", ", ,", ",.", ";.", "..", "  ", ", and .", "and and",
+                "CPython", " , "):
         assert bad not in sentence, (bad, sentence)
     # the first versions are named; "the same versions" and "them" refer back to them
-    first = re.search(r" with (CPython|the same versions|them)\b", sentence)
-    assert first is None or first.group(1) == "CPython", sentence
+    first = re.search(r" with (Python|the same versions|them)\b", sentence)
+    assert first is None or first.group(1) == "Python", sentence
     assert ("with them" not in sentence
             or sentence.index("with the same versions") < sentence.index("with them")), sentence
     assert ", with html5rdf" not in sentence, sentence
@@ -632,6 +729,7 @@ def failures_release(release: Path) -> None:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
     twin(release, ["github/c/c.nt"])
+    write_twin_readme(release, PINNED)         # as every twin from v2.0.0 on has
     with (release / "corpus-hashed" / "hash_failures.csv").open(
             "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")

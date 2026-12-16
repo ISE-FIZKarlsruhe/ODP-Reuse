@@ -1,0 +1,304 @@
+{
+  "version": "2.0.0",
+  "previous_gate": {
+    "github": {
+      "discovered": 3693,
+      "dropped_G1_parse": 424,
+      "dropped_G2_pattern_copy": 56,
+      "dropped_G3_duplicate": 378,
+      "dropped_G4_substantive": 1663,
+      "dropped_G5_has_gt": 538,
+      "dropped_G6_complete_reuse": 0,
+      "kept_reuse": 634,
+      "kept_complete_reuse": 45
+    },
+    "noOBO": {
+      "discovered": 78,
+      "dropped_G1_parse": 1,
+      "dropped_G2_pattern_copy": 0,
+      "dropped_G3_duplicate": 0,
+      "dropped_G4_substantive": 1,
+      "dropped_G5_has_gt": 25,
+      "dropped_G6_complete_reuse": 0,
+      "kept_reuse": 51,
+      "kept_complete_reuse": 6
+    },
+    "OBO": {
+      "discovered": 8,
+      "dropped_G1_parse": 0,
+      "dropped_G2_pattern_copy": 0,
+      "dropped_G3_duplicate": 0,
+      "dropped_G4_substantive": 0,
+      "dropped_G5_has_gt": 0,
+      "dropped_G6_complete_reuse": 0,
+      "kept_reuse": 8,
+      "kept_complete_reuse": 8
+    }
+  },
+  "gate": {
+    "github": {
+      "discovered": 3678,
+      "dropped_G1_parse": 424,
+      "dropped_G2_pattern_copy": 183,
+      "dropped_G3_duplicate": 331,
+      "dropped_G4_substantive": 1658,
+      "dropped_G5_has_gt": 442,
+      "dropped_G6_complete_reuse": 0,
+      "kept_reuse": 640,
+      "kept_complete_reuse": 72
+    },
+    "noOBO": {
+      "discovered": 78,
+      "dropped_G1_parse": 1,
+      "dropped_G2_pattern_copy": 23,
+      "dropped_G3_duplicate": 0,
+      "dropped_G4_substantive": 0,
+      "dropped_G5_has_gt": 19,
+      "dropped_G6_complete_reuse": 0,
+      "kept_reuse": 35,
+      "kept_complete_reuse": 2
+    },
+    "OBO": {
+      "discovered": 8,
+      "dropped_G1_parse": 0,
+      "dropped_G2_pattern_copy": 0,
+      "dropped_G3_duplicate": 0,
+      "dropped_G4_substantive": 0,
+      "dropped_G5_has_gt": 0,
+      "dropped_G6_complete_reuse": 0,
+      "kept_reuse": 8,
+      "kept_complete_reuse": 8
+    }
+  },
+  "build_order": [
+    [
+      "base",
+      1973
+    ],
+    [
+      "1.3.0",
+      1719
+    ],
+    [
+      "1.4.0",
+      72
+    ]
+  ],
+  "views": {
+    "github-reuse": {
+      "dataset": "github-reuse",
+      "n_ontologies": 640,
+      "n_pairs": 944,
+      "n_distinct_patterns": 48,
+      "n_complete_pairs": 87,
+      "n_complete_ontologies": 72,
+      "mean_patterns_per_ontology": 1.48,
+      "median_entities_per_ontology": 58,
+      "mean_entities_per_ontology": 87.9,
+      "mean_coverage_pct": 33.23,
+      "onto_ge_10pct": 387,
+      "onto_ge_30pct": 285,
+      "onto_ge_50pct": 158,
+      "onto_ge_70pct": 87,
+      "onto_ge_90pct": 73,
+      "onto_ge_100pct": 72
+    },
+    "github-complete": {
+      "dataset": "github-complete",
+      "n_ontologies": 72,
+      "n_pairs": 218,
+      "n_distinct_patterns": 35,
+      "n_complete_pairs": 87,
+      "n_complete_ontologies": 72,
+      "mean_patterns_per_ontology": 3.03,
+      "median_entities_per_ontology": 71,
+      "mean_entities_per_ontology": 98.0,
+      "mean_coverage_pct": 66.45,
+      "onto_ge_10pct": 72,
+      "onto_ge_30pct": 72,
+      "onto_ge_50pct": 72,
+      "onto_ge_70pct": 72,
+      "onto_ge_90pct": 72,
+      "onto_ge_100pct": 72
+    },
+    "noOBO-reuse": {
+      "dataset": "noOBO-reuse",
+      "n_ontologies": 35,
+      "n_pairs": 59,
+      "n_distinct_patterns": 24,
+      "n_complete_pairs": 2,
+      "n_complete_ontologies": 2,
+      "mean_patterns_per_ontology": 1.69,
+      "median_entities_per_ontology": 57,
+      "mean_entities_per_ontology": 118.4,
+      "mean_coverage_pct": 27.65,
+      "onto_ge_10pct": 24,
+      "onto_ge_30pct": 11,
+      "onto_ge_50pct": 9,
+      "onto_ge_70pct": 4,
+      "onto_ge_90pct": 3,
+      "onto_ge_100pct": 2
+    },
+    "noOBO-complete": {
+      "dataset": "noOBO-complete",
+      "n_ontologies": 2,
+      "n_pairs": 9,
+      "n_distinct_patterns": 6,
+      "n_complete_pairs": 2,
+      "n_complete_ontologies": 2,
+      "mean_patterns_per_ontology": 4.5,
+      "median_entities_per_ontology": 71,
+      "mean_entities_per_ontology": 58.5,
+      "mean_coverage_pct": 62.16,
+      "onto_ge_10pct": 2,
+      "onto_ge_30pct": 2,
+      "onto_ge_50pct": 2,
+      "onto_ge_70pct": 2,
+      "onto_ge_90pct": 2,
+      "onto_ge_100pct": 2
+    },
+    "OBO-reuse": {
+      "dataset": "OBO-reuse",
+      "n_ontologies": 8,
+      "n_pairs": 758,
+      "n_distinct_patterns": 420,
+      "n_complete_pairs": 620,
+      "n_complete_ontologies": 8,
+      "mean_patterns_per_ontology": 94.75,
+      "median_entities_per_ontology": 32095,
+      "mean_entities_per_ontology": 53172.5,
+      "mean_coverage_pct": 94.19,
+      "onto_ge_10pct": 8,
+      "onto_ge_30pct": 8,
+      "onto_ge_50pct": 8,
+      "onto_ge_70pct": 8,
+      "onto_ge_90pct": 8,
+      "onto_ge_100pct": 8
+    },
+    "OBO-complete": {
+      "dataset": "OBO-complete",
+      "n_ontologies": 8,
+      "n_pairs": 758,
+      "n_distinct_patterns": 420,
+      "n_complete_pairs": 620,
+      "n_complete_ontologies": 8,
+      "mean_patterns_per_ontology": 94.75,
+      "median_entities_per_ontology": 32095,
+      "mean_entities_per_ontology": 53172.5,
+      "mean_coverage_pct": 94.19,
+      "onto_ge_10pct": 8,
+      "onto_ge_30pct": 8,
+      "onto_ge_50pct": 8,
+      "onto_ge_70pct": 8,
+      "onto_ge_90pct": 8,
+      "onto_ge_100pct": 8
+    }
+  },
+  "changes": {
+    "rows": 382,
+    "by_cause": {
+      "G2(a)": 156,
+      "attachment": 172,
+      "built-ins": 44,
+      "original bytes restored": 2,
+      "excluded owner": 15
+    },
+    "transitions": {
+      "G2(a)": {
+        "G5->G2": 49,
+        "KEPT->G2": 47,
+        "G4->G2": 13,
+        "G3->G2": 47
+      },
+      "attachment": {
+        "KEPT->KEPT": 88,
+        "G5->KEPT": 79,
+        "G5->G4": 3,
+        "KEPT->G4": 2
+      },
+      "built-ins": {
+        "KEPT->G5": 33,
+        "KEPT->KEPT": 8,
+        "G5->G4": 2,
+        "KEPT->G4": 1
+      },
+      "original bytes restored": {
+        "G4->G4": 1,
+        "G5->G2": 1
+      },
+      "excluded owner": {
+        "G2->-": 6,
+        "KEPT->-": 6,
+        "G5->-": 2,
+        "G4->-": 1
+      }
+    },
+    "g2_relabelled_as_g2a": 47,
+    "g3_original_changed": [],
+    "kept_rows_with_same_pairs_but_other_counts": 409
+  },
+  "pattern_files_changed": 1115,
+  "removed": {
+    "github/ebrahimnorouzi_ODPGen_2023-135-01": "excluded owner",
+    "github/ebrahimnorouzi_ODPGen_2026-155-01": "excluded owner",
+    "github/ebrahimnorouzi_ODPGen_2026-w04-01": "excluded owner",
+    "github/ebrahimnorouzi_ODPGen_2026-w09-01": "excluded owner",
+    "github/ebrahimnorouzi_ODPGen_2026-w10-01": "excluded owner",
+    "github/ebrahimnorouzi_ontoboard_example": "excluded owner",
+    "github/ebrahimnorouzi_ontoboard_pattern": "excluded owner",
+    "github/ebrahimnorouzi_pizza-ontology_classification_import": "excluded owner",
+    "github/ebrahimnorouzi_pizza-ontology_componency_import": "excluded owner",
+    "github/ebrahimnorouzi_pizza-ontology_ontology": "excluded owner",
+    "github/ebrahimnorouzi_pizza-ontology_pizza": "excluded owner",
+    "github/ebrahimnorouzi_pizza-ontology_pizza-edit": "excluded owner",
+    "github/ebrahimnorouzi_pizza-ontology_price_import": "excluded owner",
+    "github/ebrahimnorouzi_ontoboard_pizza": "excluded owner",
+    "github/ebrahimnorouzi_pizza-ontology_pizza-full": "excluded owner"
+  },
+  "carried_forward": [],
+  "unexplained": [],
+  "audit": {
+    "G5_has_gt": {
+      "ok": 461
+    },
+    "G1_parse": {
+      "ok": 425
+    },
+    "G4_substantive": {
+      "ok": 1658
+    },
+    "G2_pattern_copy": {
+      "ok": 206
+    },
+    "G3_duplicate": {
+      "ok": 331
+    }
+  },
+  "seconds": {
+    "analyse": 1577,
+    "audit": 685,
+    "changes": 6,
+    "total": 2280
+  },
+  "inputs": {
+    "pipeline/odpqual/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pipeline/odpqual/entities.py": "84ca6fc51238412fb3be838e95b9479b3a17576f5680fa3febdcfaf84fd8e5b4",
+    "pipeline/odpqual/gate.py": "d41769484003ac42d04632f1d622dfffb04ddeefefff9f7dc8ff7eb9f3824dad",
+    "pipeline/odpqual/gtmodes.py": "57f0c82a0898a6a1a5f2c3d65fc3517a8b33ef47382c0121d91c278aa36dec89",
+    "pipeline/odpqual/pattern_catalogue.csv": "352104c9134992025026e7034106c80c3c0feff1bbd601a4e8d501ae16bec103",
+    "pipeline/rebuild_release.py": "e408cb5f0d15cf9de8aa0b3cc99bf20c3be5d834facf72f668302e827eaf3f2a",
+    "pipeline/build_manifest.py": "ed57fee208a520fc2f170c98ca67afdb7259ddef7236b7e1ec06c7707d985415",
+    "pipeline/build_release.py": "acf1f2bfe4c40eef56d135344958374512e680ba7e79951b915b650d4897dc61",
+    "pipeline/merge_harvest.py": "72bd38dda3bce4258e6522bc52d2c862286dae077b4ea8760ff0ebc2c0645def",
+    "pipeline/audit_filters.py": "171406cef63678c40a3c4b78a5b1d51ca731280157c6be200609196df6a3aefe",
+    "pipeline/verify_reproduction.py": "856d19c1917f1a3630b5d5fc3156adc94f22274cfd9c96839b39aec899eef74a"
+  },
+  "environment": {
+    "python": "3.11.18",
+    "rdflib": "7.6.0",
+    "pyparsing": "3.0.9",
+    "libexpat": "expat_2.9.0",
+    "html5rdf": null,
+    "system": "Linux"
+  }
+}

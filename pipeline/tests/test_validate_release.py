@@ -317,6 +317,7 @@ def test_a_licence_exclusion_with_another_reason_than_d5s_fails(release, lic, ro
 @pytest.mark.parametrize("lic, row", [
     (ND, {"licence": "MIT"}),                                       # review-code-r2 D5z
     (ND, {"licence": ""}),
+    (ND, {"licence": "cc-by-nd-3.0"}),             # another letter case (review-code-r3 V21)
     ({"license_spdx": "CC-BY-4.0", "license_in_file": NC_ND},       # the statement, not
      {"licence": "CC-BY-4.0", "reason": STATED}),                   # the recorded licence
     ({**ND, "license_in_file": NC_ND}, {"licence": NC_ND}),           # both: the recorded one

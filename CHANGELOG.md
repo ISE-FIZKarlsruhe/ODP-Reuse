@@ -14,7 +14,7 @@ v1.4.0 except those of one excluded GitHub account, in the order the versions
 added them (`pipeline/rebuild_release.py`), with the four fixes below.
 `release-iri/changes/v2.0.0.csv` lists the 381 ontologies whose verdict, pairs
 or completely reused patterns changed, each with the fix that changed it, and, for
-the record, the 2 rows carried forward and 1 restored file whose row did not change.
+the record, 1 restored file whose row did not change.
 
 | | v1.4.0 | v2.0.0 |
 |---|---:|---:|
@@ -36,7 +36,7 @@ the record, the 2 rows carried forward and 1 restored file whose row did not cha
 
 **G2(a): an ontology that declares a pattern's ontology IRI is a pattern copy.** Up to v1.4.0 the gate read the IRIs a file declares after removing its
 `owl:Ontology` header, so test (a) never fired and `declared_iris` was empty in
-every row; it is now filled in 1,705 rows. A file is removed by (a) when the
+every row; it is now filled in 1,707 rows. A file is removed by (a) when the
 IRI it declares as `owl:Ontology` is, after normalisation, the ontology IRI of a
 *reference pattern*: a file of one of the four pattern libraries (ODPA, with the
 ontologies it ships such as DUL and SAN; Manchester; IS-ODP; DOS-DP), a file that
@@ -86,13 +86,18 @@ GitHub account (test and generated ontologies; `MultiSource/excluded_owners.csv`
 left the corpus, with 13 pairs and 6 complete reuses
 (G2→gone 6, KEPT→gone 6, G5→gone 2, G4→gone 1). The harvester skips the account from now on.
 
-**Carried forward.** Two ontologies too large to parse on the build machine were
-not re-gated: `noOBO/cco` and `OBO/upheno`. Their v1.4.0 rows stand, with
-`path` made relative; their `declared_iris` stays empty until they are
-re-analysed. Streaming scans of their files show that no fix can change their
-verdicts, pairs or counts: neither declares a reference pattern's IRI, neither
-has a built-in IRI among its entities, their pattern files are unchanged, and
-neither comes from the excluded account. The change file lists them as `not re-gated`.
+**Built from committed code, with pinned parser versions.** Every table of
+v2.0.0 was rebuilt from the committed code with Python 3.11.18, libexpat 2.9.0,
+rdflib 7.6.0 and pyparsing 3.0.9, without html5rdf
+(`release-iri/changes/v2.0.0-summary.json` records them), on a machine with the
+memory to parse every file: `noOBO/cco` and `OBO/upheno` are gated like every
+other file, and their rows are those of v1.4.0 apart from `declared_iris`, now
+filled. Whether a file passes G1 depends on the libexpat beneath rdflib:
+libexpat 2.11.0 and later accept the name characters of XML 1.0 (Fifth
+Edition), and with them `github/nakamura196_portal_pro_NHK` parses and is
+removed at G4 instead of G1. The workflows pin these versions and stop on
+libexpat 2.11.0 or later or on html5rdf (`pipeline/publish_harvest.py
+environment`).
 
 **Also in this version:**
 
@@ -105,30 +110,43 @@ neither comes from the excluded account. The change file lists them as `not re-g
   `changes/v2.0.0-restored.csv`, and in `changes/v2.0.0.csv` as `original bytes restored`). The 70 other files changed after download (an
   `@prefix rdfs:` declaration added, or re-serialised as RDF/XML) are marked
   `content_check=modified` in `provenance.csv`.
-- `corpus-hashed.zip` was hashed again from every file. The annotation
-  vocabularies the gate strips (SKOS, DC, DCTERMS, CPANN, VANN, FOAF, …) are left
-  unhashed, like RDF, RDFS, OWL, XSD and XML, so stripping removes the same triples
-  from the twin as from the corpus; relative IRIs resolve against a fixed base,
+- `corpus-hashed.zip` was hashed again from every file. Every IRI, as subject,
+  predicate or object and as the datatype of a literal, is hashed, except those
+  of RDF, RDFS, OWL, XSD and XML and of the annotation vocabularies the gate
+  strips (SKOS, DC, DCTERMS, VANN, FOAF, …), so stripping removes the same
+  triples from the twin as from the corpus. Two kinds of statement are left out
+  and listed per file in `dropped_statements.csv`: the 47,949 statements, in
+  3,567 files, that use an IRI of CPANN, the annotation schema of
+  ontologydesignpatterns.org, whose IRIs the twin left readable up to v1.4.0; and
+  the 183 statements, in 1 file, that RDF does not allow, such as a literal as
+  subject. Literal text is kept, and in 2,216 files it mentions
+  ontologydesignpatterns.org. Relative IRIs resolve against a fixed base,
   `file:///odp-reuse/corpus/<dataset>/<ontology_id>/<file>`, instead of the
-  building machine's path; and blank nodes are labelled in order of first
+  building machine's path, and blank nodes are labelled in order of first
   appearance, so a file always gives the same N-Triples. The hash is unsalted
-  SHA-1: an IRI that is guessed can be matched, and literals stay readable. The
-  13 files under CC BY-ND 3.0 are in `corpus.zip` unchanged and left out of the
-  twin, which lists them in `licence_exclusions.csv`.
+  SHA-1: an IRI that is guessed can be matched. The twin holds 9,807 files; the
+  394 that do not parse are listed in `hash_failures.csv`, and its `README.md`
+  records the versions that built it. 15 files whose licence allows no
+  adaptations are in `corpus.zip` unchanged and left out of the twin, which lists
+  them in `licence_exclusions.csv`: the 13 under CC BY-ND 3.0, and 2 GitHub files
+  (`fair-workflows_openpredict_plex_tbox` 0.1.1 and 0.1.2) whose repository
+  licence is CC BY 4.0 but whose own licence statement is CC BY-NC-ND 3.0.
 - New tables: `provenance.csv` (the source, retrieval date and licence of every
   corpus file), `evidence/` (owl:imports and full-library matches, recorded as
   evidence; neither changes a verdict) and `changes/v2.0.0.csv`.
   `validate_release.py` checks that `provenance.csv` has one row per
   `MANIFEST.csv` row, that `evidence/` names only released ontologies and pairs,
-  and that the twin lacks no file except those `licence_exclusions.csv` lists.
+  that the twin lacks no file except those `licence_exclusions.csv` lists, and
+  that this list holds exactly the files whose licence allows no adaptations.
   `THIRD_PARTY.md` in the source repository summarises the licences of the
   third-party files and how to ask for a file's removal.
 - The UC2 figure "+0.805 MAP over documentation-only recommendation", quoted in
   the README, the release README and the Zenodo description up to v1.4.0, is
   withdrawn. It came from a random 70/30 split of single ontologies in which most
   test ontologies had a sibling from the same repository in training. UC2 now
-  splits by repository (near-duplicate repositories merged); its numbers for this
-  version are in `use-cases/odp-recommendation/`.
+  splits by repository (near-duplicate repositories merged), under the protocol
+  frozen in `use-cases/odp-recommendation/PROTOCOL.md` before any run on v2.0.0;
+  its results on this version are committed there once the release is published.
 - `harvest.yml` runs quarterly (1 January, April, July and October; monthly up
   to v1.4.0), with the new attachment rule and the account exclusion.
   `keepalive.yml` keeps the schedule enabled through quarters that publish

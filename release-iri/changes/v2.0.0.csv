@@ -360,7 +360,6 @@ github,ebrahimnorouzi_pizza-ontology_pizza-full,KEPT,,,,componency;partof,,compo
 noOBO,agentrolePattern,KEPT,G2,,G2_pattern_copy:declares_pattern_iri(agentrole),objectrole,,,,G2(a)
 noOBO,BornDigitalArchivesPattern,G5,G2,G5_has_gt:no_pattern_overlap,G2_pattern_copy:declares_pattern_iri(BornDigitalArchives_ODP),,,,,G2(a)
 noOBO,catchrecordPattern,KEPT,G2,,G2_pattern_copy:declares_pattern_iri(catchrecord),observation;speciesfactsheetsPattern;waterareasfactsheets,,,,G2(a)
-noOBO,cco,G5,G5,G5_has_gt:no_pattern_overlap,G5_has_gt:no_pattern_overlap,,,,,not re-gated
 noOBO,collectionentityPattern,G5,G2,G5_has_gt:no_pattern_overlap,G2_pattern_copy:declares_pattern_iri(collectionentity),,,,,G2(a)
 noOBO,ComponencyPattern,KEPT,G2,,G2_pattern_copy:declares_pattern_iri(componency),partof,,partof,,G2(a)
 noOBO,eventexample,G5,G2,G5_has_gt:no_pattern_overlap,G2_pattern_copy:declares_pattern_iri(eventexample),,,,,G2(a); original bytes restored
@@ -382,4 +381,3 @@ noOBO,TheMusicNoteOntology,G4,G2,G4_substantive:own_entities=0<1,G2_pattern_copy
 noOBO,timeindexedclassificationPattern,KEPT,G2,,G2_pattern_copy:declares_pattern_iri(timeindexedclassification),countingas;timeindexedsituationPattern,,countingas,,G2(a)
 noOBO,timeindexedpartofPattern,KEPT,G2,,G2_pattern_copy:declares_pattern_iri(timeindexedpartof),timeindexedsituationPattern,,,,G2(a)
 noOBO,timeindexedsituationPattern,KEPT,G2,,G2_pattern_copy:declares_pattern_iri(timeindexedsituation),situation;timeinterval,,situation,,G2(a)
-OBO,upheno,KEPT,KEPT,,,,,,,not re-gated

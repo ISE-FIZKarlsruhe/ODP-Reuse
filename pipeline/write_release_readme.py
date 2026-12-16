@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import shutil
 import sys
@@ -1039,22 +1040,29 @@ def failures_note(rel: Path, mrows: list[dict]) -> str:
 # record.
 
 ENV_KEYS = ("python", "libexpat", "rdflib", "pyparsing", "html5rdf")
+ENV_NEEDED = ("python", "libexpat", "rdflib", "pyparsing")   # html5rdf is "" when absent
 RX_SUMMARY = re.compile(r"v(\d+)\.(\d+)\.(\d+)-summary\.json")
 
 
-def recorded_environment(env: dict) -> dict:
+def recorded_environment(env) -> dict | None:
     """The versions of ENV_KEYS a record gives, as hash_corpus.py records them:
     libexpat without "expat_" (pyexpat.EXPAT_VERSION's form), html5rdf "" when
-    it was not installed (None in verify_reproduction.build_environment)."""
+    it was not installed (None in verify_reproduction.build_environment). None
+    when ``env`` is not a dict or lacks one of ENV_NEEDED: an empty or partial
+    record is no record."""
+    if not isinstance(env, dict):
+        return None
     rec = {k: str(env.get(k) or "") for k in ENV_KEYS}
     rec["libexpat"] = rec["libexpat"].removeprefix("expat_")
-    return rec
+    return rec if all(rec[k] for k in ENV_NEEDED) else None
 
 
 def summary_environment(rel: Path) -> tuple[str, dict] | None:
     """(version, environment) of the newest rebuild_release.py summary the
     release holds (v<version>-summary.json, at its top level or in changes/,
-    with an "environment" key; recorded_environment), or None."""
+    with an "environment" key), or None; None too when that summary's record
+    is empty or partial (recorded_environment): no older summary speaks for
+    the newest tables."""
     found = []
     for p in [*rel.glob("v*-summary.json"), *(rel / "changes").glob("v*-summary.json")]:
         m = RX_SUMMARY.fullmatch(p.name)
@@ -1067,7 +1075,8 @@ def summary_environment(rel: Path) -> tuple[str, dict] | None:
     if not found:
         return None
     version, env = max(found, key=lambda x: x[0])
-    return ".".join(map(str, version)), recorded_environment(env)
+    rec = recorded_environment(env)
+    return (".".join(map(str, version)), rec) if rec else None
 
 
 def evidence_environment(rel: Path) -> dict | None:
@@ -1078,7 +1087,7 @@ def evidence_environment(rel: Path) -> dict | None:
         env = summary.get("environment")
     except (OSError, ValueError, AttributeError):
         return None
-    return recorded_environment(env) if isinstance(env, dict) else None
+    return recorded_environment(env)
 
 
 def twin_readme(hashed: Path) -> str | None:
@@ -1100,10 +1109,11 @@ def twin_environment(text: str) -> dict | None:
 
 
 def versions(env: dict) -> str:
-    """A record's versions as the README names them: CPython, libexpat, rdflib
-    and pyparsing, and html5rdf among them when it was installed ("with
-    CPython ..., with html5rdf ..." said "with" twice)."""
-    named = [f"CPython {env['python']}", f"libexpat {env['libexpat']}", f"rdflib {env['rdflib']}",
+    """A record's versions as the README names them: Python (as the records
+    name it; none says which implementation ran), libexpat, rdflib and
+    pyparsing, and html5rdf among them when it was installed ("with Python
+    ..., with html5rdf ..." said "with" twice)."""
+    named = [f"Python {env['python']}", f"libexpat {env['libexpat']}", f"rdflib {env['rdflib']}",
              f"pyparsing {env['pyparsing']}"]
     if env.get("html5rdf"):
         return f"{', '.join(named)} and html5rdf {env['html5rdf']}"
@@ -1111,11 +1121,13 @@ def versions(env: dict) -> str:
 
 
 def built_with(rel: Path, summary: tuple[str, dict] | None) -> str:
-    """Which versions built the tables, evidence/ and the twin, each only as its
-    record in the release gives them (``summary``, summary_environment's;
-    evidence_environment; the twin's README.md), "" with no record at all.
-    Versions are named once: a clause built with the versions of the clause
-    before it says "the same versions", and the next one "them"."""
+    """Which versions built the tables and evidence/, each only as its record
+    in the release gives them (``summary``, summary_environment's;
+    evidence_environment), "" with no record at all. Versions are named once:
+    a clause built with the versions of the clause before it says "the same
+    versions". The twin's versions are said in the twin's own paragraph
+    (twin_note), which --keep-hashed-note keeps when the twin is absent: here
+    the next run without the twin would drop them."""
     clauses = []      # (what was built, its versions, how its record is named)
     if summary:
         version, env = summary
@@ -1126,36 +1138,26 @@ def built_with(rel: Path, summary: tuple[str, dict] | None) -> str:
     if evidence:
         clauses.append(("`pipeline/evidence_imports.py` recomputed `evidence/`", evidence,
                         " (its `summary.json` records them)"))
-    readme = twin_readme(rel / "corpus-hashed")
-    if readme is not None:       # no claim about a twin whose README cannot be read
-        clauses.append(("`pipeline/hash_corpus.py` built the twin", twin_environment(readme),
-                        " (its README records them)"))
-    said, before, how = [], None, ""
+    said, before = [], None
     for what, env, record in clauses:
-        if env is None:          # a twin README that records no versions
-            said.append(f"{what} (its README records no versions)")
-            continue
-        if env == before:
-            how = "them" if how == "the same versions" else "the same versions"
-        else:
-            how = versions(env)
+        how = "the same versions" if env == before else versions(env)
         said.append(f"{what} with {how}{record}")
         before = env
     if not said:
         return ""
     if summary and len(said) > 1:      # the tables' clause holds commas of its own
-        return f"{said[0]}; {', and '.join(said[1:])}."
-    return f"{', and '.join(said)}."
+        return f"{said[0]}; {said[1]}."
+    return f"{said[0]}."
 
 
 def parser_note(rel: Path) -> str:
     """'Parser version': what libexpat 2.11.0 changes, and the versions that
-    built the tables, evidence/ and the twin as the release's records give
-    them (built_with)."""
+    built the tables and evidence/ as the release's records give them
+    (built_with)."""
     summary = summary_environment(rel)
     built = built_with(rel, summary)
-    # the version the tables' clause names, by name: once the clauses on
-    # evidence/ and the twin follow it, "after it" could be read as the twin
+    # the version the tables' clause names, by name: once the clause on
+    # evidence/ follows it, "after it" could be read as evidence/
     after = f"v{summary[0]}" if summary else "v2.0.0"
     return wrap(
         "**Parser version.** Whether a file passes G1 also depends on the XML parser "
@@ -1189,6 +1191,17 @@ def left_out(dropped: list[dict], reason: str) -> str:
     rows = [r for r in dropped if r.get("reason") == reason]
     n = sum(int(r["statements"]) for r in rows if (r.get("statements") or "").isdigit())
     return f"{count(n, 'statement')} in {count(len({r.get('file') for r in rows}), 'file')}"
+
+
+def nt_files(root: Path) -> list[Path]:
+    """The .nt files below ``root``. On Windows the walk goes through the
+    extended-length prefix: a plain walk fails on a directory whose path is
+    over 260 characters, and v1.3.0's and v1.4.0's ontology ids take some
+    corpus-hashed/ paths past that."""
+    base = os.path.abspath(root)
+    if sys.platform == "win32" and not base.startswith("\\\\"):
+        base = "\\\\?\\" + base
+    return sorted(p for p in Path(base).rglob("*.nt") if p.is_file())
 
 
 def odp_mentions(files: list[Path]) -> int:
@@ -1237,7 +1250,7 @@ def files_left_out(excluded: list[dict] | None) -> str:
 
 
 def twin_note(nfiles: int, dropped: list[dict] | None, n_odp: int = 0,
-              excluded: list[dict] | None = None) -> str:
+              excluded: list[dict] | None = None, built: dict | None = None) -> str:
     """The README's paragraph about corpus-hashed/, on one line (as
     existing_hashed_note reads it back): what the twin hashes, keeps and leaves
     out (decisions D2, D4 and D5 of v2.0.0), with the counts of the twin at
@@ -1245,7 +1258,12 @@ def twin_note(nfiles: int, dropped: list[dict] | None, n_odp: int = 0,
     when it has none: hash_corpus.py writes it only when it leaves a statement
     out. ``n_odp`` counts the twin's files whose literal text mentions
     ontologydesignpatterns.org (odp_mentions); ``excluded`` holds the rows of
-    its licence_exclusions.csv."""
+    its licence_exclusions.csv; ``built`` the versions its README.md records
+    (twin_environment), named only when it records them. They are said here,
+    not under Parser version, because --keep-hashed-note keeps this paragraph
+    when the twin is absent."""
+    by = (f" `pipeline/hash_corpus.py` built it with {versions(built)} (its `README.md` "
+          f"records them)." if built else "")
     hint = (f"though literal text in {count(n_odp, 'file')} still mentions "
             f"ontologydesignpatterns.org" if n_odp else
             "and no literal text mentions ontologydesignpatterns.org")
@@ -1271,7 +1289,7 @@ def twin_note(nfiles: int, dropped: list[dict] | None, n_odp: int = 0,
         f"that is not an IRI{not_rdf}{listed}.{files_left_out(excluded)} Use **hashed "
         f"to evaluate** a detection "
         f"method — no identifier names an ODP namespace, {hint} — and **plain to "
-        f"inspect or curate**. Its files "
+        f"inspect or curate**.{by} Its files "
         f"are N-Triples whatever the original serialisation was; `format_map.csv` "
         f"records what each one was, and directory names are left unhashed so the tree "
         f"still aligns with `MANIFEST.csv`.")
@@ -1359,9 +1377,11 @@ def main(argv=None) -> None:
     if kept_note:
         hashed_note = kept_note
     elif hashed.is_dir():
-        nts = list(hashed.rglob("*.nt"))
+        nts = nt_files(hashed)
+        readme = twin_readme(hashed)     # no claim about a twin whose README cannot be read
         hashed_note = twin_note(len(nts), read_rows(hashed / "dropped_statements.csv"),
-                                odp_mentions(nts), read_rows(hashed / "licence_exclusions.csv"))
+                                odp_mentions(nts), read_rows(hashed / "licence_exclusions.csv"),
+                                twin_environment(readme) if readme is not None else None)
     else:
         hashed_note = (
             "An IRI-anonymised twin of the corpus can be built with "

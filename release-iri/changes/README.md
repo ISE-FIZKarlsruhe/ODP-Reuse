@@ -5,7 +5,7 @@ only adds ontologies and lists them in `additions/v<version>.csv`; a major
 version gates the whole archive again and lists here what that changed. Paths
 are relative: an ontology's files are `<dataset>/<ontology_id>/...` in the
 release's `corpus/` (`corpus.zip`), and library files are
-`odpa/patterns-repository@<commit>:<path in the library>`. Every file is UTF-8
+`odpa/patterns-repository@<commit>:<path in the library>`. Every table is UTF-8
 CSV with a header row and LF line endings.
 
 v2.0.0 compares itself with v1.4.0. Its four fixes are: (1) the pattern file
@@ -19,9 +19,8 @@ bytes first retrieved.
 ## v2.0.0.csv
 
 One row per ontology whose verdict, set of paired patterns or set of completely
-reused patterns changed; one per restored file, whether or not anything else
-changed; and one per row carried forward without being gated again. Written by
-`pipeline/rebuild_release.py`.
+reused patterns changed, and one per restored file, whether or not anything else
+changed. Written by `pipeline/rebuild_release.py`.
 
 | Column | Meaning |
 |---|---|
@@ -31,7 +30,7 @@ changed; and one per row carried forward without being gated again. Written by
 | `old_drop_reason`, `new_drop_reason` | the `drop_reason` of `MANIFEST.csv` in each version; empty for a kept row |
 | `pairs_removed`, `pairs_added` | the patterns (file stems) paired with the ontology in v1.4.0 but not in v2.0.0, and the reverse; `;`-separated |
 | `complete_removed`, `complete_added` | the same for completely reused patterns |
-| `cause` | why, `; `-separated when several apply, in this order: `excluded owner` (fix 4: the row left the archive); `G2(a)` (fix 3: on the v1.4.0 files the new gate removes it as a pattern copy); `built-ins` (fix 2: on the v1.4.0 files the new gate gives another verdict or other pairs, and counting entities as v1.4.0 did gives the v1.4.0 row back); `attachment` (fix 1: its pattern files changed, and the new gate gives another result on the new files than on the old ones); `original bytes restored` (the file is listed in `v2.0.0-restored.csv`); `order effect` (it became, or stopped being, a G3 duplicate because another ontology changed); `not re-gated` (its v1.4.0 row was carried forward: the file is too large to analyse on the machine that built the release); `unexplained` (none of these; v2.0.0 has none) |
+| `cause` | why, `; `-separated when several apply, in this order: `excluded owner` (fix 4: the row left the archive); `G2(a)` (fix 3: on the v1.4.0 files the new gate removes it as a pattern copy); `built-ins` (fix 2: on the v1.4.0 files the new gate gives another verdict or other pairs, and counting entities as v1.4.0 did gives the v1.4.0 row back); `attachment` (fix 1: its pattern files changed, and the new gate gives another result on the new files than on the old ones); `original bytes restored` (the file is listed in `v2.0.0-restored.csv`); `order effect` (it became, or stopped being, a G3 duplicate because another ontology changed); `not re-gated` (its v1.4.0 row was carried forward: the file is too large to analyse on the machine that built the release; no row of v2.0.0); `unexplained` (none of these; v2.0.0 has none) |
 
 ## v2.0.0-restored.csv
 
@@ -82,3 +81,14 @@ numbers changed: 1,845 values of 473 ontologies (GitHub 443, Paper & Repository
 | `column` | the column that changed: `n_entities_narrow`, `n_entities_wide`, `n_own_entities` or `max_reuse_pct` of `MANIFEST.csv`; `n_pattern_entities`, `n_reused_entities` or `coverage_pct` of `pairs.csv` |
 | `old`, `new` | the value in v1.4.0 and in v2.0.0 |
 | `cause` | `built-ins` (fix 2: the value depends only on files that did not change, the ontology's own file and, for a pair, the pattern's file, so the IRIs no longer counted as entities are the difference); `attachment` (fix 1: a pattern file the value depends on was replaced or removed, see `v2.0.0-reattachment.csv`); `built-ins; attachment` (both: `n_own_entities` when the ontology's own entity count and one of its pattern files changed, `max_reuse_pct` when pairs of both kinds changed) |
+
+## v2.0.0-summary.json
+
+What `pipeline/rebuild_release.py` reports about the build of v2.0.0, as JSON:
+the gate counts of v1.4.0 (`previous_gate`) and of v2.0.0 (`gate`), the order in
+which the versions' ontologies were gated (`build_order`), the views' statistics,
+the changed rows by cause and by verdict transition (`changes`), the audit
+re-checks (`audit`), the sha256 of every code file the build ran (`inputs`), and
+the versions of Python, rdflib, pyparsing, libexpat and html5rdf it ran with
+(`environment`). `carried_forward` and `unexplained` are empty: every row was
+gated again, and every change has a cause.

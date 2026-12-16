@@ -12,7 +12,7 @@ writes it.
 |---|---|---|
 | `corpus/<dataset>/<ontology_id>/<file>` | the ontology files of the three datasets: GitHub (`github`), Paper and Repository (`noOBO`) and DOS-DP (`OBO`) | their authors |
 | `corpus/<dataset>/<ontology_id>/patterns/` | copies of the pattern files each ontology is compared with | the pattern libraries' authors (below) |
-| `corpus-hashed/` | the corpus with every IRI replaced by a hash: adapted copies of the files above, without the 13 files under CC BY-ND 3.0 (its `licence_exclusions.csv` lists them) | as above |
+| `corpus-hashed/` | the corpus with every IRI replaced by a hash: adapted copies of the files above, without the 15 files whose licence allows no adaptations (its `licence_exclusions.csv` lists them) | as above |
 
 Everything else is the authors' own work: the tables (`MANIFEST.csv`, `views/`,
 `audit/`, `additions/`, `history.csv`, the gate summaries, the evidence tables and
@@ -96,7 +96,10 @@ no file and are not counted.
   the openphacts platform, removed by the gate at G4):** these files may be shared
   only unchanged. `corpus.zip` holds them unchanged; from v2.0.0 on the hashed
   twin (`corpus-hashed.zip`) leaves them out, and its `licence_exclusions.csv`
-  lists them. Up to v1.4.0 the twin held hashed copies of them.
+  lists them. Up to v1.4.0 the twin held hashed copies of them. The twin also
+  leaves out 2 GitHub files, `fair-workflows_openpredict_plex_tbox` 0.1.1 and
+  0.1.2: their repository licence is CC BY 4.0, but the files themselves state
+  CC BY-NC-ND 3.0.
 - **Share-alike and copyleft (44 CC BY-SA files; 230 under GPL, AGPL, LGPL, EUPL or
   EPL):** changed versions must be shared under the same terms. The hashed twin's
   copies of these files are adaptations: each stays under the licence of the file
