@@ -1,0 +1,317 @@
+{
+ "protocol": {
+  "file": "use-cases/odp-recommendation/PROTOCOL.md",
+  "sha256": "67ee5b57df7cc84dbecfa4d9d51c68b24761c3198b8111dc07a15d6b3ce4773f",
+  "frozen_file": "use-cases/odp-recommendation/PROTOCOL.sha256",
+  "hash_of": "the file's text with LF line ends"
+ },
+ "release_version": "v2.0.0",
+ "release_version_source": "archive.json",
+ "archive_json_release_tag": "v2.0.0",
+ "release": "release-iri",
+ "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+ "corpus": "corpus",
+ "verify_sha": true,
+ "dataset": "github",
+ "n_ontologies": 640,
+ "n_pairs": 944,
+ "catalog": [
+  "agentrole",
+  "aquaticresources",
+  "bag",
+  "basicplan",
+  "basicplanexecution",
+  "classification",
+  "collectionentity",
+  "componency",
+  "constituency",
+  "contextualizedwinstonpartwhole",
+  "controlflow",
+  "coparticipation",
+  "culturalheritagesurvey.owl",
+  "data",
+  "description",
+  "descriptionandsituation",
+  "dul",
+  "event",
+  "hazardoussituation",
+  "informationobjectsandrepresentationlanguages",
+  "informationrealization",
+  "intensionextension",
+  "list",
+  "naryclassification",
+  "notepattern",
+  "objectrole",
+  "objectwithstates",
+  "observation",
+  "ontopic",
+  "parameter",
+  "participation",
+  "partof",
+  "persons",
+  "place",
+  "recurrenteventseries",
+  "region",
+  "sequence",
+  "set",
+  "situation",
+  "taskexecution",
+  "taskrole",
+  "timeindexedpersonrole",
+  "timeindexedsituation",
+  "timeinterval",
+  "timeperiod",
+  "topic",
+  "trajectory",
+  "winstonpartwhole"
+ ],
+ "pythonhashseed": "0",
+ "argv": [
+  "--release",
+  "release-iri",
+  "--corpus",
+  "corpus",
+  "--groups",
+  "use-cases/odp-recommendation/groups/v2.0.0/groups.csv",
+  "--verify-sha",
+  "--masks",
+  "query,none",
+  "--views",
+  "all,content,nodul",
+  "--n-jobs",
+  "25",
+  "--library",
+  "odpa=odpa-patterns-repository-bab4d82",
+  "--library",
+  "manchester=manchester",
+  "--library",
+  "dos-dp=dos-dp",
+  "--library",
+  "industrial=industrial-is-odp-a5b2021",
+  "--dataset",
+  "github",
+  "--expect-n",
+  "640",
+  "--search-set",
+  "MultiSource/report/github.csv",
+  "--search-set",
+  "discovery-1_label_iri.csv",
+  "--search-set",
+  "discovery-2_label_iri.csv",
+  "--backends",
+  "doc2vec",
+  "--folds",
+  "folds_v2.0.0.csv",
+  "--cache-dir",
+  "cache-github",
+  "--out",
+  "doc2vec"
+ ],
+ "versions": {
+  "python": "3.11.18",
+  "platform": "Linux-5.15.0-198-generic-x86_64-with-glibc2.35",
+  "numpy": "1.26.4",
+  "rdflib": "7.6.0",
+  "gensim": "4.4.0",
+  "scipy": "1.15.3",
+  "sentence-transformers": "5.0.0",
+  "torch": "2.7.1+cpu"
+ },
+ "git": {
+  "sha": "bdbf3a1f7f47ee16d73c2e6650cd5678e5cb838d",
+  "use_case_dirty": false
+ },
+ "embspec": null,
+ "library": {
+  "roots": {
+   "odpa": "odpa-patterns-repository-bab4d82",
+   "manchester": "manchester",
+   "dos-dp": "dos-dp",
+   "industrial": "industrial-is-odp-a5b2021"
+  },
+  "n_files": 782,
+  "digest": "919c43fad20dcd551c85e954c0251dac2b4362eacfd5659f853f32b8bb441723",
+  "per_library": {
+   "dos-dp": 477,
+   "industrial": 10,
+   "manchester": 17,
+   "odpa": 278
+  }
+ },
+ "pattern_map": {
+  "how": "resolved with MultiSource/pattern_files.py",
+  "sha256": "b9884173e267c6af4192ba79a6321a5334047bd1f65661b7abc92a9b89ec7bee",
+  "n_stems": 48,
+  "by_source": {
+   "library": 48,
+   "attached": 0,
+   "none": 0
+  },
+  "n_content": 46
+ },
+ "mask": {
+  "rule": "entity IRIs of the library and attached pattern files; namespaces <iri>#, <iri>/ of their declared ontology IRIs and of the gate's pattern catalogue; compared without scheme, www. and host case; a host's own namespace is masked only for exact pattern entity IRIs",
+  "blanket_namespaces": [],
+  "digest": "fec1bce08ca7a257",
+  "n_entries": 65515,
+  "n_iris": 65121,
+  "n_namespaces": 394,
+  "n_attached_files": 1174,
+  "n_catalogue_iris": 197,
+  "catalogue_sha256": "352104c9134992025026e7034106c80c3c0feff1bbd601a4e8d501ae16bec103",
+  "n_terms": 70029,
+  "n_terms_masked": 7835,
+  "share_masked": 0.1119,
+  "n_empty_after_mask": 1
+ },
+ "groups": {
+  "n_ontologies": 640,
+  "n_base_groups": 265,
+  "n_groups": 198,
+  "n_near_duplicate_pairs": 349,
+  "n_pairs_within_group": 100,
+  "n_pairs_across_groups": 249,
+  "n_base_groups_merged": 95,
+  "n_merged_groups_from_several": 28,
+  "n_singleton_groups": 106,
+  "largest_groups": [
+   [
+    93,
+    "dersuchendee/oe-assist"
+   ],
+   [
+    52,
+    "api4kbs/kmdp-models"
+   ],
+   [
+    28,
+    "alex23013/ontoslam"
+   ],
+   [
+    21,
+    "stlab-istc-cnr/conceptual-components"
+   ],
+   [
+    15,
+    "istat/daf-ontologie-vocabolari-controllati"
+   ],
+   [
+    13,
+    "giorgiacrosilla/biasontology"
+   ],
+   [
+    12,
+    "ease-crc/soma"
+   ],
+   [
+    10,
+    "sleepingsteven/cognitivebiasesontology"
+   ],
+   [
+    9,
+    "viaacode/documentation"
+   ],
+   [
+    9,
+    "ke-uniliv/animl-ontology"
+   ]
+  ],
+  "source": "frozen",
+  "file": "use-cases/odp-recommendation/groups/v2.0.0/groups.csv",
+  "sha256": "9ad028a12ac57dfcf3a7a0a9fa584f7ee23268ff10ac87161cf2b542409f12af",
+  "near_dup_threshold": 0.9
+ },
+ "folds": {
+  "path": "folds_v2.0.0.csv",
+  "source": "read",
+  "sha256": "c6447503f0249c14b5f5f4db8e475cbf666d3de9ee9f1decb3baaf881d2e903e",
+  "k": 5,
+  "repeats": 5,
+  "seed": 0
+ },
+ "sees": {
+  "random": "catalogue only",
+  "popularity": "training reuse pairs",
+  "cf_jaccard": "test token bag; training token bags and reuse pairs",
+  "embed_knn": "test text; training texts and reuse pairs",
+  "doc2vec": "test text; training texts (unlabelled); pattern documents",
+  "embed_item": "test text; pattern documents"
+ },
+ "information": {
+  "random": "none",
+  "popularity": "reuse_matrix",
+  "cf_jaccard": "reuse_matrix",
+  "embed_knn": "reuse_matrix",
+  "doc2vec": "documentation",
+  "embed_item": "documentation"
+ },
+ "results": [
+  {
+   "view": "all",
+   "mask": "query",
+   "recommender": "doc2vec",
+   "n_ontologies": 640,
+   "n_groups": 198,
+   "mean_map": 0.0446,
+   "mean_precision@1": 0.0263,
+   "seconds": 17.2
+  },
+  {
+   "view": "all",
+   "mask": "none",
+   "recommender": "doc2vec",
+   "n_ontologies": 640,
+   "n_groups": 198,
+   "mean_map": 0.0566,
+   "mean_precision@1": 0.0412,
+   "seconds": 17.3
+  },
+  {
+   "view": "content",
+   "mask": "query",
+   "recommender": "doc2vec",
+   "n_ontologies": 346,
+   "n_groups": 82,
+   "mean_map": 0.0661,
+   "mean_precision@1": 0.0462,
+   "seconds": 10.4
+  },
+  {
+   "view": "content",
+   "mask": "none",
+   "recommender": "doc2vec",
+   "n_ontologies": 346,
+   "n_groups": 82,
+   "mean_map": 0.0685,
+   "mean_precision@1": 0.0445,
+   "seconds": 10.1
+  },
+  {
+   "view": "nodul",
+   "mask": "query",
+   "recommender": "doc2vec",
+   "n_ontologies": 351,
+   "n_groups": 85,
+   "mean_map": 0.0641,
+   "mean_precision@1": 0.0399,
+   "seconds": 10.2
+  },
+  {
+   "view": "nodul",
+   "mask": "none",
+   "recommender": "doc2vec",
+   "n_ontologies": 351,
+   "n_groups": 85,
+   "mean_map": 0.0674,
+   "mean_precision@1": 0.0399,
+   "seconds": 10.1
+  }
+ ],
+ "timings": {
+  "library": 0.2,
+  "patterns": 2.2,
+  "features": 2.8,
+  "groups_folds": 3.0
+ },
+ "seconds": 78.6
+}

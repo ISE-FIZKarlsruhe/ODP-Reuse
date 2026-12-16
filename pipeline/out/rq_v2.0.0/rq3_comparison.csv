@@ -1,0 +1,4 @@
+dataset,unit,n_hosts,n_hosts_compared,n_hosts_failed,n_hosts_not_measured,n_hosts_not_analysed,hosts_measured,failure_statuses,n_adds,pct_adds,n_same,pct_same,n_fewer,pct_fewer,n_incomparable,pct_incomparable,n_host_beyond_patterns,pct_host_beyond_patterns,n_reused_pairs,n_pairs_compared,n_pairs_beyond_pattern,pct_pairs_beyond_pattern,n_pairs_beyond_pattern_raw,pct_pairs_beyond_pattern_raw
+OBO,ontology,8,8,0,0,0,8 of 8,,7,87.5,0,0.0,0,0.0,1,12.5,8,100.0,758,758,758,100.0,758,100.0
+github,ontology,640,626,14,0,0,626 of 640,host:error=14,106,16.93,8,1.28,258,41.21,254,40.58,360,57.51,944,924,654,70.78,694,75.11
+noOBO,ontology,35,35,0,0,0,35 of 35,,2,5.71,1,2.86,17,48.57,15,42.86,17,48.57,59,59,37,62.71,40,67.8

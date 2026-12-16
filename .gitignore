@@ -446,6 +446,7 @@ use-cases/odp-extraction/results/
 # and scores (use-cases/odp-extraction/stats/uc1-v200/); UC2's results
 # (use-cases/odp-recommendation/results_v2.0.0/: per dataset run.json,
 # pattern_map.csv, groups.csv, near_duplicates.csv, folds_v2.0.0.csv and
-# <view>/<mask>/<backend>.json; stats/ and the tables). Not committed: UC1's
+# <view>/<mask>/<backend>.json, and doc2vec_call/run.json, the record of the
+# separate Doc2Vec call; stats/ and the tables). Not committed: UC1's
 # raw runs under results/ (above; tools/pack_uc1.py archives them for the
 # release), the embedding caches (`.cache`, above) and the run logs (`*.log`).

@@ -4,3 +4,10 @@
 PROTOCOL.md text eol=lf
 PROTOCOL.sha256 text eol=lf
 groups/** text eol=lf
+
+# The UC2 v2.0.0 results (results_v2.0.0/, from run_uc2.v200.sh on the server): committed byte
+# for byte as the run wrote them. recobench writes its CSVs with the csv module's \r\n line ends
+# (pattern_map.csv, groups.csv, near_duplicates.csv, folds_v2.0.0.csv), and run.json records the
+# sha256 of pattern_map.csv and of the fold file: no line-end conversion may touch them
+# (core.autocrlf would turn \r\n into \n in the commit).
+results_v2.0.0/** -text

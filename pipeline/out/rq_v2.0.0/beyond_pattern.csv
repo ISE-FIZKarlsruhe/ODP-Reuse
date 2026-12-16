@@ -1,0 +1,4 @@
+dataset,unit,n_ontologies,mean_beyond_pattern_pct,median_beyond_pattern_pct,pooled_beyond_pattern_pct,mean_n_entities,mean_n_reused_entities,mean_n_own_entities,mean_n_C,mean_n_OP,mean_n_DP,mean_added_C,mean_added_OP,mean_added_DP,pooled_declared_added_pct
+OBO,ontology,8,78.25,79.02,74.08,53172.5,13780.5,39392.0,52953.25,189.62,0.0,39180.12,182.25,0.0,74.07
+github,ontology,640,86.75,91.67,91.6,87.9,7.39,80.52,35.11,23.86,7.26,32.71,21.3,7.05,92.19
+noOBO,ontology,35,79.31,85.71,88.08,118.43,14.11,104.31,50.46,30.37,17.03,45.34,24.29,16.69,88.2

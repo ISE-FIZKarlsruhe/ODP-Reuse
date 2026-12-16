@@ -1,0 +1,2748 @@
+{
+ "meta": {
+  "rows_from": [
+   "github",
+   "noOBO",
+   "obo_cl",
+   "obo_go",
+   "obo_hp",
+   "obo_maxo",
+   "obo_mondo-simple",
+   "obo_uberon",
+   "obo_upheno",
+   "obo_zp"
+  ],
+  "sources": [
+   {
+    "source": "github",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "github"
+    ],
+    "ontologies": "all",
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   },
+   {
+    "source": "noOBO",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "noOBO"
+    ],
+    "ontologies": "all",
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   },
+   {
+    "source": "obo_cl",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "OBO"
+    ],
+    "ontologies": [
+     "cl"
+    ],
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   },
+   {
+    "source": "obo_go",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "OBO"
+    ],
+    "ontologies": [
+     "go"
+    ],
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   },
+   {
+    "source": "obo_hp",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "OBO"
+    ],
+    "ontologies": [
+     "hp"
+    ],
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   },
+   {
+    "source": "obo_maxo",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "OBO"
+    ],
+    "ontologies": [
+     "maxo"
+    ],
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   },
+   {
+    "source": "obo_mondo-simple",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "OBO"
+    ],
+    "ontologies": [
+     "mondo-simple"
+    ],
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   },
+   {
+    "source": "obo_uberon",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "OBO"
+    ],
+    "ontologies": [
+     "uberon"
+    ],
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   },
+   {
+    "source": "obo_upheno",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "OBO"
+    ],
+    "ontologies": [
+     "upheno"
+    ],
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   },
+   {
+    "source": "obo_zp",
+    "manifest": "MANIFEST.csv",
+    "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+    "corpus": "corpus",
+    "population": "gated",
+    "datasets": [
+     "OBO"
+    ],
+    "ontologies": [
+     "zp"
+    ],
+    "max_mb": 0.0,
+    "annotations_stripped": true,
+    "approved_labels": null,
+    "partner_rule": "every_form"
+   }
+  ],
+  "partner_rule": "every_form",
+  "owlapi": {
+   "sources": [
+    {
+     "source": "github",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "3g",
+     "timeout_s": 300,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": false,
+     "retry_xmx": "16g",
+     "retry_without_annotations": false
+    },
+    {
+     "source": "noOBO",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "3g",
+     "timeout_s": 300,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": false,
+     "retry_xmx": "16g",
+     "retry_without_annotations": false
+    },
+    {
+     "source": "obo_cl",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "16g",
+     "timeout_s": 3600,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": true,
+     "retry_xmx": "64g",
+     "retry_without_annotations": true
+    },
+    {
+     "source": "obo_go",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "16g",
+     "timeout_s": 3600,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": true,
+     "retry_xmx": "64g",
+     "retry_without_annotations": true
+    },
+    {
+     "source": "obo_hp",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "16g",
+     "timeout_s": 3600,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": true,
+     "retry_xmx": "64g",
+     "retry_without_annotations": true
+    },
+    {
+     "source": "obo_maxo",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "16g",
+     "timeout_s": 3600,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": true,
+     "retry_xmx": "64g",
+     "retry_without_annotations": true
+    },
+    {
+     "source": "obo_mondo-simple",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "16g",
+     "timeout_s": 3600,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": true,
+     "retry_xmx": "64g",
+     "retry_without_annotations": true
+    },
+    {
+     "source": "obo_uberon",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "16g",
+     "timeout_s": 3600,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": true,
+     "retry_xmx": "64g",
+     "retry_without_annotations": true
+    },
+    {
+     "source": "obo_upheno",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "16g",
+     "timeout_s": 3600,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": true,
+     "retry_xmx": "64g",
+     "retry_without_annotations": true
+    },
+    {
+     "source": "obo_zp",
+     "jar": "owlapi-metrics-1.1.0-all.jar",
+     "tool_version": "1.1.0",
+     "owlapi_version": "5.5.1",
+     "xmx": "16g",
+     "timeout_s": 3600,
+     "max_mb": 0.0,
+     "sample": 0,
+     "seed": 42,
+     "one_host_per_jvm": true,
+     "retry_xmx": "64g",
+     "retry_without_annotations": true
+    }
+   ],
+   "n_files": 2444,
+   "n_distinct_files": 1512,
+   "status_counts": {
+    "ok": 1498,
+    "error": 14
+   },
+   "owlapi_version": "5.5.1",
+   "tool_version": "1.1.0"
+  }
+ },
+ "counts": {
+  "OBO": {
+   "n_manifest_rows": 8,
+   "n_analysed": 8,
+   "n_skipped": 0
+  },
+  "github": {
+   "n_manifest_rows": 640,
+   "n_analysed": 640,
+   "n_skipped": 0
+  },
+  "noOBO": {
+   "n_manifest_rows": 35,
+   "n_analysed": 35,
+   "n_skipped": 0
+  }
+ },
+ "rq1": {
+  "OBO": {
+   "onto_analysed": 8,
+   "onto_gate_passed": 8,
+   "onto_reuse_gated": 8,
+   "onto_complete_gated": 8,
+   "onto_reuse": 8,
+   "patterns_reuse": 420,
+   "onto_complete": 8,
+   "patterns_complete": 290,
+   "mean_patterns_per_onto": 94.75,
+   "ge_10pct": 8,
+   "ge_10pct_share": 100.0,
+   "ge_30pct": 8,
+   "ge_30pct_share": 100.0,
+   "ge_50pct": 8,
+   "ge_50pct_share": 100.0,
+   "ge_70pct": 8,
+   "ge_70pct_share": 100.0,
+   "ge_90pct": 8,
+   "ge_90pct_share": 100.0,
+   "ge_100pct": 8,
+   "ge_100pct_share": 100.0
+  },
+  "github": {
+   "onto_analysed": 640,
+   "onto_gate_passed": 640,
+   "onto_reuse_gated": 640,
+   "onto_complete_gated": 72,
+   "onto_reuse": 640,
+   "patterns_reuse": 48,
+   "onto_complete": 72,
+   "patterns_complete": 23,
+   "mean_patterns_per_onto": 1.48,
+   "ge_10pct": 387,
+   "ge_10pct_share": 60.47,
+   "ge_30pct": 285,
+   "ge_30pct_share": 44.53,
+   "ge_50pct": 158,
+   "ge_50pct_share": 24.69,
+   "ge_70pct": 87,
+   "ge_70pct_share": 13.59,
+   "ge_90pct": 73,
+   "ge_90pct_share": 11.41,
+   "ge_100pct": 72,
+   "ge_100pct_share": 11.25
+  },
+  "noOBO": {
+   "onto_analysed": 35,
+   "onto_gate_passed": 35,
+   "onto_reuse_gated": 35,
+   "onto_complete_gated": 2,
+   "onto_reuse": 35,
+   "patterns_reuse": 24,
+   "onto_complete": 2,
+   "patterns_complete": 2,
+   "mean_patterns_per_onto": 1.69,
+   "ge_10pct": 24,
+   "ge_10pct_share": 68.57,
+   "ge_30pct": 11,
+   "ge_30pct_share": 31.43,
+   "ge_50pct": 9,
+   "ge_50pct_share": 25.71,
+   "ge_70pct": 4,
+   "ge_70pct_share": 11.43,
+   "ge_90pct": 3,
+   "ge_90pct_share": 8.57,
+   "ge_100pct": 2,
+   "ge_100pct_share": 5.71
+  }
+ },
+ "rq1_top_patterns": {
+  "OBO": [
+   {
+    "rank": 1,
+    "pattern": "abnormalAbsenceOfAnatomicalEntity",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   },
+   {
+    "rank": 2,
+    "pattern": "abnormalAbsenceOfAnatomicalEntityInLocation",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   },
+   {
+    "rank": 3,
+    "pattern": "abnormalAbsenceOfBiologicalProcess",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   },
+   {
+    "rank": 4,
+    "pattern": "abnormalAbsenceOfBiologicalProcessInLocation",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   },
+   {
+    "rank": 5,
+    "pattern": "abnormalAbsenceOfChemicalEntityInLocation",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   },
+   {
+    "rank": 6,
+    "pattern": "abnormalAgenesisOfAnatomicalEntity",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   },
+   {
+    "rank": 7,
+    "pattern": "abnormalAnatomicalEntity",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   },
+   {
+    "rank": 8,
+    "pattern": "abnormalBiologicalProcess",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   },
+   {
+    "rank": 9,
+    "pattern": "abnormalBiologicalProcessInLocation",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   },
+   {
+    "rank": 10,
+    "pattern": "abnormalColorOfAnatomicalEntity",
+    "n_ontologies": 3,
+    "pct_ontologies": 37.5
+   }
+  ],
+  "github": [
+   {
+    "rank": 1,
+    "pattern": "DUL",
+    "n_ontologies": 304,
+    "pct_ontologies": 47.5
+   },
+   {
+    "rank": 2,
+    "pattern": "agentrole",
+    "n_ontologies": 99,
+    "pct_ontologies": 15.5
+   },
+   {
+    "rank": 3,
+    "pattern": "situation",
+    "n_ontologies": 62,
+    "pct_ontologies": 9.7
+   },
+   {
+    "rank": 4,
+    "pattern": "collectionentity",
+    "n_ontologies": 48,
+    "pct_ontologies": 7.5
+   },
+   {
+    "rank": 5,
+    "pattern": "objectrole",
+    "n_ontologies": 43,
+    "pct_ontologies": 6.7
+   },
+   {
+    "rank": 6,
+    "pattern": "partof",
+    "n_ontologies": 37,
+    "pct_ontologies": 5.8
+   },
+   {
+    "rank": 7,
+    "pattern": "participation",
+    "n_ontologies": 35,
+    "pct_ontologies": 5.5
+   },
+   {
+    "rank": 8,
+    "pattern": "sequence",
+    "n_ontologies": 34,
+    "pct_ontologies": 5.3
+   },
+   {
+    "rank": 9,
+    "pattern": "timeinterval",
+    "n_ontologies": 30,
+    "pct_ontologies": 4.7
+   },
+   {
+    "rank": 10,
+    "pattern": "timeindexedsituation",
+    "n_ontologies": 25,
+    "pct_ontologies": 3.9
+   }
+  ],
+  "noOBO": [
+   {
+    "rank": 1,
+    "pattern": "DUL",
+    "n_ontologies": 17,
+    "pct_ontologies": 48.6
+   },
+   {
+    "rank": 2,
+    "pattern": "actorODP",
+    "n_ontologies": 4,
+    "pct_ontologies": 11.4
+   },
+   {
+    "rank": 3,
+    "pattern": "resourceODP",
+    "n_ontologies": 4,
+    "pct_ontologies": 11.4
+   },
+   {
+    "rank": 4,
+    "pattern": "processODP",
+    "n_ontologies": 3,
+    "pct_ontologies": 8.6
+   },
+   {
+    "rank": 5,
+    "pattern": "situation",
+    "n_ontologies": 3,
+    "pct_ontologies": 8.6
+   },
+   {
+    "rank": 6,
+    "pattern": "participation",
+    "n_ontologies": 3,
+    "pct_ontologies": 8.6
+   },
+   {
+    "rank": 7,
+    "pattern": "timeindexedsituation",
+    "n_ontologies": 3,
+    "pct_ontologies": 8.6
+   },
+   {
+    "rank": 8,
+    "pattern": "timeinterval",
+    "n_ontologies": 3,
+    "pct_ontologies": 8.6
+   },
+   {
+    "rank": 9,
+    "pattern": "list",
+    "n_ontologies": 2,
+    "pct_ontologies": 5.7
+   },
+   {
+    "rank": 10,
+    "pattern": "IOLite",
+    "n_ontologies": 2,
+    "pct_ontologies": 5.7
+   }
+  ]
+ },
+ "coverage": {
+  "OBO": {
+   "unit": "reused pair",
+   "n_reused_pairs": 758,
+   "mean_coverage_pct": 94.19,
+   "median_coverage_pct": 100.0,
+   "n_complete_pairs": 620,
+   "pct_complete_pairs": 81.79,
+   "mean_n_reused_entities": 234.59,
+   "median_n_reused_entities": 39.0
+  },
+  "github": {
+   "unit": "reused pair",
+   "n_reused_pairs": 944,
+   "mean_coverage_pct": 33.23,
+   "median_coverage_pct": 33.33,
+   "n_complete_pairs": 87,
+   "pct_complete_pairs": 9.22,
+   "mean_n_reused_entities": 5.38,
+   "median_n_reused_entities": 2.0
+  },
+  "noOBO": {
+   "unit": "reused pair",
+   "n_reused_pairs": 59,
+   "mean_coverage_pct": 27.65,
+   "median_coverage_pct": 19.35,
+   "n_complete_pairs": 2,
+   "pct_complete_pairs": 3.39,
+   "mean_n_reused_entities": 9.1,
+   "median_n_reused_entities": 4
+  }
+ },
+ "beyond_pattern": {
+  "OBO": {
+   "unit": "ontology",
+   "n_ontologies": 8,
+   "mean_beyond_pattern_pct": 78.25,
+   "median_beyond_pattern_pct": 79.02,
+   "pooled_beyond_pattern_pct": 74.08,
+   "mean_n_entities": 53172.5,
+   "mean_n_reused_entities": 13780.5,
+   "mean_n_own_entities": 39392.0,
+   "mean_n_C": 52953.25,
+   "mean_n_OP": 189.62,
+   "mean_n_DP": 0.0,
+   "mean_added_C": 39180.12,
+   "mean_added_OP": 182.25,
+   "mean_added_DP": 0.0,
+   "pooled_declared_added_pct": 74.07
+  },
+  "github": {
+   "unit": "ontology",
+   "n_ontologies": 640,
+   "mean_beyond_pattern_pct": 86.75,
+   "median_beyond_pattern_pct": 91.67,
+   "pooled_beyond_pattern_pct": 91.6,
+   "mean_n_entities": 87.9,
+   "mean_n_reused_entities": 7.39,
+   "mean_n_own_entities": 80.52,
+   "mean_n_C": 35.11,
+   "mean_n_OP": 23.86,
+   "mean_n_DP": 7.26,
+   "mean_added_C": 32.71,
+   "mean_added_OP": 21.3,
+   "mean_added_DP": 7.05,
+   "pooled_declared_added_pct": 92.19
+  },
+  "noOBO": {
+   "unit": "ontology",
+   "n_ontologies": 35,
+   "mean_beyond_pattern_pct": 79.31,
+   "median_beyond_pattern_pct": 85.71,
+   "pooled_beyond_pattern_pct": 88.08,
+   "mean_n_entities": 118.43,
+   "mean_n_reused_entities": 14.11,
+   "mean_n_own_entities": 104.31,
+   "mean_n_C": 50.46,
+   "mean_n_OP": 30.37,
+   "mean_n_DP": 17.03,
+   "mean_added_C": 45.34,
+   "mean_added_OP": 24.29,
+   "mean_added_DP": 16.69,
+   "pooled_declared_added_pct": 88.2
+  }
+ },
+ "rq2_forms": {
+  "OBO": {
+   "partner_rule": "every_form",
+   "unit": "reused entity",
+   "n_ontologies": 8,
+   "n_units": 110244,
+   "n_reused_pairs": 758,
+   "forms": {
+    "subclass_of_pattern": {
+     "n_units_with_form": 33467,
+     "micro_pct": 30.36,
+     "macro_pct": 26.89,
+     "median_pct": 22.45,
+     "n_ontologies_with_form": 8,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 21784,
+     "largest_ontology_share_pct": 65.09
+    },
+    "superclass_of_pattern": {
+     "n_units_with_form": 22866,
+     "micro_pct": 20.74,
+     "macro_pct": 40.07,
+     "median_pct": 34.05,
+     "n_ontologies_with_form": 8,
+     "largest_ontology": "zp",
+     "largest_ontology_n_units": 8182,
+     "largest_ontology_share_pct": 35.78
+    },
+    "subproperty_of_pattern": {
+     "n_units_with_form": 18,
+     "micro_pct": 0.02,
+     "macro_pct": 0.09,
+     "median_pct": 0.04,
+     "n_ontologies_with_form": 6,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 5,
+     "largest_ontology_share_pct": 27.78
+    },
+    "superproperty_of_pattern": {
+     "n_units_with_form": 37,
+     "micro_pct": 0.03,
+     "macro_pct": 0.3,
+     "median_pct": 0.06,
+     "n_ontologies_with_form": 6,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 12,
+     "largest_ontology_share_pct": 32.43
+    },
+    "used_as_property": {
+     "n_units_with_form": 0,
+     "micro_pct": 0.0,
+     "macro_pct": 0.0,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 0,
+     "largest_ontology": "",
+     "largest_ontology_n_units": 0,
+     "largest_ontology_share_pct": 0.0
+    },
+    "in_restriction": {
+     "n_units_with_form": 13867,
+     "micro_pct": 12.58,
+     "macro_pct": 19.29,
+     "median_pct": 14.78,
+     "n_ontologies_with_form": 7,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 6694,
+     "largest_ontology_share_pct": 48.27
+    },
+    "equivalence": {
+     "n_units_with_form": 1200,
+     "micro_pct": 1.09,
+     "macro_pct": 6.54,
+     "median_pct": 0.67,
+     "n_ontologies_with_form": 6,
+     "largest_ontology": "hp",
+     "largest_ontology_n_units": 527,
+     "largest_ontology_share_pct": 43.92
+    },
+    "superclass_of_pattern_anonymous": {
+     "n_units_with_form": 10359,
+     "micro_pct": 9.4,
+     "macro_pct": 21.66,
+     "median_pct": 13.84,
+     "n_ontologies_with_form": 7,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 5000,
+     "largest_ontology_share_pct": 48.27
+    },
+    "any_structural": {
+     "n_units_with_form": 54326,
+     "micro_pct": 49.28,
+     "macro_pct": 59.4,
+     "median_pct": 59.99,
+     "n_ontologies_with_form": 8,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 27519,
+     "largest_ontology_share_pct": 50.66
+    },
+    "direct_only": {
+     "n_units_with_form": 55918,
+     "micro_pct": 50.72,
+     "macro_pct": 40.6,
+     "median_pct": 40.01,
+     "n_ontologies_with_form": 8,
+     "largest_ontology": "zp",
+     "largest_ontology_n_units": 19046,
+     "largest_ontology_share_pct": 34.06
+    }
+   }
+  },
+  "github": {
+   "partner_rule": "every_form",
+   "unit": "reused entity",
+   "n_ontologies": 640,
+   "n_units": 4728,
+   "n_reused_pairs": 944,
+   "forms": {
+    "subclass_of_pattern": {
+     "n_units_with_form": 1348,
+     "micro_pct": 28.51,
+     "macro_pct": 44.22,
+     "median_pct": 33.33,
+     "n_ontologies_with_form": 448,
+     "largest_ontology": "joedavidbuilds_NXAgent_Debug",
+     "largest_ontology_n_units": 19,
+     "largest_ontology_share_pct": 1.41
+    },
+    "superclass_of_pattern": {
+     "n_units_with_form": 101,
+     "micro_pct": 2.14,
+     "macro_pct": 2.85,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 51,
+     "largest_ontology": "e-huseyin_semRTI_rupemagna-rti-ontology",
+     "largest_ontology_n_units": 11,
+     "largest_ontology_share_pct": 10.89
+    },
+    "subproperty_of_pattern": {
+     "n_units_with_form": 525,
+     "micro_pct": 11.1,
+     "macro_pct": 9.04,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 141,
+     "largest_ontology": "andresh26-uam_vae-ontology_vaeontology-v102-1",
+     "largest_ontology_n_units": 19,
+     "largest_ontology_share_pct": 3.62
+    },
+    "superproperty_of_pattern": {
+     "n_units_with_form": 112,
+     "micro_pct": 2.37,
+     "macro_pct": 0.75,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 18,
+     "largest_ontology": "feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L1owl",
+     "largest_ontology_n_units": 36,
+     "largest_ontology_share_pct": 32.14
+    },
+    "used_as_property": {
+     "n_units_with_form": 267,
+     "micro_pct": 5.65,
+     "macro_pct": 7.48,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 98,
+     "largest_ontology": "lorenzofavaro_music-events-ontology_music-inferred",
+     "largest_ontology_n_units": 15,
+     "largest_ontology_share_pct": 5.62
+    },
+    "in_restriction": {
+     "n_units_with_form": 944,
+     "micro_pct": 19.97,
+     "macro_pct": 15.79,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 209,
+     "largest_ontology": "razieh8051_CI-Journal-2020_3dc8c36f-74c9-4ca9-bad3-d92ecdbdcc4e_mantics_v3.owl_functional",
+     "largest_ontology_n_units": 23,
+     "largest_ontology_share_pct": 2.44
+    },
+    "equivalence": {
+     "n_units_with_form": 263,
+     "micro_pct": 5.56,
+     "macro_pct": 6.8,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 69,
+     "largest_ontology": "IDA-FBK_MultiModalPattern_musco_alignment",
+     "largest_ontology_n_units": 34,
+     "largest_ontology_share_pct": 12.93
+    },
+    "superclass_of_pattern_anonymous": {
+     "n_units_with_form": 41,
+     "micro_pct": 0.87,
+     "macro_pct": 1.54,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 31,
+     "largest_ontology": "razieh8051_CI-Journal-2020_1315c56e-e731-4516-a177-aac3f4e41e75_ontopic_v15.owl_functional",
+     "largest_ontology_n_units": 6,
+     "largest_ontology_share_pct": 14.63
+    },
+    "any_structural": {
+     "n_units_with_form": 3176,
+     "micro_pct": 67.17,
+     "macro_pct": 79.43,
+     "median_pct": 100.0,
+     "n_ontologies_with_form": 583,
+     "largest_ontology": "feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L1owl",
+     "largest_ontology_n_units": 48,
+     "largest_ontology_share_pct": 1.51
+    },
+    "direct_only": {
+     "n_units_with_form": 1552,
+     "micro_pct": 32.83,
+     "macro_pct": 20.57,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 270,
+     "largest_ontology": "michaelakuempel_ActionableKnowledgeRepresentation_AlignedOntology",
+     "largest_ontology_n_units": 194,
+     "largest_ontology_share_pct": 12.5
+    }
+   }
+  },
+  "noOBO": {
+   "partner_rule": "every_form",
+   "unit": "reused entity",
+   "n_ontologies": 35,
+   "n_units": 494,
+   "n_reused_pairs": 59,
+   "forms": {
+    "subclass_of_pattern": {
+     "n_units_with_form": 103,
+     "micro_pct": 20.85,
+     "macro_pct": 41.26,
+     "median_pct": 30.77,
+     "n_ontologies_with_form": 30,
+     "largest_ontology": "BCI",
+     "largest_ontology_n_units": 11,
+     "largest_ontology_share_pct": 10.68
+    },
+    "superclass_of_pattern": {
+     "n_units_with_form": 11,
+     "micro_pct": 2.23,
+     "macro_pct": 2.17,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 6,
+     "largest_ontology": "LMM_L2",
+     "largest_ontology_n_units": 6,
+     "largest_ontology_share_pct": 54.55
+    },
+    "subproperty_of_pattern": {
+     "n_units_with_form": 45,
+     "micro_pct": 9.11,
+     "macro_pct": 7.7,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 13,
+     "largest_ontology": "BCI",
+     "largest_ontology_n_units": 12,
+     "largest_ontology_share_pct": 26.67
+    },
+    "superproperty_of_pattern": {
+     "n_units_with_form": 0,
+     "micro_pct": 0.0,
+     "macro_pct": 0.0,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 0,
+     "largest_ontology": "",
+     "largest_ontology_n_units": 0,
+     "largest_ontology_share_pct": 0.0
+    },
+    "used_as_property": {
+     "n_units_with_form": 4,
+     "micro_pct": 0.81,
+     "macro_pct": 1.9,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 1,
+     "largest_ontology": "CurseOfKnowledge",
+     "largest_ontology_n_units": 4,
+     "largest_ontology_share_pct": 100.0
+    },
+    "in_restriction": {
+     "n_units_with_form": 88,
+     "micro_pct": 17.81,
+     "macro_pct": 20.66,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 17,
+     "largest_ontology": "ProductPart",
+     "largest_ontology_n_units": 20,
+     "largest_ontology_share_pct": 22.73
+    },
+    "equivalence": {
+     "n_units_with_form": 36,
+     "micro_pct": 7.29,
+     "macro_pct": 9.43,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 5,
+     "largest_ontology": "urwriters",
+     "largest_ontology_n_units": 26,
+     "largest_ontology_share_pct": 72.22
+    },
+    "superclass_of_pattern_anonymous": {
+     "n_units_with_form": 5,
+     "micro_pct": 1.01,
+     "macro_pct": 1.29,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 4,
+     "largest_ontology": "LMM_L2",
+     "largest_ontology_n_units": 2,
+     "largest_ontology_share_pct": 40.0
+    },
+    "any_structural": {
+     "n_units_with_form": 270,
+     "micro_pct": 54.66,
+     "macro_pct": 79.46,
+     "median_pct": 96.3,
+     "n_ontologies_with_form": 34,
+     "largest_ontology": "ProductPart",
+     "largest_ontology_n_units": 27,
+     "largest_ontology_share_pct": 10.0
+    },
+    "direct_only": {
+     "n_units_with_form": 224,
+     "micro_pct": 45.34,
+     "macro_pct": 20.54,
+     "median_pct": 3.7,
+     "n_ontologies_with_form": 19,
+     "largest_ontology": "TopDatAcronOnto_SSN_FM",
+     "largest_ontology_n_units": 169,
+     "largest_ontology_share_pct": 75.45
+    }
+   }
+  }
+ },
+ "rq2_forms_appendix": {
+  "OBO": {
+   "partner_rule": "named_only",
+   "unit": "reused entity",
+   "n_ontologies": 8,
+   "n_units": 110244,
+   "n_reused_pairs": 758,
+   "forms": {
+    "subclass_of_pattern": {
+     "n_units_with_form": 33467,
+     "micro_pct": 30.36,
+     "macro_pct": 26.89,
+     "median_pct": 22.45,
+     "n_ontologies_with_form": 8,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 21784,
+     "largest_ontology_share_pct": 65.09
+    },
+    "superclass_of_pattern": {
+     "n_units_with_form": 92777,
+     "micro_pct": 84.16,
+     "macro_pct": 75.6,
+     "median_pct": 91.62,
+     "n_ontologies_with_form": 8,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 42855,
+     "largest_ontology_share_pct": 46.19
+    },
+    "subproperty_of_pattern": {
+     "n_units_with_form": 18,
+     "micro_pct": 0.02,
+     "macro_pct": 0.09,
+     "median_pct": 0.04,
+     "n_ontologies_with_form": 6,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 5,
+     "largest_ontology_share_pct": 27.78
+    },
+    "superproperty_of_pattern": {
+     "n_units_with_form": 37,
+     "micro_pct": 0.03,
+     "macro_pct": 0.3,
+     "median_pct": 0.06,
+     "n_ontologies_with_form": 6,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 12,
+     "largest_ontology_share_pct": 32.43
+    },
+    "used_as_property": {
+     "n_units_with_form": 0,
+     "micro_pct": 0.0,
+     "macro_pct": 0.0,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 0,
+     "largest_ontology": "",
+     "largest_ontology_n_units": 0,
+     "largest_ontology_share_pct": 0.0
+    },
+    "in_restriction": {
+     "n_units_with_form": 22150,
+     "micro_pct": 20.09,
+     "macro_pct": 28.94,
+     "median_pct": 24.35,
+     "n_ontologies_with_form": 7,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 8491,
+     "largest_ontology_share_pct": 38.33
+    },
+    "equivalence": {
+     "n_units_with_form": 78161,
+     "micro_pct": 70.9,
+     "macro_pct": 55.93,
+     "median_pct": 61.24,
+     "n_ontologies_with_form": 7,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 35770,
+     "largest_ontology_share_pct": 45.76
+    },
+    "superclass_of_pattern_anonymous": {
+     "n_units_with_form": 86742,
+     "micro_pct": 78.68,
+     "macro_pct": 64.77,
+     "median_pct": 80.24,
+     "n_ontologies_with_form": 7,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 42269,
+     "largest_ontology_share_pct": 48.73
+    },
+    "any_structural": {
+     "n_units_with_form": 104663,
+     "micro_pct": 94.94,
+     "macro_pct": 92.11,
+     "median_pct": 99.13,
+     "n_ontologies_with_form": 8,
+     "largest_ontology": "upheno",
+     "largest_ontology_n_units": 44479,
+     "largest_ontology_share_pct": 42.5
+    },
+    "direct_only": {
+     "n_units_with_form": 5581,
+     "micro_pct": 5.06,
+     "macro_pct": 7.89,
+     "median_pct": 0.87,
+     "n_ontologies_with_form": 8,
+     "largest_ontology": "go",
+     "largest_ontology_n_units": 3778,
+     "largest_ontology_share_pct": 67.69
+    }
+   }
+  },
+  "github": {
+   "partner_rule": "named_only",
+   "unit": "reused entity",
+   "n_ontologies": 640,
+   "n_units": 4728,
+   "n_reused_pairs": 944,
+   "forms": {
+    "subclass_of_pattern": {
+     "n_units_with_form": 1348,
+     "micro_pct": 28.51,
+     "macro_pct": 44.22,
+     "median_pct": 33.33,
+     "n_ontologies_with_form": 448,
+     "largest_ontology": "joedavidbuilds_NXAgent_Debug",
+     "largest_ontology_n_units": 19,
+     "largest_ontology_share_pct": 1.41
+    },
+    "superclass_of_pattern": {
+     "n_units_with_form": 301,
+     "micro_pct": 6.37,
+     "macro_pct": 4.23,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 80,
+     "largest_ontology": "razieh8051_CI-Journal-2020_3dc8c36f-74c9-4ca9-bad3-d92ecdbdcc4e_mantics_v3.owl_functional",
+     "largest_ontology_n_units": 37,
+     "largest_ontology_share_pct": 12.29
+    },
+    "subproperty_of_pattern": {
+     "n_units_with_form": 525,
+     "micro_pct": 11.1,
+     "macro_pct": 9.04,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 141,
+     "largest_ontology": "andresh26-uam_vae-ontology_vaeontology-v102-1",
+     "largest_ontology_n_units": 19,
+     "largest_ontology_share_pct": 3.62
+    },
+    "superproperty_of_pattern": {
+     "n_units_with_form": 123,
+     "micro_pct": 2.6,
+     "macro_pct": 1.27,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 27,
+     "largest_ontology": "feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L1owl",
+     "largest_ontology_n_units": 36,
+     "largest_ontology_share_pct": 29.27
+    },
+    "used_as_property": {
+     "n_units_with_form": 267,
+     "micro_pct": 5.65,
+     "macro_pct": 7.48,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 98,
+     "largest_ontology": "lorenzofavaro_music-events-ontology_music-inferred",
+     "largest_ontology_n_units": 15,
+     "largest_ontology_share_pct": 5.62
+    },
+    "in_restriction": {
+     "n_units_with_form": 1272,
+     "micro_pct": 26.9,
+     "macro_pct": 17.04,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 218,
+     "largest_ontology": "razieh8051_CI-Journal-2020_3dc8c36f-74c9-4ca9-bad3-d92ecdbdcc4e_mantics_v3.owl_functional",
+     "largest_ontology_n_units": 73,
+     "largest_ontology_share_pct": 5.74
+    },
+    "equivalence": {
+     "n_units_with_form": 299,
+     "micro_pct": 6.32,
+     "macro_pct": 7.22,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 83,
+     "largest_ontology": "IDA-FBK_MultiModalPattern_musco_alignment",
+     "largest_ontology_n_units": 34,
+     "largest_ontology_share_pct": 11.37
+    },
+    "superclass_of_pattern_anonymous": {
+     "n_units_with_form": 203,
+     "micro_pct": 4.29,
+     "macro_pct": 2.12,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 50,
+     "largest_ontology": "razieh8051_CI-Journal-2020_3dc8c36f-74c9-4ca9-bad3-d92ecdbdcc4e_mantics_v3.owl_functional",
+     "largest_ontology_n_units": 37,
+     "largest_ontology_share_pct": 18.23
+    },
+    "any_structural": {
+     "n_units_with_form": 3536,
+     "micro_pct": 74.79,
+     "macro_pct": 81.59,
+     "median_pct": 100.0,
+     "n_ontologies_with_form": 590,
+     "largest_ontology": "razieh8051_CI-Journal-2020_3dc8c36f-74c9-4ca9-bad3-d92ecdbdcc4e_mantics_v3.owl_functional",
+     "largest_ontology_n_units": 99,
+     "largest_ontology_share_pct": 2.8
+    },
+    "direct_only": {
+     "n_units_with_form": 1192,
+     "micro_pct": 25.21,
+     "macro_pct": 18.41,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 256,
+     "largest_ontology": "michaelakuempel_ActionableKnowledgeRepresentation_AlignedOntology",
+     "largest_ontology_n_units": 107,
+     "largest_ontology_share_pct": 8.98
+    }
+   }
+  },
+  "noOBO": {
+   "partner_rule": "named_only",
+   "unit": "reused entity",
+   "n_ontologies": 35,
+   "n_units": 494,
+   "n_reused_pairs": 59,
+   "forms": {
+    "subclass_of_pattern": {
+     "n_units_with_form": 103,
+     "micro_pct": 20.85,
+     "macro_pct": 41.26,
+     "median_pct": 30.77,
+     "n_ontologies_with_form": 30,
+     "largest_ontology": "BCI",
+     "largest_ontology_n_units": 11,
+     "largest_ontology_share_pct": 10.68
+    },
+    "superclass_of_pattern": {
+     "n_units_with_form": 52,
+     "micro_pct": 10.53,
+     "macro_pct": 3.25,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 7,
+     "largest_ontology": "TopDatAcronOnto_SSN_FM",
+     "largest_ontology_n_units": 38,
+     "largest_ontology_share_pct": 73.08
+    },
+    "subproperty_of_pattern": {
+     "n_units_with_form": 45,
+     "micro_pct": 9.11,
+     "macro_pct": 7.7,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 13,
+     "largest_ontology": "BCI",
+     "largest_ontology_n_units": 12,
+     "largest_ontology_share_pct": 26.67
+    },
+    "superproperty_of_pattern": {
+     "n_units_with_form": 0,
+     "micro_pct": 0.0,
+     "macro_pct": 0.0,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 0,
+     "largest_ontology": "",
+     "largest_ontology_n_units": 0,
+     "largest_ontology_share_pct": 0.0
+    },
+    "used_as_property": {
+     "n_units_with_form": 4,
+     "micro_pct": 0.81,
+     "macro_pct": 1.9,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 1,
+     "largest_ontology": "CurseOfKnowledge",
+     "largest_ontology_n_units": 4,
+     "largest_ontology_share_pct": 100.0
+    },
+    "in_restriction": {
+     "n_units_with_form": 163,
+     "micro_pct": 33.0,
+     "macro_pct": 22.72,
+     "median_pct": 3.7,
+     "n_ontologies_with_form": 18,
+     "largest_ontology": "TopDatAcronOnto_SSN_FM",
+     "largest_ontology_n_units": 71,
+     "largest_ontology_share_pct": 43.56
+    },
+    "equivalence": {
+     "n_units_with_form": 46,
+     "micro_pct": 9.31,
+     "macro_pct": 9.58,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 6,
+     "largest_ontology": "urwriters",
+     "largest_ontology_n_units": 26,
+     "largest_ontology_share_pct": 56.52
+    },
+    "superclass_of_pattern_anonymous": {
+     "n_units_with_form": 46,
+     "micro_pct": 9.31,
+     "macro_pct": 2.37,
+     "median_pct": 0.0,
+     "n_ontologies_with_form": 6,
+     "largest_ontology": "TopDatAcronOnto_SSN_FM",
+     "largest_ontology_n_units": 38,
+     "largest_ontology_share_pct": 82.61
+    },
+    "any_structural": {
+     "n_units_with_form": 353,
+     "micro_pct": 71.46,
+     "macro_pct": 81.04,
+     "median_pct": 96.3,
+     "n_ontologies_with_form": 34,
+     "largest_ontology": "TopDatAcronOnto_SSN_FM",
+     "largest_ontology_n_units": 99,
+     "largest_ontology_share_pct": 28.05
+    },
+    "direct_only": {
+     "n_units_with_form": 141,
+     "micro_pct": 28.54,
+     "macro_pct": 18.96,
+     "median_pct": 3.7,
+     "n_ontologies_with_form": 19,
+     "largest_ontology": "TopDatAcronOnto_SSN_FM",
+     "largest_ontology_n_units": 88,
+     "largest_ontology_share_pct": 62.41
+    }
+   }
+  }
+ },
+ "rq2_copied_verbatim": {
+  "OBO": {
+   "unit": "reused entity",
+   "n_units": 110244,
+   "n_units_any_form_named_only": 104663,
+   "n_units_any_form_every_form": 54326,
+   "n_units_removed_by_partner_rule": 50337,
+   "pct_units_removed_by_partner_rule": 45.66,
+   "n_units_copied_verbatim_only": 2366,
+   "pct_units_copied_verbatim_only": 2.15,
+   "macro_pct_copied_verbatim_only": 5.65,
+   "median_pct_copied_verbatim_only": 0.65,
+   "n_ontologies_with_copied_verbatim_only": 5
+  },
+  "github": {
+   "unit": "reused entity",
+   "n_units": 4728,
+   "n_units_any_form_named_only": 3536,
+   "n_units_any_form_every_form": 3176,
+   "n_units_removed_by_partner_rule": 360,
+   "pct_units_removed_by_partner_rule": 7.61,
+   "n_units_copied_verbatim_only": 243,
+   "pct_units_copied_verbatim_only": 5.14,
+   "macro_pct_copied_verbatim_only": 0.98,
+   "median_pct_copied_verbatim_only": 0.0,
+   "n_ontologies_with_copied_verbatim_only": 22
+  },
+  "noOBO": {
+   "unit": "reused entity",
+   "n_units": 494,
+   "n_units_any_form_named_only": 353,
+   "n_units_any_form_every_form": 270,
+   "n_units_removed_by_partner_rule": 83,
+   "pct_units_removed_by_partner_rule": 16.8,
+   "n_units_copied_verbatim_only": 37,
+   "pct_units_copied_verbatim_only": 7.49,
+   "macro_pct_copied_verbatim_only": 0.87,
+   "median_pct_copied_verbatim_only": 0.0,
+   "n_ontologies_with_copied_verbatim_only": 2
+  }
+ },
+ "rq2_imports": {
+  "OBO": {
+   "unit": "reused pair",
+   "n_reused_pairs": 758,
+   "n_reused_pairs_importing_pattern": 0,
+   "pct_reused_pairs_importing_pattern": 0.0,
+   "n_reused_pairs_pattern_without_iri": 758,
+   "n_ontologies": 8,
+   "n_ontologies_importing_a_reused_pattern": 0,
+   "pct_ontologies_importing_a_reused_pattern": 0.0,
+   "n_unreused_pairs": 0,
+   "n_unreused_pairs_importing_pattern": 0,
+   "n_ontologies_with_any_import": 0,
+   "n_ontologies_importing_library_namespace": 0
+  },
+  "github": {
+   "unit": "reused pair",
+   "n_reused_pairs": 944,
+   "n_reused_pairs_importing_pattern": 261,
+   "pct_reused_pairs_importing_pattern": 27.65,
+   "n_reused_pairs_pattern_without_iri": 0,
+   "n_ontologies": 640,
+   "n_ontologies_importing_a_reused_pattern": 181,
+   "pct_ontologies_importing_a_reused_pattern": 28.28,
+   "n_unreused_pairs": 154,
+   "n_unreused_pairs_importing_pattern": 29,
+   "n_ontologies_with_any_import": 344,
+   "n_ontologies_importing_library_namespace": 206
+  },
+  "noOBO": {
+   "unit": "reused pair",
+   "n_reused_pairs": 59,
+   "n_reused_pairs_importing_pattern": 31,
+   "pct_reused_pairs_importing_pattern": 52.54,
+   "n_reused_pairs_pattern_without_iri": 0,
+   "n_ontologies": 35,
+   "n_ontologies_importing_a_reused_pattern": 21,
+   "pct_ontologies_importing_a_reused_pattern": 60.0,
+   "n_unreused_pairs": 5,
+   "n_unreused_pairs_importing_pattern": 1,
+   "n_ontologies_with_any_import": 31,
+   "n_ontologies_importing_library_namespace": 16
+  }
+ },
+ "rq2_occurrences_once_per_ontology": {
+  "OBO": {
+   "unit": "v1.x mixed (direct=entities, others=triples), once per ontology",
+   "total": 1466486,
+   "direct": 110244,
+   "direct_pct": 7.52,
+   "subclass_of_pattern": 81363,
+   "subclass_of_pattern_pct": 5.55,
+   "superclass_of_pattern": 118888,
+   "superclass_of_pattern_pct": 8.11,
+   "subproperty_of_pattern": 123,
+   "subproperty_of_pattern_pct": 0.01,
+   "superproperty_of_pattern": 42,
+   "superproperty_of_pattern_pct": 0.0,
+   "used_as_property": 0,
+   "used_as_property_pct": 0.0,
+   "in_restriction": 1077663,
+   "in_restriction_pct": 73.49,
+   "equivalence": 78163,
+   "equivalence_pct": 5.33
+  },
+  "github": {
+   "unit": "v1.x mixed (direct=entities, others=triples), once per ontology",
+   "total": 17158,
+   "direct": 4728,
+   "direct_pct": 27.56,
+   "subclass_of_pattern": 2497,
+   "subclass_of_pattern_pct": 14.55,
+   "superclass_of_pattern": 519,
+   "superclass_of_pattern_pct": 3.02,
+   "subproperty_of_pattern": 1832,
+   "subproperty_of_pattern_pct": 10.68,
+   "superproperty_of_pattern": 160,
+   "superproperty_of_pattern_pct": 0.93,
+   "used_as_property": 3482,
+   "used_as_property_pct": 20.29,
+   "in_restriction": 3571,
+   "in_restriction_pct": 20.81,
+   "equivalence": 369,
+   "equivalence_pct": 2.15
+  },
+  "noOBO": {
+   "unit": "v1.x mixed (direct=entities, others=triples), once per ontology",
+   "total": 1366,
+   "direct": 494,
+   "direct_pct": 36.16,
+   "subclass_of_pattern": 236,
+   "subclass_of_pattern_pct": 17.28,
+   "superclass_of_pattern": 91,
+   "superclass_of_pattern_pct": 6.66,
+   "subproperty_of_pattern": 141,
+   "subproperty_of_pattern_pct": 10.32,
+   "superproperty_of_pattern": 0,
+   "superproperty_of_pattern_pct": 0.0,
+   "used_as_property": 6,
+   "used_as_property_pct": 0.44,
+   "in_restriction": 347,
+   "in_restriction_pct": 25.4,
+   "equivalence": 51,
+   "equivalence_pct": 3.73
+  }
+ },
+ "tables": {
+  "rq1": "odpstats.rq_stats.rq1 / rq1_top_patterns",
+  "coverage": "odpstats.rq_stats.coverage_table",
+  "beyond_pattern": "odpstats.rq_stats.beyond_pattern_table",
+  "rq2_forms": "odpstats.forms.forms_tables (forms: subclass_of_pattern, superclass_of_pattern, subproperty_of_pattern, superproperty_of_pattern, used_as_property, in_restriction, equivalence, superclass_of_pattern_anonymous, any_structural, direct_only; rq2_forms = the primary partner rule, rq2_forms_appendix = the other one)",
+  "rq2_copied_verbatim": "odpstats.forms.copied_verbatim_table",
+  "rq2_imports": "odpstats.forms.imports_table",
+  "rq2_occurrences_once_per_ontology": "odpstats.forms.occurrences_table",
+  "rq3": "odpstats.owlapi.rq3_tables"
+ },
+ "rq3": {
+  "OBO": {
+   "comparison": {
+    "unit": "ontology",
+    "n_hosts": 8,
+    "n_hosts_compared": 8,
+    "n_hosts_failed": 0,
+    "n_hosts_not_measured": 0,
+    "n_hosts_not_analysed": 0,
+    "hosts_measured": "8 of 8",
+    "failure_statuses": "",
+    "n_adds": 7,
+    "pct_adds": 87.5,
+    "n_same": 0,
+    "pct_same": 0.0,
+    "n_fewer": 0,
+    "pct_fewer": 0.0,
+    "n_incomparable": 1,
+    "pct_incomparable": 12.5,
+    "n_host_beyond_patterns": 8,
+    "pct_host_beyond_patterns": 100.0,
+    "n_reused_pairs": 758,
+    "n_pairs_compared": 758,
+    "n_pairs_beyond_pattern": 758,
+    "pct_pairs_beyond_pattern": 100.0,
+    "n_pairs_beyond_pattern_raw": 758,
+    "pct_pairs_beyond_pattern_raw": 100.0
+   },
+   "groups": {
+    "boolean": {
+     "pct_kind_added": 100.0,
+     "n_kind_added": 8,
+     "n_hosts_compared": 8,
+     "pct_host_has": 100.0,
+     "pct_patterns_have": 100.0,
+     "pct_group_added": 0.0,
+     "pct_construct_added": 100.0,
+     "pct_pairs_construct_added_raw": 100.0
+    },
+    "existential": {
+     "pct_kind_added": 0.0,
+     "n_kind_added": 0,
+     "n_hosts_compared": 8,
+     "pct_host_has": 87.5,
+     "pct_patterns_have": 100.0,
+     "pct_group_added": 0.0,
+     "pct_construct_added": 25.0,
+     "pct_pairs_construct_added_raw": 55.15
+    },
+    "universal": {
+     "pct_kind_added": 62.5,
+     "n_kind_added": 5,
+     "n_hosts_compared": 8,
+     "pct_host_has": 62.5,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 62.5,
+     "pct_construct_added": 62.5,
+     "pct_pairs_construct_added_raw": 61.21
+    },
+    "cardinality": {
+     "pct_kind_added": 62.5,
+     "n_kind_added": 5,
+     "n_hosts_compared": 8,
+     "pct_host_has": 62.5,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 62.5,
+     "pct_construct_added": 62.5,
+     "pct_pairs_construct_added_raw": 58.97
+    },
+    "functional": {
+     "pct_kind_added": 75.0,
+     "n_kind_added": 6,
+     "n_hosts_compared": 8,
+     "pct_host_has": 75.0,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 75.0,
+     "pct_construct_added": 75.0,
+     "pct_pairs_construct_added_raw": 83.25
+    },
+    "nominals": {
+     "pct_kind_added": 25.0,
+     "n_kind_added": 2,
+     "n_hosts_compared": 8,
+     "pct_host_has": 25.0,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 25.0,
+     "pct_construct_added": 25.0,
+     "pct_pairs_construct_added_raw": 1.19
+    },
+    "role_hierarchy": {
+     "pct_kind_added": 87.5,
+     "n_kind_added": 7,
+     "n_hosts_compared": 8,
+     "pct_host_has": 87.5,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 87.5,
+     "pct_construct_added": 87.5,
+     "pct_pairs_construct_added_raw": 89.05
+    },
+    "role_inverse": {
+     "pct_kind_added": 87.5,
+     "n_kind_added": 7,
+     "n_hosts_compared": 8,
+     "pct_host_has": 87.5,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 87.5,
+     "pct_construct_added": 87.5,
+     "pct_pairs_construct_added_raw": 89.05
+    },
+    "role_transitive": {
+     "pct_kind_added": 87.5,
+     "n_kind_added": 7,
+     "n_hosts_compared": 8,
+     "pct_host_has": 87.5,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 87.5,
+     "pct_construct_added": 87.5,
+     "pct_pairs_construct_added_raw": 89.05
+    },
+    "role_complex": {
+     "pct_kind_added": 87.5,
+     "n_kind_added": 7,
+     "n_hosts_compared": 8,
+     "pct_host_has": 87.5,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 87.5,
+     "pct_construct_added": 87.5,
+     "pct_pairs_construct_added_raw": 89.05
+    },
+    "domain_range": {
+     "pct_kind_added": 75.0,
+     "n_kind_added": 6,
+     "n_hosts_compared": 8,
+     "pct_host_has": 75.0,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 75.0,
+     "pct_construct_added": 75.0,
+     "pct_pairs_construct_added_raw": 83.25
+    },
+    "datatypes": {
+     "pct_kind_added": 0.0,
+     "n_kind_added": 0,
+     "n_hosts_compared": 8,
+     "pct_host_has": 0.0,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 0.0,
+     "pct_construct_added": 0.0,
+     "pct_pairs_construct_added_raw": 0.0
+    }
+   },
+   "profiles": {
+    "host": {
+     "unit": "ontology",
+     "n": 8,
+     "n_failed": 0,
+     "n_not_measured": 0,
+     "n_with_relative_iri_axioms": 0,
+     "n_owl2_el": 0,
+     "pct_owl2_el": 0.0,
+     "n_owl2_el_strict": 0,
+     "pct_owl2_el_strict": 0.0,
+     "n_owl2_el_ignoring_undeclared": 0,
+     "pct_owl2_el_ignoring_undeclared": 0.0,
+     "n_owl2_ql": 0,
+     "pct_owl2_ql": 0.0,
+     "n_owl2_ql_strict": 0,
+     "pct_owl2_ql_strict": 0.0,
+     "n_owl2_ql_ignoring_undeclared": 0,
+     "pct_owl2_ql_ignoring_undeclared": 0.0,
+     "n_owl2_rl": 0,
+     "pct_owl2_rl": 0.0,
+     "n_owl2_rl_strict": 0,
+     "pct_owl2_rl_strict": 0.0,
+     "n_owl2_rl_ignoring_undeclared": 0,
+     "pct_owl2_rl_ignoring_undeclared": 0.0,
+     "n_owl2_dl": 8,
+     "pct_owl2_dl": 100.0,
+     "n_owl2_dl_strict": 8,
+     "pct_owl2_dl_strict": 100.0,
+     "n_owl2_dl_ignoring_undeclared": 8,
+     "pct_owl2_dl_ignoring_undeclared": 100.0,
+     "dl_languages_mode": "ALCRIQ",
+     "dl_languages_dist": "ALCRIQ=3;ALCROIQ=2;ALC=1;ALCRI=1;ALCRIF=1"
+    },
+    "pattern": {
+     "unit": "reused pair",
+     "n": 758,
+     "n_failed": 0,
+     "n_not_measured": 0,
+     "n_with_relative_iri_axioms": 0,
+     "n_owl2_el": 757,
+     "pct_owl2_el": 99.87,
+     "n_owl2_el_strict": 757,
+     "pct_owl2_el_strict": 99.87,
+     "n_owl2_el_ignoring_undeclared": 757,
+     "pct_owl2_el_ignoring_undeclared": 99.87,
+     "n_owl2_ql": 7,
+     "pct_owl2_ql": 0.92,
+     "n_owl2_ql_strict": 7,
+     "pct_owl2_ql_strict": 0.92,
+     "n_owl2_ql_ignoring_undeclared": 7,
+     "pct_owl2_ql_ignoring_undeclared": 0.92,
+     "n_owl2_rl": 1,
+     "pct_owl2_rl": 0.13,
+     "n_owl2_rl_strict": 1,
+     "pct_owl2_rl_strict": 0.13,
+     "n_owl2_rl_ignoring_undeclared": 1,
+     "pct_owl2_rl_ignoring_undeclared": 0.13,
+     "n_owl2_dl": 758,
+     "pct_owl2_dl": 100.0,
+     "n_owl2_dl_strict": 758,
+     "pct_owl2_dl_strict": 100.0,
+     "n_owl2_dl_ignoring_undeclared": 758,
+     "pct_owl2_dl_ignoring_undeclared": 100.0,
+     "dl_languages_mode": "EL|ALE|EL++",
+     "dl_languages_dist": "EL|ALE|EL++=756;ALC=1;FL0|EL|EL++=1"
+    },
+    "pattern_distinct": {
+     "unit": "distinct pattern file",
+     "n": 758,
+     "n_failed": 0,
+     "n_not_measured": 0,
+     "n_with_relative_iri_axioms": 0,
+     "n_owl2_el": 757,
+     "pct_owl2_el": 99.87,
+     "n_owl2_el_strict": 757,
+     "pct_owl2_el_strict": 99.87,
+     "n_owl2_el_ignoring_undeclared": 757,
+     "pct_owl2_el_ignoring_undeclared": 99.87,
+     "n_owl2_ql": 7,
+     "pct_owl2_ql": 0.92,
+     "n_owl2_ql_strict": 7,
+     "pct_owl2_ql_strict": 0.92,
+     "n_owl2_ql_ignoring_undeclared": 7,
+     "pct_owl2_ql_ignoring_undeclared": 0.92,
+     "n_owl2_rl": 1,
+     "pct_owl2_rl": 0.13,
+     "n_owl2_rl_strict": 1,
+     "pct_owl2_rl_strict": 0.13,
+     "n_owl2_rl_ignoring_undeclared": 1,
+     "pct_owl2_rl_ignoring_undeclared": 0.13,
+     "n_owl2_dl": 758,
+     "pct_owl2_dl": 100.0,
+     "n_owl2_dl_strict": 758,
+     "pct_owl2_dl_strict": 100.0,
+     "n_owl2_dl_ignoring_undeclared": 758,
+     "pct_owl2_dl_ignoring_undeclared": 100.0,
+     "dl_languages_mode": "EL|ALE|EL++",
+     "dl_languages_dist": "EL|ALE|EL++=756;ALC=1;FL0|EL|EL++=1"
+    }
+   },
+   "top_patterns": [
+    {
+     "pattern": "abnormalAbsenceOfAnatomicalEntity",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    },
+    {
+     "pattern": "abnormalAbsenceOfAnatomicalEntityInLocation",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    },
+    {
+     "pattern": "abnormalAbsenceOfBiologicalProcess",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    },
+    {
+     "pattern": "abnormalAbsenceOfBiologicalProcessInLocation",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    },
+    {
+     "pattern": "abnormalAbsenceOfChemicalEntityInLocation",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    },
+    {
+     "pattern": "abnormalAgenesisOfAnatomicalEntity",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    },
+    {
+     "pattern": "abnormalAnatomicalEntity",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    },
+    {
+     "pattern": "abnormalBiologicalProcess",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    },
+    {
+     "pattern": "abnormalBiologicalProcessInLocation",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    },
+    {
+     "pattern": "abnormalColorOfAnatomicalEntity",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 3,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 0,
+     "pattern_dl_languages_mode": "EL|ALE|EL++",
+     "host_dl_languages_mode": "ALCRIQ"
+    }
+   ],
+   "hosts": [
+    {
+     "ontology": "cl",
+     "host_size_bytes": "62825843",
+     "host_status": "ok",
+     "host_error": "",
+     "host_xmx": "16g",
+     "host_timeout_s": "3600",
+     "host_annotations_loaded": "true",
+     "host_attempts": "ok",
+     "comparison": "adds",
+     "kinds_added": "boolean|cardinality|domain_range|functional|nominals|role_complex|role_hierarchy|role_inverse|role_transitive|universal",
+     "host_dl_languages": "ALCROIQ",
+     "host_profiles": "DL"
+    },
+    {
+     "ontology": "go",
+     "host_size_bytes": "126885715",
+     "host_status": "ok",
+     "host_error": "",
+     "host_xmx": "16g",
+     "host_timeout_s": "3600",
+     "host_annotations_loaded": "true",
+     "host_attempts": "ok",
+     "comparison": "adds",
+     "kinds_added": "boolean|role_complex|role_hierarchy|role_inverse|role_transitive",
+     "host_dl_languages": "ALCRI",
+     "host_profiles": "DL"
+    },
+    {
+     "ontology": "hp",
+     "host_size_bytes": "75332384",
+     "host_status": "ok",
+     "host_error": "",
+     "host_xmx": "16g",
+     "host_timeout_s": "3600",
+     "host_annotations_loaded": "true",
+     "host_attempts": "ok",
+     "comparison": "adds",
+     "kinds_added": "boolean|cardinality|domain_range|functional|role_complex|role_hierarchy|role_inverse|role_transitive",
+     "host_dl_languages": "ALCRIQ",
+     "host_profiles": "DL"
+    },
+    {
+     "ontology": "maxo",
+     "host_size_bytes": "16025464",
+     "host_status": "ok",
+     "host_error": "",
+     "host_xmx": "16g",
+     "host_timeout_s": "3600",
+     "host_annotations_loaded": "true",
+     "host_attempts": "ok",
+     "comparison": "adds",
+     "kinds_added": "boolean|cardinality|domain_range|functional|role_complex|role_hierarchy|role_inverse|role_transitive|universal",
+     "host_dl_languages": "ALCRIQ",
+     "host_profiles": "DL"
+    },
+    {
+     "ontology": "mondo-simple",
+     "host_size_bytes": "212231189",
+     "host_status": "ok",
+     "host_error": "",
+     "host_xmx": "16g",
+     "host_timeout_s": "3600",
+     "host_annotations_loaded": "true",
+     "host_attempts": "ok",
+     "comparison": "incomparable",
+     "kinds_added": "boolean",
+     "host_dl_languages": "ALC",
+     "host_profiles": "DL"
+    },
+    {
+     "ontology": "uberon",
+     "host_size_bytes": "97224372",
+     "host_status": "ok",
+     "host_error": "",
+     "host_xmx": "16g",
+     "host_timeout_s": "3600",
+     "host_annotations_loaded": "true",
+     "host_attempts": "ok",
+     "comparison": "adds",
+     "kinds_added": "boolean|cardinality|domain_range|functional|nominals|role_complex|role_hierarchy|role_inverse|role_transitive|universal",
+     "host_dl_languages": "ALCROIQ",
+     "host_profiles": "DL"
+    },
+    {
+     "ontology": "upheno",
+     "host_size_bytes": "416268904",
+     "host_status": "ok",
+     "host_error": "",
+     "host_xmx": "16g",
+     "host_timeout_s": "3600",
+     "host_annotations_loaded": "true",
+     "host_attempts": "ok",
+     "comparison": "adds",
+     "kinds_added": "boolean|cardinality|domain_range|functional|role_complex|role_hierarchy|role_inverse|role_transitive|universal",
+     "host_dl_languages": "ALCRIQ",
+     "host_profiles": "DL"
+    },
+    {
+     "ontology": "zp",
+     "host_size_bytes": "170306263",
+     "host_status": "ok",
+     "host_error": "",
+     "host_xmx": "16g",
+     "host_timeout_s": "3600",
+     "host_annotations_loaded": "true",
+     "host_attempts": "ok",
+     "comparison": "adds",
+     "kinds_added": "boolean|domain_range|functional|role_complex|role_hierarchy|role_inverse|role_transitive|universal",
+     "host_dl_languages": "ALCRIF",
+     "host_profiles": "DL"
+    }
+   ]
+  },
+  "github": {
+   "comparison": {
+    "unit": "ontology",
+    "n_hosts": 640,
+    "n_hosts_compared": 626,
+    "n_hosts_failed": 14,
+    "n_hosts_not_measured": 0,
+    "n_hosts_not_analysed": 0,
+    "hosts_measured": "626 of 640",
+    "failure_statuses": "host:error=14",
+    "n_adds": 106,
+    "pct_adds": 16.93,
+    "n_same": 8,
+    "pct_same": 1.28,
+    "n_fewer": 258,
+    "pct_fewer": 41.21,
+    "n_incomparable": 254,
+    "pct_incomparable": 40.58,
+    "n_host_beyond_patterns": 360,
+    "pct_host_beyond_patterns": 57.51,
+    "n_reused_pairs": 944,
+    "n_pairs_compared": 924,
+    "n_pairs_beyond_pattern": 654,
+    "pct_pairs_beyond_pattern": 70.78,
+    "n_pairs_beyond_pattern_raw": 694,
+    "pct_pairs_beyond_pattern_raw": 75.11
+   },
+   "groups": {
+    "boolean": {
+     "pct_kind_added": 26.68,
+     "n_kind_added": 167,
+     "n_hosts_compared": 626,
+     "pct_host_has": 53.04,
+     "pct_patterns_have": 75.24,
+     "pct_group_added": 15.34,
+     "pct_construct_added": 26.68,
+     "pct_pairs_construct_added_raw": 43.94
+    },
+    "existential": {
+     "pct_kind_added": 24.76,
+     "n_kind_added": 155,
+     "n_hosts_compared": 626,
+     "pct_host_has": 56.87,
+     "pct_patterns_have": 57.03,
+     "pct_group_added": 24.6,
+     "pct_construct_added": 25.56,
+     "pct_pairs_construct_added_raw": 40.48
+    },
+    "universal": {
+     "pct_kind_added": 5.27,
+     "n_kind_added": 33,
+     "n_hosts_compared": 626,
+     "pct_host_has": 23.8,
+     "pct_patterns_have": 55.75,
+     "pct_group_added": 5.27,
+     "pct_construct_added": 5.27,
+     "pct_pairs_construct_added_raw": 15.91
+    },
+    "cardinality": {
+     "pct_kind_added": 14.54,
+     "n_kind_added": 91,
+     "n_hosts_compared": 626,
+     "pct_host_has": 34.5,
+     "pct_patterns_have": 66.29,
+     "pct_group_added": 7.67,
+     "pct_construct_added": 14.54,
+     "pct_pairs_construct_added_raw": 21.0
+    },
+    "functional": {
+     "pct_kind_added": 9.58,
+     "n_kind_added": 60,
+     "n_hosts_compared": 626,
+     "pct_host_has": 25.72,
+     "pct_patterns_have": 3.04,
+     "pct_group_added": 23.96,
+     "pct_construct_added": 23.96,
+     "pct_pairs_construct_added_raw": 28.14
+    },
+    "nominals": {
+     "pct_kind_added": 18.05,
+     "n_kind_added": 113,
+     "n_hosts_compared": 626,
+     "pct_host_has": 18.05,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 18.05,
+     "pct_construct_added": 18.05,
+     "pct_pairs_construct_added_raw": 22.19
+    },
+    "role_hierarchy": {
+     "pct_kind_added": 13.42,
+     "n_kind_added": 84,
+     "n_hosts_compared": 626,
+     "pct_host_has": 60.86,
+     "pct_patterns_have": 70.29,
+     "pct_group_added": 14.22,
+     "pct_construct_added": 14.22,
+     "pct_pairs_construct_added_raw": 26.19
+    },
+    "role_inverse": {
+     "pct_kind_added": 3.67,
+     "n_kind_added": 23,
+     "n_hosts_compared": 626,
+     "pct_host_has": 55.27,
+     "pct_patterns_have": 88.34,
+     "pct_group_added": 3.67,
+     "pct_construct_added": 3.67,
+     "pct_pairs_construct_added_raw": 8.55
+    },
+    "role_transitive": {
+     "pct_kind_added": 5.43,
+     "n_kind_added": 34,
+     "n_hosts_compared": 626,
+     "pct_host_has": 20.45,
+     "pct_patterns_have": 59.9,
+     "pct_group_added": 6.55,
+     "pct_construct_added": 6.55,
+     "pct_pairs_construct_added_raw": 9.96
+    },
+    "role_complex": {
+     "pct_kind_added": 12.14,
+     "n_kind_added": 76,
+     "n_hosts_compared": 626,
+     "pct_host_has": 22.84,
+     "pct_patterns_have": 50.0,
+     "pct_group_added": 12.14,
+     "pct_construct_added": 12.46,
+     "pct_pairs_construct_added_raw": 25.32
+    },
+    "domain_range": {
+     "pct_kind_added": 9.58,
+     "n_kind_added": 60,
+     "n_hosts_compared": 626,
+     "pct_host_has": 80.03,
+     "pct_patterns_have": 90.26,
+     "pct_group_added": 9.58,
+     "pct_construct_added": 9.58,
+     "pct_pairs_construct_added_raw": 12.12
+    },
+    "datatypes": {
+     "pct_kind_added": 21.57,
+     "n_kind_added": 135,
+     "n_hosts_compared": 626,
+     "pct_host_has": 56.87,
+     "pct_patterns_have": 59.58,
+     "pct_group_added": 21.57,
+     "pct_construct_added": 21.57,
+     "pct_pairs_construct_added_raw": 27.81
+    }
+   },
+   "profiles": {
+    "host": {
+     "unit": "ontology",
+     "n": 626,
+     "n_failed": 14,
+     "n_not_measured": 0,
+     "n_with_relative_iri_axioms": 10,
+     "n_owl2_el": 111,
+     "pct_owl2_el": 17.73,
+     "n_owl2_el_strict": 24,
+     "pct_owl2_el_strict": 3.83,
+     "n_owl2_el_ignoring_undeclared": 110,
+     "pct_owl2_el_ignoring_undeclared": 17.57,
+     "n_owl2_ql": 135,
+     "pct_owl2_ql": 21.57,
+     "n_owl2_ql_strict": 28,
+     "pct_owl2_ql_strict": 4.47,
+     "n_owl2_ql_ignoring_undeclared": 133,
+     "pct_owl2_ql_ignoring_undeclared": 21.25,
+     "n_owl2_rl": 117,
+     "pct_owl2_rl": 18.69,
+     "n_owl2_rl_strict": 31,
+     "pct_owl2_rl_strict": 4.95,
+     "n_owl2_rl_ignoring_undeclared": 114,
+     "pct_owl2_rl_ignoring_undeclared": 18.21,
+     "n_owl2_dl": 440,
+     "pct_owl2_dl": 70.29,
+     "n_owl2_dl_strict": 161,
+     "pct_owl2_dl_strict": 25.72,
+     "n_owl2_dl_ignoring_undeclared": 433,
+     "pct_owl2_dl_ignoring_undeclared": 69.17,
+     "dl_languages_mode": "FL0|EL|EL++",
+     "dl_languages_dist": "FL0|EL|EL++=35;ALCHIQD=33;ALCD=31;ALCH=27;ALCHD=27;ALCRIQD=27"
+    },
+    "pattern": {
+     "unit": "reused pair",
+     "n": 944,
+     "n_failed": 0,
+     "n_not_measured": 0,
+     "n_with_relative_iri_axioms": 0,
+     "n_owl2_el": 113,
+     "pct_owl2_el": 11.97,
+     "n_owl2_el_strict": 101,
+     "pct_owl2_el_strict": 10.7,
+     "n_owl2_el_ignoring_undeclared": 113,
+     "pct_owl2_el_ignoring_undeclared": 11.97,
+     "n_owl2_ql": 266,
+     "pct_owl2_ql": 28.18,
+     "n_owl2_ql_strict": 254,
+     "pct_owl2_ql_strict": 26.91,
+     "n_owl2_ql_ignoring_undeclared": 266,
+     "pct_owl2_ql_ignoring_undeclared": 28.18,
+     "n_owl2_rl": 218,
+     "pct_owl2_rl": 23.09,
+     "n_owl2_rl_strict": 195,
+     "pct_owl2_rl_strict": 20.66,
+     "n_owl2_rl_ignoring_undeclared": 218,
+     "pct_owl2_rl_ignoring_undeclared": 23.09,
+     "n_owl2_dl": 929,
+     "pct_owl2_dl": 98.41,
+     "n_owl2_dl_strict": 871,
+     "pct_owl2_dl_strict": 92.27,
+     "n_owl2_dl_ignoring_undeclared": 929,
+     "pct_owl2_dl_ignoring_undeclared": 98.41,
+     "dl_languages_mode": "ALCRIQD",
+     "dl_languages_dist": "ALCRIQD=306;ALCI=124;ALC=99;ALCIN=82;ALCHI=62;ALCHIN=55"
+    },
+    "pattern_distinct": {
+     "unit": "distinct pattern file",
+     "n": 48,
+     "n_failed": 0,
+     "n_not_measured": 0,
+     "n_with_relative_iri_axioms": 0,
+     "n_owl2_el": 4,
+     "pct_owl2_el": 8.33,
+     "n_owl2_el_strict": 3,
+     "pct_owl2_el_strict": 6.25,
+     "n_owl2_el_ignoring_undeclared": 4,
+     "pct_owl2_el_ignoring_undeclared": 8.33,
+     "n_owl2_ql": 12,
+     "pct_owl2_ql": 25.0,
+     "n_owl2_ql_strict": 11,
+     "pct_owl2_ql_strict": 22.92,
+     "n_owl2_ql_ignoring_undeclared": 12,
+     "pct_owl2_ql_ignoring_undeclared": 25.0,
+     "n_owl2_rl": 9,
+     "pct_owl2_rl": 18.75,
+     "n_owl2_rl_strict": 7,
+     "pct_owl2_rl_strict": 14.58,
+     "n_owl2_rl_ignoring_undeclared": 9,
+     "pct_owl2_rl_ignoring_undeclared": 18.75,
+     "n_owl2_dl": 44,
+     "pct_owl2_dl": 91.67,
+     "n_owl2_dl_strict": 35,
+     "pct_owl2_dl_strict": 72.92,
+     "n_owl2_dl_ignoring_undeclared": 44,
+     "pct_owl2_dl_ignoring_undeclared": 91.67,
+     "dl_languages_mode": "ALCI",
+     "dl_languages_dist": "ALCI=9;ALCIN=5;ALCHI=4;ALCHIN=3;ALCHIND=2;ALCID=2"
+    }
+   },
+   "top_patterns": [
+    {
+     "pattern": "DUL",
+     "unit": "reused pair",
+     "n_reused_pairs": 304,
+     "n_pairs_compared": 300,
+     "n_adds": 3,
+     "n_same": 7,
+     "n_fewer": 241,
+     "n_incomparable": 49,
+     "pattern_dl_languages_mode": "ALCRIQD",
+     "host_dl_languages_mode": "FL0|EL|EL++"
+    },
+    {
+     "pattern": "agentrole",
+     "unit": "reused pair",
+     "n_reused_pairs": 99,
+     "n_pairs_compared": 96,
+     "n_adds": 11,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 85,
+     "pattern_dl_languages_mode": "ALC",
+     "host_dl_languages_mode": "EL"
+    },
+    {
+     "pattern": "situation",
+     "unit": "reused pair",
+     "n_reused_pairs": 62,
+     "n_pairs_compared": 61,
+     "n_adds": 24,
+     "n_same": 0,
+     "n_fewer": 1,
+     "n_incomparable": 36,
+     "pattern_dl_languages_mode": "ALCIN",
+     "host_dl_languages_mode": "ALCHIQD"
+    },
+    {
+     "pattern": "collectionentity",
+     "unit": "reused pair",
+     "n_reused_pairs": 48,
+     "n_pairs_compared": 47,
+     "n_adds": 28,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 19,
+     "pattern_dl_languages_mode": "ALCI",
+     "host_dl_languages_mode": "ALCROIQD"
+    },
+    {
+     "pattern": "objectrole",
+     "unit": "reused pair",
+     "n_reused_pairs": 43,
+     "n_pairs_compared": 41,
+     "n_adds": 23,
+     "n_same": 3,
+     "n_fewer": 0,
+     "n_incomparable": 15,
+     "pattern_dl_languages_mode": "ALCHI",
+     "host_dl_languages_mode": "EL"
+    },
+    {
+     "pattern": "partof",
+     "unit": "reused pair",
+     "n_reused_pairs": 37,
+     "n_pairs_compared": 35,
+     "n_adds": 16,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 19,
+     "pattern_dl_languages_mode": "SI",
+     "host_dl_languages_mode": "SHIFD"
+    },
+    {
+     "pattern": "participation",
+     "unit": "reused pair",
+     "n_reused_pairs": 35,
+     "n_pairs_compared": 35,
+     "n_adds": 12,
+     "n_same": 0,
+     "n_fewer": 4,
+     "n_incomparable": 19,
+     "pattern_dl_languages_mode": "ALCI",
+     "host_dl_languages_mode": "ALCHIND"
+    },
+    {
+     "pattern": "sequence",
+     "unit": "reused pair",
+     "n_reused_pairs": 34,
+     "n_pairs_compared": 34,
+     "n_adds": 19,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 15,
+     "pattern_dl_languages_mode": "SHI",
+     "host_dl_languages_mode": "ALCROIND"
+    },
+    {
+     "pattern": "timeinterval",
+     "unit": "reused pair",
+     "n_reused_pairs": 30,
+     "n_pairs_compared": 30,
+     "n_adds": 13,
+     "n_same": 0,
+     "n_fewer": 2,
+     "n_incomparable": 15,
+     "pattern_dl_languages_mode": "ALCHND",
+     "host_dl_languages_mode": "ALCHIQD"
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "unit": "reused pair",
+     "n_reused_pairs": 25,
+     "n_pairs_compared": 25,
+     "n_adds": 11,
+     "n_same": 0,
+     "n_fewer": 1,
+     "n_incomparable": 13,
+     "pattern_dl_languages_mode": "ALCHIN",
+     "host_dl_languages_mode": "ALCHIND"
+    }
+   ]
+  },
+  "noOBO": {
+   "comparison": {
+    "unit": "ontology",
+    "n_hosts": 35,
+    "n_hosts_compared": 35,
+    "n_hosts_failed": 0,
+    "n_hosts_not_measured": 0,
+    "n_hosts_not_analysed": 0,
+    "hosts_measured": "35 of 35",
+    "failure_statuses": "",
+    "n_adds": 2,
+    "pct_adds": 5.71,
+    "n_same": 1,
+    "pct_same": 2.86,
+    "n_fewer": 17,
+    "pct_fewer": 48.57,
+    "n_incomparable": 15,
+    "pct_incomparable": 42.86,
+    "n_host_beyond_patterns": 17,
+    "pct_host_beyond_patterns": 48.57,
+    "n_reused_pairs": 59,
+    "n_pairs_compared": 59,
+    "n_pairs_beyond_pattern": 37,
+    "pct_pairs_beyond_pattern": 62.71,
+    "n_pairs_beyond_pattern_raw": 40,
+    "pct_pairs_beyond_pattern_raw": 67.8
+   },
+   "groups": {
+    "boolean": {
+     "pct_kind_added": 31.43,
+     "n_kind_added": 11,
+     "n_hosts_compared": 35,
+     "pct_host_has": 77.14,
+     "pct_patterns_have": 88.57,
+     "pct_group_added": 11.43,
+     "pct_construct_added": 31.43,
+     "pct_pairs_construct_added_raw": 44.07
+    },
+    "existential": {
+     "pct_kind_added": 25.71,
+     "n_kind_added": 9,
+     "n_hosts_compared": 35,
+     "pct_host_has": 74.29,
+     "pct_patterns_have": 71.43,
+     "pct_group_added": 22.86,
+     "pct_construct_added": 28.57,
+     "pct_pairs_construct_added_raw": 37.29
+    },
+    "universal": {
+     "pct_kind_added": 8.57,
+     "n_kind_added": 3,
+     "n_hosts_compared": 35,
+     "pct_host_has": 48.57,
+     "pct_patterns_have": 74.29,
+     "pct_group_added": 8.57,
+     "pct_construct_added": 8.57,
+     "pct_pairs_construct_added_raw": 20.34
+    },
+    "cardinality": {
+     "pct_kind_added": 8.57,
+     "n_kind_added": 3,
+     "n_hosts_compared": 35,
+     "pct_host_has": 34.29,
+     "pct_patterns_have": 91.43,
+     "pct_group_added": 2.86,
+     "pct_construct_added": 8.57,
+     "pct_pairs_construct_added_raw": 11.86
+    },
+    "functional": {
+     "pct_kind_added": 0.0,
+     "n_kind_added": 0,
+     "n_hosts_compared": 35,
+     "pct_host_has": 25.71,
+     "pct_patterns_have": 14.29,
+     "pct_group_added": 25.71,
+     "pct_construct_added": 25.71,
+     "pct_pairs_construct_added_raw": 27.12
+    },
+    "nominals": {
+     "pct_kind_added": 25.71,
+     "n_kind_added": 9,
+     "n_hosts_compared": 35,
+     "pct_host_has": 25.71,
+     "pct_patterns_have": 0.0,
+     "pct_group_added": 25.71,
+     "pct_construct_added": 25.71,
+     "pct_pairs_construct_added_raw": 22.03
+    },
+    "role_hierarchy": {
+     "pct_kind_added": 11.43,
+     "n_kind_added": 4,
+     "n_hosts_compared": 35,
+     "pct_host_has": 80.0,
+     "pct_patterns_have": 88.57,
+     "pct_group_added": 11.43,
+     "pct_construct_added": 11.43,
+     "pct_pairs_construct_added_raw": 22.03
+    },
+    "role_inverse": {
+     "pct_kind_added": 0.0,
+     "n_kind_added": 0,
+     "n_hosts_compared": 35,
+     "pct_host_has": 57.14,
+     "pct_patterns_have": 80.0,
+     "pct_group_added": 0.0,
+     "pct_construct_added": 0.0,
+     "pct_pairs_construct_added_raw": 8.47
+    },
+    "role_transitive": {
+     "pct_kind_added": 0.0,
+     "n_kind_added": 0,
+     "n_hosts_compared": 35,
+     "pct_host_has": 8.57,
+     "pct_patterns_have": 71.43,
+     "pct_group_added": 0.0,
+     "pct_construct_added": 0.0,
+     "pct_pairs_construct_added_raw": 0.0
+    },
+    "role_complex": {
+     "pct_kind_added": 8.57,
+     "n_kind_added": 3,
+     "n_hosts_compared": 35,
+     "pct_host_has": 20.0,
+     "pct_patterns_have": 48.57,
+     "pct_group_added": 8.57,
+     "pct_construct_added": 8.57,
+     "pct_pairs_construct_added_raw": 18.64
+    },
+    "domain_range": {
+     "pct_kind_added": 0.0,
+     "n_kind_added": 0,
+     "n_hosts_compared": 35,
+     "pct_host_has": 82.86,
+     "pct_patterns_have": 100.0,
+     "pct_group_added": 0.0,
+     "pct_construct_added": 0.0,
+     "pct_pairs_construct_added_raw": 6.78
+    },
+    "datatypes": {
+     "pct_kind_added": 5.71,
+     "n_kind_added": 2,
+     "n_hosts_compared": 35,
+     "pct_host_has": 51.43,
+     "pct_patterns_have": 82.86,
+     "pct_group_added": 5.71,
+     "pct_construct_added": 5.71,
+     "pct_pairs_construct_added_raw": 8.47
+    }
+   },
+   "profiles": {
+    "host": {
+     "unit": "ontology",
+     "n": 35,
+     "n_failed": 0,
+     "n_not_measured": 0,
+     "n_with_relative_iri_axioms": 10,
+     "n_owl2_el": 3,
+     "pct_owl2_el": 8.57,
+     "n_owl2_el_strict": 0,
+     "pct_owl2_el_strict": 0.0,
+     "n_owl2_el_ignoring_undeclared": 3,
+     "pct_owl2_el_ignoring_undeclared": 8.57,
+     "n_owl2_ql": 5,
+     "pct_owl2_ql": 14.29,
+     "n_owl2_ql_strict": 0,
+     "pct_owl2_ql_strict": 0.0,
+     "n_owl2_ql_ignoring_undeclared": 3,
+     "pct_owl2_ql_ignoring_undeclared": 8.57,
+     "n_owl2_rl": 4,
+     "pct_owl2_rl": 11.43,
+     "n_owl2_rl_strict": 0,
+     "pct_owl2_rl_strict": 0.0,
+     "n_owl2_rl_ignoring_undeclared": 2,
+     "pct_owl2_rl_ignoring_undeclared": 5.71,
+     "n_owl2_dl": 24,
+     "pct_owl2_dl": 68.57,
+     "n_owl2_dl_strict": 4,
+     "pct_owl2_dl_strict": 11.43,
+     "n_owl2_dl_ignoring_undeclared": 17,
+     "pct_owl2_dl_ignoring_undeclared": 48.57,
+     "dl_languages_mode": "ALCH",
+     "dl_languages_dist": "ALCH=5;ALCHIQD=3;ALC=2;ALCHD=2;ALCHID=2;ALCHOFD=2"
+    },
+    "pattern": {
+     "unit": "reused pair",
+     "n": 59,
+     "n_failed": 0,
+     "n_not_measured": 0,
+     "n_with_relative_iri_axioms": 12,
+     "n_owl2_el": 2,
+     "pct_owl2_el": 3.39,
+     "n_owl2_el_strict": 2,
+     "pct_owl2_el_strict": 3.39,
+     "n_owl2_el_ignoring_undeclared": 2,
+     "pct_owl2_el_ignoring_undeclared": 3.39,
+     "n_owl2_ql": 5,
+     "pct_owl2_ql": 8.47,
+     "n_owl2_ql_strict": 3,
+     "pct_owl2_ql_strict": 5.08,
+     "n_owl2_ql_ignoring_undeclared": 3,
+     "pct_owl2_ql_ignoring_undeclared": 5.08,
+     "n_owl2_rl": 9,
+     "pct_owl2_rl": 15.25,
+     "n_owl2_rl_strict": 5,
+     "pct_owl2_rl_strict": 8.47,
+     "n_owl2_rl_ignoring_undeclared": 8,
+     "pct_owl2_rl_ignoring_undeclared": 13.56,
+     "n_owl2_dl": 56,
+     "pct_owl2_dl": 94.92,
+     "n_owl2_dl_strict": 41,
+     "pct_owl2_dl_strict": 69.49,
+     "n_owl2_dl_ignoring_undeclared": 46,
+     "pct_owl2_dl_ignoring_undeclared": 77.97,
+     "dl_languages_mode": "ALCRIQD",
+     "dl_languages_dist": "ALCRIQD=17;ALCHIN=4;ALCI=4;ALCND=4;SHQD=4;ALCHI=3"
+    },
+    "pattern_distinct": {
+     "unit": "distinct pattern file",
+     "n": 36,
+     "n_failed": 0,
+     "n_not_measured": 0,
+     "n_with_relative_iri_axioms": 11,
+     "n_owl2_el": 1,
+     "pct_owl2_el": 2.78,
+     "n_owl2_el_strict": 1,
+     "pct_owl2_el_strict": 2.78,
+     "n_owl2_el_ignoring_undeclared": 1,
+     "pct_owl2_el_ignoring_undeclared": 2.78,
+     "n_owl2_ql": 3,
+     "pct_owl2_ql": 8.33,
+     "n_owl2_ql_strict": 2,
+     "pct_owl2_ql_strict": 5.56,
+     "n_owl2_ql_ignoring_undeclared": 2,
+     "pct_owl2_ql_ignoring_undeclared": 5.56,
+     "n_owl2_rl": 6,
+     "pct_owl2_rl": 16.67,
+     "n_owl2_rl_strict": 3,
+     "pct_owl2_rl_strict": 8.33,
+     "n_owl2_rl_ignoring_undeclared": 5,
+     "pct_owl2_rl_ignoring_undeclared": 13.89,
+     "n_owl2_dl": 33,
+     "pct_owl2_dl": 91.67,
+     "n_owl2_dl_strict": 20,
+     "pct_owl2_dl_strict": 55.56,
+     "n_owl2_dl_ignoring_undeclared": 24,
+     "pct_owl2_dl_ignoring_undeclared": 66.67,
+     "dl_languages_mode": "ALCND",
+     "dl_languages_dist": "ALCND=4;SHQD=4;ALCHI=3;ALCHIN=3;ALCI=3;SHD=3"
+    }
+   },
+   "top_patterns": [
+    {
+     "pattern": "DUL",
+     "unit": "reused pair",
+     "n_reused_pairs": 17,
+     "n_pairs_compared": 17,
+     "n_adds": 0,
+     "n_same": 1,
+     "n_fewer": 13,
+     "n_incomparable": 3,
+     "pattern_dl_languages_mode": "ALCRIQD",
+     "host_dl_languages_mode": "ALC"
+    },
+    {
+     "pattern": "actorODP",
+     "unit": "reused pair",
+     "n_reused_pairs": 4,
+     "n_pairs_compared": 4,
+     "n_adds": 1,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 3,
+     "pattern_dl_languages_mode": "ALCND",
+     "host_dl_languages_mode": "ALCH"
+    },
+    {
+     "pattern": "resourceODP",
+     "unit": "reused pair",
+     "n_reused_pairs": 4,
+     "n_pairs_compared": 4,
+     "n_adds": 0,
+     "n_same": 0,
+     "n_fewer": 3,
+     "n_incomparable": 1,
+     "pattern_dl_languages_mode": "SHQD",
+     "host_dl_languages_mode": "ALCH"
+    },
+    {
+     "pattern": "participation",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 1,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 2,
+     "pattern_dl_languages_mode": "ALCI",
+     "host_dl_languages_mode": "ALCHIND"
+    },
+    {
+     "pattern": "processODP",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 0,
+     "n_same": 0,
+     "n_fewer": 2,
+     "n_incomparable": 1,
+     "pattern_dl_languages_mode": "SHD",
+     "host_dl_languages_mode": "ALCH"
+    },
+    {
+     "pattern": "situation",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 2,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 1,
+     "pattern_dl_languages_mode": "ALCIN",
+     "host_dl_languages_mode": "ALCHIQD"
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 1,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 2,
+     "pattern_dl_languages_mode": "ALCHIN",
+     "host_dl_languages_mode": "ALCH"
+    },
+    {
+     "pattern": "timeinterval",
+     "unit": "reused pair",
+     "n_reused_pairs": 3,
+     "n_pairs_compared": 3,
+     "n_adds": 1,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 2,
+     "pattern_dl_languages_mode": "ALCHND",
+     "host_dl_languages_mode": "ALCH"
+    },
+    {
+     "pattern": "IOLite",
+     "unit": "reused pair",
+     "n_reused_pairs": 2,
+     "n_pairs_compared": 2,
+     "n_adds": 0,
+     "n_same": 0,
+     "n_fewer": 1,
+     "n_incomparable": 1,
+     "pattern_dl_languages_mode": "ALCHIQ",
+     "host_dl_languages_mode": "ALCH"
+    },
+    {
+     "pattern": "agentrole",
+     "unit": "reused pair",
+     "n_reused_pairs": 2,
+     "n_pairs_compared": 2,
+     "n_adds": 0,
+     "n_same": 0,
+     "n_fewer": 0,
+     "n_incomparable": 2,
+     "pattern_dl_languages_mode": "ALC",
+     "host_dl_languages_mode": "ALCRI"
+    }
+   ]
+  }
+ }
+}
