@@ -1,0 +1,38 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{UC1 (plain corpus, all instances): mean over ontologies of the adjusted Rand index over all host entities with a ``no pattern'' block (ARI), CEAF-e $F_1$, the matched-pair $F_1$ as published (mF$_1$) and with unmatched clusters and instances counted as 0 (mF$_1^{pen}$). Embedding rows: grid configuration chosen by silhouette; oracle rows: best configuration per ontology against the ground truth (an upper bound). Random rows are means over replicates. GitHub $n=638$; Paper \& Repo $n=35$.}
+\label{tab:uc1_plain_all}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{GitHub} & \multicolumn{4}{c}{Paper \& Repo} \\
+Method & ARI & CEAF-e & mF$_1$ & mF$_1^{pen}$ & ARI & CEAF-e & mF$_1$ & mF$_1^{pen}$ \\
+\midrule
+One cluster & 0.000 & 0.177 & 0.193 & 0.173 & 0.000 & 0.206 & 0.259 & 0.185 \\
+Singletons & 0.006 & 0.070 & 0.619 & 0.040 & 0.000 & 0.066 & 0.493 & 0.039 \\
+Connected components & 0.034 & 0.143 & 0.249 & 0.123 & 0.039 & 0.180 & 0.300 & 0.149 \\
+Namespace grouping & 0.506 & 0.439 & 0.962 & 0.308 & 0.570 & 0.444 & 0.916 & 0.317 \\
+Asprino et al.\ (step 1) & 0.042 & 0.087 & 0.241 & 0.066 & 0.020 & 0.091 & 0.260 & 0.063 \\
+{\L}awrynowicz et al.\ (axiom patterns) & 0.101 & 0.133 & 0.233 & 0.107 & 0.094 & 0.157 & 0.264 & 0.124 \\
+{\L}awrynowicz et al.\ (class frames) & 0.001 & 0.013 & 0.017 & 0.011 & 0.005 & 0.027 & 0.037 & 0.022 \\
+\midrule
+OWL2Vec*-style + K-Means & -0.009 & 0.136 & 0.249 & 0.103 & 0.046 & 0.208 & 0.305 & 0.172 \\
+\quad random partition, same $k$ & 0.001 & 0.141 & 0.257 & 0.106 & -0.002 & 0.189 & 0.280 & 0.156 \\
+OWL2Vec*-style + HDBSCAN & 0.007 & 0.122 & 0.249 & 0.091 & 0.014 & 0.123 & 0.229 & 0.101 \\
+\quad random partition, same $k$ & -0.000 & 0.137 & 0.255 & 0.107 & -0.003 & 0.178 & 0.289 & 0.150 \\
+RDF2Vec-style + K-Means & -0.003 & 0.139 & 0.248 & 0.105 & 0.041 & 0.180 & 0.282 & 0.142 \\
+\quad random partition, same $k$ & -0.001 & 0.141 & 0.250 & 0.106 & 0.004 & 0.174 & 0.272 & 0.138 \\
+RDF2Vec-style + HDBSCAN & 0.012 & 0.118 & 0.258 & 0.089 & 0.015 & 0.113 & 0.237 & 0.093 \\
+\quad random partition, same $k$ & 0.000 & 0.134 & 0.272 & 0.105 & 0.001 & 0.174 & 0.291 & 0.150 \\
+\midrule
+OWL2Vec*-style + K-Means, oracle & 0.043 & 0.183 & 0.444 & 0.134 & 0.086 & 0.232 & 0.416 & 0.197 \\
+\quad best-of-grid random & 0.060 & 0.196 & 0.476 & 0.142 & 0.063 & 0.231 & 0.437 & 0.188 \\
+OWL2Vec*-style + HDBSCAN, oracle & 0.037 & 0.144 & 0.292 & 0.108 & 0.039 & 0.145 & 0.260 & 0.120 \\
+\quad best-of-grid random & 0.037 & 0.126 & 0.249 & 0.095 & 0.036 & 0.150 & 0.262 & 0.122 \\
+RDF2Vec-style + K-Means, oracle & 0.043 & 0.184 & 0.459 & 0.135 & 0.081 & 0.230 & 0.429 & 0.189 \\
+\quad best-of-grid random & 0.058 & 0.194 & 0.477 & 0.141 & 0.056 & 0.227 & 0.429 & 0.185 \\
+RDF2Vec-style + HDBSCAN, oracle & 0.048 & 0.155 & 0.296 & 0.117 & 0.054 & 0.166 & 0.271 & 0.137 \\
+\quad best-of-grid random & 0.035 & 0.129 & 0.260 & 0.098 & 0.036 & 0.140 & 0.235 & 0.115 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,67 @@
+{
+  "tool": "make_gt.py",
+  "release": "release-iri",
+  "manifest": {
+    "name": "MANIFEST.csv",
+    "sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7"
+  },
+  "manifest_sha256": "d02c423b7818e5ffc5212a8d3a1c8b8c3bd11700a7033596bd5b268ebe3706a7",
+  "views_sha256": {
+    "github-reuse/pairs.csv": "fc1198d49457dc4b33f4795b58a2414237f1e988c2297158d441f1e601b04b65",
+    "noOBO-reuse/pairs.csv": "82d0b7f121f0a75349cdacb7bc8abd742931dc67abe1aae0486aac6dce4f23c2"
+  },
+  "corpus_root": "corpus",
+  "ids": {
+    "name": "population_ids.txt",
+    "sha256": "ae8cdc237d2bf3cb9b0d3ae97a1ec8ccf13126b895923cc77d537d84604ab949"
+  },
+  "datasets": [
+    "github",
+    "noOBO"
+  ],
+  "entity_definition": {
+    "entities.py": "84ca6fc51238412fb3be838e95b9479b3a17576f5680fa3febdcfaf84fd8e5b4",
+    "gate.py": "d41769484003ac42d04632f1d622dfffb04ddeefefff9f7dc8ff7eb9f3824dad"
+  },
+  "code": {
+    "commit": "bdbf3a1f7f47ee16d73c2e6650cd5678e5cb838d",
+    "dirty": false,
+    "n_dirty_paths": 0,
+    "dirty_paths": [],
+    "code_sha256": {
+      "sha256": "19ebc43f72e60849af5e6a67048cbd0bc02e35899ec436843fd6c7fcedd2292d",
+      "n_files": 39
+    }
+  },
+  "argv": [
+    "make_gt.py",
+    "--release",
+    "../../release-iri",
+    "--corpus-root",
+    "../../release-iri/corpus",
+    "--ids",
+    "results/uc1-v200-commit/benchmark/uc1/v2.0.0/population_ids.txt",
+    "--out",
+    "results/uc1-v200-commit/benchmark/uc1/v2.0.0"
+  ],
+  "n_ontologies": {
+    "github": 638,
+    "noOBO": 35
+  },
+  "n_pairs": {
+    "github": 942,
+    "noOBO": 59
+  },
+  "n_pairs_ge3": {
+    "github": 406,
+    "noOBO": 37
+  },
+  "n_hosts_without_gt": 0,
+  "n_mismatches": 0,
+  "n_machine_path_iris": 0,
+  "refused": "",
+  "consistent_with_view": true,
+  "n_sha256_mismatch": 0,
+  "python": "3.11.18",
+  "rdflib": "7.6.0"
+}

@@ -1,0 +1,6 @@
+# Files whose bytes are hashed and recorded (score_meta.json records the ground
+# truth's files and the scores by SHA-256; the checker of the server run compares
+# them): LF on every checkout, as in use-cases/odp-recommendation/.gitattributes
+# (core.autocrlf would otherwise give CRLF on Windows).
+benchmark/** text eol=lf
+stats/uc1-v200/** text eol=lf

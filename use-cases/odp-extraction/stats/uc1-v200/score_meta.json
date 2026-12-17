@@ -1,0 +1,119 @@
+{
+  "tool": "score_uc1.py",
+  "gt": {
+    "dir": "v2.0.0",
+    "files": {
+      "gt_hosts.jsonl": "4204aad62e95c19ce181196de6e9572696e6eb957176b95ce0db8c008c8ac982",
+      "gt_instances.jsonl": "f39cbb63f301792c8e8d64153adcb211518ca97acf8fac9fad51edf3405dd1c3",
+      "gt_meta.json": "71dce8ce9aaf09a987b1e4db9f8ac4530521b4ebbe7b68faec1fadbafcdf515c"
+    },
+    "release": "release-iri",
+    "code_commit": "bdbf3a1f7f47ee16d73c2e6650cd5678e5cb838d",
+    "consistent": true,
+    "allow_inconsistent_gt": false,
+    "problems": []
+  },
+  "n_hosts_without_gt": 0,
+  "hosts_without_gt": [],
+  "runs": {
+    "hashed": {
+      "name": "uc1-v200-hashed",
+      "sha256": "4f7e9fee1d1e30ce488ef4a9c3410f99c31e8340dabad54de01b5a0686922b1b",
+      "n_files": 674
+    },
+    "plain": {
+      "name": "uc1-v200-plain",
+      "sha256": "3393797252739e47b927f51a4c9f1080c3fa5cd1b2e88af83bf2e9ef4a818b60",
+      "n_files": 674
+    }
+  },
+  "methods": {
+    "hashed": [
+      {
+        "name": "predictions.jsonl",
+        "sha256": "13d6bdf8648e5d4e3b3c5f3a6b393696f82a1080de22d624246cc924731bb643"
+      },
+      {
+        "name": "predictions.jsonl",
+        "sha256": "b844929dbb480972fe7eb5e1d380118245c9c2342ebc14a7449cf984b21e9e30"
+      }
+    ],
+    "plain": [
+      {
+        "name": "predictions.jsonl",
+        "sha256": "693324a171424eb51c70ea60b8c65348ad5de113463057c92ff1479f7663b8a2"
+      }
+    ]
+  },
+  "sensitivity_rows": {
+    "hashed": [
+      "law_ap:support4",
+      "law_cfp:support4"
+    ],
+    "plain": []
+  },
+  "groups": [
+    {
+      "name": "groups.csv",
+      "sha256": "9ad028a12ac57dfcf3a7a0a9fa584f7ee23268ff10ac87161cf2b542409f12af"
+    }
+  ],
+  "n_groups": {
+    "github": 197,
+    "noOBO": 22
+  },
+  "raw_archive": {
+    "name": "uc1-v2.0.0-raw.tar.gz",
+    "sha256": "1e03bdc933f277b47b8c227381e1076a405b52b11d2224e3b921ba786aadcc3e"
+  },
+  "datasets": [
+    "github",
+    "noOBO"
+  ],
+  "reps": 20,
+  "n_boot": 10000,
+  "min_size": 3,
+  "n_tasks": 1346,
+  "n_missing_run_record": 0,
+  "n_run_errors": 0,
+  "n_universe_mismatch": 4,
+  "twin_check": {
+    "n_unexpected_differences": 4,
+    "n_differences": 964
+  },
+  "code": {
+    "commit": "bdbf3a1f7f47ee16d73c2e6650cd5678e5cb838d",
+    "dirty": false,
+    "n_dirty_paths": 0,
+    "dirty_paths": [],
+    "code_sha256": {
+      "sha256": "91fc7d93190e65cedf04336a33ce53b304b2ff7d701dba9eed60ca59af0e7c73",
+      "n_files": 39
+    }
+  },
+  "argv": [
+    "score_uc1.py",
+    "--gt",
+    "results/uc1-v200-commit/benchmark/uc1/v2.0.0",
+    "--groups",
+    "../odp-recommendation/groups/v2.0.0/groups.csv",
+    "--run",
+    "hashed=results/uc1-v200-hashed",
+    "--run",
+    "plain=results/uc1-v200-plain",
+    "--methods",
+    "hashed=results/uc1-v200-methods-hashed/predictions.jsonl",
+    "--methods",
+    "hashed=results/uc1-v200-methods-hashed-support4/predictions.jsonl",
+    "--methods",
+    "plain=results/uc1-v200-methods-plain/predictions.jsonl",
+    "--raw-archive",
+    "results/uc1-v2.0.0-raw.tar.gz",
+    "--out",
+    "results/uc1-v200-commit/stats/uc1-v200",
+    "--workers",
+    "8"
+  ],
+  "python": "3.11.18",
+  "numpy": "1.26.4"
+}

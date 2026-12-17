@@ -1,0 +1,15 @@
+dataset,method,expected,n_both,n_identical,n_different,n_only_plain,n_only_hashed,different
+github,connected_components,identical,638,635,3,0,0,danja_dogbot_semiotics;dkmfbk_premon_tbox;kuhumcst_DanNet_semiotics
+github,namespace,differs by construction: every hashed IRI has one namespace,638,1,637,0,0,333-333-333_text-2-rdf_output;API4KBs_kmdp-models_cito;API4KBs_kmdp-models_pro;API4KBs_kmdp-models_pso;AbhijitVyas_bielefeld_study_neem_SOMA-HOME-addons;AbhijitVyas_bielefeld_study_neem_iai-apartment;AlessandroBertozzi_triple-ontology_ABOX;AlessandroBertozzi_triple-ontology_TBOX;Alex23013_ontoSLAM_knTurtle;Alex23013_ontoSLAM_knowrob;AnLiGentile_cLODg_conference-ontology-alignments;AndreasSoularidis_SLM4SWRL_Automation-I4.0-Ontology;BGOOONZ-BLOG_MainBlogContent_dul-alignment;BGOOONZ-BLOG_MainBlogContent_spitfire;BGOOONZ-BLOG_MainBlogContent_ssn-dul;BGOOONZ-BLOG_MainBlogContent_ssnx;BGOOONZ-BLOG_MainBlogContent_w3c-wot-td-ire;BGOOONZ-BLOG_MainBlogContent_w3c-wot-td-ontology;BeatrizOlarte_MachPP_MachPP_1.0.12;BeatrizOlarte_MachPP_MachPP_1.0.9
+github,asprino_cc,may differ: greedy modularity breaks ties by node order,638,367,271,0,0,333-333-333_text-2-rdf_output;API4KBs_kmdp-models_pro;API4KBs_kmdp-models_pso;AndreasSoularidis_SLM4SWRL_Automation-I4.0-Ontology;BGOOONZ-BLOG_MainBlogContent_spitfire;BeatrizOlarte_MachPP_MachPP_1.0.12;BeatrizOlarte_MachPP_MachPP_1.0.9;BeatrizOlarte_MillingTools_kg4cut_v1.2.0;BeatrizOlarte_MillingTools_kg4cut_v1.3.0;BharathMuppasani_AI-Planning-Ontology_plan-ontology-rdf-ESWC;BonincontroL_ModSem_project_Games_Ontology;D3mianGianoz_Ferrate_onto_ferrate_final;DataScienceLabFHSWF_KnowledgeGraphBuilder_plan-ontology-v1.0;DataScienceLabFHSWF_KnowledgeGraphBuilder_plan-ontology-v2.0;DataScienceLabFHSWF_OntologyExtender_ontology_latest;FSCHOEN_CO-PLM_ProductPart;Food-Ninja_CuttingFood_food_cutting;Food-Ninja_WebKat-MealRobot_food_cutting;Food-Ninja_meal-vocab_meals;Food-Ninja_meals_meals
+github,law_ap,identical,638,638,0,0,0,
+github,law_ap:support4,identical,0,0,0,0,638,
+github,law_cfp,identical,638,638,0,0,0,
+github,law_cfp:support4,identical,0,0,0,0,638,
+noOBO,connected_components,identical,35,34,1,0,0,semioticsPattern
+noOBO,namespace,differs by construction: every hashed IRI has one namespace,35,0,35,0,0,BCI;CEONactor;CEONcvn;CEONmaterial;CEONplan;CEONprocess;CEONproduct;CEONvalue;CurseOfKnowledge;Device_mIO;LMM_L2;MONaction;Onto4drone;PermutationPattern;ProductPart;QualityDependenceCompositionData;RSCtx;SystemsLitePattern;TopDatAcronOnto_SSN_FM;cito
+noOBO,asprino_cc,may differ: greedy modularity breaks ties by node order,35,18,17,0,0,BCI;CurseOfKnowledge;Device_mIO;LMM_L2;Onto4drone;ProductPart;QualityDependenceCompositionData;RSCtx;SystemsLitePattern;TopDatAcronOnto_SSN_FM;ei2a;helpdeskOnto;icon;openiot;pso;semioticsPattern;urwriters
+noOBO,law_ap,identical,35,35,0,0,0,
+noOBO,law_ap:support4,identical,0,0,0,0,35,
+noOBO,law_cfp,identical,35,35,0,0,0,
+noOBO,law_cfp:support4,identical,0,0,0,0,35,

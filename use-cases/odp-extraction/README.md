@@ -389,9 +389,12 @@ GT=benchmark/uc1/v2.0.0            # committed
 GROUPS=../odp-recommendation/groups/v2.0.0/groups.csv   # UC2's groups
 RAW=results/uc1-v2.0.0-raw.tar.gz  # for the Zenodo record
 
-# 1. freeze the ground truth (exit 1 on any disagreement with the release,
-#    or on a file: IRI that carries a machine path)
-python -I tools/make_gt.py --release $REL --corpus-root $PLAIN --out $GT
+# 1. rebuild the ground truth and compare it with the committed one in $GT
+#    (exit 1 on any disagreement with the release, or on a file: IRI that
+#    carries a machine path). Two GitHub hosts keep such IRIs and are left out
+#    ($GT/excluded_hosts.csv); --ids limits the run to the committed population.
+python -I tools/make_gt.py --release $REL --corpus-root $PLAIN \
+    --ids $GT/population_ids.txt --out gt-check
 
 # 2. embedding grids, both corpora, resumable (re-run the same command after
 #    an interruption; add --retry-errors to redo failures); ~170 MB per worker
