@@ -26,14 +26,14 @@ ir:InformationObject rdfs:subClassOf :Resource ;
     rdfs:label "web resource"^^xsd:string ;
     rdfs:comment "InformationResources that have at least one WebRepresentation and at least a URI. For example, a WebResource containing the text of Moby Dick and its WebRepresentation encoded in HTML in English language." ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :WebRepresentation ;
-            owl:onProperty ir:isRealizedBy ],
-        [ a owl:Restriction ;
-            owl:minCardinality "1"^^xsd:int ;
-            owl:onProperty ir:isRealizedBy ],
-        [ a owl:Restriction ;
             owl:minCardinality "1"^^xsd:int ;
             owl:onProperty :isIdentifiedBy ],
+        [ a owl:Restriction ;
+            owl:minCardinality "1"^^xsd:int ;
+            owl:onProperty ir:isRealizedBy ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :WebRepresentation ;
+            owl:onProperty ir:isRealizedBy ],
         :InformationResource .
 
 :encodes a owl:ObjectProperty ;

@@ -1,56 +1,112 @@
 [
  {
-  "label": "dataset-informed CF vs no-dataset floor",
+  "label": "CF (Jaccard) vs popularity",
   "portion": "GitHub",
-  "delta": 0.8222,
-  "lo": 0.7538,
-  "hi": 0.884,
-  "n": 89,
-  "sig": true
+  "delta": 0.0215,
+  "lo": -0.0174,
+  "hi": 0.0588,
+  "n": 640,
+  "wlt": "57/57/84",
+  "p": 1.0,
+  "verdict": "not shown"
  },
  {
-  "label": "CF vs popularity prior",
+  "label": "CF (embedding) vs popularity",
   "portion": "GitHub",
-  "delta": 0.2013,
-  "lo": 0.1372,
-  "hi": 0.2709,
-  "n": 89,
-  "sig": true
+  "delta": -0.036,
+  "lo": -0.0924,
+  "hi": 0.0064,
+  "n": 640,
+  "wlt": "44/86/68",
+  "p": 0.000869,
+  "verdict": "not shown"
  },
  {
-  "label": "CF vs Doc2Vec content matching",
+  "label": "CF (Jaccard) vs CF (embedding)",
   "portion": "GitHub",
-  "delta": 0.8052,
-  "lo": 0.7293,
-  "hi": 0.8739,
-  "n": 89,
-  "sig": true
+  "delta": 0.0575,
+  "lo": 0.0256,
+  "hi": 0.0997,
+  "n": 640,
+  "wlt": "95/44/59",
+  "p": 9.1e-05,
+  "verdict": "a>b"
  },
  {
-  "label": "dataset-informed CF vs no-dataset floor",
-  "portion": "Paper & Repository",
-  "delta": 0.2754,
-  "lo": 0.0371,
-  "hi": 0.5247,
-  "n": 14,
-  "sig": false
+  "label": "popularity vs Doc2Vec",
+  "portion": "GitHub",
+  "delta": 0.4836,
+  "lo": 0.3605,
+  "hi": 0.6426,
+  "n": 640,
+  "wlt": "168/14/16",
+  "p": 0.0,
+  "verdict": "a>b"
  },
  {
-  "label": "CF vs popularity prior",
-  "portion": "Paper & Repository",
-  "delta": -0.0078,
-  "lo": -0.0659,
-  "hi": 0.0503,
-  "n": 14,
-  "sig": false
+  "label": "popularity vs embedding retrieval",
+  "portion": "GitHub",
+  "delta": 0.4025,
+  "lo": 0.2579,
+  "hi": 0.5765,
+  "n": 640,
+  "wlt": "147/25/26",
+  "p": 0.0,
+  "verdict": "a>b"
  },
  {
-  "label": "CF vs Doc2Vec content matching",
-  "portion": "Paper & Repository",
-  "delta": 0.2718,
-  "lo": 0.0158,
-  "hi": 0.5464,
-  "n": 14,
-  "sig": false
+  "label": "CF (Jaccard) vs Doc2Vec",
+  "portion": "GitHub",
+  "delta": 0.5051,
+  "lo": 0.3975,
+  "hi": 0.6376,
+  "n": 640,
+  "wlt": "184/7/7",
+  "p": 0.0,
+  "verdict": "a>b"
+ },
+ {
+  "label": "popularity vs random",
+  "portion": "GitHub",
+  "delta": 0.4703,
+  "lo": 0.344,
+  "hi": 0.6257,
+  "n": 640,
+  "wlt": "172/21/5",
+  "p": 0.0,
+  "verdict": "a>b"
+ },
+ {
+  "label": "embedding retrieval vs Doc2Vec",
+  "portion": "GitHub",
+  "delta": 0.0811,
+  "lo": 0.0305,
+  "hi": 0.1188,
+  "n": 640,
+  "wlt": "87/43/68",
+  "p": 0.000568,
+  "verdict": "a>b"
+ },
+ {
+  "label": "Doc2Vec vs random",
+  "portion": "GitHub",
+  "delta": -0.0133,
+  "lo": -0.0315,
+  "hi": 0.0193,
+  "n": 640,
+  "wlt": "43/132/23",
+  "p": 0.0,
+  "verdict": "not shown"
+ },
+ {
+  "label": "embedding retrieval vs random",
+  "portion": "GitHub",
+  "delta": 0.0678,
+  "lo": 0.0365,
+  "hi": 0.0951,
+  "n": 640,
+  "wlt": "80/93/25",
+  "p": 0.723257,
+  "verdict": "not shown"
  }
 ]

@@ -563,12 +563,12 @@ sp:Section a owl:Class .
     rdfs:label "Position"@en ;
     rdfs:comment "The position of a symbolic note"@en ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onClass :SymbolicNote ;
-            owl:onProperty :isPositionOf ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
             owl:onDataRange xsd:int ;
             owl:onProperty :hasMeasure ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onClass :SymbolicNote ;
+            owl:onProperty :isPositionOf ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
 
 :B a owl:Class ;
@@ -612,30 +612,30 @@ sp:Section a owl:Class .
     rdfs:label "Note Duration"@en ;
     rdfs:comment "The quantised duration of a symbolic music note."@en ;
     rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty :isRealisedAsDuration ;
+            owl:someValuesFrom mobj:MusicalObjectDuration ],
+        [ a owl:Restriction ;
             owl:onClass :SymbolicNote ;
             owl:onProperty :isDurationOfNote ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty :isRealisedAsDuration ;
-            owl:someValuesFrom mobj:MusicalObjectDuration ] .
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
 
 :NoteDynamic a owl:Class ;
     rdfs:label "Note Dynamic"@en ;
     rdfs:comment "The dynamic of a symbolic note."@en ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :SymbolicNote ;
-            owl:onProperty :isDynamicOf ],
-        [ a owl:Restriction ;
             owl:onDataRange xsd:int ;
             owl:onProperty :hasMidiVelocity ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
         [ a owl:Restriction ;
-            owl:onDataRange xsd:string ;
-            owl:onProperty :hasLiteralDynamic ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+            owl:allValuesFrom :SymbolicNote ;
+            owl:onProperty :isDynamicOf ],
         [ a owl:Restriction ;
             owl:onProperty :isRealisedAsIntensity ;
-            owl:someValuesFrom mobj:SoundIntensity ] .
+            owl:someValuesFrom mobj:SoundIntensity ],
+        [ a owl:Restriction ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty :hasLiteralDynamic ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
 
 :NotePitch a owl:Class ;
     rdfs:label "Note Pitch"@en ;
@@ -685,31 +685,31 @@ sp:Section a owl:Class .
     rdfs:comment "A music note from the western temperament system."@en ;
     rdfs:seeAlso <http://purl.org/ontology/mto/Note> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onClass :NoteDuration ;
-            owl:onProperty :hasNoteDuration ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onClass :Position ;
-            owl:onProperty :hasPosition ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
             owl:onClass :NotePitch ;
             owl:onProperty :hasNotePitch ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty :hasRealisation ;
-            owl:someValuesFrom mobj:MusicalObject ],
-        [ a owl:Restriction ;
-            owl:onClass sp:Section ;
-            owl:onProperty :belongsToFragment ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
         [ a owl:Restriction ;
             owl:onClass :NoteDynamic ;
             owl:onProperty :hasNoteDynamic ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
         [ a owl:Restriction ;
+            owl:onProperty :hasRealisation ;
+            owl:someValuesFrom mobj:MusicalObject ],
+        [ a owl:Restriction ;
+            owl:onClass :Position ;
+            owl:onProperty :hasPosition ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
             owl:onClass sp:HomogeneousFragment ;
             owl:onProperty :belongsToFragment ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onClass sp:Section ;
+            owl:onProperty :belongsToFragment ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onClass :NoteDuration ;
+            owl:onProperty :hasNoteDuration ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
         [ a owl:Restriction ;
             owl:onClass sp:Voice ;

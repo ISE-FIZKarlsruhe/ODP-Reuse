@@ -1,112 +1,235 @@
 [
  {
-  "portion": "DOS-DP",
-  "roles": [
+  "role": "subclass of pattern",
+  "bars": [
    {
-    "role": "direct",
-    "pct": 0.13
+    "portion": "GitHub",
+    "micro": 28.51,
+    "macro": 44.22,
+    "n_with": 448,
+    "n": 640
    },
    {
-    "role": "subclass of pattern",
-    "pct": 0.29
+    "portion": "Paper & Repository",
+    "micro": 20.85,
+    "macro": 41.26,
+    "n_with": 30,
+    "n": 35
    },
    {
-    "role": "superclass of pattern",
-    "pct": 0.23
-   },
-   {
-    "role": "subproperty of pattern",
-    "pct": 0.0
-   },
-   {
-    "role": "superproperty of pattern",
-    "pct": 0.0
-   },
-   {
-    "role": "used as property",
-    "pct": 0.0
-   },
-   {
-    "role": "in restriction",
-    "pct": 99.29
-   },
-   {
-    "role": "equivalence",
-    "pct": 0.06
+    "portion": "DOS-DP",
+    "micro": 30.36,
+    "macro": 26.89,
+    "n_with": 8,
+    "n": 8
    }
   ]
  },
  {
-  "portion": "GitHub",
-  "roles": [
+  "role": "superclass of pattern",
+  "bars": [
    {
-    "role": "direct",
-    "pct": 31.78
+    "portion": "GitHub",
+    "micro": 2.14,
+    "macro": 2.85,
+    "n_with": 51,
+    "n": 640
    },
    {
-    "role": "subclass of pattern",
-    "pct": 13.9
+    "portion": "Paper & Repository",
+    "micro": 2.23,
+    "macro": 2.17,
+    "n_with": 6,
+    "n": 35
    },
    {
-    "role": "superclass of pattern",
-    "pct": 4.52
-   },
-   {
-    "role": "subproperty of pattern",
-    "pct": 10.23
-   },
-   {
-    "role": "superproperty of pattern",
-    "pct": 0.92
-   },
-   {
-    "role": "used as property",
-    "pct": 18.26
-   },
-   {
-    "role": "in restriction",
-    "pct": 17.43
-   },
-   {
-    "role": "equivalence",
-    "pct": 2.96
+    "portion": "DOS-DP",
+    "micro": 20.74,
+    "macro": 40.07,
+    "n_with": 8,
+    "n": 8
    }
   ]
  },
  {
-  "portion": "Paper & Repository",
-  "roles": [
+  "role": "subproperty of pattern",
+  "bars": [
    {
-    "role": "direct",
-    "pct": 37.55
+    "portion": "GitHub",
+    "micro": 11.1,
+    "macro": 9.04,
+    "n_with": 141,
+    "n": 640
    },
    {
-    "role": "subclass of pattern",
-    "pct": 17.25
+    "portion": "Paper & Repository",
+    "micro": 9.11,
+    "macro": 7.7,
+    "n_with": 13,
+    "n": 35
    },
    {
-    "role": "superclass of pattern",
-    "pct": 6.11
+    "portion": "DOS-DP",
+    "micro": 0.02,
+    "macro": 0.09,
+    "n_with": 6,
+    "n": 8
+   }
+  ]
+ },
+ {
+  "role": "superproperty of pattern",
+  "bars": [
+   {
+    "portion": "GitHub",
+    "micro": 2.37,
+    "macro": 0.75,
+    "n_with": 18,
+    "n": 640
    },
    {
-    "role": "subproperty of pattern",
-    "pct": 10.5
+    "portion": "Paper & Repository",
+    "micro": 0.0,
+    "macro": 0.0,
+    "n_with": 0,
+    "n": 35
    },
    {
-    "role": "superproperty of pattern",
-    "pct": 0.16
+    "portion": "DOS-DP",
+    "micro": 0.03,
+    "macro": 0.3,
+    "n_with": 6,
+    "n": 8
+   }
+  ]
+ },
+ {
+  "role": "used as property",
+  "bars": [
+   {
+    "portion": "GitHub",
+    "micro": 5.65,
+    "macro": 7.48,
+    "n_with": 98,
+    "n": 640
    },
    {
-    "role": "used as property",
-    "pct": 0.32
+    "portion": "Paper & Repository",
+    "micro": 0.81,
+    "macro": 1.9,
+    "n_with": 1,
+    "n": 35
    },
    {
-    "role": "in restriction",
-    "pct": 25.23
+    "portion": "DOS-DP",
+    "micro": 0.0,
+    "macro": 0.0,
+    "n_with": 0,
+    "n": 8
+   }
+  ]
+ },
+ {
+  "role": "in restriction",
+  "bars": [
+   {
+    "portion": "GitHub",
+    "micro": 19.97,
+    "macro": 15.79,
+    "n_with": 209,
+    "n": 640
    },
    {
-    "role": "equivalence",
-    "pct": 2.89
+    "portion": "Paper & Repository",
+    "micro": 17.81,
+    "macro": 20.66,
+    "n_with": 17,
+    "n": 35
+   },
+   {
+    "portion": "DOS-DP",
+    "micro": 12.58,
+    "macro": 19.29,
+    "n_with": 7,
+    "n": 8
+   }
+  ]
+ },
+ {
+  "role": "equivalence",
+  "bars": [
+   {
+    "portion": "GitHub",
+    "micro": 5.56,
+    "macro": 6.8,
+    "n_with": 69,
+    "n": 640
+   },
+   {
+    "portion": "Paper & Repository",
+    "micro": 7.29,
+    "macro": 9.43,
+    "n_with": 5,
+    "n": 35
+   },
+   {
+    "portion": "DOS-DP",
+    "micro": 1.09,
+    "macro": 6.54,
+    "n_with": 6,
+    "n": 8
+   }
+  ]
+ },
+ {
+  "role": "any role",
+  "bars": [
+   {
+    "portion": "GitHub",
+    "micro": 67.17,
+    "macro": 79.43,
+    "n_with": 583,
+    "n": 640
+   },
+   {
+    "portion": "Paper & Repository",
+    "micro": 54.66,
+    "macro": 79.46,
+    "n_with": 34,
+    "n": 35
+   },
+   {
+    "portion": "DOS-DP",
+    "micro": 49.28,
+    "macro": 59.4,
+    "n_with": 8,
+    "n": 8
+   }
+  ]
+ },
+ {
+  "role": "by name only",
+  "bars": [
+   {
+    "portion": "GitHub",
+    "micro": 32.83,
+    "macro": 20.57,
+    "n_with": 270,
+    "n": 640
+   },
+   {
+    "portion": "Paper & Repository",
+    "micro": 45.34,
+    "macro": 20.54,
+    "n_with": 19,
+    "n": 35
+   },
+   {
+    "portion": "DOS-DP",
+    "micro": 50.72,
+    "macro": 40.6,
+    "n_with": 8,
+    "n": 8
    }
   ]
  }

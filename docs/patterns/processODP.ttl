@@ -86,15 +86,15 @@ xsd:date a rdfs:Datatype .
 <http://w3id.org/CEON/ontology/processODP/Event> a owl:Class ;
     rdfs:label "Event" ;
     rdfs:comment "Something that happens within a given context or (short) timeframe." ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom <http://w3id.org/CEON/ontology/processODP/Event> ;
-            owl:onProperty <http://w3id.org/CEON/ontology/processODP/hasPart> ],
-        [ a owl:Class ;
+    rdfs:subClassOf [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/processODP/hasInput> ;
                         owl:someValuesFrom owl:Thing ] [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/processODP/hasOutput> ;
-                        owl:someValuesFrom owl:Thing ] ) ] .
+                        owl:someValuesFrom owl:Thing ] ) ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom <http://w3id.org/CEON/ontology/processODP/Event> ;
+            owl:onProperty <http://w3id.org/CEON/ontology/processODP/hasPart> ] .
 
 <http://w3id.org/CEON/ontology/processODP/hasInput> a owl:ObjectProperty ;
     rdfs:label "has input" ;

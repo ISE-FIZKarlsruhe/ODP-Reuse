@@ -1,60 +1,71 @@
-@prefix : <http://www.ontologydesignpatterns.org/cp/owl/agentrole.owl#> .
-@prefix cpannotationschema: <http://www.ontologydesignpatterns.org/schemas/cpannotationschema.owl#> .
-@prefix objectrole: <http://www.ontologydesignpatterns.org/cp/owl/objectrole.owl#> .
+@prefix : <http://www.ontologydesignpatterns.org/cp/owl/naryclassification.owl#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix situation: <http://www.ontologydesignpatterns.org/cp/owl/situation.owl#> .
+@prefix timeinterval: <http://www.ontologydesignpatterns.org/cp/owl/timeinterval.owl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-:Agent a owl:Class ;
-    rdfs:label "Agent"@en,
-        "Agente"@it ;
-    cpannotationschema:isCloneOf "http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Agent" ;
-    rdfs:comment "Any agentive Object , either physical, or social." ;
-    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/agentrole.owl> ;
-    rdfs:subClassOf objectrole:Object ;
-    owl:disjointWith objectrole:Role .
-
-cpannotationschema:coversRequirements a owl:AnnotationProperty .
-
-cpannotationschema:extractedFrom a owl:AnnotationProperty .
-
-cpannotationschema:hasConsequences a owl:AnnotationProperty .
-
-cpannotationschema:hasIntent a owl:AnnotationProperty .
-
-cpannotationschema:isCloneOf a owl:AnnotationProperty .
-
-cpannotationschema:isSpecializationOf a owl:AnnotationProperty .
-
-cpannotationschema:relatedCPs a owl:AnnotationProperty .
-
-cpannotationschema:scenarios a owl:AnnotationProperty .
-
-rdfs:comment a owl:AnnotationProperty .
-
-rdfs:isDefinedBy a owl:AnnotationProperty .
-
-rdfs:label a owl:AnnotationProperty .
-
-owl:versionInfo a owl:AnnotationProperty .
-
-<http://www.ontologydesignpatterns.org/cp/owl/agentrole.owl> a owl:Ontology ;
-    rdfs:label "agent role"^^rdf:PlainLiteral ;
-    cpannotationschema:coversRequirements """which agent does play this role? 
-what is the role that played by that agent?"""^^rdf:PlainLiteral ;
-    cpannotationschema:extractedFrom "http://www.ontologydesignpatterns.org/ont/dul/DUL.owl"^^rdf:PlainLiteral ;
-    cpannotationschema:hasConsequences "This CP allows designers to make assertions on roles played by agents without involving the agents that play that roles, and vice versa. It does not allow to express temporariness of roles."^^rdf:PlainLiteral ;
-    cpannotationschema:hasIntent "To represent agents and the roles they play."^^rdf:PlainLiteral ;
-    cpannotationschema:isSpecializationOf "http://www.ontologydesignpatterns.org/cp/owl/objectrole.owl"^^rdf:PlainLiteral ;
-    cpannotationschema:relatedCPs "The time indexed person role CP available at http://www.ontologydesignpatterns.org/cp/owl/timeiindexedpersonrole.owl allows to represent temporariness of roles played by persons. It can be generalized for including objects or, alternatively the n-ary classification CP avaliable at http://www.ontologydesignpatterns.org/cp/owl/naryclassification.owl can be specialized in order to obtain the same expressivity."^^rdf:PlainLiteral ;
-    cpannotationschema:scenarios "She greeted us all in her various roles of mother, friend, and daughter."^^rdf:PlainLiteral ;
-    owl:imports <http://www.ontologydesignpatterns.org/cp/owl/objectrole.owl>,
+<http://www.ontologydesignpatterns.org/cp/owl/naryclassification.owl> a owl:Ontology ;
+    owl:imports <http://www.ontologydesignpatterns.org/cp/owl/situation.owl>,
+        <http://www.ontologydesignpatterns.org/cp/owl/timeinterval.owl>,
         <http://www.ontologydesignpatterns.org/schemas/cpannotationschema.owl> ;
-    owl:versionInfo "1.1 added rdfs:isDefinedBy for all named entities"^^xsd:string,
-        "Created by Aldo Gangemi and Valentina Presutti"^^xsd:string .
+    owl:versionInfo "Created with TopBraid Composer"^^xsd:string .
 
-objectrole:Object a owl:Class .
+:classifies a owl:ObjectProperty ;
+    rdfs:label "classifies"@en,
+        "classifica"@it ;
+    rdfs:comment "A relation between a concept and an entity, e.g. the role 'student' classifies a person 'John'." .
 
-objectrole:Role a owl:Class .
+:isClassifiedBy a owl:ObjectProperty ;
+    rdfs:label "is classified by"@en .
+
+:isIncludedInClassification a owl:ObjectProperty ;
+    rdfs:label "is included in classification"@en ;
+    rdfs:domain owl:Thing ;
+    rdfs:range :Classification ;
+    rdfs:subPropertyOf situation:isSettingFor .
+
+:Concept a owl:Class ;
+    rdfs:label "Concept"@en,
+        "Concetto"@it ;
+    rdfs:comment """A concept is a SocialObject, and isDefinedIn a Description . 
+Once defined, a Concept can be used in other descriptions. 
+The classifies relation relates concepts to entities at some time"""^^xsd:string ;
+    rdfs:subClassOf owl:Thing ;
+    owl:disjointWith situation:Situation .
+
+:classificationIncludes a owl:ObjectProperty ;
+    rdfs:label "classification includes"@en ;
+    rdfs:domain :Classification ;
+    rdfs:range owl:Thing ;
+    rdfs:subPropertyOf situation:hasSetting .
+
+situation:hasSetting a owl:ObjectProperty .
+
+timeinterval:TimeInterval a owl:Class .
+
+:Classification a owl:Class ;
+    rdfs:label "Classification"@en,
+        "Classificazione"@it ;
+    rdfs:comment """A special kind of Situation that allows to include time indexing for the classifies relation in situations. For example, if a Situation s 'my old cradle is used in these days as a flower pot' isSettingFor the entity 'my old cradle' and the TimeIntervals '8June2007' and '10June2007', and we know that s satisfies a functional Description for aesthetic objects, which defines the Concepts 'flower pot' and 'flower', then we also need to know what concept classifies 'my old cradle' at what time.
+In order to solve this issue, we need to create a sub-situation s' for the classification time: 'my old cradle is a flower pot in 8June2007'. Such sub-situation s' isPartOf s.""" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty :classificationIncludes ;
+            owl:someValuesFrom owl:Thing ],
+        [ a owl:Restriction ;
+            owl:onProperty situation:isSettingFor ;
+            owl:someValuesFrom :Concept ],
+        [ a owl:Restriction ;
+            owl:onProperty situation:isSettingFor ;
+            owl:someValuesFrom timeinterval:TimeInterval ],
+        [ a owl:Restriction ;
+            owl:cardinality "3"^^xsd:nonNegativeInteger ;
+            owl:onProperty situation:isSettingFor ],
+        situation:Situation .
+
+situation:Situation a owl:Class .
+
+situation:isSettingFor a owl:ObjectProperty .
+
+owl:Thing a owl:Class .
 

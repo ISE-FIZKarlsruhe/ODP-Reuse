@@ -18,6 +18,11 @@ on:
       - 'pipeline/gen_site.py'
       - 'release-iri/views/**'
       - 'release-iri/*.csv'
+      - 'release-iri/archive.json'
+      - 'pipeline/out/rq_v2.0.0/**'
+      - 'use-cases/odp-extraction/stats/uc1-v200/**'
+      - 'use-cases/odp-recommendation/results_v2.0.0/stats/**'
+      - 'CHANGELOG.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -50,7 +55,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install mkdocs-material ontoink
 
-      # The corpus lives on Zenodo, but the 68 reused ODPs are ~1.4 MB and ship
+      # The corpus lives on Zenodo, but the reused ODPs (58 in v2.0.0) are small and ship
       # with the site so ontoink can render them in-page. They are committed under
       # docs/patterns/, so no download is needed here -- gen_site.py detects the
       # absent corpus and reuses the committed copies rather than re-vendoring.

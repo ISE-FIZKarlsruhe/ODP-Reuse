@@ -62,120 +62,120 @@
  {
   "portion": "GitHub",
   "pattern": "DUL",
-  "n": 188,
+  "n": 304,
   "rank": 1
  },
  {
   "portion": "GitHub",
-  "pattern": "situation",
-  "n": 60,
+  "pattern": "agentrole",
+  "n": 99,
   "rank": 2
+ },
+ {
+  "portion": "GitHub",
+  "pattern": "situation",
+  "n": 62,
+  "rank": 3
  },
  {
   "portion": "GitHub",
   "pattern": "collectionentity",
   "n": 48,
-  "rank": 3
- },
- {
-  "portion": "GitHub",
-  "pattern": "partof",
-  "n": 35,
   "rank": 4
  },
  {
   "portion": "GitHub",
-  "pattern": "timeinterval",
-  "n": 34,
+  "pattern": "objectrole",
+  "n": 43,
   "rank": 5
  },
  {
   "portion": "GitHub",
-  "pattern": "participation",
-  "n": 30,
+  "pattern": "partof",
+  "n": 37,
   "rank": 6
  },
  {
   "portion": "GitHub",
-  "pattern": "timeindexedsituation",
-  "n": 26,
+  "pattern": "participation",
+  "n": 35,
   "rank": 7
  },
  {
   "portion": "GitHub",
-  "pattern": "objectrole",
-  "n": 26,
+  "pattern": "sequence",
+  "n": 34,
   "rank": 8
  },
  {
   "portion": "GitHub",
-  "pattern": "sequence",
-  "n": 19,
+  "pattern": "timeinterval",
+  "n": 30,
   "rank": 9
  },
  {
   "portion": "GitHub",
-  "pattern": "description",
-  "n": 15,
+  "pattern": "timeindexedsituation",
+  "n": 25,
   "rank": 10
  },
  {
   "portion": "Paper & Repository",
   "pattern": "DUL",
-  "n": 20,
+  "n": 17,
   "rank": 1
- },
- {
-  "portion": "Paper & Repository",
-  "pattern": "situation",
-  "n": 7,
-  "rank": 2
  },
  {
   "portion": "Paper & Repository",
   "pattern": "actorODP",
   "n": 4,
-  "rank": 3
+  "rank": 2
  },
  {
   "portion": "Paper & Repository",
   "pattern": "resourceODP",
   "n": 4,
-  "rank": 4
- },
- {
-  "portion": "Paper & Repository",
-  "pattern": "timeinterval",
-  "n": 4,
-  "rank": 5
+  "rank": 3
  },
  {
   "portion": "Paper & Repository",
   "pattern": "processODP",
   "n": 3,
-  "rank": 6
+  "rank": 4
+ },
+ {
+  "portion": "Paper & Repository",
+  "pattern": "situation",
+  "n": 3,
+  "rank": 5
  },
  {
   "portion": "Paper & Repository",
   "pattern": "participation",
   "n": 3,
-  "rank": 7
- },
- {
-  "portion": "Paper & Repository",
-  "pattern": "IOLite",
-  "n": 3,
-  "rank": 8
+  "rank": 6
  },
  {
   "portion": "Paper & Repository",
   "pattern": "timeindexedsituation",
   "n": 3,
-  "rank": 9
+  "rank": 7
+ },
+ {
+  "portion": "Paper & Repository",
+  "pattern": "timeinterval",
+  "n": 3,
+  "rank": 8
  },
  {
   "portion": "Paper & Repository",
   "pattern": "list",
+  "n": 2,
+  "rank": 9
+ },
+ {
+  "portion": "Paper & Repository",
+  "pattern": "IOLite",
   "n": 2,
   "rank": 10
  }

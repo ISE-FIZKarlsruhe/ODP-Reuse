@@ -1,66 +1,84 @@
-@prefix : <http://www.ontologydesignpatterns.org/cp/owl/bag.owl#> .
-@prefix collectionentity: <http://www.ontologydesignpatterns.org/cp/owl/collectionentity.owl#> .
+@prefix : <http://www.ontologydesignpatterns.org/cp/owl/list.owl#> .
+@prefix bag: <http://www.ontologydesignpatterns.org/cp/owl/bag.owl#> .
 @prefix cpannotationschema: <http://www.ontologydesignpatterns.org/schemas/cpannotationschema.owl#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sequence: <http://www.ontologydesignpatterns.org/cp/owl/sequence.owl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<http://www.ontologydesignpatterns.org/cp/owl/bag.owl> a owl:Ontology ;
-    cpannotationschema:coversRequirements "What are the items contained in this bag? "^^xsd:string,
-        "What bag is this item an element of?"^^xsd:string,
-        "What is the size of this bag?"^^xsd:string,
-        "What resource does this item refer to?"^^xsd:string ;
+<http://www.ontologydesignpatterns.org/cp/owl/list.owl> a owl:Ontology ;
+    cpannotationschema:coversRequirements "What are the items (elements) in this list?"^^xsd:string,
+        "What is the first/last item in this list?"^^xsd:string,
+        "What is the length (size) of this list?"^^xsd:string,
+        "What it the next/previous item in the list?"^^xsd:string,
+        "What resource does this list item contain?"^^xsd:string ;
     cpannotationschema:extractedFrom "http://swan.mindinformatics.org/ontologies/1.2/collections.owl"^^xsd:string ;
     cpannotationschema:hasAuthor "PaoloCiccarese"^^xsd:string ;
-    cpannotationschema:hasComponent "http://www.ontologydesignpatterns.org/cp/owl/collectionentity.owl"^^xsd:string ;
-    cpannotationschema:hasIntent "To model bags of items (elements). The Bag is characterized by a collection that can have multiple copies of each object. "^^xsd:string ;
+    cpannotationschema:hasComponent "http://www.ontologydesignpatterns.org/cp/owl/collectionentity.owl"^^xsd:string,
+        "http://www.ontologydesignpatterns.org/cp/owl/sequence.owl"^^xsd:string ;
+    cpannotationschema:hasIntent "To represent ordered collections, i.e. lists."^^xsd:string ;
+    cpannotationschema:isSpecializationOf "http://www.ontologydesignpatterns.org/cp/owl/sequence.owl"^^xsd:string ;
     cpannotationschema:reengineeredFrom "http://swan.mindinformatics.org/ontologies/1.2/collections.owl"^^xsd:string ;
-    cpannotationschema:relatedCPs "http://www.ontologydesignpatterns.org/cp/owl/list.owl"^^xsd:string,
+    cpannotationschema:relatedCPs "http://www.ontologydesignpatterns.org/cp/owl/bag.owl"^^xsd:string,
         "http://www.ontologydesignpatterns.org/cp/owl/set.owl"^^xsd:string ;
-    rdfs:comment "The Bag is characterized by a collection that can have multiple copies of each object. This is performed through the Item entity. The Item is linking exaclty one resource through the relationship itemContent."^^xsd:string ;
-    owl:imports <http://www.ontologydesignpatterns.org/cp/owl/collectionentity.owl>,
-        <http://www.ontologydesignpatterns.org/schemas/cpannotationschema.owl> ;
+    owl:imports <http://www.ontologydesignpatterns.org/cp/owl/bag.owl>,
+        <http://www.ontologydesignpatterns.org/cp/owl/sequence.owl> ;
     owl:versionInfo "Created with TopBraid Composer"^^xsd:string .
 
-:itemOf a owl:ObjectProperty ;
-    rdfs:label "item of"^^xsd:string ;
-    rdfs:comment "item of - The link from an item to the Bag where it is contained"^^xsd:string ;
-    rdfs:domain :Item ;
-    rdfs:range :Bag ;
-    rdfs:subPropertyOf collectionentity:isMemberOf ;
-    owl:inverseOf :hasItem .
+:hasFirstItem a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has first item"^^xsd:string ;
+    rdfs:comment "first item - The link to the first item of the list"^^xsd:string ;
+    rdfs:domain :List ;
+    rdfs:range :ListItem ;
+    rdfs:subPropertyOf bag:hasItem ;
+    owl:inverseOf :firstItemOf .
 
-:size a owl:DatatypeProperty ;
-    rdfs:label "size"^^xsd:string ;
-    rdfs:comment "size - The number of items belonging to a collection"^^xsd:string ;
-    rdfs:domain collectionentity:Collection ;
-    rdfs:range xsd:integer .
+:lastItemOf a owl:ObjectProperty ;
+    rdfs:label "last item of"^^xsd:string ;
+    rdfs:domain :ListItem ;
+    rdfs:range :List ;
+    rdfs:subPropertyOf bag:itemOf ;
+    owl:inverseOf :hasLastItem .
 
-:hasItem a owl:ObjectProperty ;
-    rdfs:label "has item"^^xsd:string ;
-    rdfs:comment "has item - The link to every item of the Bag"^^xsd:string ;
-    rdfs:domain :Bag ;
-    rdfs:range :Item ;
-    rdfs:subPropertyOf collectionentity:hasMember .
+:nextItem a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "next item"^^xsd:string ;
+    rdfs:comment "next item - The link to the next item in a list (ordered collection)"^^xsd:string ;
+    rdfs:domain :ListItem ;
+    rdfs:range :ListItem ;
+    rdfs:subPropertyOf sequence:directlyFollows ;
+    owl:inverseOf :previousItem .
 
-:itemContent a owl:ObjectProperty ;
-    rdfs:label "item content"^^xsd:string ;
-    rdfs:comment "itemContent - The link to the actual resource to which the item refers."^^xsd:string ;
-    rdfs:domain :Item ;
-    rdfs:range [ a owl:Class ;
-            owl:complementOf :Item ] .
+:firstItemOf a owl:ObjectProperty ;
+    rdfs:label "first item of"^^xsd:string ;
+    rdfs:domain :ListItem ;
+    rdfs:range :List ;
+    rdfs:subPropertyOf bag:itemOf .
 
-:Bag a owl:Class ;
-    rdfs:label "(collections) Bag"^^xsd:string ;
-    rdfs:comment "Bag - Collection that can have a number of copies of each object"^^xsd:string ;
-    rdfs:subClassOf collectionentity:Collection .
+:hasLastItem a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has last item"^^xsd:string ;
+    rdfs:comment "last item - The link to the last item of the list"^^xsd:string ;
+    rdfs:domain :List ;
+    rdfs:range :ListItem ;
+    rdfs:subPropertyOf bag:hasItem .
 
-:Item a owl:Class ;
-    rdfs:label "item"^^xsd:string ;
-    rdfs:comment "Item - Element belonging to a Bag"^^xsd:string ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:cardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty :itemContent ],
-        owl:Thing ;
-    owl:disjointWith collectionentity:Collection .
+:previousItem a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "previous item"^^xsd:string ;
+    rdfs:comment "previous item - The link to the previous item in a list (ordered collection)"^^xsd:string ;
+    rdfs:domain :ListItem ;
+    rdfs:range :ListItem ;
+    rdfs:subPropertyOf sequence:directlyPrecedes .
+
+:List a owl:Class ;
+    rdfs:label "list"^^xsd:string ;
+    rdfs:comment "List - An ordered array of items, that can be present in multiple copies"^^xsd:string ;
+    rdfs:subClassOf bag:Bag .
+
+:ListItem a owl:Class ;
+    rdfs:label "list item"^^xsd:string ;
+    rdfs:comment "ListItem - Element belonging to a list"^^xsd:string ;
+    rdfs:subClassOf bag:Item .
 

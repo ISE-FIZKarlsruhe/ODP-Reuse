@@ -92,4 +92,5 @@ nav:
       - Patterns: patterns.md
       - Using the dataset: using.md
       - Get it: download.md
+      - Reproduce: reproduce.md
   - Changelog: changelog.md

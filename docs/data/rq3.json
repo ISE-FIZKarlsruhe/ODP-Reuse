@@ -1,0 +1,140 @@
+[
+ {
+  "portion": "GitHub",
+  "block": "per ontology",
+  "n": 626,
+  "parts": [
+   {
+    "k": "adds",
+    "pct": 16.93
+   },
+   {
+    "k": "same",
+    "pct": 1.28
+   },
+   {
+    "k": "fewer",
+    "pct": 41.21
+   },
+   {
+    "k": "incomparable",
+    "pct": 40.58
+   }
+  ]
+ },
+ {
+  "portion": "Paper & Repository",
+  "block": "per ontology",
+  "n": 35,
+  "parts": [
+   {
+    "k": "adds",
+    "pct": 5.71
+   },
+   {
+    "k": "same",
+    "pct": 2.86
+   },
+   {
+    "k": "fewer",
+    "pct": 48.57
+   },
+   {
+    "k": "incomparable",
+    "pct": 42.86
+   }
+  ]
+ },
+ {
+  "portion": "DOS-DP",
+  "block": "per ontology",
+  "n": 8,
+  "parts": [
+   {
+    "k": "adds",
+    "pct": 87.5
+   },
+   {
+    "k": "same",
+    "pct": 0.0
+   },
+   {
+    "k": "fewer",
+    "pct": 0.0
+   },
+   {
+    "k": "incomparable",
+    "pct": 12.5
+   }
+  ]
+ },
+ {
+  "portion": "GitHub",
+  "block": "per pair",
+  "n": 924,
+  "parts": [
+   {
+    "k": "adds",
+    "pct": 25.11
+   },
+   {
+    "k": "same",
+    "pct": 1.08
+   },
+   {
+    "k": "fewer",
+    "pct": 28.14
+   },
+   {
+    "k": "incomparable",
+    "pct": 45.67
+   }
+  ]
+ },
+ {
+  "portion": "Paper & Repository",
+  "block": "per pair",
+  "n": 59,
+  "parts": [
+   {
+    "k": "adds",
+    "pct": 18.64
+   },
+   {
+    "k": "same",
+    "pct": 1.69
+   },
+   {
+    "k": "fewer",
+    "pct": 35.59
+   },
+   {
+    "k": "incomparable",
+    "pct": 44.07
+   }
+  ]
+ },
+ {
+  "portion": "DOS-DP",
+  "block": "per pair",
+  "n": 758,
+  "parts": [
+   {
+    "k": "adds",
+    "pct": 89.18
+   },
+   {
+    "k": "same",
+    "pct": 0.0
+   },
+   {
+    "k": "fewer",
+    "pct": 0.0
+   },
+   {
+    "k": "incomparable",
+    "pct": 10.82
+   }
+  ]
+ }
+]

@@ -226,34 +226,34 @@ A Topic is necessarily expressed by a iol:LinguisticObject.
 Topics have a typical topology, by which they can be distant, close, overlapping, etc., and a mereology, by which they can be part of others. This also means that 'areas of knowledge' can be part of others, can overlap, etc., so originating clusters of areas and terms that denote them.
 The subcollection of terms populating a Topic is called here TopicSignature"""^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty DUL:isSettingFor ;
-            owl:someValuesFrom DUL:SocialObject ],
-        [ a owl:Restriction ;
             owl:onProperty :includesTopic ;
             owl:someValuesFrom :Topic ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Topic ;
+            owl:onProperty :includesTopic ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:isSettingFor ;
+            owl:someValuesFrom DUL:SocialObject ],
         [ a owl:Restriction ;
             owl:onProperty DUL:includesObject ;
             owl:someValuesFrom :SubjectDirectory ],
         [ a owl:Restriction ;
             owl:onProperty DUL:includesAgent ;
             owl:someValuesFrom DUL:Agent ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom :Topic ;
-            owl:onProperty :includesTopic ],
         IOLite:LinguisticAct .
 
 :TopicSignature a owl:Class ;
     rdfs:label "Topic signature"@en ;
     rdfs:comment "The collection of lmm1:Expression(s) that are in a Topic; for example, the topic signatures from sensecorpus, the entries from Roget's, etc."^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty DUL:isPartOf ;
-            owl:someValuesFrom :Topic ],
-        [ a owl:Restriction ;
             owl:allValuesFrom LMM_L1:Expression ;
             owl:onProperty :isTopicOf ],
         [ a owl:Restriction ;
             owl:onProperty :isTopicOf ;
             owl:someValuesFrom LMM_L1:Expression ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:isPartOf ;
+            owl:someValuesFrom :Topic ],
         :Topic .
 
 :hasSubTopic a owl:ObjectProperty,
@@ -278,11 +278,11 @@ DUL:isPartOf a owl:ObjectProperty .
     rdfs:comment """Any atomic Region in a TopicSpace that is used to localize a dul:SocialObject that hasTopic a Topic that dul:hasRegion that TopicSpace.
 In Welty's formal ontology of subjects, it is assumed as a point. The reason why we do not assume subjects as points is the relativity of atomicity: although the intuition goes to atomicity, one cannot exclude that subjects can have other subjects as parts; for example, consider the subject of an article on a football match: we might conceive a subject of a paragraph within that article that is about a penalty occurred during the football match."""^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty DUL:isRegionFor ;
-            owl:someValuesFrom DUL:SocialObject ],
-        [ a owl:Restriction ;
             owl:onProperty DUL:isPartOf ;
             owl:someValuesFrom :TopicSpace ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:isRegionFor ;
+            owl:someValuesFrom DUL:SocialObject ],
         DUL:Region .
 
 :includesTopic a owl:ObjectProperty ;
@@ -332,11 +332,8 @@ For example, thesauri do not usually distinguish when their 'concepts' (cf. skos
 While the first is perfectly acceptable, the second is counterintuitive and even possibly wrong. This effect is due to the fact that concepts are 'intensional' notions and are not intended as areas of knowledge, document spaces, etc., which are 'extensional' notions.
 Accordingly to these basic observations, in this ontology dul:Concept and Topic result to be disjoint, and an appropriate representation should be in place in order to model thesauri. E.g. skos:Concept should be mapped to the union of dul:Concept and Topic."""^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty IOLite:hasSchema ;
-            owl:someValuesFrom :SubjectDirectory ],
-        [ a owl:Restriction ;
             owl:allValuesFrom :Topic ;
-            owl:onProperty :hasSubTopic ],
+            owl:onProperty DUL:overlaps ],
         [ a owl:Restriction ;
             owl:allValuesFrom :Topic ;
             owl:onProperty :isSubTopicOf ],
@@ -344,11 +341,14 @@ Accordingly to these basic observations, in this ontology dul:Concept and Topic 
             owl:allValuesFrom DUL:SocialObject ;
             owl:onProperty :isTopicOf ],
         [ a owl:Restriction ;
+            owl:allValuesFrom :Topic ;
+            owl:onProperty :hasSubTopic ],
+        [ a owl:Restriction ;
+            owl:onProperty IOLite:hasSchema ;
+            owl:someValuesFrom :SubjectDirectory ],
+        [ a owl:Restriction ;
             owl:onProperty DUL:isExpressedBy ;
             owl:someValuesFrom IOLite:Term ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom :Topic ;
-            owl:onProperty DUL:overlaps ],
         DUL:Collection ;
     owl:equivalentClass [ a owl:Restriction ;
             owl:minCardinality "1"^^xsd:nonNegativeInteger ;

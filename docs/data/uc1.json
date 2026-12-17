@@ -1,66 +1,74 @@
 [
  {
   "portion": "GitHub",
-  "method": "owl2vec",
-  "clusterer": "kmeans",
-  "oracle": 0.4529,
-  "unsup": 0.3207,
-  "n": 442
+  "label": "OWL2Vec*-style + HDBSCAN",
+  "unsup": 0.004551148256105599,
+  "oracle": 0.03809381910216464,
+  "null": 0.03602225336466527,
+  "omn_lo": -0.003454167047918301,
+  "omn_hi": 0.007802744880650462
  },
  {
   "portion": "GitHub",
-  "method": "owl2vec",
-  "clusterer": "hdbscan",
-  "oracle": 0.3579,
-  "unsup": 0.2432,
-  "n": 442
+  "label": "OWL2Vec*-style + K-Means",
+  "unsup": 0.004925062743504849,
+  "oracle": 0.04918470587641346,
+  "null": 0.06001426008715083,
+  "omn_lo": -0.018735311149575693,
+  "omn_hi": -0.002750477615644755
  },
  {
   "portion": "GitHub",
-  "method": "rdf2vec",
-  "clusterer": "kmeans",
-  "oracle": 0.4678,
-  "unsup": 0.3005,
-  "n": 442
+  "label": "RDF2Vec-style + HDBSCAN",
+  "unsup": 0.0030559322753072266,
+  "oracle": 0.0336188842222273,
+  "null": 0.035746348111506086,
+  "omn_lo": -0.006275382263961832,
+  "omn_hi": 0.0021389459231421016
  },
  {
   "portion": "GitHub",
-  "method": "rdf2vec",
-  "clusterer": "hdbscan",
-  "oracle": 0.3485,
-  "unsup": 0.2592,
-  "n": 442
+  "label": "RDF2Vec-style + K-Means",
+  "unsup": -0.004044628818561756,
+  "oracle": 0.046109773606251514,
+  "null": 0.057060226460795484,
+  "omn_lo": -0.01669336704415391,
+  "omn_hi": -0.005215996054537089
  },
  {
   "portion": "Paper & Repository",
-  "method": "owl2vec",
-  "clusterer": "kmeans",
-  "oracle": 0.5408,
-  "unsup": 0.4484,
-  "n": 51
+  "label": "OWL2Vec*-style + HDBSCAN",
+  "unsup": -0.02005272372600656,
+  "oracle": 0.023257367589520444,
+  "null": 0.03720735641528468,
+  "omn_lo": -0.027555921034335566,
+  "omn_hi": 0.00014761850573681427
  },
  {
   "portion": "Paper & Repository",
-  "method": "owl2vec",
-  "clusterer": "hdbscan",
-  "oracle": 0.365,
-  "unsup": 0.324,
-  "n": 51
+  "label": "OWL2Vec*-style + K-Means",
+  "unsup": -0.030113023580366858,
+  "oracle": 0.03740774537952736,
+  "null": 0.07423893316398468,
+  "omn_lo": -0.07394881493274126,
+  "omn_hi": -0.008613886787381257
  },
  {
   "portion": "Paper & Repository",
-  "method": "rdf2vec",
-  "clusterer": "kmeans",
-  "oracle": 0.554,
-  "unsup": 0.4352,
-  "n": 51
+  "label": "RDF2Vec-style + HDBSCAN",
+  "unsup": -0.009491745999022866,
+  "oracle": 0.02687340448442238,
+  "null": 0.03797587270557829,
+  "omn_lo": -0.029010454177071193,
+  "omn_hi": 0.01010985946158519
  },
  {
   "portion": "Paper & Repository",
-  "method": "rdf2vec",
-  "clusterer": "hdbscan",
-  "oracle": 0.3654,
-  "unsup": 0.3053,
-  "n": 51
+  "label": "RDF2Vec-style + K-Means",
+  "unsup": 0.020281144484366895,
+  "oracle": 0.05522731734637079,
+  "null": 0.060239800822849764,
+  "omn_lo": -0.04571929354023374,
+  "omn_hi": 0.031115154854938123
  }
 ]

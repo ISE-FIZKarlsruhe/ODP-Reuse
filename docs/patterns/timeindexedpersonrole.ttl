@@ -1,0 +1,51 @@
+@prefix : <http://www.ontologydesignpatterns.org/cp/owl/timeindexedpersonrole.owl#> .
+@prefix agentrole: <http://www.ontologydesignpatterns.org/cp/owl/agentrole.owl#> .
+@prefix classification: <http://www.ontologydesignpatterns.org/cp/owl/classification.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix timeindexedclassification: <http://www.ontologydesignpatterns.org/cp/owl/timeindexedclassification.owl#> .
+@prefix timeindexedsituation: <http://www.ontologydesignpatterns.org/cp/owl/timeindexedsituation.owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+classification:Concept a owl:Class .
+
+:TimeIndexedPersonRole a owl:Class ;
+    rdfs:label "Time indexed person role"@en,
+        "Classificazione"@it ;
+    rdfs:comment "A situation that expresses time indexing for the relation between persons and roles they play." ;
+    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/timeindexedpersonrole.owl> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty timeindexedsituation:forEntity ;
+            owl:someValuesFrom :Person ],
+        timeindexedclassification:TimeIndexedClassification .
+
+rdfs:comment a owl:AnnotationProperty .
+
+rdfs:isDefinedBy a owl:AnnotationProperty .
+
+rdfs:label a owl:AnnotationProperty .
+
+owl:versionInfo a owl:AnnotationProperty .
+
+agentrole:Agent a owl:Class .
+
+timeindexedclassification:TimeIndexedClassification a owl:Class .
+
+:Person a owl:Class ;
+    rdfs:label "Persona {it}",
+        "Person"@en ;
+    rdfs:comment "Persons in commonsense intuition, i.e. either as physical agents (humans) or social persons." ;
+    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/timeindexedpersonrole.owl> ;
+    rdfs:subClassOf agentrole:Agent .
+
+timeindexedsituation:forEntity a owl:ObjectProperty .
+
+<http://www.ontologydesignpatterns.org/cp/owl/timeindexedpersonrole.owl> a owl:Ontology ;
+    owl:imports <http://www.ontologydesignpatterns.org/cp/owl/agentrole.owl>,
+        <http://www.ontologydesignpatterns.org/cp/owl/classification.owl>,
+        <http://www.ontologydesignpatterns.org/cp/owl/objectrole.owl>,
+        <http://www.ontologydesignpatterns.org/cp/owl/timeindexedclassification.owl>,
+        <http://www.ontologydesignpatterns.org/schemas/cpannotationschema.owl> ;
+    owl:versionInfo "1.1 added rdfs:isDefinedBy for all named entities"^^xsd:string,
+        "Created with TopBraid Composer"^^xsd:string .
+

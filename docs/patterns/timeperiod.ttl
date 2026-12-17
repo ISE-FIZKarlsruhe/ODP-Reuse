@@ -44,11 +44,11 @@ dc:creator a owl:AnnotationProperty .
     rdfs:comment "A Time Period is a temporal distance, even approximated, that elapses between two events or situations."@en ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/timeperiod.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :timePeriodValue ;
-            owl:someValuesFrom xsd:integer ],
-        [ a owl:Restriction ;
             owl:onProperty :hasTimePeriodMeasurementUnit ;
-            owl:someValuesFrom :TimePeriodMeasurementUnit ] .
+            owl:someValuesFrom :TimePeriodMeasurementUnit ],
+        [ a owl:Restriction ;
+            owl:onProperty :timePeriodValue ;
+            owl:someValuesFrom xsd:integer ] .
 
 <http://www.ontologydesignpatterns.org/cp/owl/timeperiod.owl> a owl:Ontology ;
     rdfs:label "time period" ;

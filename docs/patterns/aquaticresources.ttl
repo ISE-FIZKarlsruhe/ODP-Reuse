@@ -1,0 +1,74 @@
+@prefix : <http://www.ontologydesignpatterns.org/cp/owl/fsdas/aquaticresources.owl#> .
+@prefix cpannotationschema: <http://www.ontologydesignpatterns.org/schemas/cpannotationschema.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://www.ontologydesignpatterns.org/cp/owl/fsdas/aquaticresources.owl> a owl:Ontology ;
+    cpannotationschema:coversRequirements "What species are present in this aquatic resource/stock? In what water area this aquatic resource/stock lives in?" ;
+    cpannotationschema:hasConsequences "Relations between aquatic resources and either aquatic species or water areas can be represented. In order to infer what species typically live in what water areas however, an application needs to add a SWRL rule, or a SPARQL query that unifies the hasSpecies and hasWaterArea relations." ;
+    cpannotationschema:hasIntent "To represent aquatic resources or stocks as composed of aquatic organisms from one or more species, and living in a water area." ;
+    cpannotationschema:scenarios "give me the Species for water area 24",
+        "give me the Water areas for species Gadus morhua" ;
+    owl:imports <http://www.ontologydesignpatterns.org/schemas/cpannotationschema.owl> ;
+    owl:versionInfo """1.1
+changed hasWaterArea to canOccurIn"""^^xsd:string,
+        "Created by Aldo Gangemi" .
+
+:isAreaOfOccurrenceOf a owl:ObjectProperty ;
+    rdfs:label "is water area of"@en ;
+    rdfs:domain :WaterArea ;
+    rdfs:range owl:Thing ;
+    owl:inverseOf :canOccurIn .
+
+cpannotationschema:coversRequirements a owl:AnnotationProperty .
+
+cpannotationschema:hasConsequences a owl:AnnotationProperty .
+
+cpannotationschema:hasIntent a owl:AnnotationProperty .
+
+cpannotationschema:scenarios a owl:AnnotationProperty .
+
+:hasSpecies a owl:ObjectProperty ;
+    rdfs:label "has species"@en ;
+    rdfs:comment "has species"@en ;
+    rdfs:domain :AquaticResource ;
+    rdfs:range :AquaticSpecies ;
+    owl:inverseOf :isSpeciesPresentIn .
+
+:isSpeciesPresentIn a owl:ObjectProperty ;
+    rdfs:label "is species present in"@en ;
+    rdfs:domain :AquaticSpecies ;
+    rdfs:range :AquaticResource .
+
+:AquaticResource a owl:Class ;
+    rdfs:label "Aquatic resource"@en ;
+    rdfs:comment """A fishery resource (a collection of actual aquatic organisms) that can include aquatic organisms from different AquaticSpecies, and is localized in some WaterArea.
+It can be mapped to fi:AqResRef""" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty :hasSpecies ;
+            owl:someValuesFrom :AquaticSpecies ],
+        [ a owl:Restriction ;
+            owl:onProperty :canOccurIn ;
+            owl:someValuesFrom :WaterArea ] ;
+    owl:disjointWith :AquaticSpecies,
+        :WaterArea .
+
+:canOccurIn a owl:ObjectProperty ;
+    rdfs:label "has water area"@en ;
+    rdfs:domain owl:Thing ;
+    rdfs:range :WaterArea .
+
+owl:Thing a owl:Class .
+
+:AquaticSpecies a owl:Class ;
+    rdfs:label "Aquatic species"@en ;
+    rdfs:comment """Aquatic species are conceptual entities that are characterized together with resources and water areas. 
+Mappable to fi:Species, fi:SpeciesRef, fi:SpeciesFeature, etc.
+It has related axioms from FIGIS Schema that are included in the classes linked to the fi:Species class, such as fi:SpeciesRef (holding association with fi:AqResRef, which holds association with fi:WaterAreaRef).""" ;
+    owl:disjointWith :WaterArea .
+
+:WaterArea a owl:Class ;
+    rdfs:label "Water area"@en ;
+    rdfs:comment "A physical water area. Mappable to fi:WaterAreaRef" .
+

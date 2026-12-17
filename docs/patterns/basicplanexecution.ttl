@@ -53,11 +53,11 @@ owl:versionInfo a owl:AnnotationProperty .
     rdfs:comment "Plan executions are situations that proactively satisfy a plan. Subplan executions are proper parts of the whole plan execution." ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/basicplanexecution.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :Action ;
-            owl:onProperty :includesAction ],
-        [ a owl:Restriction ;
             owl:allValuesFrom region:Region ;
             owl:onProperty :includesRegion ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Action ;
+            owl:onProperty :includesAction ],
         [ a owl:Restriction ;
             owl:onProperty :includesAction ;
             owl:someValuesFrom :Action ],
@@ -139,11 +139,11 @@ region:Region a owl:Class .
 
 objectrole:Object a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :Action ;
-            owl:onProperty :isParticipantInAction ],
-        [ a owl:Restriction ;
             owl:onProperty :isParticipantInAction ;
-            owl:someValuesFrom :Action ] ;
+            owl:someValuesFrom :Action ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Action ;
+            owl:onProperty :isParticipantInAction ] ;
     owl:equivalentClass participation:Object .
 
 situation:hasSetting a owl:ObjectProperty .

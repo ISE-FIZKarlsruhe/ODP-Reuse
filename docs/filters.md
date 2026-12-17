@@ -29,16 +29,16 @@ recorded with its reason.
 
 | Portion | Rule | Removed | Share |
 |---|---|---:|---:|
-| GitHub | Unparseable | 268 | 14.2% |
-| GitHub | Is a pattern copy | 36 | 1.9% |
-| GitHub | Duplicate of another | 203 | 10.8% |
-| GitHub | Stub / too small | 539 | 28.6% |
-| GitHub | No pattern overlap | 399 | 21.1% |
+| GitHub | Unparseable | 424 | 11.5% |
+| GitHub | Is a pattern copy | 183 | 5.0% |
+| GitHub | Duplicate of another | 331 | 9.0% |
+| GitHub | Stub / too small | 1,658 | 45.1% |
+| GitHub | No pattern overlap | 442 | 12.0% |
 | Paper &amp; Repository | Unparseable | 1 | 1.3% |
-| Paper &amp; Repository | Is a pattern copy | 0 | 0.0% |
+| Paper &amp; Repository | Is a pattern copy | 23 | 29.5% |
 | Paper &amp; Repository | Duplicate of another | 0 | 0.0% |
-| Paper &amp; Repository | Stub / too small | 1 | 1.3% |
-| Paper &amp; Repository | No pattern overlap | 25 | 32.1% |
+| Paper &amp; Repository | Stub / too small | 0 | 0.0% |
+| Paper &amp; Repository | No pattern overlap | 19 | 24.4% |
 | DOS-DP | Unparseable | 0 | 0.0% |
 | DOS-DP | Is a pattern copy | 0 | 0.0% |
 | DOS-DP | Duplicate of another | 0 | 0.0% |
@@ -52,11 +52,11 @@ reading the gate's verdict. A removal it cannot reproduce is `DISPUTED`.
 
 | Rule | Removed | Re-verified | Disputed |
 |---|---:|---:|---:|
-| Unparseable | 269 | 269 | 0 |
-| Is a pattern copy | 36 | 36 | 0 |
-| Duplicate of another | 203 | 203 | 0 |
-| Stub / too small | 540 | 540 | 0 |
-| No pattern overlap | 424 | 424 | 0 |
+| Unparseable | 425 | 425 | 0 |
+| Is a pattern copy | 206 | 206 | 0 |
+| Duplicate of another | 331 | 331 | 0 |
+| Stub / too small | 1,658 | 1,658 | 0 |
+| No pattern overlap | 461 | 461 | 0 |
 
 Per-ontology evidence ships with the release under `audit/removed_<rule>.csv`,
 so any exclusion can be inspected and challenged.

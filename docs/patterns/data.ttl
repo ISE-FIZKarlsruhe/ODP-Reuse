@@ -1,0 +1,853 @@
+@prefix : <https://w3id.org/hacid/onto/data/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix terms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+terms:title a owl:AnnotationProperty .
+
+:Continuum a owl:Class ;
+    rdfs:label "Continuum"@en ;
+    rdfs:comment "A continuous dimensional space."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :DimensionalSpace ;
+    owl:disjointWith :DiscreteDimensionalSpace .
+
+:DataTransformation a owl:Class ;
+    rdfs:label "Data Transformation"@en ;
+    rdfs:comment "A process that gets some data as input and produces some data as output."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :DataConsumingProcess,
+        :DataGeneratingProcess .
+
+:FiniteDimensionalSpace a owl:Class ;
+    rdfs:label "Finite Dimensional Space"@en ;
+    rdfs:comment "A finite dimensional space, i.e. a dimensional space that is both discrete and bounded."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :BoundedDimensionalSpace,
+        :DiscreteDimensionalSpace,
+        :FiniteVariable ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :BoundedDimensionalSpace :DiscreteDimensionalSpace ) ] .
+
+:GeodeticPoint a owl:Class ;
+    rdfs:label "Geodetic Point"@en ;
+    rdfs:comment "A point in a geodetic dimensional space, i.e. a georaphic location of the Earth surface."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf geo:Geometry,
+        :Point .
+
+:GeodeticRegion a owl:Class ;
+    rdfs:label "Geodetic Region"@en ;
+    rdfs:comment "A region in a geodetic dimensional space, i.e. a georaphic area of the Earth surface (e.g., the area of a country)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf geo:Geometry,
+        :Region .
+
+:Instant a owl:Class ;
+    rdfs:label "Instant"@en ;
+    rdfs:comment "An instant in time, i.e. a point in a temporal dimensional space."@en ;
+    rdfs:subClassOf :Point .
+
+:IntervalSampling a owl:Class ;
+    rdfs:label "Interval Sampling"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Sampling .
+
+:PeriodicRegion a owl:Class ;
+    rdfs:label "Periodic Region"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf <https://w3id.org/hacid/onto/top-level/Region> .
+
+:RegularPeriodicBinning a owl:Class ;
+    rdfs:label "Regular Periodic Binning"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :PeriodicBinning,
+        :RegularBinning .
+
+:SimpleRegularBinning a owl:Class ;
+    rdfs:label "Simple Regular Binning"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :RegularBinning .
+
+:SingleBinBinning a owl:Class ;
+    rdfs:label "Single-Bin Binning"@en ;
+    rdfs:comment "A degenerate partitioning of a dimensional space, such that it is composed of one single region encompassin the whole dimensional space."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Binning,
+        :ConstantDimensionalSpace .
+
+:SinglePeriodicBinning a owl:Class ;
+    rdfs:label "Single Periodic Binning"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :PeriodicBinning .
+
+:aggregatesVariable a owl:ObjectProperty ;
+    rdfs:label "aggregates variable"@en ;
+    rdfs:comment "Associates an aggregation specification with each variable whose values will be grouped by the aggregation."@en ;
+    rdfs:domain :Aggregation ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isVariableAggregatedBy .
+
+:definesAggregation a owl:ObjectProperty ;
+    rdfs:label "defines aggregation"@en ;
+    rdfs:comment "Associates a dependent variable with an aggregation specification, when the value of such variable is obtained performing one or more aggregations. The aggregation specification is in turn associated with the variables whose values will be grouped by the aggregation and optionally with a set of suggested quantizations used for such groupings."@en ;
+    rdfs:domain :DependentVariable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Aggregation ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isAggregationDefinedFor .
+
+:dependsOnVariable a owl:ObjectProperty ;
+    rdfs:label "depends on variable"@en ;
+    rdfs:comment "Associates a dependent variable with a variable it depends on."@en ;
+    rdfs:domain :DependentVariable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :hasDependentOnVariable .
+
+:hasApproximateBoundingRegion a owl:ObjectProperty ;
+    rdfs:label "has approximate bounding region"@en ;
+    rdfs:comment "Associates a dimensional space with a region (possibly defined on a more generic dimensional space) which approximates the dimensional space bounding: i,e., the extension of the dimensional space matches with the region within some (possibly but non necessarily specified) error."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Region ;
+    rdfs:subPropertyOf :hasBoundingRegion,
+        <https://w3id.org/hacid/onto/top-level/hasApproximateRegion> ;
+    owl:inverseOf :isApproximateBoundingRegionOf .
+
+:hasApproximateResolution a owl:ObjectProperty ;
+    rdfs:label "has approximate resolution"@en ;
+    rdfs:comment "Associates a quantization with its approximate resolution."@en ;
+    rdfs:domain :Quantization ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subPropertyOf :hasResolution,
+        <https://w3id.org/hacid/onto/top-level/hasApproximateRegion> ;
+    owl:inverseOf :isApproximateResolutionOf .
+
+:hasAvailableDataFormat a owl:ObjectProperty ;
+    rdfs:label "has available data format"@en ;
+    rdfs:comment "Associates a data source with a data format in which the data is available."@en ;
+    rdfs:domain :DataSource ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DataFormat ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isAvailableDataFormatOf .
+
+:hasDataSerialization a owl:ObjectProperty ;
+    rdfs:label "has data serialization"@en ;
+    rdfs:comment "Associates a finite variable, i.e., a dataset, with a data source that offers one or more serializations of such dataset."@en ;
+    rdfs:domain :FiniteVariable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DataSource ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isDataSerializationOf .
+
+:hasDiscretization a owl:ObjectProperty ;
+    rdfs:label "has discretization"@en ;
+    rdfs:comment "Associates a discrete dimensional space (based on a continuum) with the quantization adopted for discretization."@en ;
+    rdfs:domain :DiscreteDimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Quantization ;
+    rdfs:subPropertyOf :basedOnDimensionalSpace ;
+    owl:inverseOf :isDiscretizationFor .
+
+:hasEndDateTime a owl:DatatypeProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has end date-time"@en ;
+    rdfs:comment "Associates a temporal region (which happens to be an interval) with its end date time."@en ;
+    rdfs:domain :TemporalRegion ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range xsd:datetime .
+
+:hasExactBoundingRegion a owl:ObjectProperty ;
+    rdfs:label "has exact bounding region"@en ;
+    rdfs:comment "Associates a dimensional space with a region (possibly defined on a more generic dimensional space) which bounds exactly the dimensional space: i,e., the extension of the dimensional space matches with the region."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Region ;
+    rdfs:subPropertyOf :hasBoundingRegion,
+        <https://w3id.org/hacid/onto/top-level/hasExactRegion> ;
+    owl:inverseOf :isExactBoundingRegionOf .
+
+:hasExactResolution a owl:ObjectProperty ;
+    rdfs:label "has exact resolution"@en ;
+    rdfs:comment "Associates a quantization with its exact resolution."@en ;
+    rdfs:domain :Quantization ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subPropertyOf :hasResolution,
+        <https://w3id.org/hacid/onto/top-level/hasExactRegion> ;
+    owl:inverseOf :isExactResolutionOf .
+
+:hasInPeriodResolution a owl:ObjectProperty ;
+    rdfs:label "has in period resolution"@en ;
+    rdfs:comment "Associates a periodic binning with the resolution adopted inside each period (to associate a literal resource use data:hasInPeriodResolutionValue)."@en ;
+    rdfs:domain :PeriodicBinning ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isInPeriodResolutionOf .
+
+:hasInPeriodResolutionValue a owl:DatatypeProperty ;
+    rdfs:label "has in period resolution value"@en ;
+    rdfs:comment "Associates a periodic binning with the resolution adopted inside each period (to associate a non-literal resource use data:hasInPeriodResolution)."@en ;
+    rdfs:domain :PeriodicBinning ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> .
+
+:hasInput a owl:ObjectProperty ;
+    rdfs:label "has input"@en ;
+    rdfs:comment "Associates a data consuming process with a dataset used as input."@en ;
+    rdfs:domain :DataConsumingProcess ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Dataset ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isInputOf .
+
+:hasOffset a owl:ObjectProperty ;
+    rdfs:label "has offset"@en ;
+    rdfs:comment "Optionally associates a quantization with an offset in respect to the given reference frame (to associate directly a literal use data:hasOffsetValue)."@en ;
+    rdfs:domain :Quantization ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isOffsetOf .
+
+:hasOffsetValue a owl:DatatypeProperty ;
+    rdfs:label "has offset value"@en ;
+    rdfs:comment "Optionally associates a quantization with an offset in respect to the given reference frame (to associate a non-literal resource use data:hasOffset)."@en ;
+    rdfs:domain :Quantization ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> .
+
+:hasOutput a owl:ObjectProperty ;
+    rdfs:label "has output"@en ;
+    rdfs:comment "Associates a data generating process with a dataset obtained as output."@en ;
+    rdfs:domain :DataGeneratingProcess ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Dataset ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isOutputOf .
+
+:hasPeriod a owl:ObjectProperty ;
+    rdfs:label "has period"@en ;
+    rdfs:comment "Associates a periodic regular grid with its period (to associate direclty a literal use data:hasPeriodValue)."@en ;
+    rdfs:domain :PeriodicBinning ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isPeriodOf .
+
+:hasPeriodValue a owl:DatatypeProperty ;
+    rdfs:label "has period value"@en ;
+    rdfs:comment "Associates a periodic binning with its period (to associate a non-literal resource use data:hasPeriod)."@en ;
+    rdfs:domain :PeriodicBinning ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subPropertyOf owl:topDataProperty .
+
+:hasPoint a owl:ObjectProperty ;
+    rdfs:label "has point"@en ;
+    rdfs:comment "Associates a dimensional space with a point of that dimensional space, i.e. any point that is contained and representable in that dimensional space (use data:hasPointValue to directly associate a literal)."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Point ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isPointOf .
+
+:hasPointValue a owl:DatatypeProperty ;
+    rdfs:label "has point value"@en ;
+    rdfs:comment "Associates a dimensional space with a point of that dimensional space, i.e. any point that is contained and representable in that dimensional space, directly expressed as literal (use data:hasPoint to associate a non-literal resource)."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> .
+
+:hasReferencePoint a owl:ObjectProperty ;
+    rdfs:label "has reference point"@en ;
+    rdfs:comment "Associates a dimensional space with a point that is used as reference to identify the points of the dimensional space (e.g., the North Pole for geodetic coordinates on Earth)."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Point ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isReferencePointOf .
+
+:hasRegion a owl:ObjectProperty ;
+    rdfs:label "has region"@en ;
+    rdfs:comment "Associates a dimensional space with a region of that dimensional space, i.e. any region that is contained and representable in that dimensional space (use data:hasRegionValue to directly associate a literal)."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Region ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isRegionOf .
+
+:hasRegionValue a owl:DatatypeProperty ;
+    rdfs:label "has region value"@en ;
+    rdfs:comment "Associates a dimensional space with a region of that dimensional space, i.e. any region that is contained and representable in that dimensional space, directly expressed as literal (use data:hasRegion to associate a non-literal resource)."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> .
+
+:hasRescaledVersion a owl:ObjectProperty ;
+    rdfs:label "has rescaled version"@en ;
+    rdfs:comment "Associates a variable with a rescaled version of it."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DerivedVariable ;
+    rdfs:subPropertyOf :hasVariableDerivedFrom ;
+    owl:inverseOf :isRescaledVersionOfVariable .
+
+:hasResolutionValue a owl:DatatypeProperty ;
+    rdfs:label "has resolution value"@en ;
+    rdfs:comment "Associates a quantization with its resolution (to associate a non-literal resource use data:hasResolution)."@en ;
+    rdfs:domain :Quantization ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> .
+
+:hasStartDateTime a owl:DatatypeProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has start date-time"@en ;
+    rdfs:comment "Associates a temporal region (which happens to be an interval) with its start date time."@en ;
+    rdfs:domain :TemporalRegion ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range xsd:datetime .
+
+:hasSubDimensionalSpace a owl:ObjectProperty ;
+    rdfs:label "has sub dimensional space"@en ;
+    rdfs:comment "Associates a dimensional space with another dimensional space that is a projection of the first one, by selecting  specific components (e.g., time is a subdimensional space of spacetime)."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf :hasComponentVariable ;
+    owl:inverseOf :isSubDimensionalSpaceOf .
+
+:hasSuggestedQuantization a owl:ObjectProperty ;
+    rdfs:label "has suggested quantization"@en ;
+    rdfs:comment "Associates an aggregation specification with a quantization which is suggested for that aggregation."@en ;
+    rdfs:domain :Aggregation ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Quantization ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isSuggestedQuantizationFor .
+
+:hasURL a owl:DatatypeProperty ;
+    rdfs:label "has URL"@en ;
+    rdfs:domain :DataSource ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range xsd:anyURI .
+
+:isConstrainedVariableIn a owl:ObjectProperty ;
+    rdfs:label "is constrained variable in"@en ;
+    rdfs:comment "Associates an independent variable with a variable specialization specification in which that variable is constrained."@en ;
+    rdfs:domain :IndependentVariable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :VariableSpecialization ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :isSpecializationOn .
+
+:isEquivalentTo a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "is equivalent to"@en ;
+    rdfs:comment "Associates two variables that are mathematically equivalent, i.e. they always have the same value."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:ConstantDimensionalSpace a owl:Class ;
+    rdfs:label "Constant Dimensional Space"@en ;
+    rdfs:comment "A degenerate dimensional space consisting of a single value."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :DiscreteDimensionalSpace .
+
+:Sampling a owl:Class ;
+    rdfs:label "Sampling"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Quantization .
+
+:basedOnDimensionalSpace a owl:ObjectProperty ;
+    rdfs:label "based on dimensional space"@en ;
+    rdfs:comment "Associates a dimensional space to another dimensional space it is based on, e.g., by structuring or specializing it."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf :isSpecializationOfVariable ;
+    owl:inverseOf :isBasisOfDimensionalSpace .
+
+:hasComponentVariable a owl:ObjectProperty ;
+    rdfs:label "has component variable"@en ;
+    rdfs:comment "Associates a variable with a variable that is a part of the former as component (e.g., a variable with geodetic coordinates has the component variables corrisponding to latitute and longitude)."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DerivedVariable ;
+    rdfs:subPropertyOf :hasVariableDerivedFrom,
+        :holdsSpecializationOfVariable ;
+    owl:inverseOf :isComponentVariableOf .
+
+:hasDependentOnVariable a owl:ObjectProperty ;
+    rdfs:label "has dependent-on variable"@en ;
+    rdfs:comment "Associates a variable with a dependent variable that depends on the former."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DependentVariable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:hasValuesOn a owl:ObjectProperty ;
+    rdfs:label "has values on"@en ;
+    rdfs:comment "Associates a variable with the dimensional space on which the variable is defined, i.e. possibile values for the variable are points in that dimensional space."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :providesValuesFor .
+
+:hasVariableSpecialization a owl:ObjectProperty ;
+    rdfs:label "has variable specialization"@en ;
+    rdfs:comment "Associates a variable with a variable that is a specialization of the first variable (e.g., the atmospheric temperature on the sea surface is a specialization of the atmospheric temperature)."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DerivedVariable ;
+    rdfs:subPropertyOf :hasVariableDerivedFrom,
+        :hasVariableSpecializationAsComponentOf ;
+    owl:inverseOf :isSpecializationOfVariable .
+
+:isAggregationDefinedFor a owl:ObjectProperty ;
+    rdfs:label "is aggregation defined for"@en ;
+    rdfs:comment "Associates an aggregation specification with a dependent variable, when the value of such variable is obtained performing that specified aggregation."@en ;
+    rdfs:domain :Aggregation ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DependentVariable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isApproximateBoundingRegionOf a owl:ObjectProperty ;
+    rdfs:label "is approximate bounding region of"@en ;
+    rdfs:comment "Associates a region with a dimensional space (possibly more specific that the one on which the region is defined) which is approximately bounded by the region: i,e., the extension of the dimensional space matches with the region within some (possibly but non necessarily specified) error."@en ;
+    rdfs:domain :Region ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf :isBoundingRegionOf,
+        <https://w3id.org/hacid/onto/top-level/isApproximateRegionFor> .
+
+:isApproximateResolutionOf a owl:ObjectProperty ;
+    rdfs:label "is approximate resolution of"@en ;
+    rdfs:comment "Associates a resource with a quantization of which the resource is an approximate resolution."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Quantization ;
+    rdfs:subPropertyOf :isResolutionOf,
+        <https://w3id.org/hacid/onto/top-level/isApproximateRegionFor> .
+
+:isAvailableDataFormatOf a owl:ObjectProperty ;
+    rdfs:label "is available data format of"@en ;
+    rdfs:comment "Associates a data format with a data source that offers that format."@en ;
+    rdfs:domain :DataFormat ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DataSource ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isDataSerializationOf a owl:ObjectProperty ;
+    rdfs:label "is data serialization of"@en ;
+    rdfs:comment "Associates a data source with the finite variable, i.e., the dataset, that is serialized by that source."@en ;
+    rdfs:domain :DataSource ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :FiniteVariable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isDiscretizationFor a owl:ObjectProperty ;
+    rdfs:label "is discretization for"@en ;
+    rdfs:comment "Associates a quantization with a discrete dimensional space (based on a continuum) that has been discretized by such quantization."@en ;
+    rdfs:domain :Quantization ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DiscreteDimensionalSpace ;
+    rdfs:subPropertyOf :isBasisOfDimensionalSpace .
+
+:isExactBoundingRegionOf a owl:ObjectProperty ;
+    rdfs:label "is exact bounding region of"@en ;
+    rdfs:comment "Associates a region with a dimensional space (possibly more specific that the one on which the region is defined) which is exactly bounded by the region: i,e., such that the extension of the dimensional space matches with the region."@en ;
+    rdfs:domain :Region ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf :isBoundingRegionOf,
+        <https://w3id.org/hacid/onto/top-level/isExactRegionFor> .
+
+:isExactResolutionOf a owl:ObjectProperty ;
+    rdfs:label "is exact resolution of"@en ;
+    rdfs:comment "Associates a resource with a quantization of which the resource is the exact resolution."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Quantization ;
+    rdfs:subPropertyOf :isResolutionOf,
+        <https://w3id.org/hacid/onto/top-level/isExactRegionFor> .
+
+:isInPeriodResolutionOf a owl:ObjectProperty ;
+    rdfs:label "is in period resolution of"@en ;
+    rdfs:comment "Associates a resource with a periodic binning of which the resource is the resolution adopted inside each period."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :PeriodicBinning ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isInputOf a owl:ObjectProperty ;
+    rdfs:label "is input of"@en ;
+    rdfs:comment "Associates a dataset with a data consuming process that uses it."@en ;
+    rdfs:domain :Dataset ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DataConsumingProcess ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isOffsetOf a owl:ObjectProperty ;
+    rdfs:label "is offset of"@en ;
+    rdfs:comment "Associates a resource with a quantization of which the resource is the offset."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Quantization ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isOutputOf a owl:ObjectProperty ;
+    rdfs:label "is output of"@en ;
+    rdfs:comment "Associates a dataset with the data generating process that produced it."@en ;
+    rdfs:domain :Dataset ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DataGeneratingProcess ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isPeriodOf a owl:ObjectProperty ;
+    rdfs:label "is period of"@en ;
+    rdfs:comment "Associates a resource with a periodic binning of which the resource is the period."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :PeriodicBinning ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isPointOf a owl:ObjectProperty ;
+    rdfs:label "is point of"@en ;
+    rdfs:comment "Associates a point with a dimensional space it is part of (any dimensional space that contains and is able to represent that point)."@en ;
+    rdfs:domain :Point ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isReferencePointOf a owl:ObjectProperty ;
+    rdfs:label "is reference point of"@en ;
+    rdfs:comment "Associates a point with a dimensional space for which that point is used as reference to identify the points of the dimensional space (e.g., the North Pole for geodetic coordinates on Earth)."@en ;
+    rdfs:domain :Point ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isRegionOf a owl:ObjectProperty ;
+    rdfs:label "is region of"@en ;
+    rdfs:comment "Associates a region with a dimensional space it is part of (any dimensional space that contains and is able to represent that region)."@en ;
+    rdfs:domain :Region ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isRescaledVersionOfVariable a owl:ObjectProperty ;
+    rdfs:label "is rescaled version of variable"@en ;
+    rdfs:comment "Associates a variable with a variable of which the former is a rescaled version."@en ;
+    rdfs:domain :DerivedVariable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf :derivedFromVariable .
+
+:isSpecializedAccordingTo a owl:ObjectProperty ;
+    rdfs:label "is specialized according to"@en ;
+    rdfs:comment "Associates a variable with the specification of how it is specialized from a more generic variable."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :VariableSpecialization ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :specifiesVariableSpecializationFor .
+
+:isSubDimensionalSpaceOf a owl:ObjectProperty ;
+    rdfs:label "is sub dimensional space of"@en ;
+    rdfs:comment "Associates a dimensional space with another dimensional space of which the first one is a projection, by selecting  specific components (e.g., time is a subdimensional space of spacetime)."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf :isComponentVariableOf .
+
+:isSuggestedQuantizationFor a owl:ObjectProperty ;
+    rdfs:label "is suggested quantization for"@en ;
+    rdfs:comment "Associates a quantization with an aggregation specification for which that aggregation is suggested."@en ;
+    rdfs:domain :Quantization ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Aggregation ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isVariableAggregatedBy a owl:ObjectProperty ;
+    rdfs:label "is variable aggregated by"@en ;
+    rdfs:comment "Associates a variable to an aggregation specification for which its values are grouped."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Aggregation ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:providesValuesFor a owl:ObjectProperty ;
+    rdfs:label "provides values for"@en ;
+    rdfs:comment "Associates a dimensional space with a variable defined on it, i.e. possibile values for the variable are points in that dimensional space."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:specifiesVariableSpecializationFor a owl:ObjectProperty ;
+    rdfs:label "specifies variable specialization for"@en ;
+    rdfs:comment "Associates a variable specialization specification with a variable for which it is used."@en ;
+    rdfs:domain :VariableSpecialization ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+geo:Geometry a owl:Class .
+
+xsd:datetime a owl:Class .
+
+:BoundedDimensionalSpace a owl:Class ;
+    rdfs:label "Bounded Dimensional Space"@en ;
+    rdfs:comment "A dimensional space that has finite boundaries (does not extend indefinitely), although not necessarily discrete and so still holding possibly infinite values (e.g., a finite interval of time)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :DimensionalSpace .
+
+:DataFormat a owl:Class ;
+    rdfs:label "Data Format"@en ;
+    rdfs:comment "A data format that can be used to serialize a dataset (e.g., CSV). Usage of controlled vocabularies is suggested."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf <https://w3id.org/hacid/onto/top-level/Concept> .
+
+:RegularBinning a owl:Class ;
+    rdfs:label "Regular Binning"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Binning .
+
+:TemporalRegion a owl:Class ;
+    rdfs:label "Temporal region"@en ;
+    rdfs:comment "A region in time."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Region .
+
+:hasBoundingRegion a owl:ObjectProperty ;
+    rdfs:label "has bounding region"@en ;
+    rdfs:comment "Associates a dimensional space with a region (possibly defined on a more generic dimensional space) which bounds the dimensional space: i,e., such that the dimensional space is contained in the region."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Region ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/hasRegion> ;
+    owl:inverseOf :isBoundingRegionOf .
+
+:hasResolution a owl:ObjectProperty ;
+    rdfs:label "has resolution"@en ;
+    rdfs:comment "Associates a quantization with its resolution (to associate directly a literal use data:hasResolutionValue)."@en ;
+    rdfs:domain :Quantization ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/hasRegion> ;
+    owl:inverseOf :isResolutionOf .
+
+:hasVariableSpecializationAsComponentOf a owl:ObjectProperty ;
+    rdfs:label "has variable specialization as component of"@en ;
+    rdfs:comment "Associates a variable with a variable that contains as component a specialization of the first variable."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DerivedVariable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :holdsSpecializationOfVariable .
+
+:isBasisOfDimensionalSpace a owl:ObjectProperty ;
+    rdfs:label "is basis of dimensional space"@en ;
+    rdfs:comment "Associates a dimensional space to another dimensional space that is based on the former one, e.g., by structuring or specializing it."@en ;
+    rdfs:domain :DimensionalSpace ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf :hasVariableSpecialization .
+
+:isComponentVariableOf a owl:ObjectProperty ;
+    rdfs:label "is component variable of"@en ;
+    rdfs:comment "Associates a variable with a variable of which the former is a component (e.g., a variable with geodetic coordinates has the component variables corrisponding to latitute and longitude)."@en ;
+    rdfs:domain :DerivedVariable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf :derivedFromVariable,
+        :hasVariableSpecializationAsComponentOf .
+
+:isSpecializationOfVariable a owl:ObjectProperty ;
+    rdfs:label "is specialization of variable"@en ;
+    rdfs:comment "Associates a variable with a variable of which the former is a specialization of."@en ;
+    rdfs:domain :DerivedVariable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf :derivedFromVariable,
+        :holdsSpecializationOfVariable ;
+    owl:propertyChainAxiom ( :isSpecializedAccordingTo :isSpecializationOn ) .
+
+:isSpecializationOn a owl:ObjectProperty ;
+    rdfs:label "is specialization on"@en ;
+    rdfs:comment "Associates a variable specialization specification with the independent variable that is constrained."@en ;
+    rdfs:domain :VariableSpecialization ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :IndependentVariable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+<https://w3id.org/hacid/onto/top-level/hasPart> a owl:ObjectProperty .
+
+:Binning a owl:Class ;
+    rdfs:label "Binning"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Quantization .
+
+:DataConsumingProcess a owl:Class ;
+    rdfs:label "Data Consuming Process"@en ;
+    rdfs:comment "A process that uses some data as input."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf <https://w3id.org/hacid/onto/top-level/Entity> .
+
+:DataGeneratingProcess a owl:Class ;
+    rdfs:label "Data Generating Process"@en ;
+    rdfs:comment "A process that generates some data as output."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf <https://w3id.org/hacid/onto/top-level/Entity> .
+
+:derivedFromVariable a owl:ObjectProperty ;
+    rdfs:label "derived from variable"@en ;
+    rdfs:comment "Associates a derived variable with a variable from which is derived."@en ;
+    rdfs:domain :DerivedVariable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> ;
+    owl:inverseOf :hasVariableDerivedFrom .
+
+:holdsSpecializationOfVariable a owl:ObjectProperty ;
+    rdfs:label "holds specialization of variable"@en ;
+    rdfs:comment "Associates a variable with a variable for which the former contains, as component, a specialization of."@en ;
+    rdfs:domain :DerivedVariable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Variable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:isBoundingRegionOf a owl:ObjectProperty ;
+    rdfs:label "is bounding region of"@en ;
+    rdfs:comment "Associates a region with a dimensional space (possibly more specific that the one on which the region is defined) which is bounded by the region: i,e., such that the dimensional space is contained in the region."@en ;
+    rdfs:domain :Region ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DimensionalSpace ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/isRegionFor> .
+
+:isResolutionOf a owl:ObjectProperty ;
+    rdfs:label "is resolution of"@en ;
+    rdfs:comment "Associates a resource with a quantization of which the resource is the resolution."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :Quantization ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/isRegionFor> .
+
+:Dataset a owl:Class ;
+    rdfs:label "Dataset"@en ;
+    rdfs:comment "A dataset is a variable (which can be composed of multiple sub-variables) whose extension is finitely expressable, i.e. a finite variable. This is an alias of data:FiniteVariable to be used when this alternative phrasing fits to the context  better."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Variable ;
+    owl:equivalentClass :FiniteVariable .
+
+:DependentVariable a owl:Class ;
+    rdfs:label "Dependent Variable"@en ;
+    rdfs:comment "A variable that is depedent on one or more (independent) variables in the given context of use."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Variable ;
+    owl:disjointWith :IndependentVariable .
+
+:IndependentVariable a owl:Class ;
+    rdfs:label "Independent Variable"@en ;
+    rdfs:comment "A variable that is indepedent (not dependent from other variables) in the given context of use."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Variable .
+
+:VariableSpecialization a owl:Class ;
+    rdfs:label "Variable Specialization"@en ;
+    rdfs:comment "The specialization of a dependent variable by choosing a specific region for the values of one or more of the inependent variables it depends on."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf <https://w3id.org/hacid/onto/top-level/Parameter> .
+
+:hasVariableDerivedFrom a owl:ObjectProperty ;
+    rdfs:label "has derived-from variable"@en ;
+    rdfs:comment "Associates a variable with a variable that has been derived from it."@en ;
+    rdfs:domain :Variable ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:range :DerivedVariable ;
+    rdfs:subPropertyOf <https://w3id.org/hacid/onto/top-level/associatedWith> .
+
+:DataSource a owl:Class ;
+    rdfs:label "Data Source"@en ;
+    rdfs:comment "A data source is a location (in a broader sense, but typically an URL or a path in a specific file system) which contains somehow a dataset, alongside with the technical specification of how to access it. The hosted dataset should be available in one or more data formats."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf <https://w3id.org/hacid/onto/top-level/InformationEntity> .
+
+:FiniteVariable a owl:Class ;
+    rdfs:label "Finite Variable"@en ;
+    rdfs:comment "A finite variable, i.e. a variable whose set of possible values is finite. For an independent variable, it means the corresponding dimensional space is finite. For a depedent variable, it means the independent variables it depends on are finite."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom :FiniteVariable ;
+            owl:onProperty <https://w3id.org/hacid/onto/top-level/hasPart> ],
+        :Variable .
+
+:Aggregation a owl:Class ;
+    rdfs:label "Aggregation"@en ;
+    rdfs:comment "An aggregation of a dependent variable over a variable it depends on. While the actual application of the aggregation depends on a grouping (more in general a quantization) over the independent variable, the aggregation is agnostic to the chosen quantization. It represents just that an aggregation function is to be applied along that dimension."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf <https://w3id.org/hacid/onto/top-level/Concept> .
+
+:Point a owl:Class ;
+    rdfs:label "Point"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf <https://w3id.org/hacid/onto/top-level/Entity> .
+
+:DiscreteDimensionalSpace a owl:Class ;
+    rdfs:label "Discrete Dimensional Space"@en ;
+    rdfs:comment "A dimensional space composed of discrete values. It could be inherently discrete (e.g., the set of international recognized countries) or obtained discretizing a continuous dimensional space (e.g., by sampling or partitioning). It can still have infinite (but countable) values if it is not bounded (e.g., the time sampled by hours, streching indefinetely in one or both directions)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :DimensionalSpace .
+
+:PeriodicBinning a owl:Class ;
+    rdfs:label "Periodic Binning"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Binning .
+
+:DerivedVariable a owl:Class ;
+    rdfs:label "Derived Variable"@en ;
+    rdfs:comment "A variable that has been derived mathematically from one or more variables"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :Variable .
+
+:Region a owl:Class ;
+    rdfs:label "Region"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf <https://w3id.org/hacid/onto/top-level/Region> .
+
+:Quantization a owl:Class ;
+    rdfs:label "Quantization"@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf :DiscreteDimensionalSpace .
+
+:Variable a owl:Class ;
+    rdfs:label "Variable"@en ;
+    rdfs:comment "A variable is an abstraction that has meaning in the context of some relation between different variables and can be associated to different values in a set that is usually well defined. The set of possible values is represented by a data:DimensionalSpace; the two are linked via the data:hasValuesOn property."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom :Variable ;
+            owl:onProperty <https://w3id.org/hacid/onto/top-level/hasPart> ],
+        <https://w3id.org/hacid/onto/top-level/Concept> .
+
+:DimensionalSpace a owl:Class ;
+    rdfs:label "Dimensional Space"@en ;
+    rdfs:comment "A dimension that can be somehow quantified, possibly structured by a system of measurement/classification. It can be bounded (e.g., a period of time) or not (e.g., the \"whole\" time), discrete (e.g, time by days) or continuous (e.g., a time continuum). It is a special case of an independent variable, specifically the most generic variable defined on the dimensional space. This enables a simple representation when the context of use does not require the distinction between variable and dimensional space."@en ;
+    rdfs:isDefinedBy <https://w3id.org/hacid/onto/data> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasSelf true ;
+            owl:onProperty :hasValuesOn ],
+        :IndependentVariable .
+
+<https://w3id.org/hacid/onto/top-level/associatedWith> a owl:ObjectProperty .
+
+<https://w3id.org/hacid/onto/data> a owl:Ontology ;
+    rdfs:label "HACID data ontology module"@en ;
+    terms:title "HACID data ontology module"@en ;
+    rdfs:comment """This module provides a semantically rich way to represent variables (which may be dependent from other variables or not, computationally derived from other variables or not), the dimensional spaces they take values in (which can be discrete or continuous, made of points or extended regions, limited or not, derived-from/part-of other dimensional spaces), and concrete datasets.
+
+The aim is to represent the concept of variables in a flexible way, while preserving well-defined semantics. Here, as usual in mathematics and other fields, a variable is an abstraction that has meaning in the context of some relation between different variables and can be associated to different values in a set that is usually well defined (e.g., x is anelement of ℝ). In the ontology module presented here, a data:Variable is akin to that concept and the set of possible values is represented by a data:DimensionalSpace; the two are linked via the data:hasValuesOn property. To a variable that is a data:DependentVariable can be implicitly associated with a function having as range the associated dimensional space and as domain the cartesian set of the dimensional spaces of the variables from which it depends. A data:IndependentVariable, conversely, is a variable that does not depend on other variables.
+
+A variable can be aggregating, i.e. include aggregation mechanisms whose execution is deferred to derived variables. This allows to represent variables defined using one or more aggregation functions for combining data along one or more independent variables, without specifying the actual granularity. A general purpose example of usage is representing as variables the SQL expressions including aggregation functions (e.g. AVG(...)) which are then derived to actual serialisable variables by the usage of specific GROUP BY clauses. In the context of climate services, the CMOR Tables variables (e.g., tasmax) fall into this category. From the ontology point of view, a (dependent) variable is aggregating if it offers one or more aggregations: i.e. it is linked with one or more instances of  data:Aggregation via the property data:definesAggregation. Each aggregation is associated with one variable (which must be a variable the dependent variable depends on) and optionally one or more suggested options for the adopted aggregation grid (i.e. specific granularity).
+
+A data:FiniteVariable is a variable for which the set of all the possible values is finite. For an independent variable it means being defined on a finite dimensional space (instance of data:FiniteDimensionalSpace); for a dependent variable it means that all the variables it depends on are finite variables. The concept of data:FiniteVariable is important because it corresponds to variables that can be fully represented extensively with a finite amount of resources. It corresponds functionally to the concept of a dataset. The property data:hasDataSerialisation links such a dataset with a data source (data:DataSource) holding one or more concrete serialisations of it. A data:DataSource (e.g., an URL resolving to a dump of a dataset) is associated to one or more supported data formats (data:DataFormat) via the data:hasAvailableDataFormat property. 
+
+A data:DimensionalSpace is composed of a set (not necessarily finite) of regions (data:Region). It can be either continuous (data:Continuum) or discrete (data:DiscreteDimensionalSpace). A discrete dimensional space can be a grid (data:Grid), i.e. composed of a set of regions that form a partition of all the space.
+
+In order to avoid unnecessary complexity in concrete usage, a data:DimensionalSpace is also a data:IndependentVariable. Conceptually, it associates a dimensional space with a “default variable” with values on that dimensional space (on itself). This allows using directly a dimensional space as a variable when there are no possible ambiguities: e.g., a variable representing time in a context where no other variables represent time, can be directly represented by the corresponding temporal dimensional space."""@en ;
+    owl:imports <https://w3id.org/hacid/onto/top-level> .
+

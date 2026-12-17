@@ -115,16 +115,16 @@ xsd:date a rdfs:Datatype .
     rdfs:comment "A set of objects is a set of physical objects (items) that can be of different types, i.e. different kinds of items." ;
     rdfs:subClassOf [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasPhysicalObject> ;
-                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/PhysicalObject> ] [ a owl:Restriction ;
-                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/PhysicalObject> ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasPhysicalObject> ] ) ],
-        [ a owl:Class ;
-            owl:intersectionOf ( [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasBatch> ;
                         owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/BatchOfObjects> ] [ a owl:Restriction ;
                         owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/BatchOfObjects> ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasBatch> ] ) ],
+        [ a owl:Class ;
+            owl:intersectionOf ( [ a owl:Restriction ;
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasPhysicalObject> ;
+                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/PhysicalObject> ] [ a owl:Restriction ;
+                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/PhysicalObject> ;
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasPhysicalObject> ] ) ],
         <http://w3id.org/CEON/ontology/resourceODP/Resource> .
 
 <http://w3id.org/CEON/ontology/resourceODP/hasBatch> a owl:ObjectProperty ;
@@ -224,16 +224,16 @@ xsd:date a rdfs:Datatype .
     rdfs:comment "A physical object is a collection of matter." ;
     rdfs:subClassOf [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasMatter> ;
-                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/Matter> ] [ a owl:Restriction ;
-                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/Matter> ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasMatter> ] ) ],
-        [ a owl:Class ;
-            owl:intersectionOf ( [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasConstituent> ;
                         owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/Constituent> ] [ a owl:Restriction ;
                         owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/Constituent> ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasConstituent> ] ) ],
+        [ a owl:Class ;
+            owl:intersectionOf ( [ a owl:Restriction ;
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasMatter> ;
+                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/Matter> ] [ a owl:Restriction ;
+                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/Matter> ;
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasMatter> ] ) ],
         <http://w3id.org/CEON/ontology/resourceODP/Resource> .
 
 <http://w3id.org/CEON/ontology/resourceODP/Resource> a owl:Class ;
@@ -242,16 +242,16 @@ xsd:date a rdfs:Datatype .
     rdfs:isDefinedBy "ISO 59004:2024 - 3.1.5 resource" ;
     rdfs:subClassOf [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceProperty> ;
-                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceProperty> ] [ a owl:Restriction ;
-                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceProperty> ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceProperty> ] ) ],
-        [ a owl:Class ;
-            owl:intersectionOf ( [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceCondition> ;
                         owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceCondition> ] [ a owl:Restriction ;
                         owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceCondition> ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceCondition> ] ) ],
+        [ a owl:Class ;
+            owl:intersectionOf ( [ a owl:Restriction ;
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceProperty> ;
+                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceProperty> ] [ a owl:Restriction ;
+                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceProperty> ;
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceProperty> ] ) ],
         [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceQuality> ;

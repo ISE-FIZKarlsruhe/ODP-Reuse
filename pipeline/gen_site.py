@@ -95,6 +95,54 @@ PORTION_LABEL = {"github": "GitHub", "noOBO": "Paper &amp; Repository",
 # through verbatim ("Paper &amp; Repository" in every tooltip and axis label).
 PORTION_LABEL_JSON = {"github": "GitHub", "noOBO": "Paper & Repository",
                       "OBO": "DOS-DP"}
+DS_ORDER = ("github", "noOBO", "OBO")
+
+REPO_URL = "https://github.com/ISE-FIZKarlsruhe/ODP-Reuse"
+BLOB = REPO_URL + "/blob/main/"
+TREE = REPO_URL + "/tree/main/"
+
+# The RQ tables the site reads. rq2_entity_forms.csv (22 MB, one row per reused
+# entity) and the other row-level files are left on disk: nothing on the site
+# needs them, and reading them would slow every build.
+RQ_TABLES = ("rq1_extent", "rq1_top_patterns", "coverage", "beyond_pattern",
+             "rq2_forms", "rq2_imports", "rq2_copied_verbatim",
+             "rq3_comparison", "rq3_groups", "rq3_profiles", "rq3_hosts",
+             "rq3_pairs")
+RQ2_ROLES = [
+    ("subclass_of_pattern", "subclass of pattern"),
+    ("superclass_of_pattern", "superclass of pattern"),
+    ("subproperty_of_pattern", "subproperty of pattern"),
+    ("superproperty_of_pattern", "superproperty of pattern"),
+    ("used_as_property", "used as property"),
+    ("in_restriction", "in restriction"),
+    ("equivalence", "equivalence"),
+    ("any_structural", "**any role**"),
+    ("direct_only", "**by name only**"),
+]
+RQ3_CLASSES = ("adds", "same", "fewer", "incomparable")
+RQ3_ROLE_GROUPS = ("role_hierarchy", "role_inverse", "role_transitive",
+                   "role_complex")
+RQ3_GROUP_COLS = [("cardinality", "Card."), ("functional", "Func."),
+                  ("boolean", "Bool."), ("existential", "Exist."),
+                  ("universal", "Univ.")]
+RQ3_GROUP_ORDER = ("boolean", "existential", "universal", "cardinality",
+                   "functional", "nominals", "role_hierarchy", "role_inverse",
+                   "role_transitive", "role_complex", "domain_range",
+                   "datatypes")
+RQ3_GROUP_LABEL = {
+    "boolean": "Boolean (intersection, union, complement)",
+    "existential": "existential restrictions",
+    "universal": "universal restrictions",
+    "cardinality": "cardinality restrictions",
+    "functional": "functional properties",
+    "nominals": "nominals",
+    "role_hierarchy": "role hierarchy",
+    "role_inverse": "inverse roles",
+    "role_transitive": "transitive roles",
+    "role_complex": "complex roles",
+    "domain_range": "domain and range",
+    "datatypes": "datatypes",
+}
 
 
 def read(p: Path) -> list[dict]:
@@ -128,6 +176,42 @@ def git_version() -> str:
         except Exception:  # noqa: BLE001
             pass
     return "dev"
+
+
+def rel_posix(p: Path) -> str:
+    """A repository-relative, forward-slash path for links (never a local one)."""
+    try:
+        p = p.resolve().relative_to(Path.cwd().resolve())
+    except ValueError:
+        return p.name
+    return p.as_posix()
+
+
+def load_uc1(d: Path) -> dict:
+    """UC1 results as score_uc1.py writes them.
+
+    ``blocks`` is the mean number of predicted blocks per ontology, by dataset and
+    row, on the headline corpus and view (hashed, all instances), computed from
+    per_ontology.csv, which the summary does not carry.
+    """
+    out = {"summary": read(d / "summary.csv"), "paired": read(d / "paired.csv"),
+           "oracle": read(d / "oracle.csv"), "blocks": {}, "n_groups": {}}
+    acc: dict[tuple, list] = defaultdict(list)
+    p = d / "per_ontology.csv"
+    if p.is_file():
+        with p.open(encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                # :grid_null rows are a best-of-random-draws score, not a
+                # partition; n_pred there is empty or 0, so they get no block count.
+                if (r["variant"] == "hashed" and r["view"] == "all"
+                        and not r["row"].endswith(":grid_null")
+                        and r["n_pred"].strip()):
+                    acc[(r["dataset"], r["row"])].append(fnum(r["n_pred"]))
+    out["blocks"] = {k: sum(v) / len(v) for k, v in acc.items() if v}
+    meta = d / "score_meta.json"
+    if meta.is_file():
+        out["n_groups"] = json.loads(meta.read_text(encoding="utf-8")).get("n_groups", {})
+    return out
 
 
 # ----------------------------------------------------------------------
@@ -189,13 +273,15 @@ band to see what it means.
 
 [:material-filter-variant: **The filters**<br><small>Six rules, what each removes and why, with the counts and the evidence.</small>](filters.md){{ .odp-card }}
 
-[:material-chart-box: **Research questions**<br><small>Extent, forms, complexity and expansion of reuse across the three portions.</small>](rqs.md){{ .odp-card }}
+[:material-chart-box: **Research questions**<br><small>How widespread reuse is, the structural roles reused entities take, and the constructs ontologies add to their patterns.</small>](rqs.md){{ .odp-card }}
 
-[:material-rocket-launch: **Use cases**<br><small>The dataset as training signal for recommendation, and as ground truth for extraction.</small>](use-cases.md){{ .odp-card }}
+[:material-rocket-launch: **Use cases**<br><small>The dataset as ground truth for pattern extraction, and as training signal for pattern recommendation.</small>](use-cases.md){{ .odp-card }}
 
 [:material-graph: **Patterns**<br><small>Every reused pattern, rendered as an interactive graph.</small>](patterns.md){{ .odp-card }}
 
 [:material-download: **Get the data**<br><small>Zenodo for the corpus, this repository for the tables.</small>](download.md){{ .odp-card }}
+
+[:material-replay: **Reproduce**<br><small>Every command, in order: environment, corpus, gate, RQ tables, both use cases, this site.</small>](reproduce.md){{ .odp-card }}
 
 </div>
 """
@@ -364,167 +450,932 @@ so any exclusion can be inspected and challenged.
 """
 
 
+def md_table(head: list[str], rows: list[list], align: str | None = None) -> str:
+    """A Markdown table; ``align`` is one of l/r/c per column (default: first
+    column left, the rest right)."""
+    if not rows:
+        return "_Not computed for this release._\n"
+    al = align or ("l" + "r" * (len(head) - 1))
+    sep = {"l": "---", "r": "---:", "c": ":---:"}
+    out = ["| " + " | ".join(head) + " |",
+           "|" + "|".join(sep[a] for a in al) + "|"]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join(out)
+
+
+def pc(v, d: int = 2) -> str:
+    return f"{fnum(v):.{d}f}%"
+
+
+def by_dataset(rows: list[dict]) -> dict[str, dict]:
+    return {r["dataset"]: r for r in rows}
+
+
+def rq3_blocks(ctx: dict) -> dict:
+    """The two blocks of the paper's RQ3 table, recomputed from the row files.
+
+    Per ontology: the comparison classes from rq3_comparison.csv, a group column
+    from rq3_groups.csv (``pct_kind_added``: the ontology uses a construct of the
+    group that no reused pattern uses or covers), the role column from the four
+    role groups of rq3_hosts.csv, and Beyond from beyond_pattern.csv. Per pair:
+    rq3_pairs.csv, with ``constructs_added`` (coverage already applied) mapped to
+    the twelve groups by their construct lists. Both reproduce the paper's table.
+    """
+    rq = ctx["rq"]
+    comp = by_dataset(rq.get("rq3_comparison", []))
+    groups: dict[str, dict] = defaultdict(dict)
+    for r in rq.get("rq3_groups", []):
+        groups[r["dataset"]][r["group"]] = r
+    beyond = by_dataset(rq.get("beyond_pattern", []))
+    roles = set(RQ3_ROLE_GROUPS)
+    out: dict[str, list] = {"onto": [], "pair": [], "groups": []}
+    for ds in DS_ORDER:
+        c = comp.get(ds)
+        if not c:
+            continue
+        hs = [h for h in rq.get("rq3_hosts", [])
+              if h["dataset"] == ds and h["comparison"] in RQ3_CLASSES]
+        n = len(hs)
+        row = {"dataset": ds, "n": num(c["n_hosts_compared"]),
+               "n_failed": num(c["n_hosts_failed"])}
+        row.update({k: fnum(c[f"pct_{k}"]) for k in RQ3_CLASSES})
+        for g, _lab in RQ3_GROUP_COLS:
+            row[g] = fnum(groups[ds].get(g, {}).get("pct_kind_added"))
+        row["role"] = (100.0 * sum(1 for h in hs
+                                   if set(h["kinds_added"].split("|")) & roles) / n
+                       if n else 0.0)
+        row["beyond"] = fnum(beyond.get(ds, {}).get("median_beyond_pattern_pct"))
+        out["onto"].append(row)
+
+        cons = {g: set(r["constructs"].split("|")) - {""}
+                for g, r in groups[ds].items()}
+        ps = [p for p in rq.get("rq3_pairs", [])
+              if p["dataset"] == ds and p["comparison"] in RQ3_CLASSES]
+        m = len(ps)
+        if not m:
+            continue
+        cnt = Counter(p["comparison"] for p in ps)
+        added = [{g for g, cs in cons.items()
+                  if cs & set(p["constructs_added"].split("|"))} for p in ps]
+        prow = {"dataset": ds, "n": m, "n_reused": num(c.get("n_reused_pairs"))}
+        prow.update({k: 100.0 * cnt[k] / m for k in RQ3_CLASSES})
+        for g, _lab in RQ3_GROUP_COLS:
+            prow[g] = 100.0 * sum(1 for a in added if g in a) / m
+        prow["role"] = 100.0 * sum(1 for a in added if a & roles) / m
+        out["pair"].append(prow)
+        for g in RQ3_GROUP_ORDER:
+            if g not in groups[ds]:
+                continue
+            out["groups"].append({
+                "dataset": ds, "group": g,
+                "onto": fnum(groups[ds][g].get("pct_kind_added")),
+                "pair": 100.0 * sum(1 for a in added if g in a) / m,
+                "host_has": fnum(groups[ds][g].get("pct_host_has")),
+                "patterns_have": fnum(groups[ds][g].get("pct_patterns_have"))})
+    return out
+
+
+def rq3_dul(ctx: dict) -> list[list]:
+    rows = []
+    for ds in DS_ORDER:
+        ps = [p for p in ctx["rq"].get("rq3_pairs", [])
+              if p["dataset"] == ds and p["pattern"] == "DUL"
+              and p["comparison"] in RQ3_CLASSES]
+        if ps:
+            c = Counter(p["comparison"] for p in ps)
+            rows.append([PORTION_LABEL[ds], len(ps)] + [c[k] for k in RQ3_CLASSES])
+    return rows
+
+
 def page_rqs(ctx: dict) -> str:
-    def table(rows, cols, fmt=None):
-        if not rows:
-            return "_Not yet computed for this release._\n"
-        head = "| " + " | ".join(c[1] for c in cols) + " |"
-        sep = "|" + "|".join("---" for _ in cols) + "|"
-        body = []
-        for r in rows:
-            cells = []
-            for key, _lab in cols:
-                v = r.get(key, "")
-                cells.append(fmt(key, v) if fmt else str(v))
-            body.append("| " + " | ".join(cells) + " |")
-        return "\n".join([head, sep, *body])
+    rq = ctx["rq"]
+    if not rq.get("rq1_extent"):
+        return "# Research questions\n\n_The RQ tables are not available._\n"
+    rel = ctx.get("rq_rel", "pipeline/out/rq_v2.0.0")
+    ver = ctx.get("rq_version", "v2.0.0")
+    src = f"[`{rel}/`]({TREE}{rel})"
 
-    def ds(key, v):
-        return PORTION_LABEL.get(v, str(v))
+    # ---- RQ1 ------------------------------------------------------------
+    e = by_dataset(rq["rq1_extent"])
+    rq1 = [[f"**{PORTION_LABEL[d]}**", num(r["onto_reuse"]), num(r["patterns_reuse"]),
+            num(r["onto_complete"]), num(r["patterns_complete"]),
+            f"{fnum(r['mean_patterns_per_onto']):.2f}"]
+           + [f"{num(r[f'ge_{t}pct'])} ({fnum(r[f'ge_{t}pct_share']):.2f}%)"
+              for t in (10, 30, 50, 70, 90, 100)]
+           for d in DS_ORDER if (r := e.get(d))]
+    cov = [[f"**{PORTION_LABEL[d]}**", num(r["n_reused_pairs"]),
+            pc(r["mean_coverage_pct"]), pc(r["median_coverage_pct"]),
+            f"{num(r['n_complete_pairs'])} ({pc(r['pct_complete_pairs'])})",
+            f"{fnum(r['mean_n_reused_entities']):.2f}",
+            f"{fnum(r['median_n_reused_entities']):g}"]
+           for d in DS_ORDER if (r := by_dataset(rq.get("coverage", [])).get(d))]
+    bey = [[f"**{PORTION_LABEL[d]}**", num(r["n_ontologies"]),
+            pc(r["median_beyond_pattern_pct"]), pc(r["mean_beyond_pattern_pct"]),
+            pc(r["pooled_beyond_pattern_pct"]),
+            f"{fnum(r['mean_n_entities']):.1f}", f"{fnum(r['mean_n_reused_entities']):.1f}",
+            f"{fnum(r['mean_n_own_entities']):.1f}"]
+           for d in DS_ORDER if (r := by_dataset(rq.get("beyond_pattern", [])).get(d))]
+    top: dict[str, dict[str, int]] = defaultdict(dict)
+    for r in rq.get("rq1_top_patterns", []):
+        top[r["pattern"]][r["dataset"]] = num(r["n_ontologies"])
+    n_onto = {d: num(e[d]["onto_reuse"]) for d in e}
+    top_rows = [[f"`{p}`"] + [
+        (f"{v[d]} ({100.0 * v[d] / max(n_onto.get(d, 1), 1):.1f}%)" if d in v else "—")
+        for d in ("github", "noOBO")]
+        for p, v in sorted(top.items(), key=lambda kv: (-kv[1].get("github", -1),
+                                                         -kv[1].get("noOBO", 0), kv[0]))
+        if "github" in v or "noOBO" in v]
 
-    rq1 = ctx["rq"].get("rq1_extent", [])
-    rq2 = ctx["rq"].get("rq2_reuse_forms", [])
-    rq3 = ctx["rq"].get("rq3_complexity", [])
-    rq4 = ctx["rq"].get("rq4_expansion", [])
+    # ---- RQ2 ------------------------------------------------------------
+    forms: dict[str, dict[str, dict]] = defaultdict(dict)
+    for r in rq.get("rq2_forms", []):
+        if r.get("partner_rule") == "every_form":
+            forms[r["dataset"]][r["form"]] = r
+
+    def role_cells(ds: str, form: str, micro_only: bool = False) -> list[str]:
+        r = forms.get(ds, {}).get(form)
+        if r is None:
+            return ["—"] if micro_only else ["—"] * 4
+        if micro_only:
+            return [pc(r["micro_pct"])]
+        nwith = num(r["n_ontologies_with_form"])
+        topv = "—" if (nwith == 0 or form in ("any_structural", "direct_only")) \
+            else pc(r["largest_ontology_share_pct"])
+        return [pc(r["micro_pct"]), pc(r["macro_pct"]), str(nwith), topv]
+
+    rq2_rows = [[lab] + role_cells("github", f) + role_cells("noOBO", f)
+                + role_cells("OBO", f, micro_only=True)
+                for f, lab in RQ2_ROLES]
+    units = {d: num(next(iter(forms[d].values()))["n_units"]) if forms.get(d) else 0
+             for d in DS_ORDER}
+    imp = by_dataset(rq.get("rq2_imports", []))
+    cv = by_dataset(rq.get("rq2_copied_verbatim", []))
+    imp_rows = [[f"**{PORTION_LABEL[d]}**",
+                 f"{num(r['n_reused_pairs_importing_pattern'])} / {num(r['n_reused_pairs'])} "
+                 f"({pc(r['pct_reused_pairs_importing_pattern'])})",
+                 f"{num(r['n_ontologies_importing_a_reused_pattern'])} / {num(r['n_ontologies'])} "
+                 f"({pc(r['pct_ontologies_importing_a_reused_pattern'])})",
+                 num(r["n_ontologies_with_any_import"]),
+                 num(r["n_ontologies_importing_library_namespace"])]
+                for d in DS_ORDER if (r := imp.get(d))]
+    cv_rows = [[f"**{PORTION_LABEL[d]}**", f"{num(r['n_units']):,}",
+                f"{num(r['n_units_removed_by_partner_rule']):,} ({pc(r['pct_units_removed_by_partner_rule'])})",
+                f"{num(r['n_units_copied_verbatim_only']):,} ({pc(r['pct_units_copied_verbatim_only'])})",
+                num(r["n_ontologies_with_copied_verbatim_only"])]
+               for d in DS_ORDER if (r := cv.get(d))]
+
+    # ---- RQ3 ------------------------------------------------------------
+    b = rq3_blocks(ctx)
+
+    def rq3_row(r: dict, with_beyond: bool) -> list:
+        return ([f"**{PORTION_LABEL[r['dataset']]}**", r["n"]]
+                + [pc(r[k]) for k in RQ3_CLASSES]
+                + [pc(r[g]) for g, _l in RQ3_GROUP_COLS] + [pc(r["role"])]
+                + [pc(r["beyond"]) if with_beyond else "—"])
+    rq3_head = (["Dataset", "n", "Adds", "Same", "Fewer", "Incomp."]
+                + [lab for _g, lab in RQ3_GROUP_COLS] + ["Role", "Beyond"])
+    rq3_onto = [rq3_row(r, True) for r in b["onto"]]
+    rq3_pair = [rq3_row(r, False) for r in b["pair"]]
+    grp: dict[str, dict[str, dict]] = defaultdict(dict)
+    for r in b["groups"]:
+        grp[r["group"]][r["dataset"]] = r
+    grp_rows = [[RQ3_GROUP_LABEL.get(g, g)] + [
+        (f"{pc(grp[g][d]['onto'])} · {pc(grp[g][d]['pair'])}" if d in grp[g] else "—")
+        for d in DS_ORDER] for g in RQ3_GROUP_ORDER if g in grp]
+    prof = []
+    for r in rq.get("rq3_profiles", []):
+        if r["side"] not in ("host", "pattern_distinct"):
+            continue
+        prof.append([f"{PORTION_LABEL[r['dataset']]}",
+                     "ontologies" if r["side"] == "host" else "distinct pattern files",
+                     num(r["n"]), num(r["n_failed"]),
+                     pc(r["pct_owl2_el"]), pc(r["pct_owl2_ql"]), pc(r["pct_owl2_rl"]),
+                     pc(r["pct_owl2_dl"]), pc(r["pct_owl2_dl_strict"])])
+    prof.sort(key=lambda x: (list(PORTION_LABEL.values()).index(x[0]), x[1] != "ontologies"))
+    dul = rq3_dul(ctx)
+    gh = next((r for r in b["onto"] if r["dataset"] == "github"), None)
 
     return f"""# Research questions
 
-All figures below are computed over the **real corpus** — every ontology that
-parses, whether or not it passes the gate — with a `gate_passed` flag on every
-row, so either population can be recovered.
+All figures are for dataset **{ver}**, over the ontologies that pass the quality
+gate (the `*-reuse` views): {', '.join(f"{n_onto.get(d, 0):,} {PORTION_LABEL[d]}" for d in DS_ORDER)}.
+They are the numbers of the paper, read from the tables in {src}, which
+`pipeline/run_rq_stats.py` writes ([how to re-run it](reproduce.md#research-questions)).
+The three datasets are never pooled: they were found in different ways and
+differ in size by two orders of magnitude.
 
 ## RQ1 · How widespread is reuse?
 
-{table(rq1, [("dataset", "Portion"), ("onto_reuse", "Ontologies"),
-             ("patterns_reuse", "Patterns"), ("onto_complete", "Complete"),
-             ("mean_patterns_per_onto", "Mean patterns/onto")],
-       lambda k, v: ds(k, v) if k == "dataset" else str(v))}
+An ontology *reuses* a pattern when it contains at least one of the pattern's
+entities (an IRI of the pattern file); it reuses it *completely* when it contains
+all of them. *Patt.* under Complete counts the distinct patterns reused in full;
+a threshold column counts the ontologies whose best-covered pattern reaches it.
+
+{md_table(["Dataset", "Onto.", "Patt.", "Complete onto.", "Complete patt.",
+           "Mean patt./onto.", "≥10%", "≥30%", "≥50%", "≥70%", "≥90%", "100%"], rq1)}
 
 <div id="odp-thresholds" class="odp-viz" data-src="data/thresholds.json"></div>
 
-Reuse falls away sharply as the coverage threshold rises: partial reuse is the
-norm, full reuse the exception — except in the DOS-DP portion, where templating
-makes complete instantiation automatic.
+Reuse falls away as the coverage threshold rises: partial reuse is the norm and
+complete reuse the exception, except in DOS-DP, where templates are instantiated
+in full by construction.
 
-## RQ2 · In what structural form?
+### Coverage per ontology–pattern pair
 
-{table(rq2, [("dataset", "Portion"), ("direct_pct", "Direct"),
-             ("subclass_of_pattern_pct", "Subclass"),
-             ("used_as_property_pct", "As property"),
-             ("in_restriction_pct", "In restriction"),
-             ("equivalence_pct", "Equivalence")],
-       lambda k, v: ds(k, v) if k == "dataset" else (f"{fnum(v):.1f}%" if v else "—"))}
+Coverage is the share of the *pattern's* entities that the ontology contains.
+
+{md_table(["Dataset", "Pairs", "Mean coverage", "Median coverage", "Complete pairs",
+           "Mean reused entities", "Median reused entities"], cov)}
+
+### How much of an ontology the patterns account for
+
+*Beyond* is the share of an ontology's entities that are in no pattern it reuses:
+per ontology (median, mean) and over all entities of the dataset together (pooled).
+
+{md_table(["Dataset", "Ontologies", "Median beyond", "Mean beyond", "Pooled beyond",
+           "Mean entities", "Mean reused", "Mean own"], bey)}
+
+### Most reused patterns
+
+The ten most reused patterns of each human-authored dataset (ties at the tenth
+place included), with the number and share of ontologies that reuse each.
+DUL is a foundational ontology rather than a content pattern; for many
+ontologies it is the only pattern they reuse.
+
+{md_table(["Pattern", f"GitHub (n = {n_onto.get('github', 0)})",
+           f"Paper &amp; Repository (n = {n_onto.get('noOBO', 0)})"], top_rows)}
+
+<div id="odp-toppat" class="odp-viz" data-src="data/top_patterns.json"></div>
+
+## RQ2 · In which structural roles are reused entities used?
+
+The unit is one reused entity of one ontology. For each unit we record which of
+seven roles it takes, where *p* is the pattern entity and *h* an entity of the
+ontology that belongs to no pattern it reuses: *subclass of pattern*
+(*h* `rdfs:subClassOf` *p*), *superclass of pattern* (*p* `rdfs:subClassOf` *h* or a
+class expression), the same two under `rdfs:subPropertyOf`, *used as property*
+(*p* is the predicate of a statement between host entities), *in restriction*
+(*p* is the property or filler of an `owl:Restriction`) and *equivalence*. A
+statement between two pattern entities does not count, since the pattern itself
+may have made it. The roles overlap.
+
+*micro*: share of all the dataset's units; *macro*: mean per-ontology share;
+*n>0*: ontologies in which the role occurs; *top*: share of the role's units
+supplied by the single largest contributor. DOS-DP is reported micro only.
+Units: {units.get('github', 0):,} GitHub, {units.get('noOBO', 0):,} Paper &amp;
+Repository, {units.get('OBO', 0):,} DOS-DP.
+
+{md_table(["Role", "GitHub micro", "macro", "n>0", "top",
+           "P&amp;R micro", "macro", "n>0", "top", "DOS-DP micro"], rq2_rows)}
 
 <div id="odp-forms" class="odp-viz" data-src="data/forms.json"></div>
 
-## RQ3 · Where does the complexity come from?
+### Imports
 
-{table(rq3, [("dataset", "Portion"), ("n_pairs", "Pairs"),
-             ("pattern_dl_mode", "Pattern DL"), ("ontology_dl_mode", "Ontology DL"),
-             ("pct_ontology_more_expressive", "Ontology more expressive")],
-       lambda k, v: ds(k, v) if k == "dataset" else
-       (f"{fnum(v):.1f}%" if k.startswith("pct") else str(v)))}
+A pair *imports* its pattern when one of the ontology's `owl:imports` IRIs equals
+the pattern file's ontology or version IRI (after normalising scheme, a leading
+`www.`, a trailing `#` or `/` and the `.owl` suffix). Imports are measured only;
+they never count as reuse.
 
-Patterns are consistently lighter than the ontologies that reuse them. The extra
-logical machinery is contributed by the ontology, not inherited from the pattern.
-DL labels are construct-based and approximate — they order corpora, they do not
-certify them.
+{md_table(["Dataset", "Pairs importing their pattern", "Ontologies importing a reused pattern",
+           "Ontologies with any import", "Ontologies importing a library namespace"], imp_rows)}
 
-## RQ4 · How far do ontologies grow beyond the pattern?
+### Statements between pattern entities
 
-{table(rq4, [("dataset", "Portion"), ("n_ontologies", "Ontologies"),
-             ("mean_n_C", "Classes"), ("mean_added_C", "Added"),
-             ("pct_entities_added", "% added")],
-       lambda k, v: ds(k, v) if k == "dataset" else
-       (f"{fnum(v):.1f}%" if k.startswith("pct") else str(v)))}
+Units that would take a role only through statements between two pattern
+entities (removed by the rule above), and those whose only such statements are
+copied verbatim from a reused pattern file.
 
-## Most reused patterns
+{md_table(["Dataset", "Units", "Removed by the partner rule", "Copied verbatim only",
+           "Ontologies with verbatim-only units"], cv_rows)}
 
-Top 10 per portion by number of reusing ontologies.
+## RQ3 · Does an ontology use constructs beyond its patterns?
 
-<div id="odp-toppat" class="odp-viz" data-src="data/top_patterns.json"></div>
+Each ontology file and each pattern file is loaded on its own with the OWL API
+5.5.1, without following imports. An ontology's construct set is compared with
+the union of those of its reused patterns, using the OWL API's own inclusion
+between constructs (a full existential covers a limited one, a cardinality
+restriction covers functionality, and so on). It *adds* constructs, uses the
+*same*, uses *fewer*, or the two are *incomparable*. A group column gives the
+share in which the ontology uses a construct of the group that the pattern side
+neither uses nor covers. *Card.* cardinality, *Func.* functional properties,
+*Bool.* intersection, union and complement, *Exist.*/*Univ.* existential and
+universal restrictions, *Role* role hierarchy, inverse, transitive or complex
+roles. *Beyond* is the median share of an ontology's entities in no reused
+pattern (RQ1).
+
+**Per ontology** (n: ontologies compared; every ontology counts once)
+
+{md_table(rq3_head, rq3_onto)}
+
+<div id="odp-rq3" class="odp-viz" data-src="data/rq3.json"></div>
+
+**Per ontology–pattern pair** (n: pairs compared, the pair's pattern in place of the union)
+
+{md_table(rq3_head, rq3_pair)}
+
+Files the OWL API cannot load, or that exceed a time or memory limit, are
+reported as failures, not dropped: an ontology is compared only when its file and
+those of all its reused patterns were measured.{
+f" On GitHub {gh['n_failed']} ontology files could not be loaded, so {gh['n']} are compared." if gh and gh["n_failed"] else ""}
+
+### All twelve construct groups
+
+Share of compared ontologies · share of compared pairs in which the ontology adds
+a construct of the group.
+
+{md_table(["Group", "GitHub", "Paper &amp; Repository", "DOS-DP"], grp_rows)}
+
+### OWL 2 profiles
+
+Profile membership ignores violations that only report an undeclared entity or
+a relative IRI; *DL strict* counts every violation.
+
+{md_table(["Dataset", "Files", "n", "Failed", "EL", "QL", "RL", "DL", "DL strict"], prof)}
+
+### DUL, the richer side
+
+DUL, the most reused pattern and a foundational ontology, is the richer side of
+most of its pairs:
+
+{md_table(["Dataset", "Pairs with DUL compared", "Adds", "Same", "Fewer", "Incomparable"], dul)}
+
+## The tables
+
+Every RQ table, and the row-level files they are computed from, are in
+{src}: `rq1_extent.csv`, `rq1_top_patterns.csv`, `coverage.csv`,
+`beyond_pattern.csv`, `rq2_forms.csv` (both partner rules), `rq2_imports.csv`,
+`rq2_copied_verbatim.csv`, `rq3_comparison.csv`, `rq3_groups.csv`,
+`rq3_profiles.csv`, `rq3_pairs.csv` (every ontology–pattern pair with its
+comparison and the constructs the ontology adds), `rq3_hosts.csv` and
+`rq3_by_pattern.csv`. `pipeline/odpstats/CAVEATS.md` lists the caveats of the
+measures.
 """
+
+
+UC1_ROWS = [
+    ("one_cluster", "one block", "trivial"),
+    ("singletons", "one block per entity", "trivial"),
+    ("connected_components", "connected components", "structural"),
+    ("namespace", "namespace grouping", "structural"),
+    ("asprino_cc", "Asprino et al. (step 1)", "published"),
+    ("law_ap", "Ławrynowicz et al. (axiom patterns)", "published"),
+    ("law_cfp", "Ławrynowicz et al. (class frames)", "published"),
+    ("owl2vec+kmeans", "OWL2Vec*-style + K-Means", "embedding"),
+    ("rdf2vec+kmeans", "RDF2Vec-style + K-Means", "embedding"),
+    ("owl2vec+hdbscan", "OWL2Vec*-style + HDBSCAN", "embedding"),
+    ("rdf2vec+hdbscan", "RDF2Vec-style + HDBSCAN", "embedding"),
+]
+UC1_SUBROWS = [(":random_k", "random, same block count"),
+               (":random_sizes", "random, same block sizes"),
+               (":oracle", "oracle (grid chosen with the ground truth)"),
+               (":grid_null", "best of as many random partitions")]
+UC1_SENS = [("law_ap:support4", "Ławrynowicz et al. (axiom patterns), support 4"),
+            ("law_cfp:support4", "Ławrynowicz et al. (class frames), support 4")]
+UC2_RECO = [("random", "Random ranking", "no information"),
+            ("doc2vec", "Doc2Vec content matching", "pattern documentation"),
+            ("embed_item", "Embedding retrieval", "pattern documentation"),
+            ("popularity", "Popularity prior", "reuse matrix"),
+            ("embed_knn", "CF (embedding similarity)", "reuse matrix"),
+            ("cf_jaccard", "CF (Jaccard)", "reuse matrix")]
+UC2_VIEWS = [("all", "query"), ("all", "none"), ("content", "query"),
+             ("content", "none"), ("nodul", "query"), ("nodul", "none")]
+VERDICT_WORD = {"a>b": "beats", "a<b": "loses to"}
+
+
+def uc1_label(row: str) -> str:
+    base, _, sub = row.partition(":")
+    lab = dict((k, v) for k, v, _g in UC1_ROWS).get(base, base)
+    if sub:
+        if row in dict(UC1_SENS):
+            return dict(UC1_SENS)[row]
+        lab += " · " + dict(UC1_SUBROWS).get(":" + sub, sub)
+    return lab
 
 
 def page_use_cases(ctx: dict) -> str:
     """UC1 = extraction, UC2 = recommendation -- the manuscript's numbering."""
-    uc1 = ctx["uc1"]
-    uc2 = ctx["uc2"]
-    uc1_rows = "\n".join(
-        f"| {PORTION_LABEL.get(r['dataset'], r['dataset'])} | "
-        f"{'OWL2Vec*' if r['method'] == 'owl2vec' else 'RDF2Vec'} | "
-        f"{'K-Means' if r['clusterer'] == 'kmeans' else 'HDBSCAN'} | "
-        f"{num(r['n_ontologies'])} | {fnum(r['oracle_f1']):.3f} | "
-        f"{fnum(r['unsup_f1']):.3f} | +{fnum(r['oracle_gap_f1']):.3f} |"
-        for r in uc1) or "| _pending_ | | | | | | |"
+    u1, u2 = ctx["uc1"], ctx["uc2"]
+    f3 = lambda v: f"{fnum(v):.3f}".replace("-", "−")  # noqa: E731
 
-    def uc2_block(portion: str) -> str:
-        rows = [r for r in uc2 if r.get("dataset") == portion]
-        return "\n".join(
-            f"| {r['comparison']} | {num(r['n_paired'])} | "
-            f"**{fnum(r['mean_delta_map']):+.3f}** | "
-            f"[{fnum(r['ci_lo_95']):+.3f}, {fnum(r['ci_hi_95']):+.3f}] | "
-            f"{r['win_loss_tie']} | "
-            f"{'**yes**' if r['significant_at_0.05'] == 'yes' else 'no'} |"
-            for r in rows) or "| _pending_ | | | | | |"
+    # ---- UC1 ------------------------------------------------------------
+    S: dict[tuple, dict] = {}
+    for r in u1.get("summary", []):
+        if r["variant"] == "hashed" and r["view"] == "all":
+            S[(r["dataset"], r["row"], r["metric"])] = r
+    blocks = u1.get("blocks", {})
+    ngroups = u1.get("n_groups", {})
+
+    def uc1_line(ds: str, row: str, label: str) -> list | None:
+        a = S.get((ds, row, "ari"))
+        if a is None:
+            return None
+        cell = lambda m: f3(S[(ds, row, m)]["mean"]) if (ds, row, m) in S else "—"  # noqa: E731
+        bl = blocks.get((ds, row))
+        return [label, f"{f3(a['mean'])} [{f3(a['gci_lo'])}, {f3(a['gci_hi'])}]",
+                cell("ceaf_f1"), cell("mf1_penalised"), cell("mf1_legacy"),
+                f"{bl:.2f}" if bl is not None else "—"]
+
+    def uc1_table(ds: str) -> str:
+        rows = []
+        for key, lab, _g in UC1_ROWS:
+            ln = uc1_line(ds, key, f"**{lab}**" if _g == "embedding" else lab)
+            if ln:
+                rows.append(ln)
+            if _g == "embedding":
+                for sub, slab in UC1_SUBROWS:
+                    ln = uc1_line(ds, key + sub, f"&nbsp;&nbsp;↳ {slab}")
+                    if ln:
+                        rows.append(ln)
+        return md_table(["Row", "ARI [95% CI over groups]", "CEAF F₁", "mF₁",
+                         "mF₁ (published)", "Blocks / ontology"], rows)
+
+    def n_of(ds: str) -> int:
+        r = S.get((ds, "one_cluster", "ari"))
+        return num(r["n"]) if r else 0
+
+    P = [r for r in u1.get("paired", []) if r["variant"] == "hashed"
+         and r["view"] == "all" and r["metric"] == "ari"]
+
+    def sg(v) -> str:  # signed, with a typographic minus; labels are untouched
+        return f"{fnum(v):+.3f}".replace("-", "−")
+
+    def paired_text(r: dict) -> str:
+        word = VERDICT_WORD.get(r["verdict"], "is not shown to differ from")
+        return (f"{uc1_label(r['a'])} **{word}** {uc1_label(r['b'])} "
+                f"({sg(r['mean_delta'])} [{sg(r['gci_lo'])}, {sg(r['gci_hi'])}], "
+                f"groups {r['g_wins']}/{r['g_losses']}/{r['g_ties']}, "
+                f"Holm p = {fnum(r['p_holm_group']):.3g})")
+
+    def uc1_findings(ds: str) -> str:
+        rows = [r for r in P if r["dataset"] == ds and r["family"] == "main"
+                and r["verdict"] in VERDICT_WORD]
+        return "\n".join(f"* {paired_text(r)}" for r in rows) or \
+            "* No comparison is shown to differ (both tests agreeing) in this dataset."
+
+    def uc1_all(ds: str) -> str:
+        rows = [[uc1_label(r["a"]), uc1_label(r["b"]),
+                 f"{fnum(r['mean_delta']):+.3f}".replace("-", "−"),
+                 f"[{fnum(r['gci_lo']):+.3f}, {fnum(r['gci_hi']):+.3f}]".replace("-", "−"),
+                 f"{r['g_wins']}/{r['g_losses']}/{r['g_ties']}",
+                 f"{fnum(r['p_holm_group']):.3g}",
+                 VERDICT_WORD.get(r["verdict"], "not shown")]
+                for r in P if r["dataset"] == ds]
+        t = md_table(["A", "B", "Δ ARI", "95% CI (groups)", "Groups W/L/T",
+                      "Holm p", "Verdict"], rows, "llrrrrl")
+        return "\n".join("    " + ln for ln in t.splitlines())
+
+    orc = [[PORTION_LABEL[r["dataset"]], uc1_label(r["config"]), f3(r["unsup"]),
+            f3(r["oracle"]), f3(r["grid_null"]),
+            f"{f3(r['gap'])} [{f3(r['gap_ci_lo'])}, {f3(r['gap_ci_hi'])}]",
+            f"{f3(r['oracle_minus_null'])} [{f3(r['omn_ci_lo'])}, {f3(r['omn_ci_hi'])}]"]
+           for r in u1.get("oracle", []) if r["variant"] == "hashed"
+           and r["view"] == "all" and r["metric"] == "ari"]
+    sens = []
+    for ds in ("github", "noOBO"):
+        for key, lab in UC1_SENS:
+            ln = uc1_line(ds, key, f"{PORTION_LABEL[ds]} · {lab}")
+            if ln:
+                sens.append(ln)
+    u1dir = ctx.get("uc1_rel", "use-cases/odp-extraction/stats/uc1-v200")
+
+    # ---- UC2 ------------------------------------------------------------
+    H = {(r["dataset"], r["view"], r["mask"], r["recommender"]): r
+         for r in u2.get("headline", [])}
+
+    def uc2_table(ds: str) -> str:
+        rows = []
+        for key, lab, info in UC2_RECO:
+            r = H.get((ds, "all", "query", key))
+            if r:
+                rows.append([lab, info, f"{fnum(r['map']):.3f}",
+                             f"[{fnum(r['cluster_ci_lo']):.3f}, {fnum(r['cluster_ci_hi']):.3f}]",
+                             f"{fnum(r['p_at_1']):.3f}", f"{fnum(r['r_at_10']):.3f}",
+                             f"{fnum(r['ndcg_at_10']):.3f}", f"{fnum(r['mrr']):.3f}"])
+        return md_table(["Recommender", "Sees", "MAP", "95% CI (groups)", "P@1",
+                         "R@10", "nDCG@10", "MRR"], rows, "llrrrrrr")
+
+    def head_n(ds: str) -> tuple[int, int]:
+        r = H.get((ds, "all", "query", "random"))
+        return (num(r["n"]), num(r["n_groups"])) if r else (0, 0)
+
+    T = [r for r in u2.get("paired", [])]
+
+    def uc2_pairs(ds: str, view: str = "all", mask: str = "query") -> str:
+        rows = [[r["comparison"], f"{fnum(r['mean_delta']):+.3f}".replace("-", "−"),
+                 f"[{fnum(r['ci_lo']):+.3f}, {fnum(r['ci_hi']):+.3f}]".replace("-", "−"),
+                 r["group_win_loss_tie"], f"{fnum(r['p_sign_groups_holm']):.3g}",
+                 "yes" if r.get("can_reach_alpha") == "yes" else "no",
+                 f"**{VERDICT_WORD[r['verdict']]}**" if r["verdict"] in VERDICT_WORD
+                 else "not shown"]
+                for r in T if r["dataset"] == ds and r["view"] == view and r["mask"] == mask]
+        return md_table(["Comparison (A vs B)", "Δ MAP", "95% CI (groups)", "Groups W/L/T",
+                         "Holm p", "Can pass", "A … B"], rows, "lrrrrcl")
+
+    def verdict_matrix(ds: str) -> str:
+        comps = [r["comparison"] for r in T if r["dataset"] == ds
+                 and r["view"] == "all" and r["mask"] == "query"]
+        idx = {(r["comparison"], r["view"], r["mask"]): r for r in T if r["dataset"] == ds}
+        sym = {"a>b": "A ▲", "a<b": "A ▼"}
+        rows = [[c] + [sym.get(idx.get((c, v, m), {}).get("verdict", ""), "·")
+                       for v, m in UC2_VIEWS] for c in comps]
+        return md_table(["Comparison (A vs B)"] + [f"{v} / {m}" for v, m in UC2_VIEWS],
+                        rows, "l" + "c" * len(UC2_VIEWS))
+
+    power = [r for r in u2.get("power", []) if r["view"] == "all" and r["mask"] == "query"]
+    dul = {}
+    for r in u2.get("dul", []):
+        if r["view"] == "all" and r["mask"] == "query":
+            dul[(r["dataset"], r["recommender"], r["subset"])] = r
+    dul_rows = []
+    for ds in ("github", "noOBO"):
+        for key, lab, _i in UC2_RECO:
+            w, wo = dul.get((ds, key, "truth_with_dul")), dul.get((ds, key, "truth_without_dul"))
+            if w and wo:
+                dul_rows.append([PORTION_LABEL[ds], lab,
+                                 f"{fnum(w['map']):.3f} (n = {w['n']})",
+                                 f"{fnum(wo['map']):.3f} (n = {wo['n']})"])
+    u2dir = ctx.get("uc2_rel", "use-cases/odp-recommendation/results_v2.0.0/stats")
+    gh_n, gh_g = head_n("github")
+    pr_n, pr_g = head_n("noOBO")
 
     return f"""# Use cases
 
-Two demonstrations that the dataset is *consumable*, not merely descriptive. The
-numbering matches the manuscript: UC1 uses the corpus as **ground truth**, UC2
-uses it as **training signal**.
+Two demonstrations that the dataset can be used, not only described. The
+numbering is the paper's: **UC1** uses the dataset as *ground truth* for
+extracting pattern instances, **UC2** as *training signal* for recommending
+patterns. Both run on dataset v2.0.0, on the ontologies the gate keeps; DOS-DP
+is not part of either (its templates are generated, and its ontologies have a
+median of 31,213 entities). How to re-run both: [Reproduce](reproduce.md#use-cases).
 
-## UC1 · The dataset as ground truth
+## UC1 · Automatic ODP extraction
 
-Recover ODP instances from an ontology with no knowledge of which patterns it
-reuses. Embed, cluster, match clusters to ground truth by Hungarian assignment.
+**Task.** Given an ontology, a method partitions all of its entities into
+blocks, each meant to be one pattern instance, plus a "no pattern" block. The
+ground truth of an ontology–pattern pair is the set of the pattern's entities the
+ontology reuses. Methods read the **hashed twin** of the corpus, in which no
+namespace reveals a pattern; the plain corpus is a sensitivity check. Two GitHub
+ontologies are left out because some of their entity IRIs are `file:` IRIs that
+carry a local path.
 
-Every configuration is reported **twice** — once with hyper-parameters chosen
-against the ground truth (an upper bound, and what prior work reported), once
-chosen by silhouette without ever consulting it.
+**Metrics.** The primary metric is the adjusted Rand index (ARI) over all
+entities, which scores a random partition at about zero. Secondary: the
+entity-based CEAF F₁, and the matched F₁ of earlier work, once with unmatched
+blocks and instances scored as zero (*mF₁*) and once as published (unmatched
+blocks ignored, which rewards many small blocks). Intervals are 95% bootstrap
+intervals over **groups** (repositories, or curated project families, merged
+when two of their ontologies are near-duplicates): {ngroups.get('github', '?')}
+groups on GitHub, {ngroups.get('noOBO', '?')} in Paper &amp; Repository. A paired
+difference is a finding only when the interval over groups and the exact sign
+test over groups (Holm-corrected) point the same way.
 
-| Portion | Model | Clustering | n | Oracle F₁ | Unsupervised F₁ | Gap |
-|---|---|---|---:|---:|---:|---:|
-{uc1_rows}
+**Rows.** Embedding rows choose their configuration per ontology by silhouette,
+without the ground truth. Each is followed by a random partition with the same
+block count, one with the same block sizes, the *oracle* (the best grid
+configuration chosen with the ground truth, an upper bound) and the best of as
+many random partitions, which shows what the oracle's selection alone buys.
+*Blocks / ontology* is the mean number of predicted blocks.
+
+### GitHub (n = {n_of('github')})
+
+{uc1_table('github')}
+
+### Paper &amp; Repository (n = {n_of('noOBO')})
+
+{uc1_table('noOBO')}
+
+Ground-truth instances per ontology: 1.48 on GitHub (942 in 638) and 1.69 in
+Paper &amp; Repository (59 in 35).
+
+### What differs, and what does not
+
+Findings on ARI (hashed corpus, all instances), where both tests agree:
+
+**GitHub**
+
+{uc1_findings('github')}
+
+**Paper &amp; Repository**
+
+{uc1_findings('noOBO')}
+
+??? note "Every paired comparison on GitHub (ARI)"
+
+{uc1_all('github')}
+
+??? note "Every paired comparison in Paper &amp; Repository (ARI)"
+
+{uc1_all('noOBO')}
+
+### The oracle's advantage
+
+Silhouette selection against the oracle and against the best of as many random
+partitions, on ARI. *Gap* is oracle minus silhouette; *oracle − null* is oracle
+minus the best random partition: an interval that includes zero means the
+oracle's advantage is no larger than what selection alone gives.
 
 <div id="odp-uc1" class="odp-viz" data-src="data/uc1.json"></div>
 
-The gap is the contribution of oracle model selection. Neither number is wrong;
-only one of them is achievable without already knowing the answer.
+{md_table(["Dataset", "Configuration", "Silhouette", "Oracle", "Best random",
+           "Gap [95% CI]", "Oracle − null [95% CI]"], orc, "llrrrrr")}
 
-## UC2 · The dataset as training signal
+### Sensitivity
 
-Given an ontology under development, which ODPs should its author reuse? The
-prior system, ODPReco, matches content against a fixed 73-ODP catalogue and uses
-no corpus of confirmed reuse at all — it cannot learn that ontologies about
-agents tend to reuse `agentrole`, because it has no examples.
+Ławrynowicz et al.'s method mined at an absolute support of 4 ontologies instead
+of the paper's rule (1% of the non-empty forests):
 
-Each row is a **paired** per-ontology comparison on the same held-out ontologies,
-so no difference is confounded by which ontologies happen to be easy. Only
-gate-passing ontologies are used. Row 1 is the measurement of what this dataset
-is worth: the best reuse-informed recommender against the best that pattern
-documentation alone supports.
+{md_table(["Row", "ARI [95% CI over groups]", "CEAF F₁", "mF₁", "mF₁ (published)",
+           "Blocks / ontology"], sens)}
 
-**{PORTION_LABEL['github']} portion, quality-gated**
+The full table, the plain-corpus results and the view of instances with at
+least three entities are in [`{u1dir}/`]({TREE}{u1dir}) (`summary.csv`,
+`paired.csv`, `oracle.csv`, `per_ontology.csv`, `table8_*.tex`); the frozen ground
+truth is in [`use-cases/odp-extraction/benchmark/uc1/v2.0.0/`]({TREE}use-cases/odp-extraction/benchmark/uc1/v2.0.0).
 
-| Comparison | n | Δ MAP | 95% CI | W/L/T | Significant |
-|---|---:|---:|---|---|---|
-{uc2_block("github")}
+## UC2 · ODP recommendation
 
-**{PORTION_LABEL['noOBO']} portion — underpowered, for completeness**
+**Task.** A recommender sees an ontology it was not trained on and returns ten
+patterns, ranked. The truth is the set of patterns the ontology reuses. Six
+recommenders differ in what they may see: *random* sees nothing; *Doc2Vec* (a
+re-implementation of ODPReco's content matching) and *embedding retrieval*
+(`all-MiniLM-L6-v2`) see the pattern documentation and the test ontology's text;
+*popularity* sees only how often each pattern is reused in the training folds;
+the two collaborative filters recommend what the 15 most similar training
+ontologies reuse.
 
-| Comparison | n | Δ MAP | 95% CI | W/L/T | Significant |
-|---|---:|---:|---|---|---|
-{uc2_block("noOBO")}
+**Protocol.** Frozen before the v2.0.0 run (`PROTOCOL.md`, hash-checked by every
+run). Ontologies are grouped by repository (in Paper &amp; Repository by curated
+project family), groups joined by a near-duplicate are merged, and folds are
+formed from whole groups: grouped five-fold cross-validation repeated five
+times. In the headline **mask `query`**, the test ontology's pattern terms, with
+their labels and comments, are removed, so that no recommender can read the
+answer from the ontology; **mask `none`** is the unmasked sensitivity check.
+View **`all`** ranks every pattern; **`content`** ranks content patterns only;
+**`nodul`** removes DUL.
+
+**Statistics.** The test metric is MAP; P@1, R@10, nDCG@10 and MRR are
+descriptive. A comparison from the fixed family of ten per dataset, view and
+mask is a finding only when the 95% cluster-bootstrap interval of the mean
+difference and the exact sign test over groups (Holm-adjusted within the
+family) point the same way.
+
+### Headline: view `all`, mask `query`
+
+**GitHub** (n = {gh_n}, {gh_g} groups)
+
+{uc2_table('github')}
+
+**Paper &amp; Repository** (n = {pr_n}, {pr_g} groups)
+
+{uc2_table('noOBO')}
+
+### Paired comparisons (view `all`, mask `query`)
+
+*Can pass*: whether the comparison has enough non-tied groups for the Holm
+-adjusted sign test to reach p < 0.05 at all.
+
+**GitHub**
+
+{uc2_pairs('github')}
 
 <div id="odp-uc2" class="odp-viz" data-src="data/uc2.json"></div>
 
+**Paper &amp; Repository**
+
+{uc2_pairs('noOBO')}
+
+{"".join(f"> {r['statement']}" + chr(10) for r in power if r['dataset'] == 'noOBO')}
+### The same comparisons in every view and mask
+
+▲: A beats B; ▼: A loses to B; ·: not shown to differ.
+
+**GitHub**
+
+{verdict_matrix('github')}
+
+**Paper &amp; Repository**
+
+{verdict_matrix('noOBO')}
+
+### DUL
+
+DUL is the most reused pattern, and a recommender that ranks it first is right
+for every ontology that reuses it. MAP (view `all`, mask `query`) separately for
+the ontologies whose truth contains DUL and for those whose truth does not:
+
+{md_table(["Dataset", "Recommender", "Truth with DUL", "Truth without DUL"], dul_rows)}
+
+The per-view tables, the paired tests, the power statements and the DUL split are
+in [`{u2dir}/`]({TREE}{u2dir}).
+
 !!! note "What is *not* claimed"
-    A faithful re-implementation of ODPReco's Doc2Vec approach stands in for the
-    original, which was not run at scale — so the comparison is to the *approach*,
-    not to published ODPReco numbers. On the {PORTION_LABEL['noOBO']} portion
-    ($n = 14$) nothing reaches significance and no row there should be read as a
-    contrary finding.
+    The Doc2Vec recommender is a faithful re-implementation of ODPReco's content
+    matching, not the original system, so the comparison is to the *approach*,
+    not to published ODPReco numbers. The figures of the submitted version came
+    from one 70/30 split without groups or masking and are withdrawn.
+"""
+
+
+def page_reproduce(ctx: dict) -> str:
+    """How to re-run every number on the site, from the archived corpus."""
+    rec = ctx.get("zenodo_record") or "<record>"
+    doi = ctx.get("zenodo_doi") or ""
+    return f"""# Reproduce the results
+
+Everything on this site is computed from files in this repository and the corpus
+archived on Zenodo{f" ([{doi}](https://doi.org/{doi}))" if doi else ""}. This page
+collects the commands, in order. Each step's own README has the details; the
+commands below are copied from them. Heavy steps (the OWL API measurements on
+DOS-DP, the UC1 embedding grids) need a large machine; everything else runs on
+a laptop.
+
+## Environment
+
+* **Python 3.11** with **libexpat below 2.11** — the parser version decides
+  whether one ontology parses at all, so the gate's verdicts depend on it. The
+  workflows pin Python 3.11.18, which bundles libexpat 2.9.0. Check yours with
+  `python -c "import pyexpat; print(pyexpat.EXPAT_VERSION)"`.
+* The pinned RDF stack: `pip install -r pipeline/requirements-reproduce.txt`
+  (rdflib 7.6.0, pyparsing 3.0.9). `html5rdf` must not be installed.
+* For RQ3: **Java 17** and **Maven 3**, to build the OWL API 5.5.1 measurement jar.
+* For the use cases: their own `requirements.txt` (below). No GPU is needed.
+* The corpus files are third-party downloads: run the tools with `python -I`.
+* On Windows, unpack the corpus to a short path such as `C:\\c`: deep ontology
+  folders exceed 260 characters and silently fail to open otherwise.
+
+```bash
+python -m venv .venv && . .venv/bin/activate     # Windows: .venv\\Scripts\\activate
+pip install -r requirements.txt
+pip install -r pipeline/requirements-reproduce.txt
+```
+
+## Get the corpus
+
+The tables are in this repository under `release-iri/`; the ontology files are
+on Zenodo. `corpus.zip` holds the files as harvested; `corpus-hashed.zip` holds
+the IRI-hashed twin that UC1's methods read.
+
+```bash
+record=$(python -c "import json; print(json.load(open('release-iri/archive.json'))['zenodo_record'])")
+curl -L -o corpus.zip        "https://zenodo.org/api/records/$record/files/corpus.zip/content"
+curl -L -o corpus-hashed.zip "https://zenodo.org/api/records/$record/files/corpus-hashed.zip/content"
+unzip -q corpus.zip                                     # -> corpus/{{github,noOBO,OBO}}/
+```
+
+(`release-iri/archive.json` names the record: currently {rec}.)
+
+## The release: verify and re-gate
+
+```bash
+# 1. every archived ontology file is byte-identical to the one the gate hashed
+python pipeline/verify_reproduction.py hashes --manifest release-iri/MANIFEST.csv --corpus corpus
+
+# 2. re-running the gate gives the released verdicts
+mkdir regate-root
+ln -s "$PWD/corpus/github" regate-root/github_dataset   # the gate's name for it
+ln -s "$PWD/corpus/noOBO"  regate-root/noOBO
+ln -s "$PWD/corpus/OBO"    regate-root/OBO
+python pipeline/build_manifest.py --data-root regate-root --out regate --max-mb 100
+python pipeline/verify_reproduction.py compare --release release-iri/MANIFEST.csv \\
+    --regated regate/MANIFEST.csv --additions release-iri/additions
+```
+
+`--max-mb 100` skips re-parsing the five largest ontologies (step 1 still checks
+their files); `--max-mb 0` re-parses everything. The views and the audit are
+rebuilt from a gated manifest with `pipeline/audit_filters.py` and
+`pipeline/build_release.py`; a major version such as v2.0.0 gates the whole
+archive again with `pipeline/rebuild_release.py`. See the
+[README]({BLOB}README.md#reproducing).
+
+## Research questions
+
+`pipeline/run_rq_stats.py` computes RQ1–RQ3. RQ3 measures every file with the
+OWL API 5.5.1 jar built from `pipeline/owlapi-metrics/`:
+
+```bash
+mvn -B package -f pipeline/owlapi-metrics/pom.xml       # Java 17; runs the jar's tests
+JAR=pipeline/owlapi-metrics/target/owlapi-metrics-1.1.0-all.jar
+
+# GitHub and Paper & Repository: RQ1-RQ3 in one run
+python pipeline/run_rq_stats.py --manifest release-iri/MANIFEST.csv \\
+    --corpus corpus --datasets github noOBO --out OUT_GH_PR \\
+    --owlapi-jar $JAR --owlapi-xmx 3g --owlapi-timeout 300
+
+# DOS-DP: one run per ontology, each in a JVM of its own; a failure is retried
+# with a larger heap, then without annotation axioms (repeat for each of the 8)
+python pipeline/run_rq_stats.py --manifest release-iri/MANIFEST.csv \\
+    --corpus corpus --datasets OBO --ontologies maxo --out OUT_OBO_maxo \\
+    --owlapi-jar $JAR --owlapi-xmx 16g --owlapi-timeout 3600 \\
+    --owlapi-one-host-per-jvm --owlapi-retry-xmx 64g \\
+    --owlapi-retry-without-annotations
+
+# every table, from the row-level files of the runs (no parsing, no measuring)
+python pipeline/run_rq_stats.py --rows-from OUT_GH_PR OUT_OBO_maxo ... --out OUT_ALL
+```
+
+The published tables are in [`pipeline/out/rq_v2.0.0/`]({TREE}pipeline/out/rq_v2.0.0);
+`summary.json` there keeps each source run's settings. The DOS-DP ontologies
+need up to 64 GB of heap.
+
+## Use cases
+
+### UC1 · extraction
+
+From `use-cases/odp-extraction`, after
+`pip install -r use-cases/odp-extraction/requirements.txt` (see its
+[README]({BLOB}use-cases/odp-extraction/README.md#run-the-v200-protocol)):
+
+```bash
+REL=../../release-iri
+PLAIN=C:/odp200/plain              # short link -> the corpus (github/, noOBO/)
+HASHED=C:/odp200/hashed            # short link -> the hashed twin
+GT=benchmark/uc1/v2.0.0            # committed
+GROUPS=../odp-recommendation/groups/v2.0.0/groups.csv
+RAW=results/uc1-v2.0.0-raw.tar.gz
+
+# 1. re-derive the ground truth for the published population and compare it
+#    with the committed files (two GitHub ontologies with file: IRIs are excluded,
+#    see $GT/excluded_hosts.csv)
+python -I tools/make_gt.py --release $REL --corpus-root $PLAIN \\
+    --ids $GT/population_ids.txt --out gt-check
+# 2. embedding grids, both corpora (resumable)
+python -I tools/run_uc1.py --population $GT/gt_hosts.jsonl \\
+    --corpus-root $HASHED --variant hashed --out results/uc1-v200-hashed --workers 4
+python -I tools/run_uc1.py --population $GT/gt_hosts.jsonl \\
+    --corpus-root $PLAIN --variant plain --out results/uc1-v200-plain --workers 4
+# 3. published methods and structural rows, both corpora; 3b: support-4 rows
+python -I tools/run_method_eval.py --manifest $REL/MANIFEST.csv \\
+    --data-root $HASHED --corpus-layout release --datasets github noOBO \\
+    --subset reuse --emit-predictions --corpus-name hashed \\
+    --out results/uc1-v200-methods-hashed
+python -I tools/run_method_eval.py --manifest $REL/MANIFEST.csv \\
+    --data-root $PLAIN --corpus-layout release --datasets github noOBO \\
+    --subset reuse --emit-predictions --corpus-name plain \\
+    --out results/uc1-v200-methods-plain
+python -I tools/run_method_eval.py --manifest $REL/MANIFEST.csv \\
+    --data-root $HASHED --corpus-layout release --datasets github noOBO \\
+    --subset reuse --emit-predictions --corpus-name hashed \\
+    --methods law_ap law_cfp --law-min-support 4 --row-suffix :support4 \\
+    --out results/uc1-v200-methods-hashed-support4
+# 4. the raw outputs as one deterministic archive; 5. every number of the table
+python -I tools/pack_uc1.py --out $RAW \\
+    --run hashed=results/uc1-v200-hashed --run plain=results/uc1-v200-plain \\
+    --methods hashed=results/uc1-v200-methods-hashed \\
+    --methods plain=results/uc1-v200-methods-plain \\
+    --methods hashed=results/uc1-v200-methods-hashed-support4
+python -I tools/score_uc1.py --gt $GT --groups $GROUPS \\
+    --run hashed=results/uc1-v200-hashed --run plain=results/uc1-v200-plain \\
+    --methods hashed=results/uc1-v200-methods-hashed/predictions.jsonl \\
+    --methods hashed=results/uc1-v200-methods-hashed-support4/predictions.jsonl \\
+    --methods plain=results/uc1-v200-methods-plain/predictions.jsonl \\
+    --raw-archive $RAW --out stats/uc1-v200 --workers 4
+```
+
+Before reading a number, check `stats/uc1-v200/score_meta.json`: `gt.consistent`
+true, and no missing run record, run error, universe mismatch or unexpected twin
+difference.
+
+### UC2 · recommendation
+
+From `use-cases/odp-recommendation`, after
+`pip install -r use-cases/odp-recommendation/requirements.txt` (PowerShell; see
+its [README]({BLOB}use-cases/odp-recommendation/README.md#run-it)). The run stops if
+`PROTOCOL.md` differs from `PROTOCOL.sha256` or if the frozen groups are stale.
+
+```powershell
+$lib = @("--library", "odpa=<ODPA checkout, commit bab4d82>",
+         "--library", "manchester=<Manchester ODP checkout>",
+         "--library", "dos-dp=<DOS-DP checkout>",
+         "--library", "industrial=<IS-ODP checkout>")
+$common = @("--release", "..\\..\\release-iri", "--corpus", "<v2.0.0 corpus root>",
+            "--groups", "groups\\v2.0.0\\groups.csv", "--verify-sha",
+            "--masks", "query,none", "--views", "all,content,nodul",
+            "--n-jobs", "4", "--cache-dir", "<cache dir>", "--out", "<results dir>")
+python -m recobench.run @common @lib --dataset noOBO --expect-n 35
+python -m recobench.run @common @lib --dataset github --expect-n 640 `
+    --search-set ..\\..\\MultiSource\\report\\github.csv `
+    --search-set <harvest run 1>\\report\\results.csv --search-set <harvest run 2>\\report\\results.csv
+python tools\\make_stats.py --results <results dir>
+python tools\\make_table.py --stats-dir <results dir>\\stats
+```
+
+## This site
+
+```bash
+python pipeline/gen_site.py --release release-iri --out docs
+pip install mkdocs-material ontoink
+mkdocs build --strict
+```
+
+`gen_site.py` reads the release tables, the RQ tables and the use-case results;
+nothing on the site is typed by hand.
+
+## Tests
+
+```bash
+python -m pytest MultiSource/tests pipeline/tests
+python -m pytest use-cases/odp-extraction/tests
+```
 """
 
 
@@ -1071,12 +1922,29 @@ def build_payloads(ctx: dict, out: Path) -> None:
          "points": [{"t": t, "n": num(r.get(f"ge_{t}pct"))}
                     for t in (10, 30, 50, 70, 90, 100)]}
         for r in ctx["rq"].get("rq1_extent", [])], indent=1), encoding="utf-8")
+    # RQ2: one entry per role, a bar per dataset. The roles overlap (one entity
+    # can take several), so they are drawn side by side, never stacked.
+    forms: dict[str, dict[str, dict]] = defaultdict(dict)
+    for r in ctx["rq"].get("rq2_forms", []):
+        if r.get("partner_rule") == "every_form":
+            forms[r["form"]][r["dataset"]] = r
     (d / "forms.json").write_text(json.dumps([
-        {"portion": PORTION_LABEL_JSON.get(r["dataset"], r["dataset"]),
-         "roles": [{"role": k.replace("_pct", "").replace("_", " "),
-                    "pct": fnum(r[k])}
-                   for k in r if k.endswith("_pct")]}
-        for r in ctx["rq"].get("rq2_reuse_forms", [])], indent=1), encoding="utf-8")
+        {"role": lab.replace("*", ""),
+         "bars": [{"portion": PORTION_LABEL_JSON[ds],
+                   "micro": fnum(forms[f][ds]["micro_pct"]),
+                   "macro": fnum(forms[f][ds]["macro_pct"]),
+                   "n_with": num(forms[f][ds]["n_ontologies_with_form"]),
+                   "n": num(forms[f][ds]["n_ontologies"])}
+                  for ds in DS_ORDER if ds in forms.get(f, {})]}
+        for f, lab in RQ2_ROLES if f in forms], indent=1), encoding="utf-8")
+
+    # RQ3: the four comparison classes, per ontology and per pair
+    b = rq3_blocks(ctx)
+    (d / "rq3.json").write_text(json.dumps([
+        {"portion": PORTION_LABEL_JSON[r["dataset"]], "block": blk, "n": r["n"],
+         "parts": [{"k": k, "pct": round(r[k], 2)} for k in RQ3_CLASSES]}
+        for blk, key in (("per ontology", "onto"), ("per pair", "pair"))
+        for r in b[key]], indent=1), encoding="utf-8")
 
     # top patterns
     (d / "top_patterns.json").write_text(json.dumps([
@@ -1135,19 +2003,28 @@ def build_payloads(ctx: dict, out: Path) -> None:
          "bands": COVERAGE_BANDS}), encoding="utf-8")
 
     # uc1 = extraction, uc2 = recommendation, as in the manuscript.
+    # UC1: per embedding configuration, ARI under silhouette selection, under the
+    # oracle, and for the best of as many random partitions (hashed, all).
     (d / "uc1.json").write_text(json.dumps([
         {"portion": PORTION_LABEL_JSON.get(r["dataset"], r["dataset"]),
-         "method": r["method"], "clusterer": r["clusterer"],
-         "oracle": fnum(r["oracle_f1"]), "unsup": fnum(r["unsup_f1"]),
-         "n": num(r["n_ontologies"])} for r in ctx["uc1"]], indent=1),
+         "label": uc1_label(r["config"]),
+         "unsup": fnum(r["unsup"]), "oracle": fnum(r["oracle"]),
+         "null": fnum(r["grid_null"]),
+         "omn_lo": fnum(r["omn_ci_lo"]), "omn_hi": fnum(r["omn_ci_hi"])}
+        for r in ctx["uc1"].get("oracle", []) if r["variant"] == "hashed"
+        and r["view"] == "all" and r["metric"] == "ari"], indent=1),
         encoding="utf-8")
+    # UC2: the paired comparisons of the headline view and mask, with the verdict
+    # of the two tests together (a "not shown" comparison is grey).
     (d / "uc2.json").write_text(json.dumps([
-        {"label": r["comparison"], "portion": PORTION_LABEL_JSON.get(
-            r.get("dataset"), r.get("dataset")),
-         "delta": fnum(r["mean_delta_map"]),
-         "lo": fnum(r["ci_lo_95"]), "hi": fnum(r["ci_hi_95"]),
-         "n": num(r["n_paired"]),
-         "sig": r["significant_at_0.05"] == "yes"} for r in ctx["uc2"]],
+        {"label": r["comparison"],
+         "portion": PORTION_LABEL_JSON.get(r["dataset"], r["dataset"]),
+         "delta": fnum(r["mean_delta"]), "lo": fnum(r["ci_lo"]),
+         "hi": fnum(r["ci_hi"]), "n": num(r["n"]),
+         "wlt": r["group_win_loss_tie"], "p": fnum(r["p_sign_groups_holm"]),
+         "verdict": r["verdict"]}
+        for r in ctx["uc2"].get("paired", [])
+        if r["dataset"] == "github" and r["view"] == "all" and r["mask"] == "query"],
         indent=1), encoding="utf-8")
 
 
@@ -1353,12 +2230,18 @@ def write_pattern_turtle(graph, path: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--release", type=Path, default=Path("release-iri"))
-    # The GATED RQ tables, not rq_iri_all. The site and the manuscript must not
-    # disagree, and they did: rq_iri_all averages over all 1,619 discovered
-    # GitHub ontologies and reports 0.56 patterns per ontology, while the paper
-    # reports 1.51 over the 442 that pass the gate. Publishing the ungated figure
-    # put a number on the website that contradicted Table rq1_extent.
-    ap.add_argument("--rq", type=Path, default=Path("pipeline/out/rq_iri_gated"))
+    # The RQ tables the paper reports: v2.0.0, over the gated population. The
+    # site and the manuscript must not disagree (an ungated table once put 0.56
+    # patterns per ontology on the site against the paper's gated figure).
+    ap.add_argument("--rq", type=Path, default=Path("pipeline/out/rq_v2.0.0"))
+    ap.add_argument("--rq-version", default="v2.0.0",
+                    help="dataset version the RQ tables were computed on")
+    ap.add_argument("--uc1", type=Path,
+                    default=Path("use-cases/odp-extraction/stats/uc1-v200"),
+                    help="score_uc1.py output directory")
+    ap.add_argument("--uc2", type=Path,
+                    default=Path("use-cases/odp-recommendation/results_v2.0.0/stats"),
+                    help="recobench make_stats.py output directory")
     ap.add_argument("--out", type=Path, default=Path("docs"))
     ap.add_argument("--libraries", type=Path, default=None,
                     help="corpus root holding patterns-repository/ etc.")
@@ -1374,21 +2257,15 @@ def main() -> None:
 
     audit = read(args.release / "audit" / "audit_summary.csv")
 
-    # UC1 is extraction and UC2 is recommendation, matching the manuscript. The
-    # two were previously the other way round here, so the site's "UC1" described
-    # the paper's UC2 and vice versa.
-    uc1 = read(Path("use-cases/odp-extraction/results/iri/rq5_results.csv"))
-
-    # The quality-gated GitHub run is the one the paper reports. The earlier
-    # default read the noOBO portion, which the paper presents only as an
-    # underpowered completeness check (n = 14), and read it from a pre-gate
-    # working directory. Both portions are carried so the page can separate them.
-    RC = Path("use-cases/odp-recommendation")
-    uc2 = [dict(r, dataset="github")
-           for r in read(RC / "stats_iri_github_gated" /
-                         "reco_paired_tests_github.csv")]
-    uc2 += [dict(r, dataset="noOBO")
-            for r in read(RC / "stats_iri" / "reco_paired_tests_noOBO.csv")]
+    # UC1 is extraction and UC2 is recommendation, matching the manuscript.
+    uc1 = load_uc1(args.uc1)
+    uc2 = {"headline": read(args.uc2 / "reco_headline.csv"),
+           "paired": read(args.uc2 / "reco_paired_tests.csv"),
+           "power": read(args.uc2 / "reco_power.csv"),
+           "dul": read(args.uc2 / "reco_dul_split.csv")}
+    archive = {}
+    if (args.release / "archive.json").is_file():
+        archive = json.loads((args.release / "archive.json").read_text(encoding="utf-8"))
 
     ctx = {
         "version": git_version(),
@@ -1402,7 +2279,13 @@ def main() -> None:
         "audit": audit,
         "uc1": uc1,
         "uc2": uc2,
-        "rq": {p.stem: read(p) for p in args.rq.glob("rq*.csv")},
+        "rq": {name: read(args.rq / f"{name}.csv") for name in RQ_TABLES},
+        "rq_version": args.rq_version,
+        "rq_rel": rel_posix(args.rq),
+        "uc1_rel": rel_posix(args.uc1),
+        "uc2_rel": rel_posix(args.uc2),
+        "zenodo_record": archive.get("zenodo_record", ""),
+        "zenodo_doi": archive.get("doi", ""),
         "history": read(args.release / "history.csv"),
         "changelog": (Path("CHANGELOG.md").read_text(encoding="utf-8")
                       if Path("CHANGELOG.md").is_file()
@@ -1417,7 +2300,7 @@ def main() -> None:
         "filters.md": page_filters, "rqs.md": page_rqs,
         "use-cases.md": page_use_cases, "datasets.md": page_datasets,
         "patterns.md": page_patterns, "using.md": page_using,
-        "download.md": page_download,
+        "download.md": page_download, "reproduce.md": page_reproduce,
         "changelog.md": page_changelog,
     }
     for name, fn in pages.items():

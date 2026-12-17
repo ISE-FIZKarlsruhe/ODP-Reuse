@@ -159,61 +159,87 @@
     });
   }
 
-  /* ---- reuse forms ------------------------------------------------------ */
+  /* ---- RQ2: structural roles, one group of bars per role ----------------- */
+  /* The roles overlap (one reused entity can take several), so they are not
+     parts of a whole and are drawn side by side: one bar per dataset, its
+     length the micro share (the share of all the dataset's units). */
   async function forms(el) {
     const data = await load(el);
     if (!data.length) return;
-    const roles = data[0].roles.map(r => r.role);
-    const W = el.clientWidth || 800, rowH = 46, top = 22;
-    const color = d3.scaleOrdinal().domain(roles).range([
-      css('--odp-coral'), css('--odp-violet'), css('--odp-amber'),
-      css('--odp-mint'), '#4cc9f0', '#f72585', '#8b8b9e', '#06d6a0']);
-
-    // Lay the legend out first, wrapping it to as many lines as the chart's
-    // own width needs, then size the SVG to fit those lines. The legend used
-    // to sit on one fixed line near the bottom regardless of how much room
-    // its 8 chips actually needed, so on any but the widest viewport it ran
-    // past the chart's own right edge and, with the container's overflow
-    // left visible, past its border too.
-    const legendPad = 4, chipGap = 22, lineH = 18;
-    let lx = 0, ly = 0;
-    const legendItems = roles.map(r => {
-      const w = r.length * 5.6 + 16;
-      if (lx > 0 && lx + w > W - legendPad) { lx = 0; ly += lineH; }
-      const item = { role: r, x: lx, y: ly };
-      lx += w + chipGap;
-      return item;
-    });
-    const legendH = ly + lineH + 10;
-    const H = data.length * rowH + top + legendH;
-
+    const portions = [...new Set(data.flatMap(r => r.bars.map(b => b.portion)))];
+    const colors = [css('--odp-coral'), css('--odp-violet'), css('--odp-mint')];
+    const color = p => colors[portions.indexOf(p) % colors.length];
+    const W = el.clientWidth || 800, barH = 11, gap = 10, left = 170, top = 24;
+    const groupH = portions.length * barH + gap;
+    const H = top + data.length * groupH + 26;
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
-    const x = d3.scaleLinear().domain([0, 100]).range([0, W - 160]);
+    const x = d3.scaleLinear().domain([0, 100]).range([left, W - 56]);
+
+    svg.append('g').attr('class', 'odp-axis')
+      .attr('transform', `translate(0,${H - 22})`)
+      .call(d3.axisBottom(x).ticks(5).tickFormat(d => d + '%'));
+    portions.forEach((p, i) => {
+      const g = svg.append('g').attr('transform', `translate(${left + i * 170},10)`);
+      g.append('rect').attr('width', 10).attr('height', 10).attr('y', -9).attr('rx', 2)
+        .attr('fill', color(p));
+      g.append('text').attr('x', 15).attr('font-size', 10.5).text(p);
+    });
 
     data.forEach((row, i) => {
-      const g = svg.append('g').attr('transform', `translate(0,${i * rowH + top})`);
-      g.append('text').attr('y', 18).attr('font-size', 12).attr('font-weight', 600)
-        .text(row.portion);
-      let acc = 0;
-      g.selectAll('rect').data(row.roles.filter(r => r.pct > 0)).join('rect')
-        .attr('class', 'odp-band')
-        .attr('x', d => { const v = 160 + x(acc); acc += d.pct; return v; })
-        .attr('y', 2).attr('height', 24).attr('rx', 3)
-        .attr('width', d => Math.max(1, x(d.pct) - 1))
-        .attr('fill', d => color(d.role))
-        .on('mousemove', (ev, d) => tip.show(
-          `<b>${d.role}</b><br>${d.pct.toFixed(1)}% of reuse occurrences`, ev))
-        .on('mouseleave', tip.hide);
+      const y0 = top + i * groupH;
+      svg.append('text').attr('x', 0).attr('y', y0 + portions.length * barH / 2 + 4)
+        .attr('font-size', 11).attr('font-weight', /any|name/.test(row.role) ? 700 : 400)
+        .text(row.role);
+      row.bars.forEach(b => {
+        const y = y0 + portions.indexOf(b.portion) * barH;
+        svg.append('rect').attr('x', x(0)).attr('y', y).attr('height', barH - 2)
+          .attr('rx', 2).attr('width', Math.max(1, x(b.micro) - x(0)))
+          .attr('fill', color(b.portion)).attr('fill-opacity', .85)
+          .on('mousemove', ev => tip.show(
+            `<b>${row.role}</b> · ${b.portion}<br>` +
+            `micro ${b.micro.toFixed(2)}% · macro ${b.macro.toFixed(2)}%<br>` +
+            `in ${fmt(b.n_with)} of ${fmt(b.n)} ontologies`, ev))
+          .on('mouseleave', tip.hide);
+        svg.append('text').attr('x', x(b.micro) + 4).attr('y', y + barH - 3)
+          .attr('font-size', 9).attr('opacity', .75).text(b.micro.toFixed(1) + '%');
+      });
     });
+  }
 
-    const lg = svg.append('g')
-      .attr('transform', `translate(0,${data.length * rowH + top + 14})`);
-    legendItems.forEach(it => {
-      const g = lg.append('g').attr('transform', `translate(${it.x},${it.y})`);
-      g.append('rect').attr('width', 9).attr('height', 9).attr('rx', 2)
-        .attr('y', -8).attr('fill', color(it.role));
-      g.append('text').attr('x', 13).attr('font-size', 9.5).attr('opacity', .8)
-        .text(it.role);
+  /* ---- RQ3: adds / same / fewer / incomparable, per ontology and per pair -- */
+  async function rq3Stack(el) {
+    const data = await load(el);
+    if (!data.length) return;
+    const keys = ['adds', 'same', 'fewer', 'incomparable'];
+    const label = { adds: 'adds constructs', same: 'same', fewer: 'fewer',
+                    incomparable: 'incomparable' };
+    const color = { adds: css('--odp-coral'), same: css('--odp-amber'),
+                    fewer: css('--odp-mint'), incomparable: css('--odp-violet') };
+    const W = el.clientWidth || 800, rowH = 30, left = 230, top = 26;
+    const H = top + data.length * rowH + 10;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    const x = d3.scaleLinear().domain([0, 100]).range([left, W - 10]);
+    keys.forEach((k, i) => {
+      const g = svg.append('g').attr('transform', `translate(${left + i * 140},10)`);
+      g.append('rect').attr('width', 10).attr('height', 10).attr('y', -9).attr('rx', 2)
+        .attr('fill', color[k]);
+      g.append('text').attr('x', 15).attr('font-size', 10.5).text(label[k]);
+    });
+    data.forEach((row, i) => {
+      const y = top + i * rowH;
+      svg.append('text').attr('x', 0).attr('y', y + 14).attr('font-size', 11)
+        .text(`${row.portion} · ${row.block} (n = ${fmt(row.n)})`);
+      let acc = 0;
+      row.parts.forEach(p => {
+        const x0 = x(acc); acc += p.pct;
+        svg.append('rect').attr('class', 'odp-band').attr('x', x0).attr('y', y)
+          .attr('height', 20).attr('width', Math.max(0, x(acc) - x0 - 1))
+          .attr('fill', color[p.k])
+          .on('mousemove', ev => tip.show(
+            `<b>${row.portion}</b> · ${row.block}<br>${label[p.k]}: ` +
+            `${p.pct.toFixed(2)}%`, ev))
+          .on('mouseleave', tip.hide);
+      });
     });
   }
 
@@ -646,53 +672,68 @@
       .attr('transform', `translate(0,${H - 30})`)
       .call(d3.axisBottom(x).ticks(6).tickFormat(d3.format('+.2f')));
 
+    // A comparison is a finding only when the interval over groups and the
+    // Holm-adjusted sign test agree; colour by that verdict, not by the
+    // interval alone.
+    const word = { 'a>b': 'A beats B', 'a<b': 'A loses to B' };
     data.forEach((d, i) => {
       const y = i * rowH + 30;
-      const c = d.sig ? css('--odp-mint') : css('--odp-line');
+      const shown = d.verdict === 'a>b' || d.verdict === 'a<b';
+      const c = d.verdict === 'a>b' ? css('--odp-mint')
+        : d.verdict === 'a<b' ? css('--odp-coral') : css('--odp-line');
       svg.append('text').attr('x', 0).attr('y', y + 4).attr('font-size', 11)
         .text(d.label.length > 46 ? d.label.slice(0, 44) + '…' : d.label);
       svg.append('line').attr('x1', x(d.lo)).attr('x2', x(d.hi))
         .attr('y1', y).attr('y2', y).attr('stroke', c).attr('stroke-width', 5)
         .attr('stroke-linecap', 'round').attr('opacity', .55);
       svg.append('circle').attr('cx', x(d.delta)).attr('cy', y).attr('r', 6)
-        .attr('fill', d.sig ? css('--odp-mint') : css('--odp-coral'))
+        .attr('fill', shown ? c : css('--odp-violet')).attr('fill-opacity', shown ? 1 : .55)
         .on('mousemove', ev => tip.show(
           `<b>Δ MAP ${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(3)}</b><br>` +
-          `95% CI [${d.lo.toFixed(3)}, ${d.hi.toFixed(3)}]<br>` +
-          (d.sig ? 'significant' : 'not significant'), ev))
+          `95% CI over groups [${d.lo.toFixed(3)}, ${d.hi.toFixed(3)}]<br>` +
+          `groups won/lost/tied ${d.wlt} · Holm p ${d.p.toPrecision(3)}<br>` +
+          (shown ? word[d.verdict] : 'not shown to differ'), ev))
         .on('mouseleave', tip.hide);
     });
   }
 
-  /* ---- dumbbell: oracle vs unsupervised F1 ------------------------------ */
+  /* ---- UC1: silhouette vs oracle vs best random partition (ARI) --------- */
   async function oracleGap(el) {
     const data = await load(el);
     if (!data.length) return;
-    const W = el.clientWidth || 800, rowH = 40, H = data.length * rowH + 46;
+    const W = el.clientWidth || 800, rowH = 34, top = 28, H = data.length * rowH + top + 34;
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
-    const x = d3.scaleLinear().domain([0, d3.max(data, d => d.oracle) * 1.12])
-      .range([230, W - 40]);
+    const vals = data.flatMap(d => [d.unsup, d.oracle, d.null]);
+    const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), d3.max(vals) * 1.1])
+      .nice().range([300, W - 30]);
     svg.append('g').attr('class', 'odp-axis')
-      .attr('transform', `translate(0,${H - 30})`).call(d3.axisBottom(x).ticks(6));
-
+      .attr('transform', `translate(0,${H - 28})`).call(d3.axisBottom(x).ticks(6));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', top - 8)
+      .attr('y2', H - 28).attr('stroke', css('--odp-line')).attr('stroke-dasharray', '3 3');
+    const pts = [['unsup', 'silhouette (no ground truth)', css('--odp-mint')],
+                 ['null', 'best of as many random partitions', css('--odp-violet')],
+                 ['oracle', 'oracle (ground truth)', css('--odp-coral')]];
+    pts.forEach(([, t, c], i) => {
+      const g = svg.append('g').attr('transform', `translate(${300 + i * 190},10)`);
+      g.append('circle').attr('r', 5).attr('cy', -4).attr('fill', c);
+      g.append('text').attr('x', 9).attr('font-size', 10.5).text(t);
+    });
     data.forEach((d, i) => {
-      const y = i * rowH + 26;
+      const y = top + i * rowH + 10;
       svg.append('text').attr('y', y + 4).attr('font-size', 11)
-        .text(`${d.portion} · ${d.method === 'owl2vec' ? 'OWL2Vec*' : 'RDF2Vec'} · ` +
-              `${d.clusterer === 'kmeans' ? 'K-Means' : 'HDBSCAN'}`);
-      svg.append('line').attr('x1', x(d.unsup)).attr('x2', x(d.oracle))
-        .attr('y1', y).attr('y2', y).attr('stroke', css('--odp-amber'))
-        .attr('stroke-width', 3).attr('opacity', .5);
-      svg.append('circle').attr('cx', x(d.unsup)).attr('cy', y).attr('r', 5.5)
-        .attr('fill', css('--odp-mint'))
-        .on('mousemove', ev => tip.show(
-          `<b>Unsupervised F₁ ${d.unsup.toFixed(3)}</b><br>achievable · n=${d.n}`, ev))
-        .on('mouseleave', tip.hide);
-      svg.append('circle').attr('cx', x(d.oracle)).attr('cy', y).attr('r', 5.5)
-        .attr('fill', css('--odp-coral'))
-        .on('mousemove', ev => tip.show(
-          `<b>Oracle F₁ ${d.oracle.toFixed(3)}</b><br>upper bound · n=${d.n}`, ev))
-        .on('mouseleave', tip.hide);
+        .text(`${d.portion} · ${d.label}`);
+      const lo = d3.min([d.unsup, d.oracle, d.null]), hi = d3.max([d.unsup, d.oracle, d.null]);
+      svg.append('line').attr('x1', x(lo)).attr('x2', x(hi)).attr('y1', y).attr('y2', y)
+        .attr('stroke', css('--odp-amber')).attr('stroke-width', 3).attr('opacity', .45);
+      pts.forEach(([k, t, c]) => {
+        svg.append('circle').attr('cx', x(d[k])).attr('cy', y).attr('r', 5.5)
+          .attr('fill', c)
+          .on('mousemove', ev => tip.show(
+            `<b>${t}</b><br>ARI ${d[k].toFixed(3)}` +
+            (k === 'oracle' ? `<br>oracle − best random: 95% CI ` +
+              `[${d.omn_lo.toFixed(3)}, ${d.omn_hi.toFixed(3)}]` : ''), ev))
+          .on('mouseleave', tip.hide);
+      });
     });
   }
 
@@ -815,7 +856,7 @@
   /* ---- boot ------------------------------------------------------------- */
   const CHARTS = {
     'odp-funnel': funnel, 'odp-rules': rules, 'odp-thresholds': thresholds,
-    'odp-forms': forms, 'odp-toppat': topPatterns, 'odp-views': views,
+    'odp-forms': forms, 'odp-rq3': rq3Stack, 'odp-toppat': topPatterns, 'odp-views': views,
     'odp-constellation': reuseGraph,
     'odp-uc1': oracleGap, 'odp-uc2': forest,
     'odp-history': history, 'odp-additions': additions,

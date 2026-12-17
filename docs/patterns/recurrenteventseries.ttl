@@ -178,13 +178,13 @@ dul:precedes a owl:ObjectProperty .
             owl:onProperty :hasUnifyingFactor ;
             owl:someValuesFrom :UnifyingFactor ],
         [ a owl:Restriction ;
-            owl:onProperty :hasMemberEvent ;
-            owl:someValuesFrom :Event ],
+            owl:onProperty :hasTimePeriod ;
+            owl:someValuesFrom :TimePeriod ],
         [ a owl:Class ;
             owl:intersectionOf ( dul:Collection dul:Situation ) ],
         [ a owl:Restriction ;
-            owl:onProperty :hasTimePeriod ;
-            owl:someValuesFrom :TimePeriod ] ;
+            owl:onProperty :hasMemberEvent ;
+            owl:someValuesFrom :Event ] ;
     owl:equivalentClass [ a owl:Restriction ;
             owl:onProperty :hasMemberEvent ;
             owl:someValuesFrom [ a owl:Class ;

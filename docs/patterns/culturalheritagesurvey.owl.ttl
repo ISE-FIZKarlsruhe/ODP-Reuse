@@ -1,0 +1,310 @@
+@prefix chs: <http://www.ontologydesignpatterns.org/cp/owl/culturalheritagesurvey.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://www.ontologydesignpatterns.org/cp/owl/culturalheritagesurvey.owl> a owl:Ontology ;
+    rdfs:label "Cultural Heritage Survey Ontology Design Pattern" ;
+    rdfs:comment "An ontology design pattern for modelling cultural heritage survey activities, including observation processes, equipment configurations, sampling procedures, and interpretative reasoning." .
+
+chs:AgentRole a owl:Class ;
+    rdfs:label "Agent Role"@en ;
+    rdfs:comment "A contextual role played by an agent during a survey activity. Example: imaging technician or project investigator."@en .
+
+chs:Hardware a owl:Class ;
+    rdfs:label "Hardware"@en ;
+    rdfs:comment "A physical device used during observation activities. Example: a digital camera or lighting rig."@en ;
+    rdfs:subClassOf chs:Equipment .
+
+chs:Method a owl:Class ;
+    rdfs:label "Method"@en ;
+    rdfs:comment "A procedural framework governing how observations are conducted. Example: Reflectance Transformation Imaging (RTI)."@en .
+
+chs:Software a owl:Class ;
+    rdfs:label "Software"@en ;
+    rdfs:comment "A computational tool used for data acquisition or processing. Example: RTIBuilder software."@en ;
+    rdfs:subClassOf chs:Equipment .
+
+chs:TemporalEntity a owl:Class ;
+    rdfs:label "Temporal Entity"@en ;
+    rdfs:comment "A temporal interval associated with an observation or survey. Example: the date when an RTI capture session took place."@en .
+
+chs:basedOn a owl:ObjectProperty ;
+    rdfs:label "based on"@en ;
+    rdfs:comment "Relates an interpretation to the observations it relies on."@en ;
+    rdfs:domain chs:Interpretation ;
+    rdfs:range chs:Interpretation,
+        chs:Observation ;
+    owl:inverseOf chs:isBasisFor .
+
+chs:hasFeatureOfInterest a owl:ObjectProperty ;
+    rdfs:label "has feature of interest"@en ;
+    rdfs:comment "Relates an observation to the feature it targets."@en ;
+    rdfs:domain chs:Observation ;
+    rdfs:range chs:FeatureOfInterest ;
+    owl:inverseOf chs:isFeatureOfInterestOf .
+
+chs:hasInterpretation a owl:ObjectProperty ;
+    rdfs:label "has interpretation"@en ;
+    rdfs:comment "Relates a survey, an observation, or a collection of observations to an interpretation."@en ;
+    rdfs:domain chs:CulturalHeritageSurvey,
+        chs:Observation,
+        chs:ObservationCollection ;
+    rdfs:range chs:Interpretation ;
+    owl:inverseOf chs:isInterpretationOf .
+
+chs:hasMember a owl:ObjectProperty ;
+    rdfs:label "has member"@en ;
+    rdfs:comment "Relates an observation collection to the observations that compose it."@en ;
+    rdfs:domain chs:ObservationCollection ;
+    rdfs:range chs:Observation ;
+    owl:inverseOf chs:isMemberOf .
+
+chs:hasObservation a owl:ObjectProperty ;
+    rdfs:label "has observation"@en ;
+    rdfs:comment "Relates a survey to the observations performed within it."@en ;
+    rdfs:domain chs:CulturalHeritageSurvey ;
+    rdfs:range chs:Observation ;
+    owl:inverseOf chs:isObservationOf .
+
+chs:hasObservationCollection a owl:ObjectProperty ;
+    rdfs:label "has observation collection"@en ;
+    rdfs:comment "Relates a survey to an organized set of observations."@en ;
+    rdfs:domain chs:CulturalHeritageSurvey ;
+    rdfs:range chs:ObservationCollection ;
+    owl:inverseOf chs:isObservationCollectionOf .
+
+chs:hasResult a owl:ObjectProperty ;
+    rdfs:label "has result"@en ;
+    rdfs:comment "Relates an observation to the data it produces."@en ;
+    rdfs:domain chs:Observation ;
+    rdfs:range chs:Result ;
+    owl:inverseOf chs:isResultOf .
+
+chs:hasSample a owl:ObjectProperty ;
+    rdfs:label "has sample"@en ;
+    rdfs:comment "Relates a cultural property with a sample which is part of it."@en ;
+    rdfs:domain chs:CulturalProperty ;
+    rdfs:range chs:Sample ;
+    owl:inverseOf chs:isPartOf .
+
+chs:hasSampling a owl:ObjectProperty ;
+    rdfs:label "has sampling"@en ;
+    rdfs:comment "Relates a survey to sampling activities performed during it."@en ;
+    rdfs:domain chs:CulturalHeritageSurvey ;
+    rdfs:range chs:Sampling ;
+    owl:inverseOf chs:isSamplingOf .
+
+chs:hasSurvey a owl:ObjectProperty ;
+    rdfs:label "has survey"@en ;
+    rdfs:comment "Relates a project to the surveys conducted within it."@en ;
+    rdfs:domain chs:CulturalHeritageProject ;
+    rdfs:range chs:CulturalHeritageSurvey ;
+    owl:inverseOf chs:isSurveyOf .
+
+chs:hasSurveyOn a owl:ObjectProperty ;
+    rdfs:label "is survey on"@en ;
+    rdfs:comment "Relates the cultural property investigated to the investigation survey."@en ;
+    rdfs:domain chs:CulturalProperty ;
+    rdfs:range chs:CulturalHeritageSurvey ;
+    owl:inverseOf chs:isSurveyOn .
+
+chs:isEquipmentConfigurationOf a owl:ObjectProperty ;
+    rdfs:label "is equipment configuration of"@en ;
+    rdfs:comment "Relates an equipment configuration to the survey where it is used."@en ;
+    rdfs:domain chs:EquipmentConfiguration ;
+    rdfs:range chs:CulturalHeritageSurvey ;
+    owl:inverseOf chs:usesEquipmentConfiguration .
+
+chs:isEquipmentUsedIn a owl:ObjectProperty ;
+    rdfs:label "is equipment used in"@en ;
+    rdfs:comment "Relates equipment to the configuration where it is used."@en ;
+    rdfs:domain chs:Equipment ;
+    rdfs:range chs:EquipmentConfiguration ;
+    owl:inverseOf chs:usesEquipment .
+
+chs:isProducedBy a owl:ObjectProperty ;
+    rdfs:label "is produced by"@en ;
+    rdfs:comment "Relates a sample to the sampling activity that produces it."@en ;
+    rdfs:domain chs:Sample ;
+    rdfs:range chs:Sampling ;
+    owl:inverseOf chs:produces .
+
+chs:isSupportedBy a owl:ObjectProperty ;
+    rdfs:label "supports"@en ;
+    rdfs:comment "Relates a claim to the interpretation it is based on."@en ;
+    rdfs:domain chs:Claim ;
+    rdfs:range chs:Interpretation ;
+    owl:inverseOf chs:supports .
+
+<https://w3id.org/e-rihs-it/ontology/cultural-heritage/hasObservableProperty> a owl:ObjectProperty ;
+    rdfs:label "has observable property"@en ;
+    rdfs:comment "Relates an observation to the property of the feature of interest that is being investigated."@en ;
+    rdfs:domain chs:Observation ;
+    rdfs:range <https://w3id.org/e-rihs-it/ontology/cultural-heritage/ObservableProperty> ;
+    owl:inverseOf <https://w3id.org/e-rihs-it/ontology/cultural-heritage/isObservablePropertyOf> .
+
+chs:isBasisFor a owl:ObjectProperty ;
+    rdfs:label "is basis for"@en ;
+    rdfs:comment "Relates an observation to the interpretation it builds on."@en ;
+    rdfs:domain chs:Interpretation,
+        chs:Observation ;
+    rdfs:range chs:Interpretation .
+
+chs:isFeatureOfInterestOf a owl:ObjectProperty ;
+    rdfs:label "is feature of interest of"@en ;
+    rdfs:comment "Relates a feature to the observation targeting it."@en ;
+    rdfs:domain chs:FeatureOfInterest ;
+    rdfs:range chs:Observation .
+
+chs:isInterpretationOf a owl:ObjectProperty ;
+    rdfs:label "is interpretation of"@en ;
+    rdfs:comment "Relates an interpretation to the survey, the observation, or the collection of observations context it belongs to."@en ;
+    rdfs:domain chs:Interpretation ;
+    rdfs:range chs:CulturalHeritageSurvey,
+        chs:Observation,
+        chs:ObservationCollection .
+
+chs:isMemberOf a owl:ObjectProperty ;
+    rdfs:label "is member of"@en ;
+    rdfs:comment "Relates an observation to the collection it belongs to."@en ;
+    rdfs:domain chs:Observation ;
+    rdfs:range chs:ObservationCollection .
+
+chs:isObservationCollectionOf a owl:ObjectProperty ;
+    rdfs:label "is observation collection of"@en ;
+    rdfs:comment "Relates an observation collection to the survey it belongs to."@en ;
+    rdfs:domain chs:ObservationCollection ;
+    rdfs:range chs:CulturalHeritageSurvey .
+
+chs:isObservationOf a owl:ObjectProperty ;
+    rdfs:label "is observation of"@en ;
+    rdfs:comment "Relates an observation to the survey it belongs to."@en ;
+    rdfs:domain chs:Observation ;
+    rdfs:range chs:CulturalHeritageSurvey .
+
+chs:isPartOf a owl:ObjectProperty ;
+    rdfs:label "is part of"@en ;
+    rdfs:comment "Relates a sample to the cultural property from which it derives."@en ;
+    rdfs:domain chs:Sample ;
+    rdfs:range chs:CulturalProperty .
+
+chs:isResultOf a owl:ObjectProperty ;
+    rdfs:label "is result of"@en ;
+    rdfs:comment "Relates a result to the observation that generated it."@en ;
+    rdfs:domain chs:Result ;
+    rdfs:range chs:Observation .
+
+chs:isSamplingOf a owl:ObjectProperty ;
+    rdfs:label "is sampling of"@en ;
+    rdfs:comment "Relates a sampling activity to the survey in which it is performed."@en ;
+    rdfs:domain chs:Sampling ;
+    rdfs:range chs:CulturalHeritageSurvey .
+
+chs:isSurveyOf a owl:ObjectProperty ;
+    rdfs:label "is survey of" ;
+    rdfs:comment "Relates a survey to the project that includes it." ;
+    rdfs:domain chs:CulturalHeritageSurvey ;
+    rdfs:range chs:CulturalHeritageProject .
+
+chs:isSurveyOn a owl:ObjectProperty ;
+    rdfs:label "is survey on"@en ;
+    rdfs:comment "Relates a survey to the cultural property under investigation."@en ;
+    rdfs:domain chs:CulturalHeritageSurvey ;
+    rdfs:range chs:CulturalProperty .
+
+chs:produces a owl:ObjectProperty ;
+    rdfs:label "produces"@en ;
+    rdfs:comment "Relates a sampling activity to the samples it produces."@en ;
+    rdfs:domain chs:Sampling ;
+    rdfs:range chs:Sample .
+
+chs:supports a owl:ObjectProperty ;
+    rdfs:label "supports"@en ;
+    rdfs:comment "Relates an interpretation to the claim it supports."@en ;
+    rdfs:domain chs:Interpretation ;
+    rdfs:range chs:Claim .
+
+chs:usesEquipment a owl:ObjectProperty ;
+    rdfs:label "uses equipment"@en ;
+    rdfs:comment "Relates an equipment configuration to the equipment involved."@en ;
+    rdfs:domain chs:EquipmentConfiguration ;
+    rdfs:range chs:Equipment .
+
+chs:usesEquipmentConfiguration a owl:ObjectProperty ;
+    rdfs:label "uses equipment configuration"@en ;
+    rdfs:comment "Associates a survey with the equipment configuration used during observations."@en ;
+    rdfs:domain chs:CulturalHeritageSurvey ;
+    rdfs:range chs:EquipmentConfiguration .
+
+dul:Collection a owl:Class .
+
+dul:Description a owl:Class .
+
+dul:Situation a owl:Class .
+
+<https://w3id.org/e-rihs-it/ontology/cultural-heritage/isObservablePropertyOf> a owl:ObjectProperty ;
+    rdfs:label "is observable property of"@en ;
+    rdfs:comment "Relates an observable property to the observation in which it is investigated."@en ;
+    rdfs:domain <https://w3id.org/e-rihs-it/ontology/cultural-heritage/ObservableProperty> ;
+    rdfs:range chs:Observation .
+
+chs:Claim a owl:Class ;
+    rdfs:label "Claim"@en ;
+    rdfs:comment "A knowledge statement supported by an interpretation. Example: the identification of a specific motif in rock art."@en .
+
+chs:CulturalHeritageProject a owl:Class ;
+    rdfs:label "Cultural Heritage Project"@en ;
+    rdfs:comment "A research initiative aimed at studying or documenting cultural properties through structured survey activities. Example: a project documenting rock art panels in Valtellina."@en .
+
+chs:FeatureOfInterest a owl:Class ;
+    rdfs:label "Feature of Interest"@en ;
+    rdfs:comment "The entity or aspect targeted by an observation. Example: the engraved surface of a rock panel."@en .
+
+chs:Result a owl:Class ;
+    rdfs:label "Result"@en ;
+    rdfs:comment "Data produced by an observation activity. Example: a raw image file produced by a camera capture."@en .
+
+<https://w3id.org/e-rihs-it/ontology/cultural-heritage/ObservableProperty> a owl:Class ;
+    rdfs:comment "A property or attribute of a feature of interest that an observation aims to measure or describe. For example, the colour of a manuscript miniature."@en,
+        "Observable Property"@en .
+
+chs:CulturalProperty a owl:Class ;
+    rdfs:label "Cultural Property"@en ;
+    rdfs:comment "A heritage entity investigated through surveys. Example: a rock art panel or a manuscript page."@en .
+
+chs:Equipment a owl:Class ;
+    rdfs:label "Equipment"@en ;
+    rdfs:comment "Any technological resource used during a survey. Example: a specific kind of camera or image processing software."@en .
+
+chs:EquipmentConfiguration a owl:Class ;
+    rdfs:label "Equipment Configuration"@en ;
+    rdfs:comment "The arrangement and parameterization of equipment used during a survey or observation. Example: camera positioned at fixed distance with calibrated lighting."@en .
+
+chs:Sample a owl:Class ;
+    rdfs:label "Sample"@en ;
+    rdfs:comment "A material portion taken from a cultural property for analysis. Example: a microscopic pigment sample from a manuscript."@en .
+
+chs:Sampling a owl:Class ;
+    rdfs:label "Sampling"@en ;
+    rdfs:comment "An activity producing material samples from a cultural property. Example: extracting a pigment fragment for laboratory analysis."@en .
+
+chs:ObservationCollection a owl:Class ;
+    rdfs:label "Observation Collection"@en ;
+    rdfs:comment "A structured aggregation of observations belonging to the same survey and contributing to a common analytical outcome. Example: the set of images acquired for an RTI dataset."@en ;
+    rdfs:subClassOf dul:Collection .
+
+chs:Interpretation a owl:Class ;
+    rdfs:label "Interpretation"@en ;
+    rdfs:comment "An analytical activity that derives knowledge from observation results and it is performed by an agent. Example: identifying a carved figure based on RTI images."@en .
+
+chs:CulturalHeritageSurvey a owl:Class ;
+    rdfs:label "Cultural Heritage Survey"@en ;
+    rdfs:comment "A structured investigative activity carried out on one or more cultural properties according to a defined method and within a specific temporal scope. Example: an RTI survey conducted on a rock art panel."@en ;
+    rdfs:subClassOf dul:Description .
+
+chs:Observation a owl:Class ;
+    rdfs:label "Observation"@en ;
+    rdfs:comment "A data acquisition event targeting a feature of interest. Observations generate raw results and do not include interpretative reasoning. Example: a single RTI image capture."@en ;
+    rdfs:subClassOf dul:Situation .
+

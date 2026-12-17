@@ -6,10 +6,10 @@ inspect what a view left out.
 
 | View | Ontologies | Pairs | Patterns | Complete pairs | Mean patterns/onto | Median entities |
 |---|---:|---:|---:|---:|---:|---:|
-| [`github-reuse`](download.md) | 442 | 669 | 45 | 47 | 1.51 | 61 |
-| [`github-complete`](download.md) | 37 | 100 | 28 | 47 | 2.70 | 122 |
-| [`noOBO-reuse`](download.md) | 51 | 90 | 45 | 6 | 1.76 | 43 |
-| [`noOBO-complete`](download.md) | 6 | 16 | 11 | 6 | 2.67 | 11 |
+| [`github-reuse`](download.md) | 640 | 944 | 48 | 87 | 1.48 | 58 |
+| [`github-complete`](download.md) | 72 | 218 | 35 | 87 | 3.03 | 71 |
+| [`noOBO-reuse`](download.md) | 35 | 59 | 24 | 2 | 1.69 | 57 |
+| [`noOBO-complete`](download.md) | 2 | 9 | 6 | 2 | 4.50 | 71 |
 | [`OBO-reuse`](download.md) | 8 | 758 | 420 | 620 | 94.75 | 32,095 |
 | [`OBO-complete`](download.md) | 8 | 758 | 420 | 620 | 94.75 | 32,095 |
 

@@ -74,5 +74,129 @@
    }
   },
   "added": null
+ },
+ {
+  "version": "1.3.0",
+  "date": "2026-11-08",
+  "tag": "v1.3.0",
+  "doi": "10.5281/zenodo.24054749",
+  "summary": "+178 gate-passing ontologies, +202 pairs from the harvest of 2026-11-08",
+  "comparable": true,
+  "discovered": 3705,
+  "kept": 679,
+  "pairs": 1719,
+  "views": {
+   "github-reuse": {
+    "ontologies": 620,
+    "pairs": 871
+   },
+   "github-complete": {
+    "ontologies": 42,
+    "pairs": 108
+   },
+   "noOBO-reuse": {
+    "ontologies": 51,
+    "pairs": 90
+   },
+   "noOBO-complete": {
+    "ontologies": 6,
+    "pairs": 16
+   },
+   "OBO-reuse": {
+    "ontologies": 8,
+    "pairs": 758
+   },
+   "OBO-complete": {
+    "ontologies": 8,
+    "pairs": 758
+   }
+  },
+  "added": {
+   "ontologies": 1732,
+   "kept": 178,
+   "excluded": 1554,
+   "pairs": 202
+  }
+ },
+ {
+  "version": "1.4.0",
+  "date": "2026-12-02",
+  "tag": "v1.4.0",
+  "doi": "10.5281/zenodo.24734140",
+  "summary": "+14 gate-passing ontologies, +22 pairs from the harvest of 2026-12-02",
+  "comparable": true,
+  "discovered": 3779,
+  "kept": 693,
+  "pairs": 1741,
+  "views": {
+   "github-reuse": {
+    "ontologies": 634,
+    "pairs": 893
+   },
+   "github-complete": {
+    "ontologies": 45,
+    "pairs": 115
+   },
+   "noOBO-reuse": {
+    "ontologies": 51,
+    "pairs": 90
+   },
+   "noOBO-complete": {
+    "ontologies": 6,
+    "pairs": 16
+   },
+   "OBO-reuse": {
+    "ontologies": 8,
+    "pairs": 758
+   },
+   "OBO-complete": {
+    "ontologies": 8,
+    "pairs": 758
+   }
+  },
+  "added": {
+   "ontologies": 74,
+   "kept": 14,
+   "excluded": 60,
+   "pairs": 22
+  }
+ },
+ {
+  "version": "2.0.0",
+  "date": "2026-12-16",
+  "tag": "v2.0.0",
+  "doi": "10.5281/zenodo.25288706",
+  "summary": "Major version: corrected gate (G2(a), built-in IRIs), pattern files re-attached by the ontology IRI they declare, one GitHub account excluded; counts not comparable with v1.x",
+  "comparable": true,
+  "discovered": 3764,
+  "kept": 683,
+  "pairs": 1761,
+  "views": {
+   "github-reuse": {
+    "ontologies": 640,
+    "pairs": 944
+   },
+   "github-complete": {
+    "ontologies": 72,
+    "pairs": 218
+   },
+   "noOBO-reuse": {
+    "ontologies": 35,
+    "pairs": 59
+   },
+   "noOBO-complete": {
+    "ontologies": 2,
+    "pairs": 9
+   },
+   "OBO-reuse": {
+    "ontologies": 8,
+    "pairs": 758
+   },
+   "OBO-complete": {
+    "ontologies": 8,
+    "pairs": 758
+   }
+  },
+  "added": null
  }
 ]

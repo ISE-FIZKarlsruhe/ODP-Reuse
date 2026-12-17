@@ -1,19 +1,18 @@
-@prefix : <http://www.ontologydesignpatterns.org/cp/owl/persons.owl#> .
-@prefix agentrole: <http://www.ontologydesignpatterns.org/cp/owl/agentrole.owl#> .
-@prefix description: <http://www.ontologydesignpatterns.org/cp/owl/description.owl#> .
+@prefix : <http://www.ontologydesignpatterns.org/cp/owl/description.owl#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-:introduces a owl:ObjectProperty ;
-    rdfs:label "introduces"@en,
-        "introduce"@it ;
-    rdfs:comment "A relation between a Description and a SocialPerson, e.g. a Constitutional Charter that introduces the SocialPerson 'PresidentOfRepublic'." ;
-    rdfs:domain description:Description ;
-    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/persons.owl> ;
-    rdfs:range :SocialPerson ;
-    owl:inverseOf :isIntroducedBy .
+:isDefinedIn a owl:ObjectProperty ;
+    rdfs:label "is defined in"@en,
+        "è definito in"@it ;
+    rdfs:comment "A relation between a Description and a Concept, e.g. a Workflow for a governmental Organization defines the Role 'officer', or 'the Italian Traffic Law defines the role Vehicle'." ;
+    rdfs:domain :Concept ;
+    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/description.owl> ;
+    rdfs:range :Description ;
+    rdfs:subPropertyOf :isConceptUsedIn ;
+    owl:inverseOf :defines .
 
 rdfs:comment a owl:AnnotationProperty .
 
@@ -25,64 +24,54 @@ owl:Thing a owl:Class .
 
 owl:versionInfo a owl:AnnotationProperty .
 
-:NaturalPerson a owl:Class ;
-    rdfs:label "Natural person"@en,
-        "Persona fisica"@it ;
-    rdfs:comment "A Person in the physical commonsense intuition: 'have you seen that person walking down the street?'" ;
-    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/persons.owl> ;
-    rdfs:subClassOf :Person .
+:defines a owl:ObjectProperty ;
+    rdfs:label "defines"@en ;
+    rdfs:comment "A relation between a Description and a Concept, e.g. a Workflow for a governmental Organization defines the Role 'officer', or 'the Italian Traffic Law defines the role Vehicle'." ;
+    rdfs:domain :Description ;
+    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/description.owl> ;
+    rdfs:range :Concept ;
+    rdfs:subPropertyOf :usesConcept .
 
-:actsFor a owl:ObjectProperty ;
-    rdfs:label "acts for"@en,
-        "agisce per"@it ;
-    rdfs:comment "The relation holding between any Agent, and a SocialPerson. In principle, a SocialPerson requires at least one NaturalPerson in order to act, but this dependency can be 'delegated'; e.g. a university can be acted for by a department, which on its turm is acted for by natural persons." ;
-    rdfs:domain agentrole:Agent ;
-    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/persons.owl> ;
-    rdfs:range :SocialPerson .
+:usesConcept a owl:ObjectProperty ;
+    rdfs:label "uses concept"@en,
+        "usa il concetto"@it ;
+    rdfs:comment "A generic relation holding between a Description and a Concept. In order to be used, a Concept must be previously definedIn another Description. This last condition cannot be encoded for object properties in OWL." ;
+    rdfs:domain :Description ;
+    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/description.owl> ;
+    rdfs:range :Concept ;
+    owl:inverseOf :isConceptUsedIn .
 
-:actsThrough a owl:ObjectProperty ;
-    rdfs:label "acts through"@en,
-        "agisce mediante"@it ;
-    rdfs:comment "The relation holding between any Agent, and a SocialPerson. In principle, a SocialPerson requires at least one NaturalPerson in order to act, but this dependency can be 'delegated'; e.g. a university can be acted for by a department, which on its turm is acted for by natural persons." ;
-    rdfs:domain :SocialPerson ;
-    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/persons.owl> ;
-    rdfs:range agentrole:Agent ;
-    owl:inverseOf :actsFor .
+:isConceptUsedIn a owl:ObjectProperty ;
+    rdfs:label "is concept used in"@en,
+        "è un concetto usato in"@it ;
+    rdfs:comment "A more generic relation holding between a Description and a Concept. In order to be used, a Concept must be previously definedIn another Description" ;
+    rdfs:domain :Concept ;
+    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/description.owl> ;
+    rdfs:range :Description .
 
-:isIntroducedBy a owl:ObjectProperty ;
-    rdfs:label "is introduced by"@en,
-        "è introdotto da"@it ;
-    rdfs:comment "A relation between a Description and a SocialPerson, e.g. a Constitutional Charter that introduces the SocialPerson 'PresidentOfRepublic'." ;
-    rdfs:domain :SocialPerson ;
-    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/persons.owl> ;
-    rdfs:range description:Description .
-
-description:Description a owl:Class .
-
-:Person a owl:Class ;
-    rdfs:label "Persona {it}",
-        "Person"@en ;
-    rdfs:comment "Persons in commonsense intuition, which does not apparently distinguish between either natural or social persons." ;
-    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/persons.owl> ;
-    rdfs:subClassOf agentrole:Agent ;
-    owl:equivalentClass [ a owl:Class ;
-            owl:unionOf ( :NaturalPerson :SocialPerson ) ] .
-
-agentrole:Agent a owl:Class .
-
-:SocialPerson a owl:Class ;
-    rdfs:label "Social person"@en,
-        "Persona sociale"@it ;
-    rdfs:comment "A Person that needs the existence of a specific NaturalPerson in order to act (but the lifetime of the NaturalPerson has only to overlap that of the SocialPerson). The NaturalPerson through which it acts can be also indirectly related, e.g. an organization that acts through another organization, which actsThrough one or more NaturalPerson(s)."^^xsd:string ;
-    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/persons.owl> ;
+:Concept a owl:Class ;
+    rdfs:label "Concept"@en ;
+    rdfs:comment """A concept can be an idea, notion, role, or even a reified class, and isDefinedIn a Description . 
+Once defined, a Concept can be used in other descriptions. 
+The classifies relation (see 'classification' pattern) relates concepts to entities at some time.""" ;
+    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/description.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:cardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty :actsThrough ],
-        :Person .
+            owl:minCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty :isConceptUsedIn ] ;
+    owl:disjointWith :Description .
 
-<http://www.ontologydesignpatterns.org/cp/owl/persons.owl> a owl:Ontology ;
-    owl:imports <http://www.ontologydesignpatterns.org/cp/owl/agentrole.owl>,
-        <http://www.ontologydesignpatterns.org/cp/owl/description.owl> ;
+:Description a owl:Class ;
+    rdfs:label "Description"@en ;
+    rdfs:comment """A Description represents a conceptualization. It can be thought also as a 'descriptive context' that defines concepts in order to see a 'relational context' out of a set of data or observations. For example, a Plan is a description of some actions to be executed by agents in a certain way, with certain parameters; a Diagnosis is a description that provides an interpretation to a set of observed entities, etc.
+A Description typically defines at least one Concept, for example the 'preparing a coffee' Description could define concepts such as 'Heater', 'AmountOfWater', 'CoffeeMix', etc.
+With respect to other patterns, descriptions are 'abstractions' of situations (cf. the 'situation' pattern), and in some complex use cases (e.g. matching executions to plan models), the two patterns can be composed (see the descriptionsituation pattern).""" ;
+    rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/description.owl> .
+
+<http://www.ontologydesignpatterns.org/cp/owl/description.owl> a owl:Ontology ;
+    rdfs:label "description"^^rdf:PlainLiteral ;
+    rdfs:comment """The description pattern. 
+It is extracted from DOLCE-UltraLite by partial clone of elements."""^^rdf:PlainLiteral ;
+    owl:imports <http://www.ontologydesignpatterns.org/schemas/cpannotationschema.owl> ;
     owl:versionInfo "1.1 added rdfs:isDefinedBy for all named entities"^^xsd:string,
-        "Created with TopBraid Composer"^^xsd:string .
+        "Created by Aldo Gangemi and Valentina Presutti"^^xsd:string .
 

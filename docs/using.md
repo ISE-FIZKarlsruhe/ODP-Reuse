@@ -10,10 +10,10 @@ are not alternatives to be merged; each answers a different question.
 
 | View | Ontologies | Pairs | Distinct patterns | Patterns/ontology |
 |---|---:|---:|---:|---:|
-| `github-reuse` | 442 | 669 | 45 | 1.51 |
-| `github-complete` | 37 | 100 | 28 | 2.70 |
-| `noOBO-reuse` | 51 | 90 | 45 | 1.76 |
-| `noOBO-complete` | 6 | 16 | 11 | 2.67 |
+| `github-reuse` | 640 | 944 | 48 | 1.48 |
+| `github-complete` | 72 | 218 | 35 | 3.03 |
+| `noOBO-reuse` | 35 | 59 | 24 | 1.69 |
+| `noOBO-complete` | 2 | 9 | 6 | 4.50 |
 | `OBO-reuse` | 8 | 758 | 420 | 94.75 |
 | `OBO-complete` | 8 | 758 | 420 | 94.75 |
 
@@ -54,7 +54,7 @@ Each view directory holds `pairs.csv`, `ontologies.csv`, `statistics.csv` and
     | `n_gt_patterns` | patterns with a non-empty intersection |
     | `max_reuse_pct` | best coverage achieved over its patterns |
 
-`MANIFEST.csv` at the release root is the **unfiltered** record: all 1,973
+`MANIFEST.csv` at the release root is the **unfiltered** record: all 3,764
 discovered ontologies, each with `stage_reached` and `drop_reason`. The gate is
 recorded as metadata, never applied destructively — so you can disagree with any
 rule and re-derive your own corpus from the manifest alone.
@@ -89,15 +89,15 @@ mine = man[(man.parsed == 1) & (man.n_own_entities >= 25)]   # your threshold
     pattern-based the ontology is.
 
 !!! danger "Never pool one average across the three portions"
-    The DOS-DP portion is 8 ontologies against 442 from GitHub and
-    51 from Paper &amp; Repository, but its ontologies carry orders of
+    The DOS-DP portion is 8 ontologies against 640 from GitHub and
+    35 from Paper &amp; Repository, but its ontologies carry orders of
     magnitude more entities and its patterns are generated from YAML templates
     rather than chosen by a modeller. A micro-average over the pooled corpus is
     dominated by it and reverses conclusions that hold per portion. Report the
     three separately, and say which averaging you used.
 
 !!! note "The corpus is unfiltered by design"
-    1,973 ontologies ship; 501 pass the gate. If you load `corpus/`
+    3,764 ontologies ship; 683 pass the gate. If you load `corpus/`
     directly instead of a view, you are working with everything — including
     unparseable files, verbatim pattern copies and duplicates. Join against
     `MANIFEST.csv` on `ontology_id` and filter on `stage_reached`.

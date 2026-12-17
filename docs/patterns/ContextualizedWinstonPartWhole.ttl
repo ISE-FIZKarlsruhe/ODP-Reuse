@@ -1,0 +1,40 @@
+@prefix : <http://daselab.org/ContextualizedWinstonPartWhole#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://daselab.org/ContextualizedWinstonPartWhole> a owl:Ontology .
+
+:IsPartOf a owl:ObjectProperty .
+
+:PO-Component-Type a owl:Class ;
+    rdfs:subClassOf :RelationInstance .
+
+:PO-Feature-Type a owl:Class ;
+    rdfs:subClassOf :RelationInstance .
+
+:PO-Member-Type a owl:Class ;
+    rdfs:subClassOf :RelationInstance .
+
+:PO-Part-Of_Type a owl:Class ;
+    rdfs:subClassOf :RelationInstance .
+
+:PO-Place-Type a owl:Class ;
+    rdfs:subClassOf :RelationInstance .
+
+:PO-Portion-Type a owl:Class ;
+    rdfs:subClassOf :RelationInstance .
+
+:PO-Stuff-Type a owl:Class ;
+    rdfs:subClassOf :RelationInstance .
+
+:Spatially-Located-In-Type a owl:Class ;
+    rdfs:subClassOf :RelationInstance .
+
+:hasWhole a owl:ObjectProperty .
+
+:part-of a owl:ObjectProperty .
+
+:spatially-located-in a owl:ObjectProperty .
+
+:RelationInstance a owl:Class .
+

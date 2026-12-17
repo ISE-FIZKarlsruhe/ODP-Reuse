@@ -1,36 +1,36 @@
 [
  {
   "portion": "GitHub",
-  "discovered": 1887,
+  "discovered": 3678,
   "bands": [
    {
     "rule": "Unparseable",
-    "n": 268,
+    "n": 424,
     "color": "#8b8b9e"
    },
    {
     "rule": "Is a pattern copy",
-    "n": 36,
+    "n": 183,
     "color": "#ff5d73"
    },
    {
     "rule": "Duplicate of another",
-    "n": 203,
+    "n": 331,
     "color": "#ff9f45"
    },
    {
     "rule": "Stub / too small",
-    "n": 539,
+    "n": 1658,
     "color": "#ffd23f"
    },
    {
     "rule": "No pattern overlap",
-    "n": 399,
+    "n": 442,
     "color": "#7c5cff"
    },
    {
     "rule": "Kept",
-    "n": 442,
+    "n": 640,
     "color": "#00c9a7"
    }
   ]
@@ -46,7 +46,7 @@
    },
    {
     "rule": "Is a pattern copy",
-    "n": 0,
+    "n": 23,
     "color": "#ff5d73"
    },
    {
@@ -56,17 +56,17 @@
    },
    {
     "rule": "Stub / too small",
-    "n": 1,
+    "n": 0,
     "color": "#ffd23f"
    },
    {
     "rule": "No pattern overlap",
-    "n": 25,
+    "n": 19,
     "color": "#7c5cff"
    },
    {
     "rule": "Kept",
-    "n": 51,
+    "n": 35,
     "color": "#00c9a7"
    }
   ]
