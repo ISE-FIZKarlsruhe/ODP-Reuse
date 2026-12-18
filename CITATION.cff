@@ -6,8 +6,8 @@ message: >-
   file) and the accompanying paper (see preferred-citation).
 type: dataset
 license: CC-BY-4.0
-version: 2.0.0
-date-released: '2026-12-16'
+version: 2.1.0
+date-released: '2026-12-18'
 repository-code: https://github.com/ISE-FIZKarlsruhe/ODP-Reuse
 url: https://doi.org/10.5281/zenodo.17751740
 abstract: >-

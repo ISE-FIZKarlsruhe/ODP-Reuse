@@ -6,6 +6,18 @@ which always resolves to the newest. The newest version is listed first. From
 v1.3.0 on, `publish-release.yml` writes each entry from the same numbers as
 `release-iri/history.csv`.
 
+## v2.1.0 — 2026-12-18
+
+**+1 ontology · +1 ontology–pattern pair** in the quality-gated views, from the Paper & Repository review of the WOP 2025 and 2026 proceedings ([workflow run](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/actions/runs/50273485733)). 12 ontologies were added to the corpus; 1 passes the quality gate and the other 11 are kept with the rule that excluded them.
+
+No ontology, file or verdict of an earlier version was removed or changed.
+
+| view | ontologies | pairs |
+|---|---:|---:|
+| `noOBO-reuse` | 35 → 36 (+1) | 59 → 60 (+1) |
+
+Zenodo: [10.5281/zenodo.25396759](https://doi.org/10.5281/zenodo.25396759) · added ontologies: `release-iri/additions/v2.1.0.csv`
+
 ## v2.0.0 — 2026-12-16
 
 A **major version**: the quality gate was corrected, so verdicts and counts are not

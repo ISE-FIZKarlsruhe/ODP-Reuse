@@ -1,7 +1,7 @@
 dataset,n_ontologies,n_pairs,n_distinct_patterns,n_complete_pairs,n_complete_ontologies,mean_patterns_per_ontology,median_entities_per_ontology,mean_entities_per_ontology,mean_coverage_pct,onto_ge_10pct,onto_ge_30pct,onto_ge_50pct,onto_ge_70pct,onto_ge_90pct,onto_ge_100pct
 github-reuse,640,944,48,87,72,1.48,58,87.9,33.23,387,285,158,87,73,72
 github-complete,72,218,35,87,72,3.03,71,98.0,66.45,72,72,72,72,72,72
-noOBO-reuse,35,59,24,2,2,1.69,57,118.4,27.65,24,11,9,4,3,2
+noOBO-reuse,36,60,24,2,2,1.67,57,115.6,27.25,24,11,9,4,3,2
 noOBO-complete,2,9,6,2,2,4.5,71,58.5,62.16,2,2,2,2,2,2
 OBO-reuse,8,758,420,620,8,94.75,32095,53172.5,94.19,8,8,8,8,8,8
 OBO-complete,8,758,420,620,8,94.75,32095,53172.5,94.19,8,8,8,8,8,8

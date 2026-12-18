@@ -6,7 +6,7 @@ ontology-to-pattern mapping, per-view statistics, and the complete record of how
 the corpus was filtered.
 
 Every ontology here survived a documented quality gate. Most candidates did not:
-of **3,764** ontologies discovered, **683** (18.1%) are usable.
+of **3,776** ontologies discovered, **684** (18.1%) are usable.
 That attrition is itself a finding, and `MANIFEST.csv` records the reason for
 every exclusion.
 
@@ -16,7 +16,7 @@ every exclusion.
 |---|---:|---:|---:|---:|
 | `github-reuse` | 640 | 944 | 48 | 87 |
 | `github-complete` | 72 | 218 | 35 | 87 |
-| `noOBO-reuse` | 35 | 59 | 24 | 2 |
+| `noOBO-reuse` | 36 | 60 | 24 | 2 |
 | `noOBO-complete` | 2 | 9 | 6 | 2 |
 | `OBO-reuse` | 8 | 758 | 420 | 620 |
 | `OBO-complete` | 8 | 758 | 420 | 620 |
@@ -24,7 +24,7 @@ every exclusion.
 `*-reuse` — every gated ontology with at least one verified reused pattern entity.
 `*-complete` — the subset where at least one pattern is reused *in full*.
 
-`corpus-hashed/` is the IRI-anonymised twin of `corpus/`: 9,807 files with every identifier hashed. Every IRI, as subject, predicate or object and as the datatype of a literal, is replaced by a deterministic hash, except those of the language's own vocabularies (RDF, RDFS, OWL, XSD, XML) and of the annotation vocabularies the gate strips. Literal text is not hashed, but rdflib writes a typed literal of a datatype it knows in its normalised form (`"1"^^xsd:boolean` as `"true"^^xsd:boolean`), so its text can differ from the source's. Two kinds of statement are left out: every statement that uses an IRI of CPANN, the annotation schema of ontologydesignpatterns.org (47,949 statements in 3,567 files), and every statement RDF does not allow, such as a literal as subject or a predicate that is not an IRI (183 statements in 1 file); `corpus-hashed/dropped_statements.csv` lists them per file. 15 files of `corpus/` are not in it (`corpus-hashed/licence_exclusions.csv`): 13 under CC BY-ND 3.0 by their recorded licence and 2 whose own licence statement is CC BY-NC-ND 3.0; hashing adapts a file, and these licences allow no adaptations. Use **hashed to evaluate** a detection method — no identifier names an ODP namespace, though literal text in 2,216 files still mentions ontologydesignpatterns.org — and **plain to inspect or curate**. `pipeline/hash_corpus.py` built it with Python 3.11.18, libexpat 2.9.0, rdflib 7.6.0 and pyparsing 3.0.9, without html5rdf (its `README.md` records them). Its files are N-Triples whatever the original serialisation was; `format_map.csv` records what each one was, and directory names are left unhashed so the tree still aligns with `MANIFEST.csv`.
+`corpus-hashed/` is the IRI-anonymised twin of `corpus/`: 9,839 files with every identifier hashed. Every IRI, as subject, predicate or object and as the datatype of a literal, is replaced by a deterministic hash, except those of the language's own vocabularies (RDF, RDFS, OWL, XSD, XML) and of the annotation vocabularies the gate strips. Literal text is not hashed, but rdflib writes a typed literal of a datatype it knows in its normalised form (`"1"^^xsd:boolean` as `"true"^^xsd:boolean`), so its text can differ from the source's. Two kinds of statement are left out: every statement that uses an IRI of CPANN, the annotation schema of ontologydesignpatterns.org (48,089 statements in 3,581 files), and every statement RDF does not allow, such as a literal as subject or a predicate that is not an IRI (183 statements in 1 file); `corpus-hashed/dropped_statements.csv` lists them per file. 15 files of `corpus/` are not in it (`corpus-hashed/licence_exclusions.csv`): 13 under CC BY-ND 3.0 by their recorded licence and 2 whose own licence statement is CC BY-NC-ND 3.0; hashing adapts a file, and these licences allow no adaptations. Use **hashed to evaluate** a detection method — no identifier names an ODP namespace, though literal text in 2,223 files still mentions ontologydesignpatterns.org — and **plain to inspect or curate**. `pipeline/hash_corpus.py` built it with Python 3.11.18, libexpat 2.9.0, rdflib 7.6.0 and pyparsing 3.0.9, without html5rdf (its `README.md` records them). Its files are N-Triples whatever the original serialisation was; `format_map.csv` records what each one was, and directory names are left unhashed so the tree still aligns with `MANIFEST.csv`.
 
 ## Versions
 
@@ -177,11 +177,11 @@ Each ontology is attributed to the **first** rule it fails, so the columns of
 
 | Rule | Test | Removed | Why |
 |---|---|---:|---|
-| **G1** | parses as RDF | 425 | an unparseable file cannot be analysed |
-| **G2** | **is not itself a copy of a pattern**: it is removed if (a) it declares a pattern's ontology IRI as its own (one in `pipeline/odpqual/pattern_catalogue.csv`, or one its own pattern files declare), (b) it is byte-identical to one of its patterns, or (c) its entity set equals a pattern's | 206 | a 100%-reuse criterion is *tautological* on a file that **is** the pattern |
+| **G1** | parses as RDF | 426 | an unparseable file cannot be analysed |
+| **G2** | **is not itself a copy of a pattern**: it is removed if (a) it declares a pattern's ontology IRI as its own (one in `pipeline/odpqual/pattern_catalogue.csv`, or one its own pattern files declare), (b) it is byte-identical to one of its patterns, or (c) its entity set equals a pattern's | 207 | a 100%-reuse criterion is *tautological* on a file that **is** the pattern |
 | **G3** | is not a byte-identical duplicate of another ontology | 331 | forks and mirrors inflate counts and leak across train/test splits |
 | **G4** | contributes at least **1** entity of its own, beyond its patterns | 1,658 | an ontology that adds nothing to its patterns is an aggregation of them, not a reusing ontology; every ontology dropped here contributes exactly zero |
-| **G5** | has ≥1 pattern with a non-empty entity overlap | 461 | no overlap means no reuse signal and nothing to score against |
+| **G5** | has ≥1 pattern with a non-empty entity overlap | 470 | no overlap means no reuse signal and nothing to score against |
 | **G6** | has ≥1 pattern reused *in full* (the `*-complete` views only) | 0 | applied *after* G1–G5, so it cannot be satisfied by a pattern copy |
 
 `FILTERS.md` states each rule in full, with its threshold, its sub-reasons, and how
@@ -189,7 +189,7 @@ sensitive the corpus is to it.
 
 **What G1 removes.** G1 removes an ontology folder whose ontology file rdflib cannot
 parse, and one that holds no RDF file (`parsed` is `NoOntologyFile` in
-`MANIFEST.csv`): in this version 425 folders, 372 whose file does not parse and 53
+`MANIFEST.csv`): in this version 426 folders, 373 whose file does not parse and 53
 with no RDF file. A file that does not parse is an OWL ontology in a syntax rdflib
 does not read (OWL/XML, functional or Manchester syntax), a file that is not RDF,
 RDF inside a Markdown or JSON wrapper, or malformed RDF; `error_detail` gives the
@@ -199,13 +199,13 @@ pattern file that does not parse removes no folder: the gate names it in its
 folder's `pattern_errors` (12 files in this version), and reads no pattern file of a
 folder G1 removes.
 
-**Files that do not parse.** 396 files of `corpus/` do not parse, 372 ontology files
+**Files that do not parse.** 397 files of `corpus/` do not parse, 373 ontology files
 and 24 pattern files: 12 in folders past G1, which name them in `pattern_errors`,
 and 12 in folders G1 removes, whose pattern files the gate does not read. The
 IRI-anonymised twin cannot hash them either: `corpus-hashed/hash_failures.csv` lists
 them, apart from 2 files left out of the twin for their licence
-(`licence_exclusions.csv`). By their first bytes, 191 are OWL ontologies in a syntax
-rdflib does not read, OWL/XML (138), functional syntax (50) or Manchester syntax
+(`licence_exclusions.csv`). By their first bytes, 192 are OWL ontologies in a syntax
+rdflib does not read, OWL/XML (139), functional syntax (50) or Manchester syntax
 (3); 133 are not RDF; 14 are RDF inside Markdown or JSON wrappers; and 58 are
 malformed RDF.
 

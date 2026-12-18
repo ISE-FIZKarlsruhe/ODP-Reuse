@@ -17,6 +17,7 @@ ProductPart,noOBO,5,168,16,43,16,5,0,50.0
 QualityDependenceCompositionData,noOBO,2,687,30,165,156,1,0,4.59
 RSCtx,noOBO,1,1174,103,232,231,1,0,0.51
 SystemsLitePattern,noOBO,2,264,41,41,15,2,0,20.0
+TIpatternDUL,noOBO,1,39,9,16,9,1,0,3.59
 TopDatAcronOnto_SSN_FM,noOBO,2,3756,818,848,661,1,0,95.41
 cito,noOBO,2,576,109,110,109,1,0,33.33
 conference-ontology-alignments,noOBO,2,165,77,94,85,2,0,19.35

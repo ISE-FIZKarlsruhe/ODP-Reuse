@@ -28,6 +28,7 @@ QualityDependenceCompositionData,../../corpus/noOBO/QualityDependenceComposition
 RSCtx,../../corpus/noOBO/RSCtx,DUL,../../corpus/noOBO/RSCtx/patterns/DUL.ttl,196,1,0.51,0,0
 SystemsLitePattern,../../corpus/noOBO/SystemsLitePattern,DUL,../../corpus/noOBO/SystemsLitePattern/patterns/DUL.ttl,196,25,12.76,0,0
 SystemsLitePattern,../../corpus/noOBO/SystemsLitePattern,Roles,../../corpus/noOBO/SystemsLitePattern/patterns/Roles.owl,25,5,20.0,0,0
+TIpatternDUL,../../corpus/noOBO/TIpatternDUL,DUL,../../corpus/noOBO/TIpatternDUL/patterns/DUL.owl,195,7,3.59,0,0
 TopDatAcronOnto_SSN_FM,../../corpus/noOBO/TopDatAcronOnto_SSN_FM,DUL,../../corpus/noOBO/TopDatAcronOnto_SSN_FM/patterns/DUL.ttl,196,187,95.41,0,0
 cito,../../corpus/noOBO/cito,situation,../../corpus/noOBO/cito/patterns/situation.owl,3,1,33.33,0,0
 conference-ontology-alignments,../../corpus/noOBO/conference-ontology-alignments,d0,../../corpus/noOBO/conference-ontology-alignments/patterns/d0.owl,31,6,19.35,0,0

@@ -460,3 +460,12 @@ noOBO,0 overlap across 4 pattern file(s),newsEvents,ok,G5_has_gt:no_pattern_over
 noOBO,0 overlap across 6 pattern file(s),PolifoniaOntologyNetwork,ok,G5_has_gt:no_pattern_overlap,150,150,6,noOBO/PolifoniaOntologyNetwork/PolifoniaOntologyNetwork.owl
 noOBO,0 overlap across 1 pattern file(s),Service_mIO,ok,G5_has_gt:no_pattern_overlap,91,91,1,noOBO/Service_mIO/Service_mIO.owl
 noOBO,0 overlap across 1 pattern file(s),verification,ok,G5_has_gt:no_pattern_overlap,29,29,1,noOBO/verification/verification.owl
+noOBO,0 overlap across 3 pattern file(s),APLO,ok,G5_has_gt:no_pattern_overlap,116,116,3,noOBO/APLO/APLO.owl
+noOBO,0 overlap across 5 pattern file(s),ArCo4Archives,ok,G5_has_gt:no_pattern_overlap,211,211,5,noOBO/ArCo4Archives/ArCo4Archives.ttl
+noOBO,0 overlap across 3 pattern file(s),HACIDtopLevel,ok,G5_has_gt:no_pattern_overlap,174,174,3,noOBO/HACIDtopLevel/HACIDtopLevel.owl
+noOBO,0 overlap across 1 pattern file(s),LCAnetActor,ok,G5_has_gt:no_pattern_overlap,26,26,1,noOBO/LCAnetActor/LCAnetActor.ttl
+noOBO,0 overlap across 1 pattern file(s),LCAnetProperty,ok,G5_has_gt:no_pattern_overlap,8,8,1,noOBO/LCAnetProperty/LCAnetProperty.ttl
+noOBO,0 overlap across 1 pattern file(s),PEO,ok,G5_has_gt:no_pattern_overlap,65,65,1,noOBO/PEO/PEO.owl
+noOBO,0 overlap across 1 pattern file(s),TIaviation,ok,G5_has_gt:no_pattern_overlap,56,56,1,noOBO/TIaviation/TIaviation.ttl
+noOBO,0 overlap across 1 pattern file(s),TIfinance,ok,G5_has_gt:no_pattern_overlap,42,42,1,noOBO/TIfinance/TIfinance.ttl
+noOBO,0 overlap across 1 pattern file(s),TIpattern,ok,G5_has_gt:no_pattern_overlap,26,26,1,noOBO/TIpattern/TIpattern.ttl
