@@ -20,7 +20,8 @@ for the reader and ignored here)
                     from the harvest
     ontology_id     the folder name: letters, digits, '.', '_' and '-'
     url             where the file is fetched: a commit-pinned URL wherever one
-                    exists (raw.githubusercontent.com/<owner>/<repo>/<40-hex sha>/...)
+                    exists (raw.githubusercontent.com/<owner>/<repo>/<40-hex sha>/...),
+                    otherwise a Web Archive snapshot (web.archive.org/web/<time>id_/<url>)
     sha256          the sha256 of the reviewed file (required)
     patterns        the pattern files the paper names, "stem=url" separated by
                     " | "; the attached file is the one whose ontology IRI is the

@@ -179,7 +179,8 @@ Ontologies found by reading papers (the Paper and Repository search) are added t
 same way, as a minor version, from a reviewed list instead of a harvest. Each row of
 the list (`scholar/input/pr_additions_v2.1.0.csv` is the first) names an ontology
 file and the pattern files the paper says it reuses, each by a URL (pinned to a
-commit where the host has commits) and the sha256 of the reviewed copy;
+commit where the host has commits, otherwise to a Web Archive snapshot) and the
+sha256 of the reviewed copy;
 [`pipeline/stage_pr_additions.py`](pipeline/stage_pr_additions.py) downloads them
 and stops, staging nothing, if any file differs from its hash.
 [`add-paper-repository.yml`](.github/workflows/add-paper-repository.yml) then
