@@ -1,0 +1,125 @@
+{
+ "archive_json_release_tag": "v2.1.0",
+ "base_groups": {
+  "github": "provenance.csv: repository",
+  "noOBO": "noOBO_families.csv: family"
+ },
+ "datasets": {
+  "github": {
+   "largest_groups": [
+    [
+     93,
+     "dersuchendee/oe-assist"
+    ],
+    [
+     52,
+     "api4kbs/kmdp-models"
+    ],
+    [
+     28,
+     "alex23013/ontoslam"
+    ],
+    [
+     21,
+     "stlab-istc-cnr/conceptual-components"
+    ],
+    [
+     15,
+     "istat/daf-ontologie-vocabolari-controllati"
+    ],
+    [
+     13,
+     "giorgiacrosilla/biasontology"
+    ],
+    [
+     12,
+     "ease-crc/soma"
+    ],
+    [
+     10,
+     "sleepingsteven/cognitivebiasesontology"
+    ],
+    [
+     9,
+     "viaacode/documentation"
+    ],
+    [
+     9,
+     "ke-uniliv/animl-ontology"
+    ]
+   ],
+   "n_base_groups": 265,
+   "n_base_groups_merged": 95,
+   "n_groups": 198,
+   "n_merged_groups_from_several": 28,
+   "n_near_duplicate_pairs": 349,
+   "n_ontologies": 640,
+   "n_pairs_across_groups": 249,
+   "n_pairs_within_group": 100,
+   "n_singleton_groups": 106
+  },
+  "noOBO": {
+   "largest_groups": [
+    [
+     7,
+     "ceon"
+    ],
+    [
+     4,
+     "spar"
+    ],
+    [
+     3,
+     "datacron_kotis"
+    ],
+    [
+     2,
+     "lop"
+    ],
+    [
+     2,
+     "dul_lmm"
+    ],
+    [
+     1,
+     "temporal_indirection"
+    ],
+    [
+     1,
+     "san"
+    ],
+    [
+     1,
+     "own:urwriters"
+    ],
+    [
+     1,
+     "own:rsctx"
+    ],
+    [
+     1,
+     "own:productpart"
+    ]
+   ],
+   "n_base_groups": 23,
+   "n_base_groups_merged": 0,
+   "n_groups": 23,
+   "n_merged_groups_from_several": 0,
+   "n_near_duplicate_pairs": 0,
+   "n_ontologies": 36,
+   "n_pairs_across_groups": 0,
+   "n_pairs_within_group": 0,
+   "n_singleton_groups": 18
+  }
+ },
+ "groups_sha256": "6fc47c67784637b17ca5f7936dedd08272146a13c8f9ed8f365148f279dbd4c6",
+ "inputs_sha256": {
+  "MANIFEST.csv": "4d18e61e56d09c82fa9733b7fc3696a5cf0b281a5c840c783fcae113761cb899",
+  "noOBO_families.csv": "ba650b48cbef35e4be677f372cb577b496c2ae499f0ac22a53c36daa520048d4",
+  "provenance.csv": "0f99d6dbc8cac9a640eb399018944341198304779b9fa6fe126096fa04343f76"
+ },
+ "near_dup_rule": "Jaccard of WIDE entity sets (built-ins removed) or of raw token bags >= threshold; union-find; key = smallest base key",
+ "near_dup_threshold": 0.9,
+ "parser": "ba7920ef5caa8de3",
+ "release_version": "v2.1.0"
+}
