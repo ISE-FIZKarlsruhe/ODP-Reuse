@@ -1,0 +1,184 @@
+name: Add Paper & Repository ontologies as a new version
+
+# Adds Paper & Repository (P&R) ontologies that were found by reading papers to
+# the published release, and hands the run to publish-release.yml, which checks,
+# archives and publishes the next minor version exactly as it does after a
+# quarterly harvest. v2.1.0 adds the ontologies of the WOP 2025 and 2026
+# proceedings this way (scholar/input/pr_additions_v2.1.0.csv).
+#
+# The harvest (harvest.yml) finds GitHub files by code search; a P&R ontology
+# comes from a reviewed list instead: one row per ontology file, with a
+# commit-pinned download URL, the sha256 of the reviewed file, and the pattern
+# files its paper names (stage_pr_additions.py). Everything after the stage is
+# the harvest's add-only path: the gate, merge_harvest.py (every released row
+# stays as it is; the additions are gated against the release), provenance
+# (build_provenance.py --pr-sources records each download), the release README
+# and validate_release.py.
+#
+# One environment for every step that gates (decision D1): Python 3.11.18, whose
+# builds bundle libexpat 2.9.0, with rdflib and pyparsing from
+# pipeline/requirements-reproduce.txt and no html5rdf.
+#
+# The artifacts have the names and layouts publish-release.yml downloads:
+#   harvest-*           merge/added.csv and merge/origin.txt at the top
+#   release-update-*    release-iri/ at the top
+#   corpus-additions-*  corpus/<dataset>/<id>/ at the top
+# origin.txt says where the additions came from; publish_harvest.py writes it into
+# the version notes, the changelog and history.csv in place of "the harvest of".
+#
+# Start it by hand, a dry run first (every check and the Zenodo upload, then the
+# draft is discarded and nothing is pushed):
+#
+#   gh workflow run add-paper-repository.yml --ref main \
+#     -f list=scholar/input/pr_additions_v2.1.0.csv \
+#     -f origin="the Paper & Repository review of the WOP 2025 and 2026 proceedings" \
+#     -f publish=dry-run
+
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: 'The reviewed list of additions (CSV in the repository)'
+        required: true
+      origin:
+        description: 'Where the additions came from, for the version notes ("from <origin>")'
+        required: true
+      publish:
+        description: 'dry-run (every check and the Zenodo upload, then discard), yes, or no'
+        type: choice
+        options: ['dry-run', 'yes', 'no']
+        default: 'dry-run'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harvest            # never alongside a quarterly harvest
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      added: ${{ steps.merge.outputs.added }}
+    env:
+      LIST: ${{ inputs.list }}
+      ORIGIN: ${{ inputs.origin }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.18'     # bundles libexpat 2.9.0 (decision D1)
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r pipeline/requirements.txt \
+            -r pipeline/requirements-reproduce.txt
+
+      - name: "Build environment (decision D1)"
+        run: |
+          python pipeline/publish_harvest.py environment \
+            --pins pipeline/requirements-reproduce.txt --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Inputs
+        run: |
+          set -e
+          test -f "$LIST" || { echo "::error::$LIST is not a file in the repository"; exit 1; }
+          [ -n "$(printf '%s' "$ORIGIN" | tr -d '[:space:]')" ] || { echo "::error::origin is empty"; exit 1; }
+          {
+            echo "## Adding the ontologies of \`$LIST\`"
+            echo
+            echo "From $ORIGIN."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Fetches every listed file and checks it against the reviewed sha256; one
+      # failed row stages nothing.
+      - name: Stage the listed ontologies
+        run: |
+          python pipeline/stage_pr_additions.py --list "$LIST" \
+            --root harvest --snapshot harvest/pr-snapshot.zip
+
+      - name: Quality gate
+        run: |
+          datasets=$(python -c "import csv,sys; print(' '.join(sorted({r['dataset'] for r in csv.DictReader(open(sys.argv[1], encoding='utf-8'))})))" "$LIST")
+          cd pipeline
+          python build_manifest.py --data-root ../harvest --out ../harvest/out --datasets $datasets
+          cat ../harvest/out/gate_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Add, never remove: every release row stays as it is; the listed ontologies
+      # are gated against the release and their removals re-verified (nothing is
+      # written if one is disputed). provenance.csv gets one row per addition,
+      # sourced from its listed download; the released rows are kept as they are.
+      - name: Add the new ontologies to the release
+        id: merge
+        run: |
+          cd pipeline
+          python merge_harvest.py \
+            --release ../release-iri \
+            --harvest-manifest ../harvest/out/MANIFEST.csv \
+            --harvest-root ../harvest \
+            --additions ../harvest/corpus-additions \
+            --report ../harvest/merge \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          printf '%s\n' "$ORIGIN" > ../harvest/merge/origin.txt
+          if [ -f ../harvest/merge/added.csv ]; then
+            python build_provenance.py --release ../release-iri \
+              --corpus ../harvest/corpus-additions/corpus \
+              --previous ../release-iri/provenance.csv \
+              --pr-snapshot ../harvest/pr-snapshot.zip \
+              --pr-sources "../$LIST" \
+              --licence-cache out/provenance/licences.json \
+              --out ../release-iri/provenance.csv
+          fi
+          python write_release_readme.py --release ../release-iri --keep-hashed-note
+          python ../release-iri/validate_release.py
+          cat ../harvest/merge/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harvest-${{ github.run_number }}
+          path: |
+            harvest/out/MANIFEST.csv
+            harvest/out/gate_summary.md
+            harvest/merge/
+          retention-days: 90
+
+      - uses: actions/upload-artifact@v4
+        if: steps.merge.outputs.added != '0'
+        with:
+          name: release-update-${{ github.run_number }}
+          path: |
+            release-iri/
+            !release-iri/corpus/
+            harvest/merge/
+            pipeline/out/provenance/licences.json
+          retention-days: 90
+
+      - uses: actions/upload-artifact@v4
+        if: steps.merge.outputs.added != '0'
+        with:
+          name: corpus-additions-${{ github.run_number }}
+          path: harvest/corpus-additions/
+          retention-days: 90
+
+  # Only from main, and only when the merge added something. Every check in
+  # publish-release.yml must pass before anything is public.
+  publish:
+    needs: build
+    if: >-
+      needs.build.outputs.added != '0' && needs.build.outputs.added != '' &&
+      github.ref == 'refs/heads/main' && inputs.publish != 'no'
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      run_id: ${{ github.run_id }}
+      dry_run: ${{ inputs.publish == 'dry-run' }}
+    secrets: inherit
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write

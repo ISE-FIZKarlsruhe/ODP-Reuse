@@ -32,9 +32,11 @@ Every version is a Zenodo version under the concept DOI and a git tag of the
 source repository. `history.csv` has one row per version, with its counts and its
 DOI, and `archive.json` names the Zenodo record and the git tag of this version.
 
-- A **minor** version only adds: the new GitHub ontologies a scheduled harvest
-  found, listed in `additions/v<version>.csv`. No row, file or verdict of an
-  earlier version changes.
+- A **minor** version only adds: the new ontologies that a scheduled GitHub
+  harvest or a review of papers and repositories found, listed in
+  `additions/v<version>.csv`. No row, file or verdict of an earlier version
+  changes. `evidence/` is not extended: it describes the ontologies of the last
+  major version.
 - A **major** version changes the gate and re-gates every ontology of the
   previous version: `changes/v<version>.csv` lists every ontology whose verdict
   or pairs changed, with the cause.
@@ -214,8 +216,8 @@ rebuilt v2.0.0's `MANIFEST.csv`, `views/`, `dataset_statistics.csv`,
 `gate_summary.csv`/`.md`, `audit/` and `changes/v2.0.0.csv` with Python 3.11.18,
 libexpat 2.9.0, rdflib 7.6.0 and pyparsing 3.0.9, without html5rdf;
 `pipeline/evidence_imports.py` recomputed `evidence/` with the same versions (its
-`summary.json` records them). The quarterly versions after v2.0.0 gate and hash
-their additions with the Python, rdflib and pyparsing the workflows pin, and stop if
+`summary.json` records them). The minor versions after v2.0.0 gate and hash their
+additions with the Python, rdflib and pyparsing the workflows pin, and stop if
 libexpat is 2.11.0 or later or html5rdf is installed (`pipeline/publish_harvest.py
 environment`). libexpat 2.11.0 and later accept the larger set of name characters of
 XML 1.0 (Fifth Edition); with them exactly one row of v2.0.0's `MANIFEST.csv`
@@ -274,11 +276,12 @@ deposition, `python validate_release.py` runs step 3 on its own.
 
 Major versions are built by `pipeline/rebuild_release.py`, which re-gates every
 file of the previous version; minor versions by `pipeline/merge_harvest.py` and
-`pipeline/publish_harvest.py`, which `.github/workflows/harvest.yml` and
-`publish-release.yml` run. `pipeline/README.md` describes every step, including
-the research-question statistics (`pipeline/run_rq_stats.py`). The use cases fix
-their random seeds; each one's `CAVEATS.md` says which of its numbers reproduce
-exactly.
+`pipeline/publish_harvest.py`, which `.github/workflows/harvest.yml` (a GitHub
+harvest) or `add-paper-repository.yml` (a reviewed list of ontologies, which
+`pipeline/stage_pr_additions.py` downloads) and then `publish-release.yml` run.
+`pipeline/README.md` describes every step, including the research-question
+statistics (`pipeline/run_rq_stats.py`). The use cases fix their random seeds;
+each one's `CAVEATS.md` says which of its numbers reproduce exactly.
 
 The corpus itself is a snapshot — discovery queries live APIs (GitHub, Google,
 BioPortal, MatPortal, LOV), so re-harvesting will not reproduce it. The

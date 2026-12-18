@@ -168,8 +168,16 @@ def set_citation(text: str, version: str, date: str) -> str:
 
 # ------------------------------------------------------- history, changelog
 
+def from_where(origin: str, date: str) -> str:
+    """Where a version's additions came from: the harvest of its date, unless the run
+    that merged them names another origin (origin.txt beside added.csv, or --origin),
+    as for v2.1.0's Paper & Repository ontologies, which were found by reading papers."""
+    return f"from {origin}" if origin else f"from the harvest of {date}"
+
+
 def history_row(release: Path, *, version: str, date: str, tag: str, record: str, doi: str,
-                previous: dict, added: list[dict], harvest_run: str, summary: str = "") -> dict:
+                previous: dict, added: list[dict], harvest_run: str, summary: str = "",
+                origin: str = "") -> dict:
     rows = read_csv(release / "MANIFEST.csv")
     stats = {r["dataset"]: r for r in read_csv(release / "dataset_statistics.csv")}
     row = {"version": version, "date": date, "tag": tag, "zenodo_record": record, "doi": doi,
@@ -183,8 +191,8 @@ def history_row(release: Path, *, version: str, date: str, tag: str, record: str
                 if v.endswith("-reuse") and previous.get(f"{v}_pairs"))
     row.update({"added_ontologies": len(added), "added_kept": kept, "added_pairs": pairs,
                 "harvest_run": harvest_run,
-                "summary": summary or f"+{kept} gate-passing ontologies, +{pairs} pairs "
-                                      f"from the harvest of {date}"})
+                "summary": summary or (f"+{_n(kept, 'gate-passing ontology', 'gate-passing ontologies')}, "
+                                       f"+{_n(pairs, 'pair', 'pairs')} {from_where(origin, date)}")})
     return row
 
 
@@ -224,16 +232,19 @@ def released_changes(tag_manifest: Path, manifest: Path) -> list[tuple[tuple[str
     return out
 
 
-def changelog_entry(row: dict, previous: dict, also: str = "") -> str:
+def changelog_entry(row: dict, previous: dict, also: str = "", origin: str = "") -> str:
     v, date = row["version"], row["date"]
     added, kept, pairs = (num(row["added_ontologies"]), num(row["added_kept"]),
                           num(row["added_pairs"]))
     L = [f"## v{v} — {date}", "",
-         f"**+{kept} ontologies · +{pairs} ontology–pattern pairs** in the quality-gated views, "
-         f"from the harvest of {date}"
+         f"**+{_n(kept, 'ontology', 'ontologies')} · "
+         f"+{_n(pairs, 'ontology–pattern pair', 'ontology–pattern pairs')}** in the quality-gated "
+         f"views, {from_where(origin, date)}"
          + (f" ([workflow run]({row['harvest_run']}))" if row.get("harvest_run") else "") + ". "
-         f"{added:,} ontologies were added to the corpus; {kept} pass the quality gate and the "
-         f"other {added - kept:,} are kept with the rule that excluded them.", "",
+         f"{_n(added, 'ontology was', 'ontologies were')} added to the corpus; {kept:,} "
+         f"{'passes' if kept == 1 else 'pass'} the quality gate and the other {added - kept:,} "
+         f"{'is' if added - kept == 1 else 'are'} kept with the rule that excluded "
+         f"{'it' if added - kept == 1 else 'them'}.", "",
          "No ontology, file or verdict of an earlier version was removed or changed.", "",
          "| view | ontologies | pairs |", "|---|---:|---:|"]
     for view in VIEWS:
@@ -261,12 +272,12 @@ def _n(n: int, one: str, many: str) -> str:
     return f"{n:,} {one if n == 1 else many}"
 
 
-def release_notes(row: dict, also: str = "") -> str:
+def release_notes(row: dict, also: str = "", origin: str = "") -> str:
     """Plain-text version notes, for Zenodo and the commit and tag messages."""
-    v = row["version"]
+    v, kept = row["version"], num(row["added_kept"])
     text = (f"Version {v} adds {_n(num(row['added_ontologies']), 'ontology', 'ontologies')} "
-            f"to the corpus from the harvest of {row['date']} ({row['harvest_run']}); "
-            f"{num(row['added_kept'])} pass the quality gate, adding "
+            f"to the corpus {from_where(origin, row['date'])} ({row['harvest_run']}); "
+            f"{kept:,} {'passes' if kept == 1 else 'pass'} the quality gate, adding "
             f"{_n(num(row['added_pairs']), 'ontology-pattern pair', 'ontology-pattern pairs')} "
             "to the views. No ontology, file or verdict of an earlier version was removed or "
             f"changed. The added ontologies are listed in release-iri/additions/v{v}.csv.")
@@ -771,13 +782,26 @@ def fetch(record: str, out: Path, get=None) -> dict[str, Path]:
 
 # -------------------------------------------------------------------- main
 
+def origin_of(a) -> str:
+    """--origin, else the first line of origin.txt beside the added list (written by the
+    run that merged a non-harvest addition, e.g. add-paper-repository.yml), else ""."""
+    if a.origin.strip():
+        return a.origin.strip()
+    p = Path(a.added).parent / "origin.txt"
+    if p.is_file():
+        lines = p.read_text(encoding="utf-8").strip().splitlines()
+        return lines[0].strip() if lines else ""
+    return ""
+
+
 def cmd_notes(a) -> None:
     """The version notes, before the Zenodo draft (and so the DOI) exists."""
     history = read_csv(a.release / "history.csv")
+    origin = origin_of(a)
     row = history_row(a.release, version=a.version, date=a.date, tag=f"v{a.version}",
                       record="", doi="", previous=history[-1] if history else {},
-                      added=read_csv(a.added), harvest_run=a.harvest_run)
-    notes = release_notes(row, unreleased_note(a.changelog))
+                      added=read_csv(a.added), harvest_run=a.harvest_run, origin=origin)
+    notes = release_notes(row, unreleased_note(a.changelog), origin=origin)
     a.out.write_text(notes + "\n", encoding="utf-8", newline="\n")
     print(notes)
 
@@ -800,10 +824,11 @@ def cmd_record(a) -> None:
     previous = history[-1] if history else {}
     draft = json.loads(a.draft.read_text(encoding="utf-8"))
     added = read_csv(a.added)
+    origin = origin_of(a)
     row = history_row(rel, version=a.version, date=a.date, tag=f"v{a.version}",
                       record=str(draft["draft_id"]), doi=draft["doi"], previous=previous,
-                      added=added, harvest_run=a.harvest_run)
-    entry = changelog_entry(row, previous, unreleased_note(a.changelog))
+                      added=added, harvest_run=a.harvest_run, origin=origin)
+    entry = changelog_entry(row, previous, unreleased_note(a.changelog), origin=origin)
     write_csv(rel / "history.csv", history + [row], HISTORY_COLUMNS)
     write_csv(rel / "additions" / f"v{a.version}.csv", added, list(added[0]) if added else [])
     archive = {"zenodo_record": str(draft["draft_id"]), "doi": draft["doi"],
@@ -815,6 +840,9 @@ def cmd_record(a) -> None:
     prepend_changelog(a.changelog, entry)
     a.notes_out.write_text(entry, encoding="utf-8", newline="\n")     # the GitHub Release body
     print(f"[OK] v{a.version} recorded: +{row['added_kept']} ontologies, +{row['added_pairs']} pairs")
+
+
+ORIGIN_HELP = ("where the additions came from, e.g. 'the review of the WOP 2025 and 2026 proceedings'; default: origin.txt beside --added, else 'the harvest of <date>'")
 
 
 def main(argv=None) -> int:
@@ -849,6 +877,7 @@ def main(argv=None) -> int:
     p.add_argument("--date", required=True)
     p.add_argument("--added", type=Path, required=True)
     p.add_argument("--harvest-run", default="")
+    p.add_argument("--origin", default="", help=ORIGIN_HELP)
     p.add_argument("--changelog", type=Path, help="its Unreleased section joins the notes")
     p.add_argument("--out", type=Path, required=True)
     p = sub.add_parser("corrections")
@@ -865,6 +894,7 @@ def main(argv=None) -> int:
     p.add_argument("--draft", type=Path, required=True)
     p.add_argument("--added", type=Path, required=True)
     p.add_argument("--harvest-run", default="")
+    p.add_argument("--origin", default="", help=ORIGIN_HELP)
     p.add_argument("--notes-out", type=Path, required=True)
     p = sub.add_parser("exclusions")
     p.add_argument("--added", type=Path, required=True,

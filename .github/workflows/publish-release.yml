@@ -1,6 +1,7 @@
 name: Publish a harvest as a new version
 
-# Publishes a harvest run's additions as the next minor version: a Zenodo
+# Publishes a harvest run's additions as the next minor version (or those of an
+# add-paper-repository.yml run: Paper & Repository ontologies from papers): a Zenodo
 # version under concept 17751740, a git tag, a GitHub Release, and the
 # changelog, release-iri/history.csv and the site that are drawn from them.
 #
@@ -60,7 +61,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: 'Harvest run whose artifacts to publish'
+        description: 'Run (harvest.yml or add-paper-repository.yml) whose artifacts to publish'
         required: true
       dry_run:
         description: 'Check and assemble everything, then discard the Zenodo draft and push nothing'
@@ -190,7 +191,7 @@ jobs:
             echo "::error::tag v$v already exists"; exit 1
           fi
           echo "VERSION=$v" >> "$GITHUB_ENV"
-          echo "## Publishing v$v (after $PREV_TAG) from harvest run $RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Publishing v$v (after $PREV_TAG) from run $RUN_ID" >> "$GITHUB_STEP_SUMMARY"
 
       - name: "Check 3: build on the archived version"
         run: |
@@ -321,7 +322,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add release-iri CITATION.cff CHANGELOG.md pipeline/out/provenance/licences.json
-          { echo "release: v$VERSION from harvest run $RUN_ID"; echo; cat work/notes.txt; } > work/commit.txt
+          { echo "release: v$VERSION from run $RUN_ID"; echo; cat work/notes.txt; } > work/commit.txt
           git commit -q -F work/commit.txt
           git tag -a "v$VERSION" -F work/commit.txt
           git push --atomic origin HEAD:main "refs/tags/v$VERSION"

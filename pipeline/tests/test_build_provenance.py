@@ -228,6 +228,52 @@ def test_a_paper_and_repo_row_is_sourced_from_the_iri_it_declares(fx):
     assert (r["content_check"], r["retrieved_at"]) == ("sha256", "2025-09-28")
 
 
+PR_URL = ("https://raw.githubusercontent.com/acme/pr-onto/"
+          "6666666666666666666666666666666666666666/ontologies/bci%20v2.owl")
+
+
+def listed_downloads(fx, rows):
+    p = fx["tmp"] / "pr_additions.csv"
+    write_csv(p, ["dataset", "ontology_id", "url", "sha256"], rows)
+    return p
+
+
+def test_a_paper_and_repo_row_added_from_a_download_list_is_sourced_from_that_download(fx):
+    # stage_pr_additions.py fetched it from this commit-pinned URL: that is where the
+    # file came from, whatever IRI it declares (example.org, say)
+    sha = bp.sha256_file(fx["corpus"] / "noOBO" / "BCI" / "BCI.owl")
+    listed = listed_downloads(fx, [["noOBO", "BCI", PR_URL, sha]])
+    rows = run(fx, "--pr-sources", str(listed))
+    r = rows[("noOBO", "BCI")]
+
+    assert (r["source_url"], r["source_basis"]) == (PR_URL, "download_list")
+    assert (r["repository"], r["commit_sha"], r["path_in_repo"]) == (
+        "acme/pr-onto", "6" * 40, "ontologies/bci v2.owl")
+    assert r["source_kind"] == "paper_and_repository"
+    # the licence is the one the file states, as for every Paper & Repository row
+    assert (r["license_spdx"], r["license_source"]) == ("CC-BY-4.0", "file_header")
+    # an unlisted row keeps the IRI it declares
+    assert rows[("noOBO", "MONaction")]["source_basis"] == "ontology_iri"
+
+
+def test_a_listed_download_with_the_reviewed_bytes_is_checked_by_its_listed_sha256(fx):
+    # CEONactor's file differs from the collection's (it is marked modified without
+    # the list); the list records the hash of the file that was reviewed and staged
+    sha = bp.sha256_file(fx["corpus"] / "noOBO" / "CEONactor" / "CEONactor.owl")
+    listed = listed_downloads(fx, [["noOBO", "CEONactor", PR_URL, sha]])
+    r = run(fx, "--pr-sources", str(listed))[("noOBO", "CEONactor")]
+
+    assert r["content_check"] == "sha256"
+
+
+def test_a_listed_download_whose_bytes_are_not_the_reviewed_ones_is_marked_modified(fx):
+    # BCI's bytes are in the collection, but not the bytes the list says were reviewed
+    listed = listed_downloads(fx, [["noOBO", "BCI", PR_URL, "0" * 64]])
+    r = run(fx, "--pr-sources", str(listed))[("noOBO", "BCI")]
+
+    assert r["content_check"] == "modified"
+
+
 def test_a_paper_and_repo_file_named_unlike_its_folder_is_still_found_in_the_collection(fx):
     r = run(fx)[("noOBO", "MONaction")]
 

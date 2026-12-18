@@ -180,6 +180,48 @@ def test_the_changelog_entry_states_what_was_added_and_that_nothing_was_removed(
     assert "additions/v1.3.0.csv" in entry
 
 
+def test_without_an_origin_a_version_comes_from_the_harvest_of_its_date():
+    row = {"version": "1.3.0", "date": "2026-12-01", "doi": "10.5281/zenodo.99",
+           "harvest_run": "https://run/1", "added_ontologies": 828, "added_kept": 80,
+           "added_pairs": 102}
+
+    assert "from the harvest of 2026-12-01 ([workflow run](https://run/1))" in ph.changelog_entry(row, {})
+    assert "to the corpus from the harvest of 2026-12-01 (https://run/1)" in ph.release_notes(row)
+
+
+ORIGIN = "the review of the WOP 2025 and 2026 proceedings (Paper & Repository)"
+
+
+def test_a_version_from_another_source_names_that_source_and_no_harvest(tmp_path):
+    # v2.1.0 adds Paper & Repository ontologies found by reading papers, not a harvest
+    rel = history_release(tmp_path / "rel")
+    prev = {"version": "2.0.0", "github-reuse_ontologies": "442", "github-reuse_pairs": "669"}
+
+    row = ph.history_row(rel, version="2.1.0", date="2026-12-20", tag="v2.1.0", record="99",
+                         doi="10.5281/zenodo.99", previous=prev, added=[mrow("c")],
+                         harvest_run="https://run/1", origin=ORIGIN)
+    entry = ph.changelog_entry(row, prev, origin=ORIGIN)
+    notes = ph.release_notes(row, origin=ORIGIN)
+
+    assert row["summary"].endswith(f"from {ORIGIN}")
+    assert f"from {ORIGIN} ([workflow run](https://run/1))" in entry
+    assert f"to the corpus from {ORIGIN} (https://run/1)" in notes
+    assert "harvest" not in row["summary"] + entry + notes
+
+
+def test_one_ontology_and_one_pair_are_counted_in_the_singular():
+    row = {"version": "2.1.0", "date": "2026-12-20", "doi": "10.5281/zenodo.99",
+           "harvest_run": "https://run/1", "added_ontologies": 12, "added_kept": 1,
+           "added_pairs": 1}
+
+    entry = ph.changelog_entry(row, {})
+    notes = ph.release_notes(row)
+
+    assert "**+1 ontology · +1 ontology–pattern pair**" in entry
+    assert "12 ontologies were added to the corpus; 1 passes the quality gate and the other 11" in entry
+    assert "adds 12 ontologies to the corpus" in notes and "; 1 passes the quality gate" in notes
+
+
 def test_a_new_entry_goes_above_the_older_ones(tmp_path):
     p = tmp_path / "CHANGELOG.md"
     p.write_text("# Changelog\n\nIntro.\n\n## v1.2.0 — 2026-08-05\n\nOld.\n", encoding="utf-8")
@@ -220,6 +262,51 @@ def test_recording_a_version_writes_every_record_from_the_same_numbers(tmp_path)
     assert "## v1.3.0 — 2026-12-01" in (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
     assert (tmp_path / "release-notes.md").read_text(encoding="utf-8").startswith("## v1.3.0")
     assert "adds 1 ontology to the corpus" in (tmp_path / "notes.txt").read_text(encoding="utf-8")
+
+
+def test_notes_and_record_take_the_origin_written_next_to_the_added_list(tmp_path):
+    # the workflow that merged the additions writes origin.txt beside added.csv, so
+    # publish-release.yml passes nothing new and a harvest's version reads as before
+    rel = history_release(tmp_path / "rel")
+    prev = {c: "" for c in ph.HISTORY_COLUMNS}
+    prev.update({"version": "2.0.0", "date": "2026-12-16", "github-reuse_ontologies": "442",
+                 "github-reuse_pairs": "669"})
+    write(rel / "history.csv", [prev], ph.HISTORY_COLUMNS)
+    merge = tmp_path / "merge"
+    added = write(merge / "added.csv", [mrow("c")], COLS) or merge / "added.csv"
+    (merge / "origin.txt").write_text(ORIGIN + "\n", encoding="utf-8")
+    (tmp_path / "draft.json").write_text(json.dumps(
+        {"draft_id": 99, "doi": "10.5281/zenodo.99", "concept": 17751740}), encoding="utf-8")
+    (tmp_path / "CITATION.cff").write_text("version: 2.0.0\ndate-released: '2026-12-16'\n",
+                                           encoding="utf-8")
+    (tmp_path / "CHANGELOG.md").write_text("# Changelog\n\nIntro.\n\n## v2.0.0 — x\n", encoding="utf-8")
+    args = ["--release", str(rel), "--version", "2.1.0", "--date", "2026-12-20",
+            "--added", str(added), "--harvest-run", "https://run/1"]
+
+    assert ph.main(["notes", *args, "--out", str(tmp_path / "notes.txt")]) == 0
+    assert ph.main(["record", *args, "--citation", str(tmp_path / "CITATION.cff"),
+                    "--changelog", str(tmp_path / "CHANGELOG.md"),
+                    "--draft", str(tmp_path / "draft.json"),
+                    "--notes-out", str(tmp_path / "release-notes.md")]) == 0
+
+    notes = (tmp_path / "notes.txt").read_text(encoding="utf-8")
+    entry = (tmp_path / "release-notes.md").read_text(encoding="utf-8")
+    summary = ph.read_csv(rel / "history.csv")[-1]["summary"]
+    assert f"from {ORIGIN}" in notes and f"from {ORIGIN}" in entry and f"from {ORIGIN}" in summary
+    assert "harvest" not in notes + entry + summary
+
+
+def test_an_origin_given_on_the_command_line_wins_over_the_file(tmp_path, capsys):
+    rel = history_release(tmp_path / "rel")
+    write(rel / "history.csv", [{c: "" for c in ph.HISTORY_COLUMNS}], ph.HISTORY_COLUMNS)
+    added = write(tmp_path / "added.csv", [mrow("c")], COLS) or tmp_path / "added.csv"
+    (tmp_path / "origin.txt").write_text("the file's origin\n", encoding="utf-8")
+
+    assert ph.main(["notes", "--release", str(rel), "--version", "2.1.0", "--date", "2026-12-20",
+                    "--added", str(added), "--origin", "the argument's origin",
+                    "--out", str(tmp_path / "notes.txt")]) == 0
+
+    assert "from the argument's origin" in (tmp_path / "notes.txt").read_text(encoding="utf-8")
 
 
 def test_every_file_the_commands_write_ends_its_lines_with_lf(tmp_path, monkeypatch):

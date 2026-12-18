@@ -309,7 +309,7 @@ EVIDENCE_RECORD = " (its `summary.json` records them)"
 TWIN_BUILT = "`pipeline/hash_corpus.py` built it with "
 TWIN_RECORD = " (its `README.md` records them)."
 BEFORE = "decides which element names are well-formed. "
-REST = ("The quarterly versions after ", " gate and hash their additions with the Python, "
+REST = ("The minor versions after ", " gate and hash their additions with the Python, "
         "rdflib and pyparsing the workflows pin, and stop if libexpat is 2.11.0 or later or "
         "html5rdf is installed (`pipeline/publish_harvest.py environment`)", "libexpat 2.11.0",
         "XML 1.0 (Fifth Edition)", "`github/nakamura196_portal_pro_NHK`", "869 triples",
@@ -359,11 +359,42 @@ def twin_readme(release: Path, env: dict | None) -> None:
 
 def versions_sentence(release: Path) -> str:
     """What the Parser version paragraph says about versions: the text between
-    its opening and its sentence on the quarterly versions."""
+    its opening and its sentence on the minor versions."""
     para = paragraph(release, "**Parser version.**")
     for s in REST:
         assert s in para, s                    # the rest of the paragraph stays as it was
     return para.split(BEFORE, 1)[1].split(REST[0], 1)[0]
+
+
+def test_a_minor_version_comes_from_a_harvest_or_a_review_of_papers(tmp_path):
+    # v2.1.0 adds the ontologies of workshop papers (add-paper-repository.yml),
+    # not of a GitHub harvest: the Versions section names both sources
+    wrr.main(["--release", str(tmp_path)])
+
+    para = paragraph(tmp_path, "- A **minor** version")
+    assert "a scheduled GitHub harvest or a review of papers and repositories found" in para
+    assert "`additions/v<version>.csv`" in para
+    assert "new GitHub ontologies" not in para
+
+
+def test_a_minor_version_says_that_it_does_not_extend_the_evidence(tmp_path):
+    # evidence/ needs the Manchester and IS-ODP libraries, which the workflows
+    # lack, so a minor version leaves it as the last major version built it
+    wrr.main(["--release", str(tmp_path)])
+
+    para = paragraph(tmp_path, "- A **minor** version")
+    assert ("`evidence/` is not extended: it describes the ontologies of the last "
+            "major version") in para
+
+
+def test_the_readme_names_both_workflows_that_build_a_minor_version(tmp_path):
+    wrr.main(["--release", str(tmp_path)])
+
+    para = paragraph(tmp_path, "Major versions are built by")
+    for s in ("`.github/workflows/harvest.yml` (a GitHub harvest)",
+              "`add-paper-repository.yml` (a reviewed list of ontologies, which "
+              "`pipeline/stage_pr_additions.py` downloads)", "then `publish-release.yml` run"):
+        assert s in para, s
 
 
 def test_without_a_record_the_readme_claims_no_versions(tmp_path):
@@ -373,7 +404,7 @@ def test_without_a_record_the_readme_claims_no_versions(tmp_path):
 
     assert versions_sentence(tmp_path) == ""
     para = paragraph(tmp_path, "**Parser version.**")
-    assert "The quarterly versions after v2.0.0 gate" in para
+    assert "The minor versions after v2.0.0 gate" in para
     for s in ("3.11.18", "rebuild_release.py", "evidence_imports.py", "hash_corpus.py"):
         assert s not in para, s
 
@@ -387,17 +418,17 @@ def test_the_table_versions_come_from_the_rebuild_summary_the_release_holds(tmp_
         f"{TABLES_BUILT}Python 3.11.17, libexpat 2.8.1, rdflib 7.6.0 and pyparsing 3.0.9, "
         "without html5rdf. ")
     # the version by name: "after it" could be read as the twin or a README
-    assert "The quarterly versions after v2.0.0 gate" in paragraph(tmp_path, "**Parser version.**")
+    assert "The minor versions after v2.0.0 gate" in paragraph(tmp_path, "**Parser version.**")
 
 
-def test_the_quarterly_sentence_names_the_version_whose_tables_were_rebuilt(tmp_path):
+def test_the_minor_versions_sentence_names_the_version_whose_tables_were_rebuilt(tmp_path):
     rebuild_summary(tmp_path, PINNED, version="2.0.0")
     rebuild_summary(tmp_path, PINNED, version="3.0.0")
     wrr.main(["--release", str(tmp_path)])
 
     para = paragraph(tmp_path, "**Parser version.**")
     assert "rebuilt v3.0.0's `MANIFEST.csv`" in para and "`changes/v3.0.0.csv`" in para
-    assert "The quarterly versions after v3.0.0 gate" in para
+    assert "The minor versions after v3.0.0 gate" in para
 
 
 def test_html5rdf_is_named_with_the_other_versions(tmp_path):
@@ -436,7 +467,7 @@ def test_the_evidence_versions_stand_alone_without_a_rebuild_summary(tmp_path):
     wrr.main(["--release", str(tmp_path)])
 
     assert versions_sentence(tmp_path) == f"{EVIDENCE_BUILT}{D1_TEXT}{EVIDENCE_RECORD}. "
-    assert "The quarterly versions after v2.0.0 gate" in paragraph(tmp_path, "**Parser version.**")
+    assert "The minor versions after v2.0.0 gate" in paragraph(tmp_path, "**Parser version.**")
 
 
 @pytest.mark.parametrize("keep", [False, True])
@@ -575,7 +606,7 @@ def test_the_versions_sentence_reads_well_in_every_combination(tmp_path, s, e, t
             or sentence.index("with the same versions") < sentence.index("with them")), sentence
     assert ", with html5rdf" not in sentence, sentence
     para = paragraph(tmp_path, "**Parser version.**")
-    assert "The quarterly versions after v2.0.0 gate" in para and "after it" not in para
+    assert "The minor versions after v2.0.0 gate" in para and "after it" not in para
 
 
 def test_the_reproduction_steps_ask_for_a_libexpat_older_than_2_11(tmp_path):

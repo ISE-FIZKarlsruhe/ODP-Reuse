@@ -175,6 +175,24 @@ nothing:
 gh workflow run publish-release.yml -f run_id=<harvest run id> -f dry_run=true
 ```
 
+Ontologies found by reading papers (the Paper and Repository search) are added the
+same way, as a minor version, from a reviewed list instead of a harvest. Each row of
+the list (`scholar/input/pr_additions_v2.1.0.csv` is the first) names an ontology
+file and the pattern files the paper says it reuses, each by a URL (pinned to a
+commit where the host has commits) and the sha256 of the reviewed copy;
+[`pipeline/stage_pr_additions.py`](pipeline/stage_pr_additions.py) downloads them
+and stops, staging nothing, if any file differs from its hash.
+[`add-paper-repository.yml`](.github/workflows/add-paper-repository.yml) then
+gates, merges and checks the additions exactly as `harvest.yml` does, and hands
+them to `publish-release.yml`:
+
+```bash
+gh workflow run add-paper-repository.yml --ref main \
+  -f list=scholar/input/pr_additions_v2.1.0.csv \
+  -f origin="the Paper & Repository review of the WOP 2025 and 2026 proceedings" \
+  -f publish=dry-run        # then publish=yes
+```
+
 Google's Custom Search JSON API, used for the original harvest, shuts down on
 2027-01-01. Credentials for a fresh harvest go in `.env` — see `env.example`.
 

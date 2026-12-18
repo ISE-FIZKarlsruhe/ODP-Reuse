@@ -14,7 +14,10 @@ Review item M11. One row per MANIFEST row (provenance.csv):
               The URL is a commit-pinned blob URL.
   Paper & Repo, DOS-DP
               No download was recorded: the source is the version IRI, else
-              the ontology IRI, the file declares.
+              the ontology IRI, the file declares. A row added to a published
+              release from a reviewed list of downloads (stage_pr_additions.py;
+              v2.1.0 on) records that download instead (--pr-sources: source_basis
+              download_list, content_check against the listed sha256).
 
 content_check: sha256 (the bytes equal those of the source snapshot -- the
 original build's github_dataset.zip, the P&R zip, or the harvest's own
@@ -314,6 +317,9 @@ def build(a, skip=frozenset()) -> list[dict]:
                             if p is not None and (ds == "github") == github}
     github_snap = snapshot_index(a.original_snapshot, sizes(True))
     pr_snaps = [snapshot_index(z, sizes(False)) for z in a.pr_snapshot]
+    pr_sources = {(r["dataset"], r["ontology_id"]): {"url": r["url"].strip(),
+                                                    "sha256": r["sha256"].strip().lower()}
+                  for p in getattr(a, "pr_sources", None) or [] for r in read_rows(p)}
     rows = []
     for m in manifest:
         ds, oid = m["dataset"], m["ontology_id"]
@@ -349,12 +355,20 @@ def build(a, skip=frozenset()) -> list[dict]:
                 when = next((idx[oid]["shas"][sha] for idx in pr_snaps[1:]
                              if oid in idx and sha in idx[oid]["shas"]), "")
                 check = "sha256" if when else ("unverified" if size else "no_file")
-            declared = next((i for i in m.get("declared_iris", "").split(";") if i.startswith("http")), "")
-            version = first_iri(RX_VERSION, text)
-            url = version or declared or ontology_iri_in_text(text)
+            listed = pr_sources.get((ds, oid))
+            if listed:
+                # fetched by stage_pr_additions.py from a reviewed, commit-pinned download
+                url, basis = listed["url"], "download_list"
+                if main is not None:
+                    check = "sha256" if sha and sha == listed["sha256"] else "modified"
+            else:
+                declared = next((i for i in m.get("declared_iris", "").split(";") if i.startswith("http")), "")
+                version = first_iri(RX_VERSION, text)
+                url = version or declared or ontology_iri_in_text(text)
+                basis = ("version_iri" if version else "ontology_iri") if url else ""
             repository, commit, path = github_parts(url)
             row.update(repository=repository, source_url=url, commit_sha=commit, path_in_repo=path, retrieved_at=when,
-                       source_basis=("version_iri" if version else "ontology_iri") if url else "", content_check=check)
+                       source_basis=basis, content_check=check)
         rows.append({**row, "_repo": row.get("repository", ""), "_lic": lic_file})
     return rows
 
@@ -375,6 +389,10 @@ def main(argv=None) -> int:
     ap.add_argument("--harvest-added", nargs=4, action="append", default=[], metavar=("CSV", "RUN", "DATE", "DIR"),
                     help="a harvest not yet published as a version: merge_harvest.py's added.csv, then as "
                          "--harvest")
+    ap.add_argument("--pr-sources", action="append", default=[], metavar="CSV",
+                    help="a list of Paper & Repository / DOS-DP downloads (stage_pr_additions.py: dataset, "
+                         "ontology_id, url, sha256): a listed row's source is its download "
+                         "(source_basis download_list), checked against the listed sha256")
     ap.add_argument("--previous", help="the released provenance.csv: its rows are kept as they are, and "
                                        "only MANIFEST rows it lacks are built")
     ap.add_argument("--licence-cache", required=True, help="JSON: owner/repo -> GitHub API answer")
