@@ -85,7 +85,9 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    # GitHub-hosted jobs may run up to 6 hours. The upload step below has 4 of
+    # them, and its own limit is reached before this one.
+    timeout-minutes: 330
     env:
       ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
       GH_TOKEN: ${{ github.token }}
@@ -288,10 +290,13 @@ jobs:
 
       # A step that runs out of its own time fails, so the draft is discarded below;
       # the job's timeout-minutes would cancel the job instead, which keeps the
-      # draft. The uploads take minutes, and a file whose three attempts all time
-      # out fails the step within an hour; anything slower is cut off at 90.
+      # draft. At Zenodo's usual rate (about 4 MB/s from a runner on 8 Nov 2026) the
+      # uploads take minutes. On 18 Dec 2026, as Zenodo recovered from a day of
+      # failing uploads (zenodo-rdm issue 1576), they ran at 0.1-0.4 MB/s and 90
+      # minutes did not suffice for the 665 MB; 240 leave room for that rate and a
+      # retry.
       - name: Upload to the draft
-        timeout-minutes: 90
+        timeout-minutes: 240
         run: |
           python pipeline/zenodo_publish.py --step upload --draft-id "${{ steps.draft.outputs.id }}" \
             --files dist/corpus.zip dist/corpus-hashed.zip \
