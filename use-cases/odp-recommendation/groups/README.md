@@ -11,7 +11,7 @@ file, so both use cases split and resample by the same groups.
 
 | File | What it is |
 |---|---|
-| `noOBO_families.csv` | Curated input: every Paper & Repository id (all 78 rows of the dataset, gated or not) and its project family, with the `basis` for each row. A family is a shared namespace or project, shared authors, or one module importing another module that is not itself a catalogue pattern. Pattern imports are the reuse signal, so they never link two ontologies. |
+| `noOBO_families.csv` | Curated input: every Paper & Repository id (all 90 rows of the dataset in v2.1.0, gated or not; v2.0.0 had 78) and its project family, with the `basis` for each row. A family is a shared namespace or project, shared authors, or one module importing another module that is not itself a catalogue pattern. Pattern imports are the reuse signal, so they never link two ontologies. |
 | `v2.0.0/groups.csv` | The frozen groups of release v2.0.0. Columns: `dataset, ontology_id, base_group, group`. One row per gated ontology of `github` and `noOBO`. `group` is the cross-validation group. |
 | `v2.0.0/near_duplicates.csv` | The near-duplicate pairs behind the merges. Columns: `dataset, a, b, entity_jaccard, token_jaccard, same_base_group`. |
 | `v2.0.0/summary.json` | The inputs by file name and sha256 (no paths), the parser fingerprint, the threshold and the counts per dataset. |

@@ -1,4 +1,6 @@
 ontology_id,family,basis
+APLO,own:aplo,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+ArCo4Archives,arco,ArCo4Archives imports ArCo's context-description module and uses ArCo IRIs
 BCI,san,BCI imports SAN; SAN reuses ObjectWithStates IRIs (neither is a catalogue stem)
 BornDigitalArchivesPattern,own:borndigitalarchivespattern,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
 CEONactor,ceon,w3id.org/CEON namespace; one author; the modules import each other's ODP modules
@@ -16,15 +18,21 @@ DMRO-Annotation,dmro,e-lico.eu DMRO namespace
 DMRO-Place,dmro,e-lico.eu DMRO namespace
 DMRO-Resource,dmro,e-lico.eu DMRO namespace
 Device_mIO,mio,cenitmio.es namespace (mIO! network); same authors
+HACIDdata,hacid,w3id.org/hacid namespace and one repository (hacid-project/knowledge-graph); data imports top-level
+HACIDtopLevel,hacid,w3id.org/hacid namespace and one repository (hacid-project/knowledge-graph); data imports top-level
 HazardEventClassificationData,gicentre,w3id.org/gicentre namespace
 HighLevelMapOntology,own:highlevelmapontology,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
 Hydrography,own:hydrography,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
 IOLite,dul_lmm,"ODPA /ont/dul/ modules of DUL, and LMM_L2, which ontopic imports"
+LCAnetActor,lcanet,w3id.org/lcanet namespace and one repository (danashfatima/lcanet); one author
+LCAnetProperty,lcanet,w3id.org/lcanet namespace and one repository (danashfatima/lcanet); one author
 LMM_L2,dul_lmm,"ODPA /ont/dul/ modules of DUL, and LMM_L2, which ontopic imports"
 MONaction,mon,w3id.org/MON namespace; cga uses MON action IRIs
 MaterialTransformationPattern,own:materialtransformationpattern,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
 ObjectWithStates,san,BCI imports SAN; SAN reuses ObjectWithStates IRIs (neither is a catalogue stem)
 Onto4drone,datacron_kotis,Onto4drone imports datAcron; Onto4drone and helpdeskOnto share their author
+PEO,own:peo,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
+PIIRRITE,own:piirrite,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
 PermutationPattern,lop,bdi.si.ehu.eus LOP namespace; the list pattern imports the permutation pattern
 PolifoniaOntologyNetwork,polifonia,same author (Polifonia project)
 ProductPart,own:productpart,"no shared namespace, author or (non-pattern) import with another Paper & Repository ontology"
@@ -34,6 +42,10 @@ SAN,san,BCI imports SAN; SAN reuses ObjectWithStates IRIs (neither is a catalogu
 Service_mIO,mio,cenitmio.es namespace (mIO! network); same authors
 SmartEnv,smartenv,object.owl is a SmartEnv module (w3id.org/smartenvironment IRIs)
 SystemsLitePattern,dul_lmm,"ODPA /ont/dul/ modules of DUL, and LMM_L2, which ontopic imports"
+TIaviation,temporal_indirection,"one repository (YuliaS/temporal_indirection): the two examples import the Temporal Indirection pattern, which is not a catalogue pattern, and its DUL alignment extends it; their IRIs are under ODPA /cp/owl/, but they are not files of the ODPA repository"
+TIfinance,temporal_indirection,"one repository (YuliaS/temporal_indirection): the two examples import the Temporal Indirection pattern, which is not a catalogue pattern, and its DUL alignment extends it; their IRIs are under ODPA /cp/owl/, but they are not files of the ODPA repository"
+TIpattern,temporal_indirection,"one repository (YuliaS/temporal_indirection): the two examples import the Temporal Indirection pattern, which is not a catalogue pattern, and its DUL alignment extends it; their IRIs are under ODPA /cp/owl/, but they are not files of the ODPA repository"
+TIpatternDUL,temporal_indirection,"one repository (YuliaS/temporal_indirection): the two examples import the Temporal Indirection pattern, which is not a catalogue pattern, and its DUL alignment extends it; their IRIs are under ODPA /cp/owl/, but they are not files of the ODPA repository"
 TheMusicNoteOntology,polifonia,same author (Polifonia project)
 TopDatAcronOnto_SSN_FM,datacron_kotis,Onto4drone imports datAcron; Onto4drone and helpdeskOnto share their author
 agentrolePattern,odpa_cp_files,ontology IRI in ODPA /cp/owl/: content-pattern files of the ODPA repository
