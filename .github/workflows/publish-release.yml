@@ -286,7 +286,12 @@ jobs:
             2>/dev/null)
           (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
+      # A step that runs out of its own time fails, so the draft is discarded below;
+      # the job's timeout-minutes would cancel the job instead, which keeps the
+      # draft. The uploads take minutes, and a file whose three attempts all time
+      # out fails the step within an hour; anything slower is cut off at 90.
       - name: Upload to the draft
+        timeout-minutes: 90
         run: |
           python pipeline/zenodo_publish.py --step upload --draft-id "${{ steps.draft.outputs.id }}" \
             --files dist/corpus.zip dist/corpus-hashed.zip \

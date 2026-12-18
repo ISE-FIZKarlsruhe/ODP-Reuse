@@ -44,7 +44,8 @@ runs the steps one at a time, so the version's DOI is known (the draft reserves
 it) before anything is public, and the draft is discarded if a later step fails:
 
     open      new-version draft, metadata set, DOI reserved  (--draft-json)
-    upload    files into the draft's bucket
+    upload    files into the draft's bucket; stops unless the draft then holds
+              exactly these files, with their MD5s
     publish   irreversible: the version and its DOI go live
     discard   delete an unpublished draft
     all       open + upload (+ publish with --publish); the default
@@ -67,10 +68,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 try:
@@ -89,24 +92,36 @@ USER_AGENT = "ODP-Reuse-release/1.0 (+https://github.com/ISE-FIZKarlsruhe/ODP-Re
 HEADERS = {"User-Agent": USER_AGENT}
 
 
+def auth(token: str) -> dict:
+    """The headers of a request made with the token. Zenodo recommends sending it
+    in the Authorization header rather than as the access_token parameter
+    (developers.zenodo.org, "Using access tokens"): then no URL holds it, so no
+    error message or traceback that names a URL shows it."""
+    return {**HEADERS, "Authorization": f"Bearer {token}"}
+
+
 def api(base: str, path: str) -> str:
     return f"{base}/api{path}"
 
 
+def say(r) -> None:
+    """Print what an error answer says: a block page from Zenodo names a Reference
+    ID to quote when asking its support. The page's markup is dropped, and a body
+    that cannot be read does not hide the status."""
+    try:
+        body = str(getattr(r, "text", "") or "")
+    except Exception as exc:  # noqa: BLE001 -- e.g. a streamed body that breaks off
+        body = f"(the answer is unreadable: {type(exc).__name__})"
+    text = " ".join(re.sub(r"(?is)<(script|style)\b.*?</\1\s*>|<[^>]*>", " ", body).split())
+    ref = re.search(r"Reference ID\W*([\w-]+)", text, re.I)
+    print(f"Zenodo answered HTTP {r.status_code}: {text[:300]}"
+          + (f" [Reference ID {ref.group(1)}]" if ref else ""), file=sys.stderr, flush=True)
+
+
 def ok(r):
-    """``r.raise_for_status()``, after printing what an error answer says: a block
-    page from Zenodo names a Reference ID to quote when asking its support. The
-    page's markup is dropped, and a body that cannot be read does not hide the
-    status."""
+    """``r.raise_for_status()``, after printing what an error answer says."""
     if r.status_code >= 400:
-        try:
-            body = str(getattr(r, "text", "") or "")
-        except Exception as exc:  # noqa: BLE001 -- e.g. a streamed body that breaks off
-            body = f"(the answer is unreadable: {type(exc).__name__})"
-        text = " ".join(re.sub(r"(?is)<(script|style)\b.*?</\1\s*>|<[^>]*>", " ", body).split())
-        ref = re.search(r"Reference ID\W*([\w-]+)", text, re.I)
-        print(f"Zenodo answered HTTP {r.status_code}: {text[:300]}"
-              + (f" [Reference ID {ref.group(1)}]" if ref else ""), file=sys.stderr, flush=True)
+        say(r)
     r.raise_for_status()
     return r
 
@@ -143,22 +158,21 @@ def merged_metadata(inherited: dict, overrides: dict, version: str,
 def open_draft(base: str, token: str, concept: int, overrides: dict, version: str,
                notes: str = "", today: str = "") -> dict:
     """Open a new-version draft with its metadata set and no files."""
-    tok = {"access_token": token}
     latest = latest_version_id(base, token, concept)
     r = ok(requests.post(api(base, f"/deposit/depositions/{latest}/actions/newversion"),
-                         params=tok, headers=HEADERS, timeout=120))
+                         headers=auth(token), timeout=120))
     draft_id = int(r.json()["links"]["latest_draft"].rstrip("/").rsplit("/", 1)[-1])
 
-    r = ok(requests.get(api(base, f"/deposit/depositions/{draft_id}"), params=tok,
-                        headers=HEADERS, timeout=60))
+    r = ok(requests.get(api(base, f"/deposit/depositions/{draft_id}"), headers=auth(token),
+                        timeout=60))
     draft = r.json()
     for f in draft.get("files", []):
         ok(requests.delete(api(base, f"/deposit/depositions/{draft_id}/files/{f['id']}"),
-                           params=tok, headers=HEADERS, timeout=120))
+                           headers=auth(token), timeout=120))
 
     meta = merged_metadata(draft.get("metadata", {}), overrides, version, notes, today)
-    r = ok(requests.put(api(base, f"/deposit/depositions/{draft_id}"), params=tok,
-                        json={"metadata": meta}, headers=HEADERS, timeout=60))
+    r = ok(requests.put(api(base, f"/deposit/depositions/{draft_id}"),
+                        json={"metadata": meta}, headers=auth(token), timeout=60))
     reserved = r.json().get("metadata", {}).get("prereserve_doi") or {}
     doi = reserved.get("doi") if isinstance(reserved, dict) else None
     return {"draft_id": draft_id,
@@ -168,30 +182,97 @@ def open_draft(base: str, token: str, concept: int, overrides: dict, version: st
             "concept": concept}
 
 
-def upload(base: str, token: str, draft_id: int, files: list[Path]) -> None:
-    """Upload through the bucket API (no 100 MB form limit)."""
-    tok = {"access_token": token}
-    r = ok(requests.get(api(base, f"/deposit/depositions/{draft_id}"), params=tok,
-                        headers=HEADERS, timeout=60))
+# Answers to an upload that mean it failed on the server: Zenodo's nginx answered
+# 500 to the upload of corpus.zip in the dry run of 18 Dec 2026, and zenodo-rdm
+# answers 400 to a failure it handles while storing an upload, such as a storage
+# error or a body cut short (site/zenodo_rdm/legacy/upload.py). Its other 400s
+# (file too large, over quota, empty file) cannot apply to the release's files.
+# An upload into the draft's bucket replaces a file of the same name, and one
+# that fails attaches nothing, so it can be made again. A refusal the server
+# sends before it has read the whole body, closing the connection, reaches the
+# client as a broken connection and is retried as one.
+RETRY = (400, 500, 502, 503, 504)
+# (connect, read) seconds: a stalled upload raises, and is made again, after a
+# minute without progress, or a quarter of an hour without an answer once the file
+# is sent. With no timeout it would hang the job until GitHub cancels it, and a
+# cancelled job does not discard its draft.
+UPLOAD_TIMEOUT = (60, 900)
+
+
+def upload(base: str, token: str, draft_id: int, files: list[Path], tries: int = 3,
+           pause: float = 60) -> None:
+    """Upload through the bucket API (no 100 MB form limit), then ``check_files``.
+    An upload that the server fails (``RETRY``) or whose connection breaks or
+    stalls is made again, ``tries`` times in all, ``pause`` seconds apart; any
+    other error stops at once."""
+    r = ok(requests.get(api(base, f"/deposit/depositions/{draft_id}"), headers=auth(token),
+                        timeout=60))
     bucket = r.json()["links"]["bucket"]
     for f in files:
-        print(f"uploading {f.name} ({f.stat().st_size / 1e6:.1f} MB) ...", flush=True)
-        with f.open("rb") as fh:
-            ok(requests.put(f"{bucket}/{f.name}", data=fh, params=tok,
-                            headers=HEADERS, timeout=None))
+        for attempt in range(1, tries + 1):
+            print(f"uploading {f.name} ({f.stat().st_size / 1e6:.1f} MB) ...", flush=True)
+            try:
+                with f.open("rb") as fh:
+                    r = requests.put(f"{bucket}/{f.name}", data=fh, headers=auth(token),
+                                     timeout=UPLOAD_TIMEOUT)
+            except OSError as exc:  # requests' connection errors and timeouts are OSErrors
+                if attempt == tries:
+                    raise
+                print(f"the upload broke off: {type(exc).__name__}: {exc}", file=sys.stderr,
+                      flush=True)
+            else:
+                if r.status_code not in RETRY or attempt == tries:
+                    ok(r)
+                    break
+                say(r)
+            print(f"attempt {attempt} of {tries} failed; trying again in {pause:.0f} s",
+                  flush=True)
+            time.sleep(pause)
+    check_files(base, token, draft_id, files)
+
+
+def md5_of(path: Path) -> str:
+    h = hashlib.md5()
+    with path.open("rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def check_files(base: str, token: str, draft_id: int, files: list[Path]) -> None:
+    """Stop unless the draft holds exactly ``files``, each with its MD5. An answer
+    of 201 to an upload says that a file was stored, not that it is this file; the
+    draft's file list is what will be published."""
+    r = ok(requests.get(api(base, f"/deposit/depositions/{draft_id}"), headers=auth(token),
+                        timeout=60))
+    held = {e.get("filename"): e for e in r.json().get("files") or []}
+    wrong = []
+    for f in files:
+        e = held.pop(f.name, None)
+        if e is None:
+            wrong.append(f"{f.name}: not in the draft")
+            continue
+        md5 = md5_of(f)
+        if e.get("checksum") != md5:   # the deposit API gives the MD5 as bare hex
+            wrong.append(f"{f.name}: the draft holds {e.get('filesize')} bytes, MD5 "
+                         f"{e.get('checksum')}; the file has {f.stat().st_size} bytes, MD5 {md5}")
+    wrong += [f"{name}: in the draft, but not among the files uploaded" for name in held]
+    if wrong:
+        raise RuntimeError("the draft does not hold the files uploaded:\n  " + "\n  ".join(wrong))
+    print(f"the draft holds the {len(files)} file(s) uploaded; their MD5s match", flush=True)
 
 
 def publish(base: str, token: str, draft_id: int) -> str:
     """Publish the draft -- irreversible. Returns the version DOI."""
     r = ok(requests.post(api(base, f"/deposit/depositions/{draft_id}/actions/publish"),
-                         params={"access_token": token}, headers=HEADERS, timeout=300))
+                         headers=auth(token), timeout=300))
     return r.json()["doi"]
 
 
 def discard(base: str, token: str, draft_id: int) -> None:
     """Delete an unpublished draft."""
     ok(requests.delete(api(base, f"/deposit/depositions/{draft_id}"),
-                       params={"access_token": token}, headers=HEADERS, timeout=120))
+                       headers=auth(token), timeout=120))
 
 
 NEEDS = {"all": ("concept", "version", "files"), "open": ("concept", "version"),
@@ -220,7 +301,9 @@ def main(argv=None) -> None:
     args = ap.parse_args(argv)
 
     base = SANDBOX if args.sandbox else PROD
-    token = os.environ.get("ZENODO_TOKEN", "")
+    # a secret saved with a trailing newline would make requests refuse the header
+    # and print it, token and all, in its error message
+    token = os.environ.get("ZENODO_TOKEN", "").strip()
     if not token and not args.dry_run:
         sys.exit("ZENODO_TOKEN is not set")
     missing = [f"--{n.replace('_', '-')}" for n in NEEDS[args.step] if not getattr(args, n)]
