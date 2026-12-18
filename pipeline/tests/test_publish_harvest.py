@@ -8,6 +8,7 @@ written from the same numbers.
 """
 import csv
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -18,6 +19,7 @@ import pytest
 
 import build_manifest
 import publish_harvest as ph
+import zenodo_publish
 
 COLS = build_manifest.CSV_COLUMNS
 PAIR_COLS = ["ontology_id", "ontology_dir", "pattern", "pattern_file", "n_pattern_entities",
@@ -1070,3 +1072,74 @@ def test_a_file_already_in_the_twin_is_refused_before_anything_is_written(
     assert tree(old) == before
     with pytest.raises(ph.TwinMergeError, match="github/a/a"):
         ph.merge_hashed(new, old)
+
+
+def fake_record(wrong_md5=()):
+    """A Zenodo record with corpus.zip and corpus-hashed.zip for fetch(): its
+    ``get`` and the calls made to it."""
+    zips = {}
+    for key in ph.ARCHIVE_FILES:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr(f"{key[:-4]}/a.txt", "a")
+        zips[key] = buf.getvalue()
+    calls = []
+
+    class Answer:
+        status_code = 200
+
+        def __init__(self, meta=None, body=b""):
+            self.meta, self.body = meta, body
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.meta
+
+        def iter_content(self, n):
+            yield self.body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def get(url, **kw):
+        calls.append((url, kw))
+        if url.endswith("/api/records/42"):
+            return Answer(meta={"files": [
+                {"key": k, "links": {"self": f"https://zenodo.example/files/{k}"},
+                 "checksum": "md5:" + ("0" * 32 if k in wrong_md5 else hashlib.md5(b).hexdigest())}
+                for k, b in zips.items()]})
+        return Answer(body=zips[url.rsplit("/", 1)[1]])
+
+    return get, calls
+
+
+def test_fetch_names_the_client(tmp_path):
+    # the archived corpus is read anonymously from Zenodo, which may block generic
+    # User-Agents such as python-requests' default (see test_zenodo_publish.py)
+    get, calls = fake_record()
+
+    got = ph.fetch("42", tmp_path / "out", get=get)
+
+    assert sorted(got) == sorted(ph.ARCHIVE_FILES)
+    assert (tmp_path / "out" / "corpus-hashed" / "a.txt").is_file()
+    agents = [kw.get("headers", {}).get("User-Agent", "") for _, kw in calls]
+    assert len(agents) == 3
+    assert all(a.startswith("ODP-Reuse-release/") for a in agents), agents
+    assert set(agents) == {zenodo_publish.USER_AGENT}
+
+
+def test_fetch_stops_on_a_wrong_md5(tmp_path):
+    # a corrupted or substituted archive is never unpacked
+    get, calls = fake_record(wrong_md5=("corpus.zip",))
+
+    with pytest.raises(ValueError, match="md5"):
+        ph.fetch("42", tmp_path / "out", get=get)
+
+    assert not (tmp_path / "out" / "corpus").exists()
+    assert {kw.get("headers", {}).get("User-Agent") for _, kw in calls} == {zenodo_publish.USER_AGENT}
+

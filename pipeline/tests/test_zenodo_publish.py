@@ -5,6 +5,8 @@ the version's DOI, so the DOI can be written into the files and the git tag
 before anything is public), upload, then publish -- or discard the draft if
 anything before the publish fails. These tests run it against a fake Zenodo.
 """
+import re
+
 import pytest
 
 import zenodo_publish as zp
@@ -35,13 +37,14 @@ class FakeZenodo:
     """Stands in for the requests module; records every call."""
 
     def __init__(self, reserve=True):
-        self.calls, self.reserve, self.metadata = [], reserve, None
+        self.calls, self.reserve, self.metadata, self.headers = [], reserve, None, []
 
-    def _log(self, method, url, **kw):
+    def _log(self, method, url, headers=None, **kw):
         self.calls.append((method, url.replace(BASE, ""), kw))
+        self.headers.append((method, url.replace(BASE, ""), headers))
 
-    def get(self, url, params=None, timeout=None):
-        self._log("GET", url)
+    def get(self, url, params=None, timeout=None, headers=None):
+        self._log("GET", url, headers)
         if url.endswith("/api/records/17751740"):        # concept -> newest version
             return Resp({"id": 21808321, "links": {
                 "latest": f"{BASE}/api/records/21808321/versions/latest"}})
@@ -52,16 +55,16 @@ class FakeZenodo:
                          "metadata": dict(INHERITED)})
         return Resp(status=404)
 
-    def post(self, url, params=None, timeout=None):
-        self._log("POST", url)
+    def post(self, url, params=None, timeout=None, headers=None):
+        self._log("POST", url, headers)
         if url.endswith("/depositions/21808321/actions/newversion"):
             return Resp({"links": {"latest_draft": f"{BASE}/api/deposit/depositions/99"}})
         if url.endswith("/depositions/99/actions/publish"):
             return Resp({"doi": "10.5281/zenodo.99", "conceptdoi": "10.5281/zenodo.17751740"})
         return Resp(status=404)
 
-    def put(self, url, params=None, json=None, data=None, timeout=None):
-        self._log("PUT", url, json=json, name=url.rsplit("/", 1)[-1])
+    def put(self, url, params=None, json=None, data=None, timeout=None, headers=None):
+        self._log("PUT", url, headers, json=json, name=url.rsplit("/", 1)[-1])
         if url.endswith("/depositions/99"):
             self.metadata = json["metadata"]
             md = dict(json["metadata"])
@@ -70,8 +73,8 @@ class FakeZenodo:
             return Resp({"id": 99, "metadata": md})
         return Resp()
 
-    def delete(self, url, params=None, timeout=None):
-        self._log("DELETE", url)
+    def delete(self, url, params=None, timeout=None, headers=None):
+        self._log("DELETE", url, headers)
         return Resp(status=204)
 
 
@@ -139,3 +142,66 @@ def test_publish_returns_the_version_doi_and_discard_deletes_the_draft(fake):
     zp.discard(BASE, "t", 99)
 
     assert ("DELETE", "/api/deposit/depositions/99", {}) in fake.calls
+
+
+def test_every_request_names_the_client(fake, tmp_path):
+    # Zenodo asks automated clients for a clear, identifiable User-Agent and may
+    # rate-limit or block generic ones such as python-requests' default
+    # (developers.zenodo.org, "Rate limiting"); the dry run of 18 Dec 2026 got
+    # 403 Forbidden on the anonymous concept lookup from a GitHub runner.
+    (tmp_path / "corpus.zip").write_bytes(b"x")
+    zp.latest_version_id(BASE, "", 17751740)
+    zp.open_draft(BASE, "t", 17751740, overrides={}, version="v1.3.0", today="2026-12-01")
+    zp.upload(BASE, "t", 99, [tmp_path / "corpus.zip"])
+    zp.publish(BASE, "t", 99)
+    zp.discard(BASE, "t", 99)
+
+    agents = [(h or {}).get("User-Agent", "") for _, _, h in fake.headers]
+    assert len(agents) == len(fake.calls) == 11   # 1 + open 6 + upload 2 + 1 + 1
+    assert all(a.startswith("ODP-Reuse-release/") for a in agents), agents
+    assert set(agents) == {zp.USER_AGENT}
+    assert re.fullmatch(r"ODP-Reuse-release/\S+ \(\+https://github\.com/ISE-FIZKarlsruhe/ODP-Reuse\)",
+                        zp.USER_AGENT)
+
+
+def test_an_error_answer_is_shown_with_its_text(monkeypatch, capsys):
+    # Zenodo's block page names a Reference ID to quote when asking support: the
+    # page's markup is dropped, and the ID is found even far into the page.
+    page = ("<!DOCTYPE html><html><head><style>" + "p{margin:0}" * 60 + "</style>"
+            "<title>Access blocked</title></head><body><h1>You are being blocked</h1>\n"
+            "<p>" + "Too many requests from your address. " * 10 + "</p>"
+            "<p>Reference ID: 7f3a-91c2</p></body></html>")
+
+    class Blocked(FakeZenodo):
+        def get(self, url, params=None, timeout=None, headers=None):
+            r = Resp(status=403)
+            r.text = page
+            return r
+
+    monkeypatch.setattr(zp, "requests", Blocked())
+    with pytest.raises(RuntimeError):
+        zp.latest_version_id(BASE, "", 17751740)
+
+    err = capsys.readouterr().err
+    assert "HTTP 403" in err and "Access blocked You are being blocked" in err
+    assert "<" not in err and "margin" not in err
+    assert "Reference ID 7f3a-91c2" in err
+
+
+def test_an_unreadable_error_answer_still_raises_the_http_error(monkeypatch, capsys):
+    # e.g. a streamed error body that breaks off: the status must still be reported
+    class Broken(Resp):
+        @property
+        def text(self):
+            raise OSError("connection broken")
+
+    class Failing(FakeZenodo):
+        def get(self, url, params=None, timeout=None, headers=None):
+            return Broken(status=503)
+
+    monkeypatch.setattr(zp, "requests", Failing())
+    with pytest.raises(RuntimeError, match="HTTP 503"):
+        zp.latest_version_id(BASE, "", 17751740)
+
+    err = capsys.readouterr().err
+    assert "HTTP 503" in err and "unreadable" in err

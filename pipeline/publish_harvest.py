@@ -753,9 +753,9 @@ def zip_tree(root: Path, prefix: str, out: Path) -> None:
 def fetch(record: str, out: Path, get=None) -> dict[str, Path]:
     """Download the record's archive files, check their MD5, unpack them."""
     import requests
+    from zenodo_publish import HEADERS, ok     # Zenodo may block an unnamed client
     get = get or requests.get
-    meta = get(f"{ZENODO}/api/records/{record}", timeout=60)
-    meta.raise_for_status()
+    meta = ok(get(f"{ZENODO}/api/records/{record}", headers=HEADERS, timeout=60))
     files = {f["key"]: f for f in meta.json()["files"]}
     out.mkdir(parents=True, exist_ok=True)
     got = {}
@@ -764,8 +764,8 @@ def fetch(record: str, out: Path, get=None) -> dict[str, Path]:
             raise FileNotFoundError(f"record {record} has no {key}")
         dest = out / key
         md5 = hashlib.md5()
-        with get(files[key]["links"]["self"], stream=True, timeout=600) as r:
-            r.raise_for_status()
+        with get(files[key]["links"]["self"], stream=True, headers=HEADERS, timeout=600) as r:
+            ok(r)
             with dest.open("wb") as fh:
                 for chunk in r.iter_content(1 << 20):
                     fh.write(chunk)

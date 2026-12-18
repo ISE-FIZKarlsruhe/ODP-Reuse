@@ -331,6 +331,9 @@ jobs:
         id: zenodo
         if: env.DRY_RUN != 'true'
         run: |
+          # without pipefail the step would take tee's exit status: a failed publish
+          # would pass, and the handler below that explains it would not run
+          set -o pipefail
           python pipeline/zenodo_publish.py --step publish --draft-id "${{ steps.draft.outputs.id }}" \
             | tee -a "$GITHUB_STEP_SUMMARY"
 

@@ -69,6 +69,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -79,10 +80,35 @@ except ImportError:  # pragma: no cover
 
 SANDBOX = "https://sandbox.zenodo.org"
 PROD = "https://zenodo.org"
+# Zenodo asks automated clients for "a clear and identifiable User-Agent" and may
+# rate-limit or block generic ones such as python-requests' default
+# (developers.zenodo.org, "Rate limiting"). With that default, the dry run of
+# 18 Dec 2026 got 403 Forbidden on the anonymous concept lookup from a GitHub
+# runner. Every request to Zenodo names this client.
+USER_AGENT = "ODP-Reuse-release/1.0 (+https://github.com/ISE-FIZKarlsruhe/ODP-Reuse)"
+HEADERS = {"User-Agent": USER_AGENT}
 
 
 def api(base: str, path: str) -> str:
     return f"{base}/api{path}"
+
+
+def ok(r):
+    """``r.raise_for_status()``, after printing what an error answer says: a block
+    page from Zenodo names a Reference ID to quote when asking its support. The
+    page's markup is dropped, and a body that cannot be read does not hide the
+    status."""
+    if r.status_code >= 400:
+        try:
+            body = str(getattr(r, "text", "") or "")
+        except Exception as exc:  # noqa: BLE001 -- e.g. a streamed body that breaks off
+            body = f"(the answer is unreadable: {type(exc).__name__})"
+        text = " ".join(re.sub(r"(?is)<(script|style)\b.*?</\1\s*>|<[^>]*>", " ", body).split())
+        ref = re.search(r"Reference ID\W*([\w-]+)", text, re.I)
+        print(f"Zenodo answered HTTP {r.status_code}: {text[:300]}"
+              + (f" [Reference ID {ref.group(1)}]" if ref else ""), file=sys.stderr, flush=True)
+    r.raise_for_status()
+    return r
 
 
 def latest_version_id(base: str, token: str, concept: int) -> int:
@@ -92,8 +118,7 @@ def latest_version_id(base: str, token: str, concept: int) -> int:
     which requests follows), so that record's ``id`` is the answer.
     ``links.latest`` is not: it ends in ``/versions/latest``.
     """
-    r = requests.get(api(base, f"/records/{concept}"), timeout=60)
-    r.raise_for_status()
+    r = ok(requests.get(api(base, f"/records/{concept}"), headers=HEADERS, timeout=60))
     return int(r.json()["id"])
 
 
@@ -120,22 +145,20 @@ def open_draft(base: str, token: str, concept: int, overrides: dict, version: st
     """Open a new-version draft with its metadata set and no files."""
     tok = {"access_token": token}
     latest = latest_version_id(base, token, concept)
-    r = requests.post(api(base, f"/deposit/depositions/{latest}/actions/newversion"),
-                      params=tok, timeout=120)
-    r.raise_for_status()
+    r = ok(requests.post(api(base, f"/deposit/depositions/{latest}/actions/newversion"),
+                         params=tok, headers=HEADERS, timeout=120))
     draft_id = int(r.json()["links"]["latest_draft"].rstrip("/").rsplit("/", 1)[-1])
 
-    r = requests.get(api(base, f"/deposit/depositions/{draft_id}"), params=tok, timeout=60)
-    r.raise_for_status()
+    r = ok(requests.get(api(base, f"/deposit/depositions/{draft_id}"), params=tok,
+                        headers=HEADERS, timeout=60))
     draft = r.json()
     for f in draft.get("files", []):
-        requests.delete(api(base, f"/deposit/depositions/{draft_id}/files/{f['id']}"),
-                        params=tok, timeout=120).raise_for_status()
+        ok(requests.delete(api(base, f"/deposit/depositions/{draft_id}/files/{f['id']}"),
+                           params=tok, headers=HEADERS, timeout=120))
 
     meta = merged_metadata(draft.get("metadata", {}), overrides, version, notes, today)
-    r = requests.put(api(base, f"/deposit/depositions/{draft_id}"), params=tok,
-                     json={"metadata": meta}, timeout=60)
-    r.raise_for_status()
+    r = ok(requests.put(api(base, f"/deposit/depositions/{draft_id}"), params=tok,
+                        json={"metadata": meta}, headers=HEADERS, timeout=60))
     reserved = r.json().get("metadata", {}).get("prereserve_doi") or {}
     doi = reserved.get("doi") if isinstance(reserved, dict) else None
     return {"draft_id": draft_id,
@@ -148,28 +171,27 @@ def open_draft(base: str, token: str, concept: int, overrides: dict, version: st
 def upload(base: str, token: str, draft_id: int, files: list[Path]) -> None:
     """Upload through the bucket API (no 100 MB form limit)."""
     tok = {"access_token": token}
-    r = requests.get(api(base, f"/deposit/depositions/{draft_id}"), params=tok, timeout=60)
-    r.raise_for_status()
+    r = ok(requests.get(api(base, f"/deposit/depositions/{draft_id}"), params=tok,
+                        headers=HEADERS, timeout=60))
     bucket = r.json()["links"]["bucket"]
     for f in files:
         print(f"uploading {f.name} ({f.stat().st_size / 1e6:.1f} MB) ...", flush=True)
         with f.open("rb") as fh:
-            requests.put(f"{bucket}/{f.name}", data=fh, params=tok,
-                         timeout=None).raise_for_status()
+            ok(requests.put(f"{bucket}/{f.name}", data=fh, params=tok,
+                            headers=HEADERS, timeout=None))
 
 
 def publish(base: str, token: str, draft_id: int) -> str:
     """Publish the draft -- irreversible. Returns the version DOI."""
-    r = requests.post(api(base, f"/deposit/depositions/{draft_id}/actions/publish"),
-                      params={"access_token": token}, timeout=300)
-    r.raise_for_status()
+    r = ok(requests.post(api(base, f"/deposit/depositions/{draft_id}/actions/publish"),
+                         params={"access_token": token}, headers=HEADERS, timeout=300))
     return r.json()["doi"]
 
 
 def discard(base: str, token: str, draft_id: int) -> None:
     """Delete an unpublished draft."""
-    requests.delete(api(base, f"/deposit/depositions/{draft_id}"),
-                    params={"access_token": token}, timeout=120).raise_for_status()
+    ok(requests.delete(api(base, f"/deposit/depositions/{draft_id}"),
+                       params={"access_token": token}, headers=HEADERS, timeout=120))
 
 
 NEEDS = {"all": ("concept", "version", "files"), "open": ("concept", "version"),
