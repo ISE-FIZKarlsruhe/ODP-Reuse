@@ -1,0 +1,526 @@
+{
+ "protocol": {
+  "file": "use-cases/odp-recommendation/PROTOCOL.md",
+  "sha256": "67ee5b57df7cc84dbecfa4d9d51c68b24761c3198b8111dc07a15d6b3ce4773f",
+  "frozen_file": "use-cases/odp-recommendation/PROTOCOL.sha256",
+  "hash_of": "the file's text with LF line ends"
+ },
+ "release_version": "v2.1.0",
+ "release_version_source": "archive.json",
+ "archive_json_release_tag": "v2.1.0",
+ "release": "release-iri",
+ "manifest_sha256": "4d18e61e56d09c82fa9733b7fc3696a5cf0b281a5c840c783fcae113761cb899",
+ "corpus": "corpus",
+ "verify_sha": true,
+ "dataset": "noOBO",
+ "n_ontologies": 36,
+ "n_pairs": 60,
+ "catalog": [
+  "actorodp",
+  "agentrole",
+  "bag",
+  "basicplan",
+  "componency",
+  "controlflow",
+  "d0",
+  "description",
+  "dul",
+  "iolite",
+  "irw",
+  "list",
+  "participation",
+  "processodp",
+  "productpartinformationentity",
+  "productpartinformationobject",
+  "productpartinformationrealization",
+  "resourceodp",
+  "roles",
+  "sequence",
+  "situation",
+  "timeindexedsituation",
+  "timeinterval",
+  "topic"
+ ],
+ "pythonhashseed": "0",
+ "argv": [
+  "--release",
+  "release-iri",
+  "--corpus",
+  "corpus",
+  "--groups",
+  "use-cases/odp-recommendation/groups/v2.1.0/groups.csv",
+  "--verify-sha",
+  "--masks",
+  "query,none",
+  "--views",
+  "all,content,nodul",
+  "--n-jobs",
+  "25",
+  "--library",
+  "odpa=odpa-patterns-repository-bab4d82",
+  "--library",
+  "manchester=manchester",
+  "--library",
+  "dos-dp=dos-dp",
+  "--library",
+  "industrial=industrial-is-odp-a5b2021",
+  "--dataset",
+  "noOBO",
+  "--expect-n",
+  "36",
+  "--backends",
+  "random,popularity,cf_jaccard,embed_item,embed_knn",
+  "--cache-dir",
+  "cache-noOBO",
+  "--out",
+  "results_v2.1.0"
+ ],
+ "versions": {
+  "python": "3.11.18",
+  "platform": "Linux-5.15.0-198-generic-x86_64-with-glibc2.35",
+  "numpy": "1.26.4",
+  "rdflib": "7.6.0",
+  "gensim": "4.4.0",
+  "scipy": "1.15.3",
+  "sentence-transformers": "5.0.0",
+  "torch": "2.7.1+cpu"
+ },
+ "git": {
+  "sha": "4f2bffa5ad4e4e0103abea839648c22f2a17926e",
+  "use_case_dirty": false
+ },
+ "embspec": "st:all-MiniLM-L6-v2",
+ "library": {
+  "roots": {
+   "odpa": "odpa-patterns-repository-bab4d82",
+   "manchester": "manchester",
+   "dos-dp": "dos-dp",
+   "industrial": "industrial-is-odp-a5b2021"
+  },
+  "n_files": 782,
+  "digest": "919c43fad20dcd551c85e954c0251dac2b4362eacfd5659f853f32b8bb441723",
+  "per_library": {
+   "dos-dp": 477,
+   "industrial": 10,
+   "manchester": 17,
+   "odpa": 278
+  }
+ },
+ "pattern_map": {
+  "how": "resolved with MultiSource/pattern_files.py",
+  "sha256": "7558e03bdac52706a32559526b1831048d5b53ad48b17d33fc7227938e924802",
+  "n_stems": 24,
+  "by_source": {
+   "library": 14,
+   "attached": 10,
+   "none": 0
+  },
+  "n_content": 19
+ },
+ "mask": {
+  "rule": "entity IRIs of the library and attached pattern files; namespaces <iri>#, <iri>/ of their declared ontology IRIs and of the gate's pattern catalogue; compared without scheme, www. and host case; a host's own namespace is masked only for exact pattern entity IRIs",
+  "blanket_namespaces": [],
+  "digest": "1261ab790dde1823",
+  "n_entries": 65782,
+  "n_iris": 65388,
+  "n_namespaces": 394,
+  "n_attached_files": 75,
+  "n_catalogue_iris": 197,
+  "catalogue_sha256": "352104c9134992025026e7034106c80c3c0feff1bbd601a4e8d501ae16bec103",
+  "n_terms": 4831,
+  "n_terms_masked": 695,
+  "share_masked": 0.1439,
+  "n_empty_after_mask": 0
+ },
+ "groups": {
+  "n_ontologies": 36,
+  "n_base_groups": 23,
+  "n_groups": 23,
+  "n_near_duplicate_pairs": 0,
+  "n_pairs_within_group": 0,
+  "n_pairs_across_groups": 0,
+  "n_base_groups_merged": 0,
+  "n_merged_groups_from_several": 0,
+  "n_singleton_groups": 18,
+  "largest_groups": [
+   [
+    7,
+    "ceon"
+   ],
+   [
+    4,
+    "spar"
+   ],
+   [
+    3,
+    "datacron_kotis"
+   ],
+   [
+    2,
+    "lop"
+   ],
+   [
+    2,
+    "dul_lmm"
+   ],
+   [
+    1,
+    "temporal_indirection"
+   ],
+   [
+    1,
+    "san"
+   ],
+   [
+    1,
+    "own:urwriters"
+   ],
+   [
+    1,
+    "own:rsctx"
+   ],
+   [
+    1,
+    "own:productpart"
+   ]
+  ],
+  "source": "frozen",
+  "file": "use-cases/odp-recommendation/groups/v2.1.0/groups.csv",
+  "sha256": "6fc47c67784637b17ca5f7936dedd08272146a13c8f9ed8f365148f279dbd4c6",
+  "near_dup_threshold": 0.9
+ },
+ "folds": {
+  "path": "folds_v2.1.0.csv",
+  "source": "written",
+  "sha256": "db89041c795d67c3dad8684435cc9e624a59cc808c1b11bfaf6b3ff952f5dcdd",
+  "k": 5,
+  "repeats": 5,
+  "seed": 0
+ },
+ "sees": {
+  "random": "catalogue only",
+  "popularity": "training reuse pairs",
+  "cf_jaccard": "test token bag; training token bags and reuse pairs",
+  "embed_knn": "test text; training texts and reuse pairs",
+  "doc2vec": "test text; training texts (unlabelled); pattern documents",
+  "embed_item": "test text; pattern documents"
+ },
+ "information": {
+  "random": "none",
+  "popularity": "reuse_matrix",
+  "cf_jaccard": "reuse_matrix",
+  "embed_knn": "reuse_matrix",
+  "doc2vec": "documentation",
+  "embed_item": "documentation"
+ },
+ "results": [
+  {
+   "view": "all",
+   "mask": "query",
+   "recommender": "random",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.0949,
+   "mean_precision@1": 0.05,
+   "seconds": 0.0
+  },
+  {
+   "view": "all",
+   "mask": "query",
+   "recommender": "popularity",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.4433,
+   "mean_precision@1": 0.5,
+   "seconds": 0.0
+  },
+  {
+   "view": "all",
+   "mask": "query",
+   "recommender": "cf_jaccard",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.4506,
+   "mean_precision@1": 0.4889,
+   "seconds": 0.4
+  },
+  {
+   "view": "all",
+   "mask": "query",
+   "recommender": "embed_item",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.3998,
+   "mean_precision@1": 0.3333,
+   "seconds": 0.0
+  },
+  {
+   "view": "all",
+   "mask": "query",
+   "recommender": "embed_knn",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.4547,
+   "mean_precision@1": 0.5,
+   "seconds": 0.3
+  },
+  {
+   "view": "all",
+   "mask": "none",
+   "recommender": "random",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.0949,
+   "mean_precision@1": 0.05,
+   "seconds": 0.0
+  },
+  {
+   "view": "all",
+   "mask": "none",
+   "recommender": "popularity",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.4433,
+   "mean_precision@1": 0.5,
+   "seconds": 0.0
+  },
+  {
+   "view": "all",
+   "mask": "none",
+   "recommender": "cf_jaccard",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.4556,
+   "mean_precision@1": 0.5,
+   "seconds": 0.3
+  },
+  {
+   "view": "all",
+   "mask": "none",
+   "recommender": "embed_item",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.434,
+   "mean_precision@1": 0.3889,
+   "seconds": 0.0
+  },
+  {
+   "view": "all",
+   "mask": "none",
+   "recommender": "embed_knn",
+   "n_ontologies": 36,
+   "n_groups": 23,
+   "mean_map": 0.4543,
+   "mean_precision@1": 0.5,
+   "seconds": 0.3
+  },
+  {
+   "view": "content",
+   "mask": "query",
+   "recommender": "random",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.148,
+   "mean_precision@1": 0.0889,
+   "seconds": 0.0
+  },
+  {
+   "view": "content",
+   "mask": "query",
+   "recommender": "popularity",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.0212,
+   "mean_precision@1": 0.0,
+   "seconds": 0.0
+  },
+  {
+   "view": "content",
+   "mask": "query",
+   "recommender": "cf_jaccard",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.0473,
+   "mean_precision@1": 0.0,
+   "seconds": 0.2
+  },
+  {
+   "view": "content",
+   "mask": "query",
+   "recommender": "embed_item",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.6496,
+   "mean_precision@1": 0.6111,
+   "seconds": 0.0
+  },
+  {
+   "view": "content",
+   "mask": "query",
+   "recommender": "embed_knn",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.0304,
+   "mean_precision@1": 0.0,
+   "seconds": 0.2
+  },
+  {
+   "view": "content",
+   "mask": "none",
+   "recommender": "random",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.148,
+   "mean_precision@1": 0.0889,
+   "seconds": 0.0
+  },
+  {
+   "view": "content",
+   "mask": "none",
+   "recommender": "popularity",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.0212,
+   "mean_precision@1": 0.0,
+   "seconds": 0.0
+  },
+  {
+   "view": "content",
+   "mask": "none",
+   "recommender": "cf_jaccard",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.0461,
+   "mean_precision@1": 0.0,
+   "seconds": 0.2
+  },
+  {
+   "view": "content",
+   "mask": "none",
+   "recommender": "embed_item",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.6872,
+   "mean_precision@1": 0.6667,
+   "seconds": 0.0
+  },
+  {
+   "view": "content",
+   "mask": "none",
+   "recommender": "embed_knn",
+   "n_ontologies": 18,
+   "n_groups": 8,
+   "mean_map": 0.0314,
+   "mean_precision@1": 0.0,
+   "seconds": 0.2
+  },
+  {
+   "view": "nodul",
+   "mask": "query",
+   "recommender": "random",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.1351,
+   "mean_precision@1": 0.0909,
+   "seconds": 0.0
+  },
+  {
+   "view": "nodul",
+   "mask": "query",
+   "recommender": "popularity",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.0154,
+   "mean_precision@1": 0.0,
+   "seconds": 0.0
+  },
+  {
+   "view": "nodul",
+   "mask": "query",
+   "recommender": "cf_jaccard",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.0371,
+   "mean_precision@1": 0.0,
+   "seconds": 0.2
+  },
+  {
+   "view": "nodul",
+   "mask": "query",
+   "recommender": "embed_item",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.5298,
+   "mean_precision@1": 0.5,
+   "seconds": 0.0
+  },
+  {
+   "view": "nodul",
+   "mask": "query",
+   "recommender": "embed_knn",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.0237,
+   "mean_precision@1": 0.0,
+   "seconds": 0.2
+  },
+  {
+   "view": "nodul",
+   "mask": "none",
+   "recommender": "random",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.1351,
+   "mean_precision@1": 0.0909,
+   "seconds": 0.0
+  },
+  {
+   "view": "nodul",
+   "mask": "none",
+   "recommender": "popularity",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.0154,
+   "mean_precision@1": 0.0,
+   "seconds": 0.0
+  },
+  {
+   "view": "nodul",
+   "mask": "none",
+   "recommender": "cf_jaccard",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.0349,
+   "mean_precision@1": 0.0,
+   "seconds": 0.2
+  },
+  {
+   "view": "nodul",
+   "mask": "none",
+   "recommender": "embed_item",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.563,
+   "mean_precision@1": 0.5455,
+   "seconds": 0.0
+  },
+  {
+   "view": "nodul",
+   "mask": "none",
+   "recommender": "embed_knn",
+   "n_ontologies": 22,
+   "n_groups": 11,
+   "mean_map": 0.0241,
+   "mean_precision@1": 0.0,
+   "seconds": 0.2
+  }
+ ],
+ "timings": {
+  "library": 78.7,
+  "patterns": 135.9,
+  "features": 137.3,
+  "groups_folds": 137.3,
+  "embeddings": 147.3
+ },
+ "seconds": 150.8
+}

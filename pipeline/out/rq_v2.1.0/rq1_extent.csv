@@ -1,0 +1,4 @@
+dataset,onto_analysed,onto_gate_passed,onto_reuse_gated,onto_complete_gated,onto_reuse,patterns_reuse,onto_complete,patterns_complete,mean_patterns_per_onto,ge_10pct,ge_10pct_share,ge_30pct,ge_30pct_share,ge_50pct,ge_50pct_share,ge_70pct,ge_70pct_share,ge_90pct,ge_90pct_share,ge_100pct,ge_100pct_share
+OBO,8,8,8,8,8,420,8,290,94.75,8,100.0,8,100.0,8,100.0,8,100.0,8,100.0,8,100.0
+github,640,640,640,72,640,48,72,23,1.48,387,60.47,285,44.53,158,24.69,87,13.59,73,11.41,72,11.25
+noOBO,36,36,36,2,36,24,2,2,1.67,24,66.67,11,30.56,9,25.0,4,11.11,3,8.33,2,5.56

@@ -1,0 +1,4 @@
+dataset,unit,n_units,n_units_any_form_named_only,n_units_any_form_every_form,n_units_removed_by_partner_rule,pct_units_removed_by_partner_rule,n_units_copied_verbatim_only,pct_units_copied_verbatim_only,macro_pct_copied_verbatim_only,median_pct_copied_verbatim_only,n_ontologies_with_copied_verbatim_only
+OBO,reused entity,110244,104663,54326,50337,45.66,2366,2.15,5.65,0.65,5
+github,reused entity,4728,3536,3176,360,7.61,243,5.14,0.98,0.0,22
+noOBO,reused entity,501,360,277,83,16.57,37,7.39,0.85,0.0,2

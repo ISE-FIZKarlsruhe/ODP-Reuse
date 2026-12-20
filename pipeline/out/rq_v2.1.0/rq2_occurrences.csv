@@ -1,0 +1,4 @@
+dataset,unit,total,direct,direct_pct,subclass_of_pattern,subclass_of_pattern_pct,superclass_of_pattern,superclass_of_pattern_pct,subproperty_of_pattern,subproperty_of_pattern_pct,superproperty_of_pattern,superproperty_of_pattern_pct,used_as_property,used_as_property_pct,in_restriction,in_restriction_pct,equivalence,equivalence_pct
+OBO,"v1.x mixed (direct=entities, others=triples), once per ontology",1466486,110244,7.52,81363,5.55,118888,8.11,123,0.01,42,0.0,0,0.0,1077663,73.49,78163,5.33
+github,"v1.x mixed (direct=entities, others=triples), once per ontology",17158,4728,27.56,2497,14.55,519,3.02,1832,10.68,160,0.93,3482,20.29,3571,20.81,369,2.15
+noOBO,"v1.x mixed (direct=entities, others=triples), once per ontology",1382,501,36.25,245,17.73,91,6.58,141,10.2,0,0.0,6,0.43,347,25.11,51,3.69

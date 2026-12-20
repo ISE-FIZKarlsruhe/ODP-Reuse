@@ -420,6 +420,31 @@ pipeline/out_obo/**
 !pipeline/out/rq_v2.0.0/rq3_by_pattern.csv
 !pipeline/out/rq_v2.0.0/summary.json
 
+# RQ1-RQ3 of v2.1.0 (server round 4, at the commit after the tag v2.1.0 that adds the UC2
+# groups of v2.1.0): the same files as for v2.0.0, re-included by name.
+!pipeline/out/rq_v2.1.0/
+!pipeline/out/rq_v2.1.0/pairs.csv
+!pipeline/out/rq_v2.1.0/per_ontology.csv
+!pipeline/out/rq_v2.1.0/rq2_entity_forms.csv
+!pipeline/out/rq_v2.1.0/skipped.csv
+!pipeline/out/rq_v2.1.0/rq1_extent.csv
+!pipeline/out/rq_v2.1.0/rq1_top_patterns.csv
+!pipeline/out/rq_v2.1.0/coverage.csv
+!pipeline/out/rq_v2.1.0/beyond_pattern.csv
+!pipeline/out/rq_v2.1.0/rq2_forms.csv
+!pipeline/out/rq_v2.1.0/rq2_copied_verbatim.csv
+!pipeline/out/rq_v2.1.0/rq2_imports.csv
+!pipeline/out/rq_v2.1.0/rq2_occurrences.csv
+!pipeline/out/rq_v2.1.0/owlapi_files.csv
+!pipeline/out/rq_v2.1.0/owlapi_metrics.tsv
+!pipeline/out/rq_v2.1.0/rq3_hosts.csv
+!pipeline/out/rq_v2.1.0/rq3_comparison.csv
+!pipeline/out/rq_v2.1.0/rq3_groups.csv
+!pipeline/out/rq_v2.1.0/rq3_profiles.csv
+!pipeline/out/rq_v2.1.0/rq3_pairs.csv
+!pipeline/out/rq_v2.1.0/rq3_by_pattern.csv
+!pipeline/out/rq_v2.1.0/summary.json
+
 # --- the hashed corpus: a Zenodo artefact, too large for git ------------------
 # The IRI-anonymised twin of the corpus: several GiB of N-Triples, built by
 # pipeline/hash_corpus.py and published as a Zenodo file, never through git.

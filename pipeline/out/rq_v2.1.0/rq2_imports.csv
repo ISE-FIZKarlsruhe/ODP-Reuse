@@ -1,0 +1,4 @@
+dataset,unit,n_reused_pairs,n_reused_pairs_importing_pattern,pct_reused_pairs_importing_pattern,n_reused_pairs_pattern_without_iri,n_ontologies,n_ontologies_importing_a_reused_pattern,pct_ontologies_importing_a_reused_pattern,n_unreused_pairs,n_unreused_pairs_importing_pattern,n_ontologies_with_any_import,n_ontologies_importing_library_namespace
+OBO,reused pair,758,0,0.0,758,8,0,0.0,0,0,0,0
+github,reused pair,944,261,27.65,0,640,181,28.28,154,29,344,206
+noOBO,reused pair,60,32,53.33,0,36,22,61.11,5,1,32,17

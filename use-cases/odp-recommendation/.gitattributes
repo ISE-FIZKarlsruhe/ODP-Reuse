@@ -11,3 +11,7 @@ groups/** text eol=lf
 # sha256 of pattern_map.csv and of the fold file: no line-end conversion may touch them
 # (core.autocrlf would turn \r\n into \n in the commit).
 results_v2.0.0/** -text
+
+# The UC2 v2.1.0 results (results_v2.1.0/, from run_uc2.v210.sh on the server): committed byte
+# for byte as the run wrote them, for the same reason as results_v2.0.0/ above.
+results_v2.1.0/** -text

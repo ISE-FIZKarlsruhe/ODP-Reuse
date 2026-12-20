@@ -1,0 +1,4 @@
+dataset,unit,n_reused_pairs,mean_coverage_pct,median_coverage_pct,n_complete_pairs,pct_complete_pairs,mean_n_reused_entities,median_n_reused_entities
+OBO,reused pair,758,94.19,100.0,620,81.79,234.59,39.0
+github,reused pair,944,33.23,33.33,87,9.22,5.38,2.0
+noOBO,reused pair,60,27.25,18.01,2,3.33,9.07,4.0
