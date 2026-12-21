@@ -117,6 +117,12 @@ jobs:
         env: { ONTOINK_REASONER: none }
         run: mkdocs build --strict
 
+      # Material's privacy plugin once broke ontoink's inlined script (an external link
+      # inside a JavaScript string; pipeline/site_hooks.py): every inline script of the
+      # patterns page must parse before the site deploys.
+      - name: Inline scripts parse
+        run: python pipeline/site_hooks.py check site/patterns/index.html
+
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
 

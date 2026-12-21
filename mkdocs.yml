@@ -37,6 +37,11 @@ theme:
       accent: amber
       toggle: { icon: material/weather-sunny, name: Light }
 
+# pipeline/site_hooks.py keeps inline scripts (ontoink's) away from the privacy plugin's
+# link rewriting, which broke ontoink's script on the patterns page
+hooks:
+  - pipeline/site_hooks.py
+
 plugins:
   - search
   # Renders the reused ODPs as interactive graphs, in-page.
