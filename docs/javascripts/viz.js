@@ -853,6 +853,500 @@
     });
   }
 
+  /* ==========================================================================
+     Statistics and Timeline pages. Payloads: data/stats.json and
+     data/timeline.json (pipeline/site_stats.py, pipeline/site_timeline.py).
+     Every chart keeps the three sources apart, one panel per source, and the
+     figures it draws are also in the page's "Numbers" table under it.
+     ========================================================================== */
+  const JSON_CACHE = new Map();
+  async function loadKey(el) {
+    const url = new URL(el.dataset.src, SITE_ROOT).href;
+    if (!JSON_CACHE.has(url)) {
+      JSON_CACHE.set(url, fetch(url).then(r => {
+        if (!r.ok) throw new Error(url + ': ' + r.status);
+        return r.json();
+      }));
+    }
+    const data = await JSON_CACHE.get(url);
+    return (el.dataset.key || '').split('.').filter(Boolean)
+      .reduce((o, k) => (o == null ? o : o[k]), data);
+  }
+
+  const SOURCES = [['github', 'GitHub'], ['noOBO', 'Paper & Repository'], ['OBO', 'DOS-DP']];
+  const SOURCE_TOKEN = { github: '--odp-src-github', noOBO: '--odp-src-noobo', OBO: '--odp-src-obo' };
+  const sourceColor = ds => css(SOURCE_TOKEN[ds] || '--odp-line');
+  const esc = s => String(s).replace(/[&<>"]/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+  // bars with a rounded data end and a square baseline end
+  function hbarPath(x, y, w, h, r) {
+    w = Math.max(w, 1); r = Math.min(r, h / 2, w);
+    return `M${x},${y}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}` +
+      `a${r},${r} 0 0 1 ${-r},${r}h${-(w - r)}z`;
+  }
+  function vbarPath(x, yBase, w, h, r) {
+    h = Math.max(h, 0); r = Math.min(r, w / 2, h);
+    return `M${x},${yBase}v${-(h - r)}a${r},${r} 0 0 1 ${r},${-r}h${w - 2 * r}` +
+      `a${r},${r} 0 0 1 ${r},${r}v${h - r}z`;
+  }
+
+  // One panel per source, side by side; they wrap below about 700px. Every panel
+  // exists before the first is drawn, so each measures its final width.
+  function sourcePanels(el, sources, draw) {
+    const wrap = d3.select(el).append('div').attr('class', 'odp-panels');
+    const panels = sources.map(([ds, label]) => {
+      const p = wrap.append('div').attr('class', 'odp-panel-src');
+      p.append('div').attr('class', 'odp-panel-title')
+        .html(`<span class="odp-swatch" style="background:${sourceColor(ds)}"></span>${esc(label)}`);
+      return p;
+    });
+    panels.forEach((p, i) => draw(p, sources[i][0], sources[i][1]));
+  }
+
+  function note(p, text) { p.append('div').attr('class', 'odp-panel-note').text(text); }
+
+  // Ranked horizontal bars: the label left, the value at the bar's end.
+  function hbars(p, rows, o) {
+    const label = o.label || (r => r.label), value = o.value || (r => r.n);
+    const vfmt = o.valueFmt || fmt;
+    const W = p.node().clientWidth || 300, rowH = 20, top = 2;
+    const H = top + Math.max(1, rows.length) * rowH + 2;
+    const svg = p.append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    if (!rows.length) {
+      svg.append('text').attr('x', 0).attr('y', 14).attr('font-size', 10.5).attr('opacity', .6)
+        .text('none');
+      return;
+    }
+    const lw = Math.round(W * (o.labelW || 0.42));
+    const x = d3.scaleLinear().domain([0, d3.max(rows, value) || 1])
+      .range([0, Math.max(10, W - lw - 52)]);
+    rows.forEach((r, i) => {
+      const y = top + i * rowH;
+      svg.append('text').attr('x', lw - 6).attr('y', y + rowH / 2).attr('dy', '.32em')
+        .attr('text-anchor', 'end').attr('font-size', 10.5)
+        .text(clip(String(label(r)), Math.max(8, Math.floor(lw / 5.6))));
+      svg.append('path').attr('class', 'odp-band')
+        .attr('d', hbarPath(lw, y + 3, x(value(r)), rowH - 6, 3)).attr('fill', o.color)
+        .on('mousemove', ev => tip.show(o.tipHtml(r), ev)).on('mouseleave', tip.hide);
+      svg.append('text').attr('class', 'odp-value').attr('x', lw + Math.max(x(value(r)), 1) + 5)
+        .attr('y', y + rowH / 2).attr('dy', '.32em').attr('font-size', 10.5).text(vfmt(value(r)));
+    });
+  }
+
+  // Vertical bars over ordered categories, with a hairline value axis.
+  function vbars(p, rows, o) {
+    const key = o.key || (r => r.k), value = o.value || (r => r.n);
+    const W = p.node().clientWidth || 300, H = o.height || 150;
+    const m = { l: 34, r: 4, t: 8, b: o.xTitle ? 34 : 22 };
+    const svg = p.append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    if (!rows.length) return;
+    const y = d3.scaleLinear().domain([0, d3.max(rows, value) || 1]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'odp-axis').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(3).tickSize(-(W - m.l - m.r)).tickFormat(d3.format('~s')))
+      .call(g => g.select('.domain').remove());
+    const step = (W - m.l - m.r) / rows.length, bw = Math.max(1, step - 2);
+    const every = Math.max(1, Math.ceil(26 / step));
+    rows.forEach((r, i) => {
+      const x0 = m.l + i * step + 1, v = value(r);
+      svg.append('path').attr('class', 'odp-band')
+        .attr('d', vbarPath(x0, H - m.b, bw, (H - m.b) - y(v), 3)).attr('fill', o.color)
+        .on('mousemove', ev => tip.show(o.tipHtml(r), ev)).on('mouseleave', tip.hide);
+      // a hit area as tall as the plot, so a bar of 1 is as easy to hover as one of 300
+      svg.append('rect').attr('x', x0).attr('y', m.t).attr('width', bw)
+        .attr('height', H - m.b - m.t).attr('fill', 'transparent')
+        .on('mousemove', ev => tip.show(o.tipHtml(r), ev)).on('mouseleave', tip.hide);
+      if (i % every === 0) {
+        svg.append('text').attr('x', x0 + bw / 2).attr('y', H - m.b + 13)
+          .attr('text-anchor', 'middle').attr('font-size', 10)
+          .text(o.tickLabel ? o.tickLabel(r) : key(r));
+      }
+    });
+    if (o.xTitle) {
+      svg.append('text').attr('x', m.l + (W - m.l - m.r) / 2).attr('y', H - 4)
+        .attr('text-anchor', 'middle').attr('font-size', 10).attr('opacity', .7).text(o.xTitle);
+    }
+  }
+
+  async function licenceBars(el) {
+    const d = await loadKey(el);
+    sourcePanels(el, SOURCES, (p, ds, label) => hbars(p, d[ds] || [], {
+      color: sourceColor(ds),
+      tipHtml: r => `<b>${esc(r.label)}</b><br>${fmt(r.n)} kept ${esc(label)} files`,
+    }));
+  }
+
+  // GitHub and Paper & Repository share a scale; DOS-DP has its own (the page says so).
+  function sizeDomain(d, k, ds) {
+    const group = ds === 'OBO' ? ['OBO'] : ['github', 'noOBO'];
+    const vals = group.flatMap(s => ((d[s] || {}).files || []).map(r => Math.max(1, r[k])));
+    return vals.length ? [Math.min(...vals), Math.max(...vals)] : [1, 10];
+  }
+
+  // median: the payload's (site_stats.upper_median), so chart and table agree
+  function strip(p, rows, k, name, ds, domain, median) {
+    const W = p.node().clientWidth || 300, H = 70, m = { l: 8, r: 12, t: 16, b: 20 };
+    const svg = p.append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    if (!rows.length) return;
+    const v = r => Math.max(1, r[k]);
+    let [lo, hi] = domain;
+    if (lo === hi) { lo = lo / 2; hi = hi * 2; }
+    const x = d3.scaleLog().domain([lo, hi]).nice().range([m.l, W - m.r]);
+    svg.append('text').attr('x', m.l).attr('y', 10).attr('font-size', 10).attr('opacity', .7)
+      .text(`${name}, log scale`);
+    svg.append('g').attr('class', 'odp-axis').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(4, '~s'));
+    const band = H - m.b - m.t - 6;
+    rows.forEach((r, i) => {
+      const jitter = ((i * 2654435761) % 997) / 997;      // a fixed scatter, not a random one
+      svg.append('circle').attr('cx', x(v(r))).attr('cy', m.t + 3 + jitter * band).attr('r', 2.4)
+        .attr('fill', sourceColor(ds)).attr('fill-opacity', .6);
+    });
+    const med = Math.max(1, median);
+    svg.append('line').attr('x1', x(med)).attr('x2', x(med)).attr('y1', m.t)
+      .attr('y2', H - m.b).attr('stroke', css('--odp-ink')).attr('stroke-width', 2);
+    svg.append('text').attr('x', Math.min(x(med) + 4, W - 60)).attr('y', m.t + 2)
+      .attr('font-size', 9.5).text(`median ${fmt(median)}`);
+    const sorted = rows.slice().sort((a, b) => v(a) - v(b));
+    const near = d3.bisector(v).center;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r)
+      .attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('mousemove', ev => {
+        const r = sorted[near(sorted, x.invert(d3.pointer(ev)[0]))];
+        tip.show(`<b>${esc(r.id)}</b><br>${fmt(r.entities)} entities · ${fmt(r.triples)} triples`, ev);
+      })
+      .on('mouseleave', tip.hide);
+  }
+
+  async function sizeStrip(el) {
+    const d = await loadKey(el);
+    sourcePanels(el, SOURCES, (p, ds) => {
+      const s = d[ds] || { files: [], median: { entities: 0, triples: 0 } };
+      strip(p, s.files, 'entities', 'entities', ds, sizeDomain(d, 'entities', ds), s.median.entities);
+      strip(p, s.files, 'triples', 'triples', ds, sizeDomain(d, 'triples', ds), s.median.triples);
+    });
+  }
+
+  async function kHist(el) {
+    const d = await loadKey(el);
+    sourcePanels(el, SOURCES, (p, ds, label) => vbars(p, d[ds] || [], {
+      color: sourceColor(ds), xTitle: 'patterns per ontology',
+      tipHtml: r => `<b>${fmt(r.n)}</b> ${esc(label)} ontologies reuse ${r.k} pattern${r.k === 1 ? '' : 's'}`,
+    }));
+  }
+
+  async function coverageHist(el) {
+    const d = await loadKey(el);
+    sourcePanels(el, SOURCES, (p, ds, label) => vbars(p, d[ds] || [], {
+      color: sourceColor(ds), key: r => r.lo, xTitle: 'coverage of the pattern (%)',
+      tickLabel: r => r.lo,
+      tipHtml: r => `<b>${fmt(r.n)}</b> ${esc(label)} pairs reuse ${r.lo}–${r.hi} % of their pattern`,
+    }));
+  }
+
+  async function coReuse(el) {
+    const d = await loadKey(el);
+    sourcePanels(el, SOURCES, (p, ds, label) => {
+      const c = d[ds] || { top_pairs: [], n_multi: 0, n_ontologies: 0, cut: null };
+      note(p, `${fmt(c.n_multi)} of ${fmt(c.n_ontologies)} ontologies reuse two or more patterns`);
+      // the payload never cuts inside a group of ties, so all its pairs are drawn
+      if (c.top_pairs.length) {
+        hbars(p, c.top_pairs, {
+          color: sourceColor(ds), label: r => `${r.a} + ${r.b}`, labelW: 0.56,
+          tipHtml: r => `<b>${esc(r.a)} + ${esc(r.b)}</b><br>together in ${fmt(r.n)} ${esc(label)} ontologies`,
+        });
+      }
+      if (c.cut) {
+        note(p, c.top_pairs.length
+          ? `the next ${fmt(c.cut.pairs)} pairs, found together in ${fmt(c.cut.n)} ontologies each, are not shown`
+          : `${fmt(c.cut.pairs)} pairs occur together in ${fmt(c.cut.n)} ontologies each, none more often`);
+      }
+    });
+  }
+
+  async function libraryBars(el) {
+    const d = await loadKey(el);
+    sourcePanels(el, SOURCES, (p, ds, label) => hbars(p, d[ds] || [], {
+      color: sourceColor(ds), label: r => r.library, labelW: 0.5,
+      tipHtml: r => `<b>${esc(r.library)}</b><br>${fmt(r.n)} patterns reused in ${esc(label)}`,
+    }));
+  }
+
+  async function repoShare(el) {
+    const d = await loadKey(el);
+    const bins = [[1, 1, '1'], [2, 2, '2'], [3, 3, '3'], [4, 5, '4–5'], [6, 10, '6–10'],
+                  [11, 20, '11–20'], [21, Infinity, '21+']];
+    sourcePanels(el, [['github', 'GitHub']], p => {
+      note(p, 'repositories by the number of kept files they hold');
+      vbars(p, bins.map(([lo, hi, k]) => ({
+        k, n: d3.sum(d.files_per_repo.filter(r => r.k >= lo && r.k <= hi), r => r.n) })), {
+        color: sourceColor('github'), xTitle: 'kept files in the repository',
+        tipHtml: r => `<b>${fmt(r.n)}</b> repositories hold ${r.k} kept file${r.k === '1' ? '' : 's'}`,
+      });
+      note(p, `share of the ${fmt(d.n_files)} kept files held by the largest repositories and owners`);
+      const rows = d.top_share.flatMap(s => [
+        { label: s.top === 1 ? 'largest repository' : `${s.top} largest repositories`, n: s.repos_pct },
+        { label: s.top === 1 ? 'largest owner' : `${s.top} largest owners`, n: s.owners_pct }]);
+      hbars(p, rows, {
+        color: sourceColor('github'), labelW: 0.5, valueFmt: v => `${v} %`,
+        tipHtml: r => `<b>${r.n} %</b> of the kept GitHub files: the ${esc(r.label)}`,
+      });
+    });
+  }
+
+  async function discoveryBars(el) {
+    const d = await loadKey(el);
+    sourcePanels(el, SOURCES, (p, ds, label) => hbars(p, d[ds] || [], {
+      color: sourceColor(ds), label: r => r.batch, labelW: 0.5,
+      tipHtml: r => `<b>${esc(r.batch)}</b><br>${fmt(r.n)} kept ${esc(label)} files, collected ` +
+        (r.first === r.last ? r.first : `${r.first} to ${r.last}`),
+    }));
+  }
+
+  // legend entries: [label, colour]
+  function legend(svg, items, x0, y0) {
+    let x = x0;
+    items.forEach(([t, c]) => {
+      svg.append('rect').attr('x', x).attr('y', y0 - 9).attr('width', 10).attr('height', 10)
+        .attr('rx', 2).attr('fill', c);
+      svg.append('text').attr('x', x + 15).attr('y', y0).attr('font-size', 10.5).text(t);
+      x += 15 + t.length * 5.8 + 18;
+    });
+  }
+
+  async function wopYears(el) {
+    const years = await loadKey(el);
+    if (!years || !years.length) return;
+    const W = el.clientWidth || 800, H = 240, m = { l: 34, r: 6, t: 30, b: 24 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', 'WOP papers per year, by type');
+    const segs = [
+      ['ODP papers', css('--odp-wop-odp'), d => d.types.ODP],
+      ['Ontology papers', css('--odp-wop-ontology'), d => d.types.Ontology],
+      ['other types', css('--odp-wop-rest'), d => d.types.Other + d.types['other types']]];
+    legend(svg, segs.map(s => [s[0], s[1]]), m.l, 12);
+    const y = d3.scaleLinear().domain([0, d3.max(years, d => d.n) || 1]).nice()
+      .range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'odp-axis').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)))
+      .call(g => g.select('.domain').remove());
+    const step = (W - m.l - m.r) / years.length, bw = Math.max(2, step - 2);
+    const every = Math.max(1, Math.ceil(34 / step));
+    years.forEach((d, i) => {
+      const x0 = m.l + i * step + 1;
+      if (i % every === 0) {
+        svg.append('text').attr('x', x0 + bw / 2).attr('y', H - m.b + 14)
+          .attr('text-anchor', 'middle').attr('font-size', 10).text(d.year);
+      }
+      const html = d.gap ? `<b>${d.year}</b><br>no papers in the record`
+        : `<b>${d.year}: ${fmt(d.n)} papers</b><br>ODP ${d.types.ODP} · Ontology ${d.types.Ontology}` +
+          ` · Other ${d.types.Other} · other types ${d.types['other types']}<br>` +
+          `${d.reuse} report reusing a pattern`;
+      if (d.gap) {
+        svg.append('rect').attr('x', x0 + 1).attr('y', H - m.b - 14).attr('width', Math.max(1, bw - 2))
+          .attr('height', 13).attr('fill', 'none').attr('stroke', css('--odp-line'));
+      } else {
+        const vis = segs.filter(s => s[2](d) > 0);
+        let acc = 0;
+        vis.forEach((s, j) => {
+          const v = s[2](d), yb = y(acc) - (j ? 1 : 0), yt = y(acc + v) + (j < vis.length - 1 ? 1 : 0);
+          const h = Math.max(0, yb - yt);
+          svg.append('path').attr('fill', s[1]).attr('d', j === vis.length - 1
+            ? vbarPath(x0, yb, bw, h, 3) : `M${x0},${yb}v${-h}h${bw}v${h}z`);
+          acc += v;
+        });
+      }
+      svg.append('rect').attr('x', x0).attr('y', m.t).attr('width', bw)
+        .attr('height', H - m.b - m.t).attr('fill', 'transparent')
+        .on('mousemove', ev => tip.show(html, ev)).on('mouseleave', tip.hide);
+    });
+  }
+
+  // Count and share in two panels over one year axis: two measures, never two y-axes.
+  async function wopReuse(el) {
+    const years = await loadKey(el);
+    if (!years || !years.length) return;
+    const W = el.clientWidth || 800, m = { l: 40, r: 6 }, ink = css('--odp-ink');
+    const step = (W - m.l - m.r) / years.length, bw = Math.max(2, step - 2);
+    const every = Math.max(1, Math.ceil(34 / step));
+    const cx = i => m.l + i * step + 1 + bw / 2;
+    const panel = (title, H, draw) => {
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+      svg.append('text').attr('x', m.l).attr('y', 11).attr('font-size', 10.5).attr('font-weight', 600)
+        .text(title);
+      draw(svg, H);
+    };
+    panel('papers reporting reuse', 150, (svg, H) => {
+      const t = 20, b = 20;
+      const y = d3.scaleLinear().domain([0, d3.max(years, d => d.reuse) || 1]).nice().range([H - b, t]);
+      svg.append('g').attr('class', 'odp-axis').attr('transform', `translate(${m.l},0)`)
+        .call(d3.axisLeft(y).ticks(3).tickSize(-(W - m.l - m.r))).call(g => g.select('.domain').remove());
+      years.forEach((d, i) => {
+        const x0 = m.l + i * step + 1;
+        if (!d.gap) {
+          svg.append('path').attr('d', vbarPath(x0, H - b, bw, (H - b) - y(d.reuse), 3))
+            .attr('fill', ink).attr('fill-opacity', .72);
+        }
+        if (i % every === 0) {
+          svg.append('text').attr('x', cx(i)).attr('y', H - b + 14).attr('text-anchor', 'middle')
+            .attr('font-size', 10).text(d.year);
+        }
+        svg.append('rect').attr('x', x0).attr('y', t).attr('width', bw).attr('height', H - b - t)
+          .attr('fill', 'transparent')
+          .on('mousemove', ev => tip.show(d.gap ? `<b>${d.year}</b><br>no papers in the record`
+            : `<b>${d.year}</b><br>${d.reuse} of ${d.n} papers report reusing a pattern`, ev))
+          .on('mouseleave', tip.hide);
+      });
+    });
+    panel('their share of the year’s papers', 150, (svg, H) => {
+      const t = 20, b = 20;
+      const y = d3.scaleLinear().domain([0, 100]).range([H - b, t]);
+      svg.append('g').attr('class', 'odp-axis').attr('transform', `translate(${m.l},0)`)
+        .call(d3.axisLeft(y).ticks(3).tickSize(-(W - m.l - m.r)).tickFormat(v => v + ' %'))
+        .call(g => g.select('.domain').remove());
+      const pts = years.map((d, i) => ({ d, i, v: d.gap ? null : 100 * d.reuse / d.n }));
+      svg.append('path').attr('fill', 'none').attr('stroke', ink).attr('stroke-width', 2)
+        .attr('d', d3.line().defined(p => p.v != null).x(p => cx(p.i)).y(p => y(p.v))(pts));
+      pts.filter(p => p.v != null).forEach(p => {
+        svg.append('circle').attr('cx', cx(p.i)).attr('cy', y(p.v)).attr('r', 4).attr('fill', ink)
+          .attr('stroke', css('--odp-paper')).attr('stroke-width', 2);
+        svg.append('rect').attr('x', cx(p.i) - step / 2).attr('y', t).attr('width', step)
+          .attr('height', H - b - t).attr('fill', 'transparent')
+          .on('mousemove', ev => tip.show(`<b>${p.d.year}</b><br>${Math.round(p.v)} % of ` +
+            `${p.d.n} papers report reusing a pattern`, ev))
+          .on('mouseleave', tip.hide);
+      });
+      years.forEach((d, i) => {
+        if (i % every === 0) {
+          svg.append('text').attr('x', cx(i)).attr('y', H - b + 14).attr('text-anchor', 'middle')
+            .attr('font-size', 10).text(d.year);
+        }
+      });
+    });
+  }
+
+  // Year x pattern: which reused patterns the papers name, and when.
+  async function wopNames(el) {
+    const named = await loadKey(el);
+    const cells = (named && named.cells) || [];
+    if (!cells.length) return;
+    const total = d3.rollup(cells, v => d3.sum(v, c => c.n), c => c.pattern);
+    const pats = [...total.keys()].sort((a, b) => total.get(b) - total.get(a) || a.localeCompare(b));
+    const yrs = d3.range(d3.min(cells, c => c.year), d3.max(cells, c => c.year) + 1);
+    const W = el.clientWidth || 800, left = 168, rowH = 19, top = 24;
+    const H = top + pats.length * rowH + 6;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', 'Patterns named as reused in WOP papers, by year');
+    const x = d3.scaleBand().domain(yrs).range([left, W - 6]);
+    const every = Math.max(1, Math.ceil(34 / x.bandwidth()));
+    yrs.forEach((yr, i) => {
+      if (i % every === 0) {
+        svg.append('text').attr('x', x(yr) + x.bandwidth() / 2).attr('y', 12)
+          .attr('text-anchor', 'middle').attr('font-size', 10).text(yr);
+      }
+    });
+    const r = d3.scaleSqrt().domain([1, d3.max(cells, c => c.n) || 1]).range([4, 7.5]);
+    pats.forEach((p, i) => {
+      const y = top + i * rowH + rowH / 2;
+      svg.append('line').attr('x1', left).attr('x2', W - 6).attr('y1', y).attr('y2', y)
+        .attr('stroke', css('--odp-line'));
+      svg.append('a').attr('href', new URL('patterns/#pattern=' + encodeURIComponent(p), SITE_ROOT).href)
+        .append('text').attr('x', left - 8).attr('y', y).attr('dy', '.32em').attr('text-anchor', 'end')
+        .attr('font-size', 10.5).style('text-decoration', 'underline').text(clip(p, 26));
+    });
+    cells.forEach(c => {
+      const y = top + pats.indexOf(c.pattern) * rowH + rowH / 2;
+      svg.append('circle').attr('cx', x(c.year) + x.bandwidth() / 2).attr('cy', y).attr('r', r(c.n))
+        .attr('fill', css('--odp-wop-odp')).attr('stroke', css('--odp-paper')).attr('stroke-width', 2)
+        .on('mousemove', ev => tip.show(`<b>${esc(c.pattern)}</b><br>named by ${c.n} paper` +
+          `${c.n === 1 ? '' : 's'} of ${c.year}`, ev))
+        .on('mouseleave', tip.hide);
+    });
+  }
+
+  /* ---- Timeline: the dataset's ontologies over time (data/timeline.json "dates") ---- */
+  // One continuous year axis for all panels of a chart; a year without files is an empty slot.
+  function yearRows(tally, sources) {
+    const all = sources.flatMap(([ds]) => ((tally[ds] || {}).years || []).map(y => y.year));
+    if (!all.length) return () => [];
+    const yrs = d3.range(d3.min(all), d3.max(all) + 1);
+    return ds => {
+      const n = new Map(((tally[ds] || {}).years || []).map(y => [y.year, y.n]));
+      return yrs.map(year => ({ k: year, n: n.get(year) || 0 }));
+    };
+  }
+
+  function datedPanels(el, tally, verb) {
+    const present = SOURCES.filter(([ds]) => tally[ds]);
+    const rowsOf = yearRows(tally, present);
+    sourcePanels(el, present, (p, ds, label) => {
+      vbars(p, rowsOf(ds), {
+        color: sourceColor(ds),
+        tipHtml: r => `<b>${fmt(r.n)}</b> ${esc(label)} ontolog${r.n === 1 ? 'y' : 'ies'} ${verb(r.n)} ${r.k}`,
+      });
+      const v = tally[ds];
+      note(p, `${fmt(v.unknown)} without a date` +
+        (v.not_yet_dated ? ` · ${fmt(v.not_yet_dated)} not yet dated` : ''));
+    });
+  }
+
+  async function firstYear(el) {
+    datedPanels(el, (await loadKey(el)) || {}, () => 'first appeared in');
+  }
+
+  async function versionDates(el) {
+    datedPanels(el, (await loadKey(el)) || {}, n => (n === 1 ? 'is' : 'are') + ' held in a version of');
+  }
+
+  // The most reused patterns × the year the reusing ontology first appeared; one panel
+  // per source, stacked, with the same rows, columns and dot scale.
+  async function reuseByYear(el) {
+    const d = await loadKey(el);
+    const cells = (d && d.cells) || [];
+    if (!cells.length) return;
+    const pats = d.patterns.filter(p => cells.some(c => c.pattern === p));
+    const yrs = d3.range(d3.min(cells, c => c.year), d3.max(cells, c => c.year) + 1);
+    const max = d3.max(cells, c => Math.max(c.github, c.noOBO)) || 1;
+    const wrap = d3.select(el).append('div').attr('class', 'odp-panels odp-panels-stack');
+    SOURCES.filter(([ds]) => ds !== 'OBO').forEach(([ds, label]) => {
+      const p = wrap.append('div').attr('class', 'odp-panel-src');
+      p.append('div').attr('class', 'odp-panel-title')
+        .html(`<span class="odp-swatch" style="background:${sourceColor(ds)}"></span>${esc(label)}`);
+      const W = p.node().clientWidth || el.clientWidth || 800;
+      const left = Math.min(168, Math.round(W * 0.35)), rowH = 21, top = 22;
+      const H = top + pats.length * rowH + 4;
+      const svg = p.append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+        .attr('aria-label', `${label} ontologies reusing each pattern, by the year they first appeared`);
+      const x = d3.scaleBand().domain(yrs).range([left, W - 8]);
+      const r = d3.scaleSqrt().domain([1, max]).range([4, Math.max(4, Math.min(9, x.bandwidth() / 2 - 1))]);
+      const every = Math.max(1, Math.ceil(30 / x.bandwidth()));
+      yrs.forEach((yr, i) => {
+        if (i % every === 0) {
+          svg.append('text').attr('x', x(yr) + x.bandwidth() / 2).attr('y', 12)
+            .attr('text-anchor', 'middle').attr('font-size', 10).text(yr);
+        }
+      });
+      pats.forEach((pt, i) => {
+        const y = top + i * rowH + rowH / 2;
+        svg.append('line').attr('x1', left).attr('x2', W - 8).attr('y1', y).attr('y2', y)
+          .attr('stroke', css('--odp-line'));
+        svg.append('a').attr('href', new URL('patterns/#pattern=' + encodeURIComponent(pt), SITE_ROOT).href)
+          .append('text').attr('x', left - 8).attr('y', y).attr('dy', '.32em').attr('text-anchor', 'end')
+          .attr('font-size', 10.5).style('text-decoration', 'underline')
+          .text(clip(pt, Math.max(10, Math.floor(left / 6.4))));
+      });
+      cells.filter(c => c[ds] > 0).forEach(c => {
+        const y = top + pats.indexOf(c.pattern) * rowH + rowH / 2;
+        svg.append('circle').attr('cx', x(c.year) + x.bandwidth() / 2).attr('cy', y).attr('r', r(c[ds]))
+          .attr('fill', sourceColor(ds)).attr('stroke', css('--odp-paper')).attr('stroke-width', 2)
+          .on('mousemove', ev => tip.show(`<b>${esc(c.pattern)}</b><br>reused by ${fmt(c[ds])} ` +
+            `${esc(label)} ontolog${c[ds] === 1 ? 'y' : 'ies'} that first appeared in ${c.year}`, ev))
+          .on('mouseleave', tip.hide);
+      });
+    });
+  }
+
   /* ---- boot ------------------------------------------------------------- */
   const CHARTS = {
     'odp-funnel': funnel, 'odp-rules': rules, 'odp-thresholds': thresholds,
@@ -860,6 +1354,13 @@
     'odp-constellation': reuseGraph,
     'odp-uc1': oracleGap, 'odp-uc2': forest,
     'odp-history': history, 'odp-additions': additions,
+    // Statistics page (data/stats.json)
+    'odp-licences': licenceBars, 'odp-sizes': sizeStrip, 'odp-kdist': kHist,
+    'odp-coverage': coverageHist, 'odp-coreuse': coReuse, 'odp-libraries': libraryBars,
+    'odp-repos': repoShare, 'odp-discovery': discoveryBars,
+    // Timeline page (data/timeline.json)
+    'odp-wop-years': wopYears, 'odp-wop-reuse': wopReuse, 'odp-wop-names': wopNames,
+    'odp-first-year': firstYear, 'odp-version-date': versionDates, 'odp-reuse-year': reuseByYear,
   };
 
   function render() {

@@ -1,0 +1,1488 @@
+{
+ "version": "2.1.0",
+ "wop": {
+  "n_papers": 166,
+  "years": [
+   {
+    "year": 2009,
+    "n": 23,
+    "types": {
+     "ODP": 12,
+     "Ontology": 1,
+     "Other": 5,
+     "other types": 5
+    },
+    "reuse": 1,
+    "gap": false
+   },
+   {
+    "year": 2010,
+    "n": 10,
+    "types": {
+     "ODP": 5,
+     "Ontology": 1,
+     "Other": 1,
+     "other types": 3
+    },
+    "reuse": 1,
+    "gap": false
+   },
+   {
+    "year": 2011,
+    "n": 0,
+    "types": {
+     "ODP": 0,
+     "Ontology": 0,
+     "Other": 0,
+     "other types": 0
+    },
+    "reuse": 0,
+    "gap": true
+   },
+   {
+    "year": 2012,
+    "n": 13,
+    "types": {
+     "ODP": 6,
+     "Ontology": 1,
+     "Other": 0,
+     "other types": 6
+    },
+    "reuse": 4,
+    "gap": false
+   },
+   {
+    "year": 2013,
+    "n": 11,
+    "types": {
+     "ODP": 5,
+     "Ontology": 0,
+     "Other": 3,
+     "other types": 3
+    },
+    "reuse": 3,
+    "gap": false
+   },
+   {
+    "year": 2014,
+    "n": 9,
+    "types": {
+     "ODP": 4,
+     "Ontology": 1,
+     "Other": 1,
+     "other types": 3
+    },
+    "reuse": 1,
+    "gap": false
+   },
+   {
+    "year": 2015,
+    "n": 10,
+    "types": {
+     "ODP": 9,
+     "Ontology": 0,
+     "Other": 1,
+     "other types": 0
+    },
+    "reuse": 1,
+    "gap": false
+   },
+   {
+    "year": 2016,
+    "n": 13,
+    "types": {
+     "ODP": 10,
+     "Ontology": 1,
+     "Other": 1,
+     "other types": 1
+    },
+    "reuse": 3,
+    "gap": false
+   },
+   {
+    "year": 2017,
+    "n": 10,
+    "types": {
+     "ODP": 7,
+     "Ontology": 1,
+     "Other": 1,
+     "other types": 1
+    },
+    "reuse": 4,
+    "gap": false
+   },
+   {
+    "year": 2018,
+    "n": 9,
+    "types": {
+     "ODP": 4,
+     "Ontology": 2,
+     "Other": 3,
+     "other types": 0
+    },
+    "reuse": 6,
+    "gap": false
+   },
+   {
+    "year": 2019,
+    "n": 7,
+    "types": {
+     "ODP": 3,
+     "Ontology": 0,
+     "Other": 3,
+     "other types": 1
+    },
+    "reuse": 2,
+    "gap": false
+   },
+   {
+    "year": 2020,
+    "n": 0,
+    "types": {
+     "ODP": 0,
+     "Ontology": 0,
+     "Other": 0,
+     "other types": 0
+    },
+    "reuse": 0,
+    "gap": true
+   },
+   {
+    "year": 2021,
+    "n": 6,
+    "types": {
+     "ODP": 2,
+     "Ontology": 2,
+     "Other": 2,
+     "other types": 0
+    },
+    "reuse": 2,
+    "gap": false
+   },
+   {
+    "year": 2022,
+    "n": 7,
+    "types": {
+     "ODP": 5,
+     "Ontology": 1,
+     "Other": 1,
+     "other types": 0
+    },
+    "reuse": 1,
+    "gap": false
+   },
+   {
+    "year": 2023,
+    "n": 10,
+    "types": {
+     "ODP": 2,
+     "Ontology": 4,
+     "Other": 2,
+     "other types": 2
+    },
+    "reuse": 4,
+    "gap": false
+   },
+   {
+    "year": 2024,
+    "n": 6,
+    "types": {
+     "ODP": 0,
+     "Ontology": 2,
+     "Other": 3,
+     "other types": 1
+    },
+    "reuse": 1,
+    "gap": false
+   },
+   {
+    "year": 2025,
+    "n": 8,
+    "types": {
+     "ODP": 2,
+     "Ontology": 4,
+     "Other": 0,
+     "other types": 2
+    },
+    "reuse": 1,
+    "gap": false
+   },
+   {
+    "year": 2026,
+    "n": 14,
+    "types": {
+     "ODP": 1,
+     "Ontology": 8,
+     "Other": 0,
+     "other types": 5
+    },
+    "reuse": 8,
+    "gap": false
+   }
+  ],
+  "named": {
+   "n_mentions": 51,
+   "n_mapped": 39,
+   "n_patterns": 21,
+   "cells": [
+    {
+     "year": 2009,
+     "pattern": "objectrole",
+     "n": 1
+    },
+    {
+     "year": 2009,
+     "pattern": "participation",
+     "n": 1
+    },
+    {
+     "year": 2010,
+     "pattern": "componency",
+     "n": 1
+    },
+    {
+     "year": 2012,
+     "pattern": "agentrole",
+     "n": 1
+    },
+    {
+     "year": 2013,
+     "pattern": "collectionentity",
+     "n": 1
+    },
+    {
+     "year": 2013,
+     "pattern": "set",
+     "n": 1
+    },
+    {
+     "year": 2013,
+     "pattern": "situation",
+     "n": 1
+    },
+    {
+     "year": 2014,
+     "pattern": "participation",
+     "n": 1
+    },
+    {
+     "year": 2014,
+     "pattern": "timeinterval",
+     "n": 1
+    },
+    {
+     "year": 2016,
+     "pattern": "HazardousSituation",
+     "n": 1
+    },
+    {
+     "year": 2016,
+     "pattern": "intensionextension",
+     "n": 1
+    },
+    {
+     "year": 2016,
+     "pattern": "situation",
+     "n": 1
+    },
+    {
+     "year": 2017,
+     "pattern": "collectionentity",
+     "n": 1
+    },
+    {
+     "year": 2017,
+     "pattern": "list",
+     "n": 1
+    },
+    {
+     "year": 2017,
+     "pattern": "region",
+     "n": 1
+    },
+    {
+     "year": 2017,
+     "pattern": "sequence",
+     "n": 1
+    },
+    {
+     "year": 2019,
+     "pattern": "classification",
+     "n": 1
+    },
+    {
+     "year": 2019,
+     "pattern": "collectionentity",
+     "n": 1
+    },
+    {
+     "year": 2019,
+     "pattern": "sequence",
+     "n": 1
+    },
+    {
+     "year": 2019,
+     "pattern": "situation",
+     "n": 1
+    },
+    {
+     "year": 2019,
+     "pattern": "timeperiod",
+     "n": 1
+    },
+    {
+     "year": 2023,
+     "pattern": "participation",
+     "n": 1
+    },
+    {
+     "year": 2023,
+     "pattern": "partof",
+     "n": 1
+    },
+    {
+     "year": 2025,
+     "pattern": "DUL",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "DUL",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "agentrole",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "classification",
+     "n": 2
+    },
+    {
+     "year": 2026,
+     "pattern": "collectionentity",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "componency",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "description",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "descriptionandsituation",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "parameter",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "partof",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "region",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "sequence",
+     "n": 2
+    },
+    {
+     "year": 2026,
+     "pattern": "timeindexedsituation",
+     "n": 1
+    },
+    {
+     "year": 2026,
+     "pattern": "timeinterval",
+     "n": 1
+    }
+   ],
+   "unmatched": [
+    {
+     "year": 2010,
+     "name": "N-ary Relation"
+    },
+    {
+     "year": 2010,
+     "name": "Specified Values"
+    },
+    {
+     "year": 2012,
+     "name": "ParticipantRole"
+    },
+    {
+     "year": 2012,
+     "name": "Tagging"
+    },
+    {
+     "year": 2013,
+     "name": "EventProcessing"
+    },
+    {
+     "year": 2016,
+     "name": "TypesOfEntities"
+    },
+    {
+     "year": 2023,
+     "name": "ParticipantRole"
+    },
+    {
+     "year": 2026,
+     "name": "N-ary Relation"
+    },
+    {
+     "year": 2026,
+     "name": "SAREF property pattern"
+    },
+    {
+     "year": 2026,
+     "name": "SpeciesEat"
+    },
+    {
+     "year": 2026,
+     "name": "SpeciesHabitat"
+    },
+    {
+     "year": 2026,
+     "name": "NameStub"
+    }
+   ]
+  },
+  "foundational": [
+   {
+    "year": 2005,
+    "title": "Ontology Design Patterns for Semantic Web Content",
+    "link": "https://doi.org/10.1007/11574620_21"
+   },
+   {
+    "year": 2008,
+    "title": "Content Ontology Design Patterns as Practical Building Blocks for Web Ontologies",
+    "link": "https://doi.org/10.1007/978-3-540-87877-3_11"
+   },
+   {
+    "year": 2008,
+    "title": "Ontology Design Patterns for bio-ontologies: a case study on the Cell Cycle Ontology",
+    "link": "https://doi.org/10.1186/1471-2105-9-s5-s1"
+   },
+   {
+    "year": 2009,
+    "title": "Ontology design patterns",
+    "link": "https://doi.org/10.1007/978-3-540-92673-3_10"
+   },
+   {
+    "year": 2010,
+    "title": "The stimulus-sensor-observation ontology design pattern and its integration into the semantic sensor network ontology",
+    "link": "http://ceur-ws.org/Vol-668/paper12.pdf"
+   },
+   {
+    "year": 2013,
+    "title": "A Geo-ontology Design Pattern for Semantic Trajectories",
+    "link": "https://doi.org/10.1007/978-3-319-01790-7_24"
+   },
+   {
+    "year": 2016,
+    "title": "Ontology engineering with ontology design patterns: foundations and applications",
+    "link": "https://ebooks.iospress.nl/volume/ontology-engineering-with-ontology-design-patterns-foundations-and-applications"
+   }
+  ],
+  "source": "scholar/input/wop.csv"
+ },
+ "dates": {
+  "collected_at": "2026-12-21",
+  "in_release": false,
+  "first_year": {
+   "github": {
+    "years": [
+     {
+      "year": 2010,
+      "n": 1
+     },
+     {
+      "year": 2011,
+      "n": 4
+     },
+     {
+      "year": 2013,
+      "n": 4
+     },
+     {
+      "year": 2014,
+      "n": 7
+     },
+     {
+      "year": 2015,
+      "n": 7
+     },
+     {
+      "year": 2016,
+      "n": 11
+     },
+     {
+      "year": 2017,
+      "n": 27
+     },
+     {
+      "year": 2018,
+      "n": 16
+     },
+     {
+      "year": 2019,
+      "n": 31
+     },
+     {
+      "year": 2020,
+      "n": 47
+     },
+     {
+      "year": 2021,
+      "n": 51
+     },
+     {
+      "year": 2022,
+      "n": 43
+     },
+     {
+      "year": 2023,
+      "n": 39
+     },
+     {
+      "year": 2024,
+      "n": 156
+     },
+     {
+      "year": 2025,
+      "n": 116
+     },
+     {
+      "year": 2026,
+      "n": 73
+     }
+    ],
+    "unknown": 7,
+    "not_yet_dated": 0
+   },
+   "noOBO": {
+    "years": [
+     {
+      "year": 2007,
+      "n": 1
+     },
+     {
+      "year": 2008,
+      "n": 1
+     },
+     {
+      "year": 2009,
+      "n": 2
+     },
+     {
+      "year": 2010,
+      "n": 1
+     },
+     {
+      "year": 2012,
+      "n": 4
+     },
+     {
+      "year": 2014,
+      "n": 3
+     },
+     {
+      "year": 2016,
+      "n": 3
+     },
+     {
+      "year": 2017,
+      "n": 2
+     },
+     {
+      "year": 2018,
+      "n": 2
+     },
+     {
+      "year": 2020,
+      "n": 1
+     },
+     {
+      "year": 2021,
+      "n": 1
+     },
+     {
+      "year": 2022,
+      "n": 2
+     },
+     {
+      "year": 2023,
+      "n": 8
+     },
+     {
+      "year": 2024,
+      "n": 1
+     },
+     {
+      "year": 2025,
+      "n": 3
+     }
+    ],
+    "unknown": 1,
+    "not_yet_dated": 0
+   }
+  },
+  "version_year": {
+   "github": {
+    "years": [
+     {
+      "year": 2011,
+      "n": 4
+     },
+     {
+      "year": 2013,
+      "n": 4
+     },
+     {
+      "year": 2014,
+      "n": 6
+     },
+     {
+      "year": 2015,
+      "n": 6
+     },
+     {
+      "year": 2016,
+      "n": 11
+     },
+     {
+      "year": 2017,
+      "n": 20
+     },
+     {
+      "year": 2018,
+      "n": 15
+     },
+     {
+      "year": 2019,
+      "n": 37
+     },
+     {
+      "year": 2020,
+      "n": 39
+     },
+     {
+      "year": 2021,
+      "n": 49
+     },
+     {
+      "year": 2022,
+      "n": 44
+     },
+     {
+      "year": 2023,
+      "n": 41
+     },
+     {
+      "year": 2024,
+      "n": 160
+     },
+     {
+      "year": 2025,
+      "n": 119
+     },
+     {
+      "year": 2026,
+      "n": 78
+     }
+    ],
+    "unknown": 7,
+    "not_yet_dated": 0
+   },
+   "noOBO": {
+    "years": [
+     {
+      "year": 2007,
+      "n": 1
+     },
+     {
+      "year": 2011,
+      "n": 1
+     },
+     {
+      "year": 2012,
+      "n": 1
+     },
+     {
+      "year": 2013,
+      "n": 1
+     },
+     {
+      "year": 2014,
+      "n": 1
+     },
+     {
+      "year": 2017,
+      "n": 2
+     },
+     {
+      "year": 2018,
+      "n": 2
+     },
+     {
+      "year": 2020,
+      "n": 1
+     },
+     {
+      "year": 2021,
+      "n": 1
+     },
+     {
+      "year": 2022,
+      "n": 1
+     },
+     {
+      "year": 2024,
+      "n": 1
+     },
+     {
+      "year": 2025,
+      "n": 8
+     }
+    ],
+    "unknown": 15,
+    "not_yet_dated": 0
+   },
+   "OBO": {
+    "years": [
+     {
+      "year": 2024,
+      "n": 1
+     },
+     {
+      "year": 2025,
+      "n": 7
+     }
+    ],
+    "unknown": 0,
+    "not_yet_dated": 0
+   }
+  },
+  "reuse_by_year": {
+   "patterns": [
+    "DUL",
+    "agentrole",
+    "situation",
+    "collectionentity",
+    "objectrole",
+    "participation",
+    "partof",
+    "sequence",
+    "timeinterval",
+    "timeindexedsituation",
+    "bag",
+    "description"
+   ],
+   "not_placed": {
+    "github": 5,
+    "noOBO": 1
+   },
+   "cells": [
+    {
+     "pattern": "DUL",
+     "year": 2008,
+     "github": 0,
+     "noOBO": 1
+    },
+    {
+     "pattern": "DUL",
+     "year": 2010,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "DUL",
+     "year": 2012,
+     "github": 0,
+     "noOBO": 2
+    },
+    {
+     "pattern": "DUL",
+     "year": 2013,
+     "github": 3,
+     "noOBO": 0
+    },
+    {
+     "pattern": "DUL",
+     "year": 2014,
+     "github": 2,
+     "noOBO": 2
+    },
+    {
+     "pattern": "DUL",
+     "year": 2015,
+     "github": 4,
+     "noOBO": 0
+    },
+    {
+     "pattern": "DUL",
+     "year": 2016,
+     "github": 7,
+     "noOBO": 3
+    },
+    {
+     "pattern": "DUL",
+     "year": 2017,
+     "github": 18,
+     "noOBO": 2
+    },
+    {
+     "pattern": "DUL",
+     "year": 2018,
+     "github": 8,
+     "noOBO": 2
+    },
+    {
+     "pattern": "DUL",
+     "year": 2019,
+     "github": 14,
+     "noOBO": 0
+    },
+    {
+     "pattern": "DUL",
+     "year": 2020,
+     "github": 34,
+     "noOBO": 1
+    },
+    {
+     "pattern": "DUL",
+     "year": 2021,
+     "github": 26,
+     "noOBO": 1
+    },
+    {
+     "pattern": "DUL",
+     "year": 2022,
+     "github": 32,
+     "noOBO": 1
+    },
+    {
+     "pattern": "DUL",
+     "year": 2023,
+     "github": 28,
+     "noOBO": 1
+    },
+    {
+     "pattern": "DUL",
+     "year": 2024,
+     "github": 41,
+     "noOBO": 0
+    },
+    {
+     "pattern": "DUL",
+     "year": 2025,
+     "github": 38,
+     "noOBO": 1
+    },
+    {
+     "pattern": "DUL",
+     "year": 2026,
+     "github": 45,
+     "noOBO": 0
+    },
+    {
+     "pattern": "agentrole",
+     "year": 2007,
+     "github": 0,
+     "noOBO": 1
+    },
+    {
+     "pattern": "agentrole",
+     "year": 2015,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "agentrole",
+     "year": 2020,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "agentrole",
+     "year": 2021,
+     "github": 3,
+     "noOBO": 0
+    },
+    {
+     "pattern": "agentrole",
+     "year": 2022,
+     "github": 2,
+     "noOBO": 1
+    },
+    {
+     "pattern": "agentrole",
+     "year": 2024,
+     "github": 52,
+     "noOBO": 0
+    },
+    {
+     "pattern": "agentrole",
+     "year": 2025,
+     "github": 39,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2007,
+     "github": 0,
+     "noOBO": 1
+    },
+    {
+     "pattern": "situation",
+     "year": 2009,
+     "github": 0,
+     "noOBO": 1
+    },
+    {
+     "pattern": "situation",
+     "year": 2014,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2015,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2016,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2017,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2018,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2019,
+     "github": 4,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2020,
+     "github": 5,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2021,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2022,
+     "github": 2,
+     "noOBO": 1
+    },
+    {
+     "pattern": "situation",
+     "year": 2023,
+     "github": 5,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2024,
+     "github": 24,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2025,
+     "github": 5,
+     "noOBO": 0
+    },
+    {
+     "pattern": "situation",
+     "year": 2026,
+     "github": 6,
+     "noOBO": 0
+    },
+    {
+     "pattern": "collectionentity",
+     "year": 2011,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "collectionentity",
+     "year": 2020,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "collectionentity",
+     "year": 2022,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "collectionentity",
+     "year": 2023,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "collectionentity",
+     "year": 2024,
+     "github": 18,
+     "noOBO": 0
+    },
+    {
+     "pattern": "collectionentity",
+     "year": 2025,
+     "github": 19,
+     "noOBO": 0
+    },
+    {
+     "pattern": "collectionentity",
+     "year": 2026,
+     "github": 5,
+     "noOBO": 0
+    },
+    {
+     "pattern": "objectrole",
+     "year": 2018,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "objectrole",
+     "year": 2020,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "objectrole",
+     "year": 2021,
+     "github": 20,
+     "noOBO": 0
+    },
+    {
+     "pattern": "objectrole",
+     "year": 2024,
+     "github": 16,
+     "noOBO": 0
+    },
+    {
+     "pattern": "objectrole",
+     "year": 2025,
+     "github": 4,
+     "noOBO": 0
+    },
+    {
+     "pattern": "participation",
+     "year": 2012,
+     "github": 0,
+     "noOBO": 1
+    },
+    {
+     "pattern": "participation",
+     "year": 2014,
+     "github": 0,
+     "noOBO": 1
+    },
+    {
+     "pattern": "participation",
+     "year": 2016,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "participation",
+     "year": 2017,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "participation",
+     "year": 2018,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "participation",
+     "year": 2019,
+     "github": 5,
+     "noOBO": 0
+    },
+    {
+     "pattern": "participation",
+     "year": 2021,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "participation",
+     "year": 2022,
+     "github": 3,
+     "noOBO": 0
+    },
+    {
+     "pattern": "participation",
+     "year": 2024,
+     "github": 19,
+     "noOBO": 1
+    },
+    {
+     "pattern": "participation",
+     "year": 2025,
+     "github": 4,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2011,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2017,
+     "github": 3,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2018,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2019,
+     "github": 6,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2020,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2021,
+     "github": 3,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2022,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2024,
+     "github": 10,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2025,
+     "github": 6,
+     "noOBO": 0
+    },
+    {
+     "pattern": "partof",
+     "year": 2026,
+     "github": 4,
+     "noOBO": 0
+    },
+    {
+     "pattern": "sequence",
+     "year": 2011,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "sequence",
+     "year": 2014,
+     "github": 0,
+     "noOBO": 1
+    },
+    {
+     "pattern": "sequence",
+     "year": 2018,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "sequence",
+     "year": 2019,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "sequence",
+     "year": 2021,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "sequence",
+     "year": 2022,
+     "github": 3,
+     "noOBO": 0
+    },
+    {
+     "pattern": "sequence",
+     "year": 2023,
+     "github": 4,
+     "noOBO": 0
+    },
+    {
+     "pattern": "sequence",
+     "year": 2024,
+     "github": 6,
+     "noOBO": 0
+    },
+    {
+     "pattern": "sequence",
+     "year": 2025,
+     "github": 10,
+     "noOBO": 0
+    },
+    {
+     "pattern": "sequence",
+     "year": 2026,
+     "github": 6,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2012,
+     "github": 0,
+     "noOBO": 2
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2014,
+     "github": 0,
+     "noOBO": 1
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2016,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2017,
+     "github": 4,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2018,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2019,
+     "github": 7,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2020,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2021,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2024,
+     "github": 6,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2025,
+     "github": 5,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeinterval",
+     "year": 2026,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2012,
+     "github": 0,
+     "noOBO": 2
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2014,
+     "github": 0,
+     "noOBO": 1
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2015,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2017,
+     "github": 3,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2018,
+     "github": 3,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2019,
+     "github": 7,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2020,
+     "github": 3,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2021,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2024,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2025,
+     "github": 4,
+     "noOBO": 0
+    },
+    {
+     "pattern": "timeindexedsituation",
+     "year": 2026,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "bag",
+     "year": 2011,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "bag",
+     "year": 2021,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "bag",
+     "year": 2023,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "bag",
+     "year": 2024,
+     "github": 6,
+     "noOBO": 0
+    },
+    {
+     "pattern": "bag",
+     "year": 2025,
+     "github": 6,
+     "noOBO": 1
+    },
+    {
+     "pattern": "bag",
+     "year": 2026,
+     "github": 5,
+     "noOBO": 0
+    },
+    {
+     "pattern": "description",
+     "year": 2016,
+     "github": 1,
+     "noOBO": 0
+    },
+    {
+     "pattern": "description",
+     "year": 2022,
+     "github": 1,
+     "noOBO": 1
+    },
+    {
+     "pattern": "description",
+     "year": 2023,
+     "github": 2,
+     "noOBO": 0
+    },
+    {
+     "pattern": "description",
+     "year": 2024,
+     "github": 13,
+     "noOBO": 0
+    },
+    {
+     "pattern": "description",
+     "year": 2026,
+     "github": 1,
+     "noOBO": 0
+    }
+   ]
+  }
+ }
+}

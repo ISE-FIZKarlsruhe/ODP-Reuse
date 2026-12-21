@@ -41,6 +41,8 @@ from pathlib import Path
 # per-pattern counts shown on the site would not reconcile with the coverage
 # denominators in pairs.csv. Import it rather than reimplementing it.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import site_stats  # noqa: E402  (the Statistics page)
+import site_timeline  # noqa: E402  (the Timeline page)
 
 # Serialisation is not recoverable from the extension in this corpus: two of the
 # 68 vendored ``.owl`` files are actually Turtle. Try formats in turn.
@@ -2101,6 +2103,15 @@ def build_payloads(ctx: dict, out: Path) -> None:
         for r in ctx["uc2"].get("paired", [])
         if r["dataset"] == "github" and r["view"] == "all" and r["mask"] == "query"],
         indent=1), encoding="utf-8")
+    write_page_payloads(ctx, d)
+
+
+def write_page_payloads(ctx: dict, d: Path) -> None:
+    """The charts of the Statistics and Timeline pages: stats.json and timeline.json."""
+    (d / "stats.json").write_text(json.dumps(ctx["stats_payload"], indent=1), encoding="utf-8")
+    (d / "timeline.json").write_text(json.dumps(
+        {"version": ctx["stats_payload"]["version"], "wop": ctx["wop"], "dates": ctx["dates"]}, indent=1),
+        encoding="utf-8")
 
 
 def parse_pattern(path: Path):
@@ -2326,6 +2337,7 @@ PAGES = {
     "patterns.md": page_patterns, "using.md": page_using,
     "download.md": page_download, "reproduce.md": page_reproduce,
     "changelog.md": page_changelog,
+    "stats.md": site_stats.page_stats, "timeline.md": site_timeline.page_timeline,
 }
 
 
@@ -2347,6 +2359,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--uc2", type=Path,
                     default=Path("use-cases/odp-recommendation/results_v2.1.0/stats"),
                     help="recobench make_stats.py output directory")
+    ap.add_argument("--dates", type=Path, default=Path("pipeline/out/dates/ontology_dates.csv"),
+                    help="date_ontologies.py table (the Timeline page)")
+    ap.add_argument("--scholar", type=Path, default=Path("scholar/input"),
+                    help="folder of wop.csv, wop_odp_names.csv and main_papers.csv")
     ap.add_argument("--out", type=Path, default=Path("docs"))
     ap.add_argument("--libraries", type=Path, default=None,
                     help="corpus root holding patterns-repository/ etc.")
@@ -2367,7 +2383,7 @@ def missing_results(args: argparse.Namespace) -> list[str]:
     need = ([args.rq / f"{n}.csv" for n in RQ_TABLES]
             + [args.uc1 / f for f in ("summary.csv", "paired.csv", "oracle.csv",
                                       "per_ontology.csv", "score_meta.json")]
-            + [args.uc1_gt / "gt_meta.json"]
+            + [args.uc1_gt / "gt_meta.json", args.dates]
             + [args.uc2 / f for f in ("reco_headline.csv", "reco_paired_tests.csv",
                                       "reco_power.csv", "reco_dul_split.csv")])
     return [p.as_posix() for p in need if not p.is_file()]
@@ -2398,8 +2414,16 @@ def build_ctx(args: argparse.Namespace) -> dict:
     if (args.release / "archive.json").is_file():
         archive = json.loads((args.release / "archive.json").read_text(encoding="utf-8"))
 
+    kept = site_stats.kept_rows(read(args.release / "MANIFEST.csv"))
+    reuse = {ds: pairs.get(f"{ds}-reuse", []) for ds in ("github", "noOBO")}
+    dates = read(args.dates)                     # [] before the first collection
+
     return {
         "version": git_version(),
+        "release_tag": archive.get("release_tag", ""),
+        "stats_payload": site_stats.stats_payload(args.release),
+        "wop": site_timeline.wop_payload(args.scholar, set(usage)),
+        "dates": site_timeline.dates_payload(dates, kept, reuse),
         "release": args.release,
         "out": args.out,
         "gate": read(args.release / "gate_summary.csv"),
@@ -2438,7 +2462,7 @@ def main(argv: list[str] | None = None) -> None:
 
     ctx = build_ctx(args)
     # The download page states the archive sizes of the release's record; when
-    # Zenodo cannot answer, the build stops and the live site stays as it was.
+    # Zenodo cannot answer after its retries, the page says "see the Zenodo record".
     headers = {"User-Agent": args.user_agent} if args.user_agent else None
     ctx["zenodo_files"] = (archive_sizes(ctx["zenodo_record"], headers=headers)
                            if ctx["zenodo_record"] else {})

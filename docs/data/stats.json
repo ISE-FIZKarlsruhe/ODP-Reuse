@@ -1,0 +1,4069 @@
+{
+ "version": "2.1.0",
+ "licences": {
+  "github": [
+   {
+    "label": "no licence found",
+    "n": 345
+   },
+   {
+    "label": "CC-BY-4.0",
+    "n": 69
+   },
+   {
+    "label": "MIT",
+    "n": 61
+   },
+   {
+    "label": "Apache-2.0",
+    "n": 52
+   },
+   {
+    "label": "CC0-1.0",
+    "n": 29
+   },
+   {
+    "label": "BSD-3-Clause",
+    "n": 21
+   },
+   {
+    "label": "licence not determined",
+    "n": 16
+   },
+   {
+    "label": "LGPL-3.0",
+    "n": 12
+   },
+   {
+    "label": "GPL-3.0",
+    "n": 11
+   },
+   {
+    "label": "AGPL-3.0",
+    "n": 6
+   },
+   {
+    "label": "W3C",
+    "n": 5
+   },
+   {
+    "label": "BSD-2-Clause",
+    "n": 3
+   },
+   {
+    "label": "other licences (7)",
+    "n": 10
+   }
+  ],
+  "noOBO": [
+   {
+    "label": "licence not determined",
+    "n": 23
+   },
+   {
+    "label": "CC-BY-4.0",
+    "n": 9
+   },
+   {
+    "label": "CC-BY-3.0",
+    "n": 1
+   },
+   {
+    "label": "CC-BY-NC-4.0",
+    "n": 1
+   },
+   {
+    "label": "CC-BY-SA-4.0",
+    "n": 1
+   },
+   {
+    "label": "W3C",
+    "n": 1
+   }
+  ],
+  "OBO": [
+   {
+    "label": "CC-BY-4.0",
+    "n": 4
+   },
+   {
+    "label": "CC-BY-3.0",
+    "n": 2
+   },
+   {
+    "label": "CC0-1.0",
+    "n": 1
+   },
+   {
+    "label": "licence not determined",
+    "n": 1
+   }
+  ]
+ },
+ "sizes": {
+  "github": {
+   "files": [
+    {
+     "id": "SPAROntologies_pro_ValueInTime",
+     "entities": 2,
+     "triples": 5
+    },
+    {
+     "id": "StenDoipanni_XKG_event-sequences",
+     "entities": 2,
+     "triples": 15
+    },
+    {
+     "id": "aschimmenti_ESWC-2024-OKE_doc_data_0",
+     "entities": 2,
+     "triples": 7
+    },
+    {
+     "id": "fossr-project_ontology_documents",
+     "entities": 2,
+     "triples": 12
+    },
+    {
+     "id": "raysnto_goophub-backend_university",
+     "entities": 4,
+     "triples": 25
+    },
+    {
+     "id": "sciety_api-prototype_pwo",
+     "entities": 4,
+     "triples": 53
+    },
+    {
+     "id": "ICCD-MiBACT_ArCo_arco-aligns",
+     "entities": 5,
+     "triples": 14
+    },
+    {
+     "id": "SPAROntologies_cito_Citation",
+     "entities": 5,
+     "triples": 27
+    },
+    {
+     "id": "SPAROntologies_datacite_QualifiedRelation",
+     "entities": 5,
+     "triples": 27
+    },
+    {
+     "id": "bdiehu_lop_permutation",
+     "entities": 5,
+     "triples": 36
+    },
+    {
+     "id": "dersuchendee_OE-Assist_MINSTCQ3",
+     "entities": 5,
+     "triples": 31
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq15",
+     "entities": 5,
+     "triples": 29
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_MINSTCQ3",
+     "entities": 5,
+     "triples": 31
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq15",
+     "entities": 5,
+     "triples": 29
+    },
+    {
+     "id": "e-lubrini_oaks_pippo",
+     "entities": 5,
+     "triples": 15
+    },
+    {
+     "id": "bdiehu_lop_lop",
+     "entities": 6,
+     "triples": 45
+    },
+    {
+     "id": "dersuchendee_OE-Assist_HospitalSCQ1",
+     "entities": 6,
+     "triples": 38
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_HospitalSCQ1",
+     "entities": 6,
+     "triples": 38
+    },
+    {
+     "id": "ease-crc_soma_SOMA-NEEM",
+     "entities": 6,
+     "triples": 23
+    },
+    {
+     "id": "ep-infosec_33_apache_stanbol_meta",
+     "entities": 6,
+     "triples": 24
+    },
+    {
+     "id": "istat_daf-ontologie-vocabolari-controllati_RO-AP_IT-aligns",
+     "entities": 6,
+     "triples": 14
+    },
+    {
+     "id": "istat_daf-ontologie-vocabolari-controllati_RO-aligns-AP_IT",
+     "entities": 6,
+     "triples": 14
+    },
+    {
+     "id": "ssprabhjot_stanbol_meta",
+     "entities": 6,
+     "triples": 24
+    },
+    {
+     "id": "wmebrek_Multi-Context-Incremental-Reasoning-over-Data-Streams_SmartHome_TimeInterval.owl",
+     "entities": 6,
+     "triples": 36
+    },
+    {
+     "id": "PHParis_im_prototype_source",
+     "entities": 7,
+     "triples": 3468
+    },
+    {
+     "id": "dersuchendee_OE-Assist_FestSCQ13",
+     "entities": 7,
+     "triples": 35
+    },
+    {
+     "id": "dersuchendee_OE-Assist_HospitalSCQ9",
+     "entities": 7,
+     "triples": 46
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-3a",
+     "entities": 7,
+     "triples": 55
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq22",
+     "entities": 7,
+     "triples": 74
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq4",
+     "entities": 7,
+     "triples": 32
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq7",
+     "entities": 7,
+     "triples": 37
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_FestSCQ13",
+     "entities": 7,
+     "triples": 35
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_HospitalSCQ9",
+     "entities": 7,
+     "triples": 46
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-3a",
+     "entities": 7,
+     "triples": 55
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq22",
+     "entities": 7,
+     "triples": 74
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq4",
+     "entities": 7,
+     "triples": 32
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq7",
+     "entities": 7,
+     "triples": 37
+    },
+    {
+     "id": "istat_daf-ontologie-vocabolari-controllati_MU-AP_IT-aligns",
+     "entities": 7,
+     "triples": 13
+    },
+    {
+     "id": "istat_daf-ontologie-vocabolari-controllati_MU-aligns-AP_IT",
+     "entities": 7,
+     "triples": 21
+    },
+    {
+     "id": "italia_dati-semantic-assets_MU-aligns-AP_IT",
+     "entities": 7,
+     "triples": 21
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full20",
+     "entities": 7,
+     "triples": 29
+    },
+    {
+     "id": "ICCD-MiBACT_ArCo_cultural-event-aligns",
+     "entities": 8,
+     "triples": 12
+    },
+    {
+     "id": "albertoOA_know_memory_ocra_filling_a_tray",
+     "entities": 8,
+     "triples": 26
+    },
+    {
+     "id": "dersuchendee_OE-Assist_FestSCQ12",
+     "entities": 8,
+     "triples": 40
+    },
+    {
+     "id": "dersuchendee_OE-Assist_MusicSCQ15",
+     "entities": 8,
+     "triples": 56
+    },
+    {
+     "id": "dersuchendee_OE-Assist_WHOWHYCQ1",
+     "entities": 8,
+     "triples": 57
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq11",
+     "entities": 8,
+     "triples": 55
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq12",
+     "entities": 8,
+     "triples": 64
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq2",
+     "entities": 8,
+     "triples": 49
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_FestSCQ12",
+     "entities": 8,
+     "triples": 40
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_MusicSCQ15",
+     "entities": 8,
+     "triples": 56
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_WHOWHYCQ1",
+     "entities": 8,
+     "triples": 57
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq11",
+     "entities": 8,
+     "triples": 55
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq12",
+     "entities": 8,
+     "triples": 64
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq2",
+     "entities": 8,
+     "triples": 49
+    },
+    {
+     "id": "LA3D_rlm_literal",
+     "entities": 9,
+     "triples": 99
+    },
+    {
+     "id": "SPAROntologies_literal_literal",
+     "entities": 9,
+     "triples": 99
+    },
+    {
+     "id": "SmartDataAnalytics_DL-Learner_dbpedia-Big_Star",
+     "entities": 9,
+     "triples": 514
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-4a",
+     "entities": 9,
+     "triples": 62
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-6a",
+     "entities": 9,
+     "triples": 45
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-4a",
+     "entities": 9,
+     "triples": 62
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-6a",
+     "entities": 9,
+     "triples": 45
+    },
+    {
+     "id": "knowrob_knowrob_addons_planning_test",
+     "entities": 9,
+     "triples": 26
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full18",
+     "entities": 9,
+     "triples": 38
+    },
+    {
+     "id": "SPAROntologies_pro_RoleInTime",
+     "entities": 10,
+     "triples": 38
+    },
+    {
+     "id": "SPAROntologies_tvc_tvc",
+     "entities": 10,
+     "triples": 116
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-1c",
+     "entities": 10,
+     "triples": 74
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-9b",
+     "entities": 10,
+     "triples": 48
+    },
+    {
+     "id": "dersuchendee_OE-Assist_MINSTCQ1",
+     "entities": 10,
+     "triples": 64
+    },
+    {
+     "id": "dersuchendee_OE-Assist_MusicSCQ5",
+     "entities": 10,
+     "triples": 60
+    },
+    {
+     "id": "dersuchendee_OE-Assist_SOURCECQ6",
+     "entities": 10,
+     "triples": 59
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq9",
+     "entities": 10,
+     "triples": 66
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-1c",
+     "entities": 10,
+     "triples": 74
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-9b",
+     "entities": 10,
+     "triples": 48
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_MINSTCQ1",
+     "entities": 10,
+     "triples": 64
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_MusicSCQ5",
+     "entities": 10,
+     "triples": 60
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_SOURCECQ6",
+     "entities": 10,
+     "triples": 59
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq9",
+     "entities": 10,
+     "triples": 66
+    },
+    {
+     "id": "elymatos_fn3_FrameNetDUL",
+     "entities": 10,
+     "triples": 24
+    },
+    {
+     "id": "ep-infosec_33_apache_stanbol_rmi",
+     "entities": 10,
+     "triples": 110
+    },
+    {
+     "id": "feup-infolab_ontologies-database_httpwwwessepuntatoit201204tvc",
+     "entities": 10,
+     "triples": 116
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full19",
+     "entities": 10,
+     "triples": 50
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full40",
+     "entities": 10,
+     "triples": 50
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-1a",
+     "entities": 11,
+     "triples": 63
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-5c",
+     "entities": 11,
+     "triples": 73
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq13",
+     "entities": 11,
+     "triples": 60
+    },
+    {
+     "id": "dersuchendee_OE-Assist_onto2",
+     "entities": 11,
+     "triples": 73
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-1a",
+     "entities": 11,
+     "triples": 63
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-5c",
+     "entities": 11,
+     "triples": 73
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq13",
+     "entities": 11,
+     "triples": 60
+    },
+    {
+     "id": "ease-crc_vr-program-synthesis_vr_program_synthesis_objects",
+     "entities": 11,
+     "triples": 25
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full17",
+     "entities": 11,
+     "triples": 58
+    },
+    {
+     "id": "w3c-lbd-cg_bot_DULAlignment",
+     "entities": 11,
+     "triples": 51
+    },
+    {
+     "id": "ICCD-MiBACT_ArCo_catalogue-aligns",
+     "entities": 12,
+     "triples": 24
+    },
+    {
+     "id": "dersuchendee_OE-Assist_HospitalSCQ15",
+     "entities": 12,
+     "triples": 44
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-5d",
+     "entities": 12,
+     "triples": 73
+    },
+    {
+     "id": "dersuchendee_OE-Assist_SOURCECQ2",
+     "entities": 12,
+     "triples": 78
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_HospitalSCQ15",
+     "entities": 12,
+     "triples": 44
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-5d",
+     "entities": 12,
+     "triples": 73
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_SOURCECQ2",
+     "entities": 12,
+     "triples": 78
+    },
+    {
+     "id": "arces-wot_WOT-Demo_wot",
+     "entities": 13,
+     "triples": 42
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-1b",
+     "entities": 13,
+     "triples": 68
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-6b",
+     "entities": 13,
+     "triples": 50
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-8b",
+     "entities": 13,
+     "triples": 96
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq8",
+     "entities": 13,
+     "triples": 67
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-1b",
+     "entities": 13,
+     "triples": 68
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-6b",
+     "entities": 13,
+     "triples": 50
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-8b",
+     "entities": 13,
+     "triples": 96
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq8",
+     "entities": 13,
+     "triples": 67
+    },
+    {
+     "id": "ease-crc_soma_SOMA-ELAN",
+     "entities": 13,
+     "triples": 187
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full16",
+     "entities": 13,
+     "triples": 74
+    },
+    {
+     "id": "StenDoipanni_ISAAC_isaac",
+     "entities": 14,
+     "triples": 144
+    },
+    {
+     "id": "dersuchendee_OE-Assist_IntBathS1-3b",
+     "entities": 14,
+     "triples": 75
+    },
+    {
+     "id": "dersuchendee_OE-Assist_cq6",
+     "entities": 14,
+     "triples": 74
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_IntBathS1-3b",
+     "entities": 14,
+     "triples": 75
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_cq6",
+     "entities": 14,
+     "triples": 74
+    },
+    {
+     "id": "ep-infosec_33_apache_stanbol_OffLineKReSOntologyRules",
+     "entities": 14,
+     "triples": 113
+    },
+    {
+     "id": "ssprabhjot_stanbol_rmi_config",
+     "entities": 14,
+     "triples": 39
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full15",
+     "entities": 14,
+     "triples": 70
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full34",
+     "entities": 14,
+     "triples": 72
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_expectationbias_gaia",
+     "entities": 15,
+     "triples": 53
+    },
+    {
+     "id": "TAHIRBASHIRKAYANI_Topic-Modeling-Algorithms_1c8c3324-c42e-4394-a0ca-4c84783ac9e9_onRoleWork",
+     "entities": 15,
+     "triples": 61
+    },
+    {
+     "id": "code-iai_NEEM-validator_blocksworld",
+     "entities": 15,
+     "triples": 41
+    },
+    {
+     "id": "dersuchendee_OE-Assist_MusicSCQ2",
+     "entities": 15,
+     "triples": 124
+    },
+    {
+     "id": "dersuchendee_OE-Assist_MusicSCQ9",
+     "entities": 15,
+     "triples": 102
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_MusicSCQ2",
+     "entities": 15,
+     "triples": 124
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_MusicSCQ9",
+     "entities": 15,
+     "triples": 102
+    },
+    {
+     "id": "elymatos_fn3_fn5_core",
+     "entities": 15,
+     "triples": 28
+    },
+    {
+     "id": "kai-vu_bridging-bots_ontoActionGraph",
+     "entities": 15,
+     "triples": 103
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full37",
+     "entities": 15,
+     "triples": 86
+    },
+    {
+     "id": "Dorteel_orka_orka-dul",
+     "entities": 16,
+     "triples": 13
+    },
+    {
+     "id": "SUTURO_suturo_knowledge_robocup",
+     "entities": 16,
+     "triples": 45
+    },
+    {
+     "id": "dersuchendee_OE-Assist_MINSTCQ7",
+     "entities": 16,
+     "triples": 98
+    },
+    {
+     "id": "dersuchendee_OE-Assist_MusicSCQ10",
+     "entities": 16,
+     "triples": 105
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_MINSTCQ7",
+     "entities": 16,
+     "triples": 98
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_MusicSCQ10",
+     "entities": 16,
+     "triples": 105
+    },
+    {
+     "id": "ep-infosec_33_apache_stanbol_rmi_config",
+     "entities": 16,
+     "triples": 50
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full29",
+     "entities": 16,
+     "triples": 620
+    },
+    {
+     "id": "wmebrek_Multi-Context-Incremental-Reasoning-over-Data-Streams_SmartHome_Event.owl",
+     "entities": 16,
+     "triples": 60
+    },
+    {
+     "id": "Dorteel_orka_orka-dul-alignment",
+     "entities": 17,
+     "triples": 17
+    },
+    {
+     "id": "FSCHOEN_CO-PLM_AccessRegulationRule",
+     "entities": 17,
+     "triples": 46
+    },
+    {
+     "id": "StenDoipanni_XKG_factual-impact",
+     "entities": 17,
+     "triples": 17
+    },
+    {
+     "id": "dersuchendee_OE-Assist_HospitalSCQ8",
+     "entities": 17,
+     "triples": 65
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_HospitalSCQ8",
+     "entities": 17,
+     "triples": 65
+    },
+    {
+     "id": "elymatos_fn3_Conceptualization",
+     "entities": 17,
+     "triples": 92
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full14",
+     "entities": 17,
+     "triples": 79
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full9",
+     "entities": 17,
+     "triples": 90
+    },
+    {
+     "id": "HoangGiang93_mujoco_sim_box_scenario_TBox",
+     "entities": 18,
+     "triples": 98
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_congruence_bias",
+     "entities": 18,
+     "triples": 97
+    },
+    {
+     "id": "Tiago27Cruz_opengov-searchengine_addition",
+     "entities": 18,
+     "triples": 101
+    },
+    {
+     "id": "dersuchendee_OE-Assist_FestSCQ14",
+     "entities": 18,
+     "triples": 98
+    },
+    {
+     "id": "dersuchendee_OE-Assist_HospitalSCQ6",
+     "entities": 18,
+     "triples": 90
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_FestSCQ14",
+     "entities": 18,
+     "triples": 98
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_HospitalSCQ6",
+     "entities": 18,
+     "triples": 90
+    },
+    {
+     "id": "junahmkh_FLIP-KG-ISWS-24_KG",
+     "entities": 18,
+     "triples": 79
+    },
+    {
+     "id": "rybesh_linkedevents.org_index",
+     "entities": 18,
+     "triples": 137
+    },
+    {
+     "id": "rybesh_linkedevents.org_linkedevents",
+     "entities": 18,
+     "triples": 132
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full13",
+     "entities": 18,
+     "triples": 112
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full27",
+     "entities": 18,
+     "triples": 108
+    },
+    {
+     "id": "Brasidata_brasidatacenter_ns",
+     "entities": 19,
+     "triples": 43
+    },
+    {
+     "id": "MohammedDiab1_Failure_ontology_example",
+     "entities": 19,
+     "triples": 106
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_ContinuedInfluenceEffect",
+     "entities": 19,
+     "triples": 151
+    },
+    {
+     "id": "agentictrustlabs_smart-agent_governance",
+     "entities": 19,
+     "triples": 68
+    },
+    {
+     "id": "dersuchendee_OE-Assist_HospitalSCQ11",
+     "entities": 19,
+     "triples": 57
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_HospitalSCQ11",
+     "entities": 19,
+     "triples": 57
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full10",
+     "entities": 19,
+     "triples": 79
+    },
+    {
+     "id": "Llambi_Web_Semantica_FredText1",
+     "entities": 20,
+     "triples": 88
+    },
+    {
+     "id": "NeverBlink-OSS_ohi-index_basicplandescription",
+     "entities": 20,
+     "triples": 124
+    },
+    {
+     "id": "dersuchendee_OE-Assist_MusicSCQ1",
+     "entities": 20,
+     "triples": 69
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_MusicSCQ1",
+     "entities": 20,
+     "triples": 69
+    },
+    {
+     "id": "alammehwish_framester_Supplements",
+     "entities": 21,
+     "triples": 87
+    },
+    {
+     "id": "danja_dogbot_semiotics",
+     "entities": 21,
+     "triples": 223
+    },
+    {
+     "id": "feup-infolab_ontologies-database_httpwwwiritfrrecherchesMELODIontologiesIoT_Lifecycle",
+     "entities": 21,
+     "triples": 71
+    },
+    {
+     "id": "kalinidze_RIO_experiment_ri_core",
+     "entities": 21,
+     "triples": 61
+    },
+    {
+     "id": "kuhumcst_DanNet_semiotics",
+     "entities": 21,
+     "triples": 223
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full21",
+     "entities": 21,
+     "triples": 150
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full25",
+     "entities": 21,
+     "triples": 118
+    },
+    {
+     "id": "K4R-IAI_knowrob_k4r_fridge",
+     "entities": 22,
+     "triples": 41
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_choice_supportive_bias",
+     "entities": 22,
+     "triples": 88
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_confirmation_bias",
+     "entities": 22,
+     "triples": 98
+    },
+    {
+     "id": "aldogangemi_dilemmas_dilemma",
+     "entities": 22,
+     "triples": 112
+    },
+    {
+     "id": "istat_daf-ontologie-vocabolari-controllati_l0-aligns",
+     "entities": 22,
+     "triples": 20
+    },
+    {
+     "id": "istat_daf-ontologie-vocabolari-controllati_l0-aligns-AP_IT",
+     "entities": 22,
+     "triples": 33
+    },
+    {
+     "id": "italia_daf-semantic-katalod_l0-aligns",
+     "entities": 22,
+     "triples": 20
+    },
+    {
+     "id": "italia_daf-semantic-katalod_l0-aligns-AP_IT",
+     "entities": 22,
+     "triples": 20
+    },
+    {
+     "id": "italia_daf-semantics_l0-aligns-AP_IT",
+     "entities": 22,
+     "triples": 20
+    },
+    {
+     "id": "Frankgamer97_ValuesFromText_out1",
+     "entities": 23,
+     "triples": 30
+    },
+    {
+     "id": "ML-Schema_core_AlgorithmImplementationExecution",
+     "entities": 23,
+     "triples": 267
+    },
+    {
+     "id": "ecodigit_workspace_virtualEnvironments",
+     "entities": 23,
+     "triples": 122
+    },
+    {
+     "id": "semiotproject_ontologies_semiot",
+     "entities": 23,
+     "triples": 53
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full12",
+     "entities": 23,
+     "triples": 170
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_TipOfTheTonguePhenomenon",
+     "entities": 24,
+     "triples": 248
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_observereffectbias_gaia",
+     "entities": 24,
+     "triples": 78
+    },
+    {
+     "id": "dersuchendee_OE-Assist_FestSCQ7",
+     "entities": 24,
+     "triples": 106
+    },
+    {
+     "id": "dersuchendee_Onto-Generation_FestSCQ7",
+     "entities": 24,
+     "triples": 106
+    },
+    {
+     "id": "ease-crc_soma_ElanHumanSkeleton",
+     "entities": 24,
+     "triples": 113
+    },
+    {
+     "id": "fossr-project_ontology_bdi-dul",
+     "entities": 24,
+     "triples": 23
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_ExtrinsicIncentiveError",
+     "entities": 24,
+     "triples": 75
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_SpotlightEffect",
+     "entities": 24,
+     "triples": 193
+    },
+    {
+     "id": "italia_dati-semantic-assets_l0-aligns-AP_IT",
+     "entities": 24,
+     "triples": 27
+    },
+    {
+     "id": "BGOOONZ-BLOG_MainBlogContent_w3c-wot-td-ire",
+     "entities": 25,
+     "triples": 111
+    },
+    {
+     "id": "ICCD-MiBACT_ArCo_denotative-description-aligns",
+     "entities": 25,
+     "triples": 46
+    },
+    {
+     "id": "TAHIRBASHIRKAYANI_Topic-Modeling-Algorithms_dcb41386-a714-478a-a4ef-87205b90672f_rfaces",
+     "entities": 25,
+     "triples": 161
+    },
+    {
+     "id": "Llambi_Web_Semantica_FredText3",
+     "entities": 26,
+     "triples": 128
+    },
+    {
+     "id": "TAHIRBASHIRKAYANI_Topic-Modeling-Algorithms_cc41a83f-5f00-4c09-98f9-b3d0a2a2260f_nel_v1",
+     "entities": 26,
+     "triples": 113
+    },
+    {
+     "id": "Yogi-Bubu-Exam_MemOnPology_SPoMO",
+     "entities": 26,
+     "triples": 251
+    },
+    {
+     "id": "code-iai_NEEM-validator_memory",
+     "entities": 26,
+     "triples": 88
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_IllusionOfTransparency",
+     "entities": 26,
+     "triples": 201
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full46",
+     "entities": 26,
+     "triples": 135
+    },
+    {
+     "id": "SofiBar_CulturalHeritageHistoricalContext_3_v.0.2",
+     "entities": 27,
+     "triples": 112
+    },
+    {
+     "id": "cccontro_contro_persp",
+     "entities": 27,
+     "triples": 230
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_CurseOfKnowledge",
+     "entities": 27,
+     "triples": 167
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_inferred_POSTDATA_full1",
+     "entities": 27,
+     "triples": 1283
+    },
+    {
+     "id": "LA3D_cogitarelink-n3_ModifiedHazardousSituation",
+     "entities": 28,
+     "triples": 308
+    },
+    {
+     "id": "Llambi_Web_Semantica_FredText2",
+     "entities": 28,
+     "triples": 212
+    },
+    {
+     "id": "ProyectoPIONERA_automap_ontology",
+     "entities": 28,
+     "triples": 121
+    },
+    {
+     "id": "SofiBar_CulturalHeritageHistoricalContext_modelet_object_in_situation_aligned",
+     "entities": 28,
+     "triples": 139
+    },
+    {
+     "id": "Vocamp_Hazard_ModifiedHazardousSituation",
+     "entities": 28,
+     "triples": 308
+    },
+    {
+     "id": "aldogangemi_dilemmas_Centipede_sDilemmaOntology",
+     "entities": 28,
+     "triples": 113
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_IllusionOfExternalAgency",
+     "entities": 28,
+     "triples": 83
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_OstrichEffect",
+     "entities": 29,
+     "triples": 163
+    },
+    {
+     "id": "Tossing-Cookies_KRKE-gp24_persp",
+     "entities": 29,
+     "triples": 283
+    },
+    {
+     "id": "Tossing-Cookies_KRKE-gp24_perspectivisation.owl",
+     "entities": 29,
+     "triples": 283
+    },
+    {
+     "id": "refills-project_knowrob_refills_IIWA_Robot",
+     "entities": 29,
+     "triples": 106
+    },
+    {
+     "id": "ricardaa_HCXAI-Ontology_exp",
+     "entities": 29,
+     "triples": 85
+    },
+    {
+     "id": "temporal-communities_canon-curator_ontology",
+     "entities": 29,
+     "triples": 104
+    },
+    {
+     "id": "AlessandroBertozzi_triple-ontology_TBOX",
+     "entities": 30,
+     "triples": 103
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_SemmelweisReflex",
+     "entities": 30,
+     "triples": 251
+    },
+    {
+     "id": "Srikanth635_knowrob_binder_events",
+     "entities": 30,
+     "triples": 72
+    },
+    {
+     "id": "landrs-toolkit_LANDRS-o_dronekg",
+     "entities": 30,
+     "triples": 157
+    },
+    {
+     "id": "raysnto_goophub-backend_temp",
+     "entities": 30,
+     "triples": 96
+    },
+    {
+     "id": "BGOOONZ-BLOG_MainBlogContent_ssn-dul",
+     "entities": 31,
+     "triples": 94
+    },
+    {
+     "id": "code-iai_NEEM-validator_IIWA",
+     "entities": 31,
+     "triples": 112
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_DenominationEffect",
+     "entities": 31,
+     "triples": 98
+    },
+    {
+     "id": "kai-vu_OntoBOT_ontology",
+     "entities": 31,
+     "triples": 147
+    },
+    {
+     "id": "JanChristianRedlich_DMFO_mar-tbox",
+     "entities": 32,
+     "triples": 96
+    },
+    {
+     "id": "StenDoipanni_XKG_image-schemas",
+     "entities": 32,
+     "triples": 63
+    },
+    {
+     "id": "collections-ontology_collections-ontology_alignment",
+     "entities": 32,
+     "triples": 114
+    },
+    {
+     "id": "ease-crc_soma_SOMA-AGENT",
+     "entities": 32,
+     "triples": 149
+    },
+    {
+     "id": "marcocuccarini_StereoGraphUnveilingStereotypes_stereograph",
+     "entities": 32,
+     "triples": 87
+    },
+    {
+     "id": "AlessandroBertozzi_triple-ontology_ABOX",
+     "entities": 33,
+     "triples": 138
+    },
+    {
+     "id": "Brasidata_brasidatacenter_schema",
+     "entities": 33,
+     "triples": 174
+    },
+    {
+     "id": "Javierbj02_Towards-Causal-Reasoning-Robotics_ocra.owl",
+     "entities": 33,
+     "triples": 517
+    },
+    {
+     "id": "albertoOA_know_memory_ocra",
+     "entities": 33,
+     "triples": 517
+    },
+    {
+     "id": "aldogangemi_ecmo_ecmo-risk",
+     "entities": 33,
+     "triples": 240
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_survivorship-bias",
+     "entities": 33,
+     "triples": 152
+    },
+    {
+     "id": "ICCD-MiBACT_ArCo_location-aligns",
+     "entities": 34,
+     "triples": 56
+    },
+    {
+     "id": "feup-infolab_ontologies-database_httpwwwessepuntatoit201310vagueness",
+     "entities": 34,
+     "triples": 366
+    },
+    {
+     "id": "StenDoipanni_ValueNet_mft",
+     "entities": 35,
+     "triples": 184
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_general",
+     "entities": 35,
+     "triples": 265
+    },
+    {
+     "id": "aldogangemi_ecmo_ecmo-impact",
+     "entities": 36,
+     "triples": 278
+    },
+    {
+     "id": "britishlibrary_jcpc-linked-data_JCPCDataOntology_V5_20180202",
+     "entities": 36,
+     "triples": 256
+    },
+    {
+     "id": "skg-if_data-model_skg-o",
+     "entities": 36,
+     "triples": 150
+    },
+    {
+     "id": "SofiBar_CulturalHeritageHistoricalContext_module_3",
+     "entities": 37,
+     "triples": 130
+    },
+    {
+     "id": "ease-crc_soma_SOMA-STATE",
+     "entities": 37,
+     "triples": 174
+    },
+    {
+     "id": "ease-crc_vr-program-synthesis_vr_program_synthesis",
+     "entities": 37,
+     "triples": 62
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_subadditivity-effect",
+     "entities": 37,
+     "triples": 230
+    },
+    {
+     "id": "aldogangemi_dilemmas_Hedgehog_20Dilemma",
+     "entities": 38,
+     "triples": 195
+    },
+    {
+     "id": "BGOOONZ-BLOG_MainBlogContent_w3c-wot-td-ontology",
+     "entities": 39,
+     "triples": 154
+    },
+    {
+     "id": "KE-UniLiv_animl-ontology_module1_overlapping_logmap2",
+     "entities": 39,
+     "triples": 187
+    },
+    {
+     "id": "cccontro_contro_arg",
+     "entities": 39,
+     "triples": 486
+    },
+    {
+     "id": "ease-crc_cram_knowledge_cram_failures",
+     "entities": 39,
+     "triples": 116
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_AppealToProbability",
+     "entities": 39,
+     "triples": 215
+    },
+    {
+     "id": "Srikanth635_knowrob_binder_swrl",
+     "entities": 40,
+     "triples": 110
+    },
+    {
+     "id": "code-iai_NEEM-validator_swrl",
+     "entities": 40,
+     "triples": 108
+    },
+    {
+     "id": "essepuntato_allot_allot",
+     "entities": 40,
+     "triples": 204
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_MurphysLaw",
+     "entities": 40,
+     "triples": 260
+    },
+    {
+     "id": "linked-solutions_prefix.cc-harvest_allot",
+     "entities": 40,
+     "triples": 204
+    },
+    {
+     "id": "D3mianGianoz_Ferrate_onto_ferrate_export",
+     "entities": 41,
+     "triples": 277
+    },
+    {
+     "id": "LA3D_rlm_SystemsLite",
+     "entities": 41,
+     "triples": 262
+    },
+    {
+     "id": "StenDoipanni_BiggerPicture_line_40",
+     "entities": 41,
+     "triples": 131
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_ZeroSumBias",
+     "entities": 41,
+     "triples": 228
+    },
+    {
+     "id": "ease-crc_vr-program-synthesis_UR5Robotiq",
+     "entities": 42,
+     "triples": 115
+    },
+    {
+     "id": "FSCHOEN_CO-PLM_ProductPart",
+     "entities": 43,
+     "triples": 168
+    },
+    {
+     "id": "Srikanth635_knowrob_binder_image-schema",
+     "entities": 43,
+     "triples": 285
+    },
+    {
+     "id": "ease-crc_soma_SOMA-WF",
+     "entities": 43,
+     "triples": 262
+    },
+    {
+     "id": "KE-UniLiv_animl-ontology_logmap_anchors",
+     "entities": 44,
+     "triples": 491
+    },
+    {
+     "id": "OpenIotOrg_openiot-light_clouddb",
+     "entities": 44,
+     "triples": 184
+    },
+    {
+     "id": "StenDoipanni_ISAAC_mpc",
+     "entities": 44,
+     "triples": 207
+    },
+    {
+     "id": "mjavadf_its-conspiracy_CT_ontology",
+     "entities": 44,
+     "triples": 193
+    },
+    {
+     "id": "SofiBar_CulturalHeritageHistoricalContext_module_2",
+     "entities": 45,
+     "triples": 150
+    },
+    {
+     "id": "giorgiacrosilla_biasontology_NormalcyBias",
+     "entities": 45,
+     "triples": 221
+    },
+    {
+     "id": "SPAROntologies_pwo_pwo",
+     "entities": 46,
+     "triples": 263
+    },
+    {
+     "id": "conocirone_german_travel_companion_german_city_tourism_final_d2",
+     "entities": 46,
+     "triples": 230
+    },
+    {
+     "id": "fusion-jena_ReproduceMeON_pwo",
+     "entities": 46,
+     "triples": 263
+    },
+    {
+     "id": "linked-solutions_prefix.cc-harvest_pwo",
+     "entities": 46,
+     "triples": 263
+    },
+    {
+     "id": "liuji1031_ontology_to_schema_pwo",
+     "entities": 46,
+     "triples": 263
+    },
+    {
+     "id": "nvbach91_phd-odyssey_pwo",
+     "entities": 46,
+     "triples": 263
+    },
+    {
+     "id": "istat_daf-ontologie-vocabolari-controllati_IoT-AP_IT-aligns",
+     "entities": 47,
+     "triples": 107
+    },
+    {
+     "id": "italia_daf-semantic-kbaselib_IoT-aligns-AP_IT",
+     "entities": 47,
+     "triples": 158
+    },
+    {
+     "id": "knowrob_knowrob_addons_battat_strategy",
+     "entities": 47,
+     "triples": 91
+    },
+    {
+     "id": "lisontology_Lisontology-_creon_20_1",
+     "entities": 47,
+     "triples": 238
+    },
+    {
+     "id": "openphacts_IdentityMappingService_VoidInfo",
+     "entities": 47,
+     "triples": 861
+    },
+    {
+     "id": "polifonia-project_music-representation-ontology_music-representation-aligns",
+     "entities": 47,
+     "triples": 104
+    },
+    {
+     "id": "BharathMuppasani_AI-Planning-Ontology_plan-ontology-rdf-ESWC",
+     "entities": 48,
+     "triples": 228
+    },
+    {
+     "id": "DataScienceLabFHSWF_KnowledgeGraphBuilder_plan-ontology-v1.0",
+     "entities": 48,
+     "triples": 228
+    },
+    {
+     "id": "StenDoipanni_BiggerPicture_line_54",
+     "entities": 48,
+     "triples": 182
+    },
+    {
+     "id": "albertoOA_know_memory_ocra_common",
+     "entities": 48,
+     "triples": 289
+    },
+    {
+     "id": "openphacts_Validator_VoidInfo",
+     "entities": 48,
+     "triples": 728
+    },
+    {
+     "id": "SofiBar_CulturalHeritageHistoricalContext_model_Evolution_aligned",
+     "entities": 49,
+     "triples": 280
+    },
+    {
+     "id": "g-nitin_Plan-Explanations_plan-ontology-rdf-instances_blocksworld",
+     "entities": 49,
+     "triples": 502
+    },
+    {
+     "id": "g-nitin_Plan-Explanations_plan-ontology-rdf-instances_sokoban",
+     "entities": 49,
+     "triples": 958
+    },
+    {
+     "id": "mjavadf_its-conspiracy_business_and_industry",
+     "entities": 49,
+     "triples": 201
+    },
+    {
+     "id": "world-literature-kg_ontologies_urbooks",
+     "entities": 49,
+     "triples": 125
+    },
+    {
+     "id": "Tossing-Cookies_KRKE-gp24_YOUTH",
+     "entities": 51,
+     "triples": 489
+    },
+    {
+     "id": "D3mianGianoz_Ferrate_onto_ferrate_final",
+     "entities": 52,
+     "triples": 690
+    },
+    {
+     "id": "code-iai_NEEM-validator_srdl2-cap",
+     "entities": 52,
+     "triples": 162
+    },
+    {
+     "id": "sbrzt_sirius_hero",
+     "entities": 52,
+     "triples": 387
+    },
+    {
+     "id": "bdiehu_lop_sixnations2023",
+     "entities": 53,
+     "triples": 243
+    },
+    {
+     "id": "bdiehu_lop_sixnations2023NotOK",
+     "entities": 53,
+     "triples": 243
+    },
+    {
+     "id": "vocol_OpenResearch_or",
+     "entities": 53,
+     "triples": 138
+    },
+    {
+     "id": "TAHIRBASHIRKAYANI_Topic-Modeling-Algorithms_f87d74dc-16f5-4764-b81e-058a1eca3cfe_ionOld",
+     "entities": 54,
+     "triples": 484
+    },
+    {
+     "id": "anuzzolese_crome_crome-ontology",
+     "entities": 54,
+     "triples": 238
+    },
+    {
+     "id": "ease-crc_vr-program-synthesis_artm",
+     "entities": 54,
+     "triples": 92
+    },
+    {
+     "id": "elymatos_fn3_csp",
+     "entities": 54,
+     "triples": 210
+    },
+    {
+     "id": "dersuchendee_OE-Assist_music_ontogenia_gpt-4",
+     "entities": 55,
+     "triples": 349
+    },
+    {
+     "id": "StenDoipanni_BiggerPicture_line_20",
+     "entities": 57,
+     "triples": 186
+    },
+    {
+     "id": "StenDoipanni_BiggerPicture_line_60",
+     "entities": 57,
+     "triples": 194
+    },
+    {
+     "id": "akasten_signingframework_signature",
+     "entities": 57,
+     "triples": 297
+    },
+    {
+     "id": "andreasalvucci_influence_pred_meetups_fne",
+     "entities": 57,
+     "triples": 483
+    },
+    {
+     "id": "donlindsay_semanticWeb_provenance-ns",
+     "entities": 58,
+     "triples": 290
+    },
+    {
+     "id": "halestudio_hale_provenance",
+     "entities": 58,
+     "triples": 292
+    },
+    {
+     "id": "istat_daf-ontologie-vocabolari-controllati_IoT-aligns-AP_IT",
+     "entities": 58,
+     "triples": 113
+    },
+    {
+     "id": "world-literature-kg_ontologies_PeopleInTheMedia",
+     "entities": 58,
+     "triples": 277
+    },
+    {
+     "id": "333-333-333_text-2-rdf_output",
+     "entities": 60,
+     "triples": 205
+    },
+    {
+     "id": "ICCD-MiBACT_ArCo_core-aligns",
+     "entities": 60,
+     "triples": 101
+    },
+    {
+     "id": "Sarthak-100_Validating-Ontology-Characteristics_inclass_onto",
+     "entities": 60,
+     "triples": 198
+    },
+    {
+     "id": "marcostranisci_nudging-ontology_upX",
+     "entities": 60,
+     "triples": 127
+    },
+    {
+     "id": "mjavadf_its-conspiracy_aviation",
+     "entities": 60,
+     "triples": 170
+    },
+    {
+     "id": "practikpharma_PGxO_pgxo",
+     "entities": 60,
+     "triples": 158
+    },
+    {
+     "id": "Sarthak-100_Validating-Ontology-Characteristics_inclass_ontology",
+     "entities": 61,
+     "triples": 213
+    },
+    {
+     "id": "aldogangemi_dilemmas_coredilemmacatch22",
+     "entities": 61,
+     "triples": 294
+    },
+    {
+     "id": "shelomi99_e-valuator_1_model",
+     "entities": 61,
+     "triples": 347
+    },
+    {
+     "id": "landrs-toolkit_landrs-toolkit.github.io_ontology",
+     "entities": 62,
+     "triples": 254
+    },
+    {
+     "id": "spice-h2020_SON_valuecore_with_value_frames",
+     "entities": 62,
+     "triples": 210
+    },
+    {
+     "id": "OpenIotOrg_openiot-light_savedFromProtegeCopy",
+     "entities": 63,
+     "triples": 224
+    },
+    {
+     "id": "asteriusj_semanticdatamaster_fiafiafPerson",
+     "entities": 63,
+     "triples": 396
+    },
+    {
+     "id": "BGOOONZ-BLOG_MainBlogContent_dul-alignment",
+     "entities": 64,
+     "triples": 118
+    },
+    {
+     "id": "Srikanth635_knowrob_binder_srdl2-cap",
+     "entities": 64,
+     "triples": 167
+    },
+    {
+     "id": "alicebordignon_UniOn_FinalUniOn",
+     "entities": 64,
+     "triples": 441
+    },
+    {
+     "id": "alicebordignon_UniOn_ontology",
+     "entities": 64,
+     "triples": 441
+    },
+    {
+     "id": "feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L2owl",
+     "entities": 64,
+     "triples": 305
+    },
+    {
+     "id": "API4KBs_kmdp-models_pro",
+     "entities": 65,
+     "triples": 293
+    },
+    {
+     "id": "SPAROntologies_pro_pro",
+     "entities": 65,
+     "triples": 295
+    },
+    {
+     "id": "liuji1031_ontology_to_schema_pro",
+     "entities": 65,
+     "triples": 295
+    },
+    {
+     "id": "nvbach91_iga-knerd_pro",
+     "entities": 65,
+     "triples": 295
+    },
+    {
+     "id": "kas-lab_knowrob_intro_pick_place",
+     "entities": 66,
+     "triples": 180
+    },
+    {
+     "id": "knowrob_knowrob_addons_assembly_test",
+     "entities": 66,
+     "triples": 152
+    },
+    {
+     "id": "DataScienceLabFHSWF_KnowledgeGraphBuilder_plan-ontology-v2.0",
+     "entities": 67,
+     "triples": 317
+    },
+    {
+     "id": "Luzzu_Framework_hartigprov",
+     "entities": 67,
+     "triples": 297
+    },
+    {
+     "id": "dersuchendee_OE-Assist_hospital_ontogenia_gpt-4",
+     "entities": 67,
+     "triples": 429
+    },
+    {
+     "id": "irnerio-opendata_memo_memo",
+     "entities": 67,
+     "triples": 431
+    },
+    {
+     "id": "KE-UniLiv_animl-ontology_logmap2_mappings",
+     "entities": 68,
+     "triples": 721
+    },
+    {
+     "id": "aldogangemi_dilemmas_Traveler_sDilemmaOntology_20",
+     "entities": 68,
+     "triples": 197
+    },
+    {
+     "id": "kas-lab_knowrob_intro_krr_exercise",
+     "entities": 68,
+     "triples": 173
+    },
+    {
+     "id": "StenDoipanni_ValueNet_ValueCore",
+     "entities": 69,
+     "triples": 254
+    },
+    {
+     "id": "aldogangemi_ecmo_ecmo-disaster",
+     "entities": 69,
+     "triples": 441
+    },
+    {
+     "id": "italia_dati-semantic-assets_School-AP_IT",
+     "entities": 70,
+     "triples": 854
+    },
+    {
+     "id": "lisontology_Lisontology-_aligned_lisontology",
+     "entities": 70,
+     "triples": 322
+    },
+    {
+     "id": "API4KBs_kmdp-models_pso",
+     "entities": 71,
+     "triples": 309
+    },
+    {
+     "id": "NaivPhys4RP_naivphys4rp_SOMA-TraceBot-V2",
+     "entities": 71,
+     "triples": 185
+    },
+    {
+     "id": "SPAROntologies_pso_pso",
+     "entities": 71,
+     "triples": 312
+    },
+    {
+     "id": "aldogangemi_dilemmas_Volunteers_Dilemma",
+     "entities": 71,
+     "triples": 371
+    },
+    {
+     "id": "linked-solutions_prefix.cc-harvest_pso",
+     "entities": 71,
+     "triples": 312
+    },
+    {
+     "id": "liuji1031_ontology_to_schema_pso",
+     "entities": 71,
+     "triples": 312
+    },
+    {
+     "id": "code-iai_NEEM-validator_PR2",
+     "entities": 72,
+     "triples": 280
+    },
+    {
+     "id": "world-literature-kg_ontologies_urwriters",
+     "entities": 72,
+     "triples": 281
+    },
+    {
+     "id": "DataScienceLabFHSWF_OntologyExtender_ontology_latest",
+     "entities": 73,
+     "triples": 320
+    },
+    {
+     "id": "feup-infolab_ontologies-database_httpwwwontologydesignpatternsorgontlmmLMM_L1owl",
+     "entities": 73,
+     "triples": 305
+    },
+    {
+     "id": "linked-solutions_prefix.cc-harvest_lmm1",
+     "entities": 73,
+     "triples": 305
+    },
+    {
+     "id": "mpomarlan_robontics2022_ISL2OWL_4_Robontics",
+     "entities": 75,
+     "triples": 674
+    },
+    {
+     "id": "KonschinAlina_test-binder_BA-class_extraction-SOMA",
+     "entities": 76,
+     "triples": 243
+    },
+    {
+     "id": "aldogangemi_ecmo_ecmo-governance",
+     "entities": 76,
+     "triples": 658
+    },
+    {
+     "id": "education-ontology_education_School-AP_IT",
+     "entities": 76,
+     "triples": 716
+    },
+    {
+     "id": "Srikanth635_knowrob_binder_URDF",
+     "entities": 81,
+     "triples": 399
+    },
+    {
+     "id": "dkmfbk_pikes_fred.1",
+     "entities": 81,
+     "triples": 421
+    },
+    {
+     "id": "code-iai_NEEM-validator_URDF",
+     "entities": 82,
+     "triples": 408
+    },
+    {
+     "id": "enricabruno_ficto_ontology",
+     "entities": 82,
+     "triples": 274
+    },
+    {
+     "id": "pstlab_MigrAI_Ontology_MigrAI_v0.2",
+     "entities": 82,
+     "triples": 378
+    },
+    {
+     "id": "delfimpandiani_onTox_meme_kg_plus_ont",
+     "entities": 83,
+     "triples": 2282
+    },
+    {
+     "id": "delfimpandiani_onTox_ontox",
+     "entities": 83,
+     "triples": 293
+    },
+    {
+     "id": "essepuntato_ido_ido-2016-03-11_0-4",
+     "entities": 83,
+     "triples": 715
+    },
+    {
+     "id": "MareGraph-EU_assets_marine-observation",
+     "entities": 84,
+     "triples": 692
+    },
+    {
+     "id": "SUTURO_suturo_knowledge_rooms",
+     "entities": 86,
+     "triples": 204
+    },
+    {
+     "id": "DrLux_Musicist_Ontology_rdf_musicista",
+     "entities": 87,
+     "triples": 714
+    },
+    {
+     "id": "DrLux_Musicist_Ontology_turtle_musicista",
+     "entities": 87,
+     "triples": 716
+    },
+    {
+     "id": "Food-Ninja_PouringFood_PouringFood",
+     "entities": 87,
+     "triples": 584
+    },
+    {
+     "id": "essepuntato_ido_04",
+     "entities": 87,
+     "triples": 443
+    },
+    {
+     "id": "AbhijitVyas_bielefeld_study_neem_SOMA-HOME-addons",
+     "entities": 88,
+     "triples": 535
+    },
+    {
+     "id": "hacid-project_knowledge-graph_PlansLite",
+     "entities": 88,
+     "triples": 592
+    },
+    {
+     "id": "Heideggerian-AI-v5_khafre_khafre",
+     "entities": 90,
+     "triples": 324
+    },
+    {
+     "id": "ICCD-MiBACT_ArCo_context-description-aligns",
+     "entities": 90,
+     "triples": 162
+    },
+    {
+     "id": "knowrob_knowrob_addons_knowrob_planning",
+     "entities": 90,
+     "triples": 399
+    },
+    {
+     "id": "FedericoGuidazzi_PizzaOntology_pizzaOntology",
+     "entities": 91,
+     "triples": 1030
+    },
+    {
+     "id": "cassanoe_progetto_modsem_2023_progetto",
+     "entities": 91,
+     "triples": 680
+    },
+    {
+     "id": "AnLiGentile_cLODg_conference-ontology-alignments",
+     "entities": 92,
+     "triples": 161
+    },
+    {
+     "id": "practikpharma_PGxO_pgxo_with_instances",
+     "entities": 92,
+     "triples": 269
+    },
+    {
+     "id": "rana-othman_Huam-Affective-States-and-their-influences-Ontology-HASIO_FHNOntology",
+     "entities": 92,
+     "triples": 706
+    },
+    {
+     "id": "anuzzolese_cLODg2_conference-ontology-alignments",
+     "entities": 94,
+     "triples": 163
+    },
+    {
+     "id": "disit_servicemap_2014-05-22-cito-2_6_3",
+     "entities": 94,
+     "triples": 500
+    },
+    {
+     "id": "hacid-project_knowledge-graph_ccso",
+     "entities": 94,
+     "triples": 537
+    },
+    {
+     "id": "plazi_ontologies_cito",
+     "entities": 94,
+     "triples": 459
+    },
+    {
+     "id": "RubenVerborgh_WebsiteToRDF_cito",
+     "entities": 95,
+     "triples": 504
+    },
+    {
+     "id": "Srikanth635_knowrob_binder_PR2",
+     "entities": 95,
+     "triples": 316
+    },
+    {
+     "id": "GOLEM-lab_golem-ontology_golem_v2-0_dev",
+     "entities": 96,
+     "triples": 717
+    },
+    {
+     "id": "cccontro_contro_data",
+     "entities": 96,
+     "triples": 477
+    },
+    {
+     "id": "knowrob_knowrob_addons_knowrob_assembly",
+     "entities": 96,
+     "triples": 336
+    },
+    {
+     "id": "knowrob_knowrob_addons_knowrob_paramserver",
+     "entities": 96,
+     "triples": 451
+    },
+    {
+     "id": "API4KBs_kmdp-models_cito",
+     "entities": 97,
+     "triples": 513
+    },
+    {
+     "id": "GOLEM-lab_golem-ontology_golem_v2-0_dev_new_classes",
+     "entities": 99,
+     "triples": 730
+    },
+    {
+     "id": "code-iai_NEEM-validator_srdl2-comp",
+     "entities": 99,
+     "triples": 289
+    },
+    {
+     "id": "GOLEM-lab_golem-ontology_golem",
+     "entities": 100,
+     "triples": 798
+    },
+    {
+     "id": "mducos_SFonto_golem_v2-0",
+     "entities": 100,
+     "triples": 798
+    },
+    {
+     "id": "Srikanth635_knowrob_binder_parser-test",
+     "entities": 101,
+     "triples": 362
+    },
+    {
+     "id": "engineerkong_ARGUS-KGQA_panoptes3",
+     "entities": 101,
+     "triples": 295
+    },
+    {
+     "id": "code-iai_NEEM-validator_parser-test",
+     "entities": 102,
+     "triples": 364
+    },
+    {
+     "id": "Heideggerian-AI-v5_khafre_affordances_backup",
+     "entities": 104,
+     "triples": 1934
+    },
+    {
+     "id": "NaivPhys4RP_naivphys4rp_SOMA-TraceBot",
+     "entities": 104,
+     "triples": 290
+    },
+    {
+     "id": "hsu-aut_IndustrialStandard-ODP-AutomationML_AutomationML",
+     "entities": 104,
+     "triples": 746
+    },
+    {
+     "id": "tetherless-world_food-explanation-ontology_eo",
+     "entities": 105,
+     "triples": 960
+    },
+    {
+     "id": "GOLEM-lab_golem-ontology_golem_v2-0_dev_new_classes_owl2dl",
+     "entities": 106,
+     "triples": 753
+    },
+    {
+     "id": "hsu-aut_Contextualizing-Timed-Automata-for-Agentic-LLM-Based-Fault-Diagnosis-Results_AutomationML",
+     "entities": 107,
+     "triples": 912
+    },
+    {
+     "id": "Javierbj02_TFM_MLO",
+     "entities": 108,
+     "triples": 1203
+    },
+    {
+     "id": "andreafancellu_Ontology-Funghi-e-Funghi_Funghi_Funghi",
+     "entities": 108,
+     "triples": 986
+    },
+    {
+     "id": "HoangGiang93_mujoco_sim_USD",
+     "entities": 109,
+     "triples": 775
+    },
+    {
+     "id": "Kurrawong_semantic-background_cito",
+     "entities": 109,
+     "triples": 563
+    },
+    {
+     "id": "StenDoipanni_ISAAC_j87",
+     "entities": 109,
+     "triples": 435
+    },
+    {
+     "id": "ease-crc_soma_USD",
+     "entities": 109,
+     "triples": 775
+    },
+    {
+     "id": "elymatos_fn3_gemini_ecology_microontologies",
+     "entities": 109,
+     "triples": 340
+    },
+    {
+     "id": "HerculesCRUE_ROH_cito",
+     "entities": 110,
+     "triples": 576
+    },
+    {
+     "id": "HoangGiang93_ProcTHOR_Converter_USD",
+     "entities": 110,
+     "triples": 780
+    },
+    {
+     "id": "NCI-Semantic-Infrastructure_si-schemas_cito",
+     "entities": 110,
+     "triples": 576
+    },
+    {
+     "id": "RiverBench_schema_cito",
+     "entities": 110,
+     "triples": 572
+    },
+    {
+     "id": "SPAROntologies_cito_cito",
+     "entities": 110,
+     "triples": 576
+    },
+    {
+     "id": "casework_CASE-Corpora_cito",
+     "entities": 110,
+     "triples": 576
+    },
+    {
+     "id": "julianpaulussen_RIRPDM_cito",
+     "entities": 110,
+     "triples": 946
+    },
+    {
+     "id": "linked-solutions_prefix.cc-harvest_cito",
+     "entities": 110,
+     "triples": 576
+    },
+    {
+     "id": "liuji1031_ontology_to_schema_cito",
+     "entities": 110,
+     "triples": 576
+    },
+    {
+     "id": "nvbach91_iga-knerd_cito",
+     "entities": 110,
+     "triples": 576
+    },
+    {
+     "id": "prei007_litnet_cito.owl",
+     "entities": 110,
+     "triples": 573
+    },
+    {
+     "id": "tetherless-world_sudo-ontology_cito-profile",
+     "entities": 110,
+     "triples": 576
+    },
+    {
+     "id": "feup-infolab_ontologies-database_httpwwwiritfrrecherchesMELODIontologiesIoT_O",
+     "entities": 111,
+     "triples": 337
+    },
+    {
+     "id": "knowrob_knowrob_srdl2-comp",
+     "entities": 111,
+     "triples": 350
+    },
+    {
+     "id": "linked-solutions_prefix.cc-harvest_ioto",
+     "entities": 111,
+     "triples": 337
+    },
+    {
+     "id": "Javierbj02_Towards-Causal-Reasoning-Robotics_SOMA_and_OCRA_refined",
+     "entities": 112,
+     "triples": 1314
+    },
+    {
+     "id": "noorbakerally_SmartCityOntologies_74_openiot",
+     "entities": 112,
+     "triples": 423
+    },
+    {
+     "id": "opencitations_lode_cito",
+     "entities": 112,
+     "triples": 972
+    },
+    {
+     "id": "casework_CASE-Corpora_formatted-cito",
+     "entities": 113,
+     "triples": 972
+    },
+    {
+     "id": "dersuchendee_vibe-ontology_vibeontology",
+     "entities": 113,
+     "triples": 1167
+    },
+    {
+     "id": "marcostranisci_nudging-ontology_nudging",
+     "entities": 113,
+     "triples": 493
+    },
+    {
+     "id": "sofiamaolo_MCWS_nutrition_inferred",
+     "entities": 113,
+     "triples": 1770
+    },
+    {
+     "id": "LA3D_cogitarelink-solid_datacite",
+     "entities": 115,
+     "triples": 936
+    },
+    {
+     "id": "Javierbj02_TFM_MLO_instantiated",
+     "entities": 116,
+     "triples": 1234
+    },
+    {
+     "id": "SmartDataAnalytics_boost40_automationml",
+     "entities": 116,
+     "triples": 600
+    },
+    {
+     "id": "delfimpandiani_mosaic_musco_v0.2",
+     "entities": 116,
+     "triples": 333
+    },
+    {
+     "id": "i40-Tools_AutomationMLOntology_aml",
+     "entities": 116,
+     "triples": 600
+    },
+    {
+     "id": "i40-Tools_AutomationMLOntology_ontology",
+     "entities": 116,
+     "triples": 600
+    },
+    {
+     "id": "i40-Tools_SemCPS_aml",
+     "entities": 116,
+     "triples": 583
+    },
+    {
+     "id": "sofiamaolo_MCWS_nutrition",
+     "entities": 116,
+     "triples": 1177
+    },
+    {
+     "id": "StenDoipanni_ISAAC_isaac_vanilla",
+     "entities": 117,
+     "triples": 891
+    },
+    {
+     "id": "DrInventor_ontologies_sci-doc",
+     "entities": 118,
+     "triples": 665
+    },
+    {
+     "id": "sirius-org_hero_hero",
+     "entities": 118,
+     "triples": 790
+    },
+    {
+     "id": "landrs-toolkit_LANDRS-o_ontology",
+     "entities": 119,
+     "triples": 656
+    },
+    {
+     "id": "landrs-toolkit_LANDRS-o_ontology-inf",
+     "entities": 119,
+     "triples": 1336
+    },
+    {
+     "id": "marco-scarnato_Ontology-Project_manga",
+     "entities": 119,
+     "triples": 855
+    },
+    {
+     "id": "marco-scarnato_Ontology-Project_mangaDoc",
+     "entities": 119,
+     "triples": 855
+    },
+    {
+     "id": "Heideggerian-AI-v5_khafre_affordances",
+     "entities": 120,
+     "triples": 1764
+    },
+    {
+     "id": "Javierbj02_Towards-Causal-Reasoning-Robotics_SOMA_and_OCRA_refined_instantiated",
+     "entities": 120,
+     "triples": 1343
+    },
+    {
+     "id": "StenDoipanni_XKG_base-graph",
+     "entities": 120,
+     "triples": 293
+    },
+    {
+     "id": "code-iai_NEEM-validator_execution-test",
+     "entities": 120,
+     "triples": 332
+    },
+    {
+     "id": "marco-scarnato_Ontology-Project_ontology",
+     "entities": 121,
+     "triples": 865
+    },
+    {
+     "id": "marcostranisci_o-dang_o-dang",
+     "entities": 121,
+     "triples": 262
+    },
+    {
+     "id": "Ferch42_Pronto_Implementation_pronto",
+     "entities": 123,
+     "triples": 257
+    },
+    {
+     "id": "SofiBar_CulturalHeritageHistoricalContext_chint",
+     "entities": 123,
+     "triples": 603
+    },
+    {
+     "id": "acontenti_progetto-modsem_ontology",
+     "entities": 123,
+     "triples": 943
+    },
+    {
+     "id": "acontenti_progetto-modsem_survival",
+     "entities": 123,
+     "triples": 945
+    },
+    {
+     "id": "landrs-toolkit_landrs-drone-TOAST_base",
+     "entities": 123,
+     "triples": 1438
+    },
+    {
+     "id": "dice-group_Cetus_DOLCE_hierarchy",
+     "entities": 124,
+     "triples": 373
+    },
+    {
+     "id": "marco-scarnato_Ontology-Project_mangaSPQRL",
+     "entities": 124,
+     "triples": 1088
+    },
+    {
+     "id": "marco-scarnato_Ontology-Project_mangaSWRL",
+     "entities": 124,
+     "triples": 1087
+    },
+    {
+     "id": "BGOOONZ-BLOG_MainBlogContent_ssnx",
+     "entities": 125,
+     "triples": 832
+    },
+    {
+     "id": "acontenti_progetto-modsem_survival-materialized",
+     "entities": 125,
+     "triples": 1614
+    },
+    {
+     "id": "pstlab_KOaLaR_sir_stimulation_v1.0",
+     "entities": 125,
+     "triples": 484
+    },
+    {
+     "id": "aldogangemi_dilemmas_Hobbesiantrap",
+     "entities": 126,
+     "triples": 604
+    },
+    {
+     "id": "Miciox5_modwebsem_museum",
+     "entities": 127,
+     "triples": 877
+    },
+    {
+     "id": "BonincontroL_ModSem_project_Games_Ontology",
+     "entities": 128,
+     "triples": 1127
+    },
+    {
+     "id": "Srikanth635_knowrob_binder_pancake",
+     "entities": 128,
+     "triples": 470
+    },
+    {
+     "id": "code-iai_NEEM-validator_pancake",
+     "entities": 128,
+     "triples": 473
+    },
+    {
+     "id": "marco-scarnato_Ontology-Project_mangaExported",
+     "entities": 128,
+     "triples": 1426
+    },
+    {
+     "id": "Grandi-Luca_ontologia_cibi_tipici_Untitled",
+     "entities": 129,
+     "triples": 1047
+    },
+    {
+     "id": "Grandi-Luca_ontologia_cibi_tipici_cibi_tipici",
+     "entities": 129,
+     "triples": 1090
+    },
+    {
+     "id": "i40-Tools_AutomationMLOntology_amlExample_02_InstanceHierarchy",
+     "entities": 130,
+     "triples": 677
+    },
+    {
+     "id": "i40-Tools_AutomationMLOntology_amlExample_03_InternalElement",
+     "entities": 130,
+     "triples": 673
+    },
+    {
+     "id": "marcostranisci_nudging-ontology_nudging_base",
+     "entities": 130,
+     "triples": 544
+    },
+    {
+     "id": "marcostranisci_o-dang4evalita_o-dang",
+     "entities": 130,
+     "triples": 295
+    },
+    {
+     "id": "semanticweb-tools_refract_multi",
+     "entities": 130,
+     "triples": 593
+    },
+    {
+     "id": "i40-Tools_AutomationMLOntology_amlExample_10_Roles",
+     "entities": 131,
+     "triples": 674
+    },
+    {
+     "id": "minelabwot_SWoT_swot-o",
+     "entities": 131,
+     "triples": 600
+    },
+    {
+     "id": "i40-Tools_AutomationMLOntology_amlExample_04_SystemUnitClassLib",
+     "entities": 132,
+     "triples": 682
+    },
+    {
+     "id": "kaviyachandran_situational_awareness_example_situation_awareness_example",
+     "entities": 132,
+     "triples": 488
+    },
+    {
+     "id": "Muzzamil104612_Dressing-Fashion-Trends_Phase2",
+     "entities": 134,
+     "triples": 654
+    },
+    {
+     "id": "minelabwot_sensor_annotation_swot-o",
+     "entities": 134,
+     "triples": 622
+    },
+    {
+     "id": "Food-Ninja_CuttingFood_food_cutting",
+     "entities": 135,
+     "triples": 1641
+    },
+    {
+     "id": "HoangGiang93_ProcTHOR_Converter_SOMA-HOME",
+     "entities": 136,
+     "triples": 508
+    },
+    {
+     "id": "alammehwish_framester_framester",
+     "entities": 136,
+     "triples": 439
+    },
+    {
+     "id": "i40-Tools_AutomationMLOntology_amlExample_06_PPR_Concept",
+     "entities": 137,
+     "triples": 700
+    },
+    {
+     "id": "ISE-FIZKarlsruhe_viewsari_viewsari",
+     "entities": 138,
+     "triples": 956
+    },
+    {
+     "id": "EquazioneFratta_ModSem_pojectnewPRESWRL21",
+     "entities": 139,
+     "triples": 1219
+    },
+    {
+     "id": "pstlab_KOaLaR_sir_stimulation_v1.1",
+     "entities": 139,
+     "triples": 575
+    },
+    {
+     "id": "marcostranisci_stereotypes_stereotypes",
+     "entities": 140,
+     "triples": 440
+    },
+    {
+     "id": "BGOOONZ-BLOG_MainBlogContent_spitfire",
+     "entities": 141,
+     "triples": 525
+    },
+    {
+     "id": "noorbakerally_SmartCityOntologies_108_spitfire",
+     "entities": 141,
+     "triples": 525
+    },
+    {
+     "id": "feup-infolab_ontologies-database_httpsw3idorgi40aml",
+     "entities": 142,
+     "triples": 661
+    },
+    {
+     "id": "linked-solutions_prefix.cc-harvest_aml",
+     "entities": 142,
+     "triples": 661
+    },
+    {
+     "id": "veronica-aimar_ModSem_Progetto_Aimar_Veronica",
+     "entities": 142,
+     "triples": 1625
+    },
+    {
+     "id": "ease-crc_soma_SOMA",
+     "entities": 143,
+     "triples": 661
+    },
+    {
+     "id": "landrs-toolkit_landrsOntTest_ontology",
+     "entities": 143,
+     "triples": 726
+    },
+    {
+     "id": "HerculesCRUE_ib-asio-docs-_asio-mappings",
+     "entities": 145,
+     "triples": 127
+    },
+    {
+     "id": "essepuntato_undo_undo",
+     "entities": 147,
+     "triples": 708
+    },
+    {
+     "id": "Muzzamil104612_Dressing-Fashion-Trends_Phase_203",
+     "entities": 148,
+     "triples": 853
+    },
+    {
+     "id": "iot-ontologies_notont_notont",
+     "entities": 148,
+     "triples": 399
+    },
+    {
+     "id": "IDA-FBK_MultiModalPattern_musco_alignment",
+     "entities": 150,
+     "triples": 444
+    },
+    {
+     "id": "oeg-upm_IEBrain_iebrain-core",
+     "entities": 150,
+     "triples": 1001
+    },
+    {
+     "id": "oeg-upm_IEBrain_ontology",
+     "entities": 150,
+     "triples": 1005
+    },
+    {
+     "id": "thiagomoreirac_opis_dbpedia_person_2015-04",
+     "entities": 150,
+     "triples": 1343
+    },
+    {
+     "id": "play-project_play-dcep_event_types",
+     "entities": 152,
+     "triples": 880
+    },
+    {
+     "id": "hacid-project_knowledge-graph_CSW_ontology_case_and_solution",
+     "entities": 153,
+     "triples": 810
+    },
+    {
+     "id": "hongyuzhao9867_fine_tuning_learn_pprsi",
+     "entities": 153,
+     "triples": 669
+    },
+    {
+     "id": "marcostranisci_nudging-ontology_nudging_2025_03_11",
+     "entities": 153,
+     "triples": 625
+    },
+    {
+     "id": "hongyuzhao9867_fine_tuning_v1_pprsi_neu",
+     "entities": 154,
+     "triples": 724
+    },
+    {
+     "id": "Peirce-Team_PublishingPeircePlatform_lmm3_v07",
+     "entities": 155,
+     "triples": 767
+    },
+    {
+     "id": "pstlab_KOaLaR_soho_core_v0",
+     "entities": 155,
+     "triples": 849
+    },
+    {
+     "id": "Food-Ninja_WebKat-MealRobot_food_cutting",
+     "entities": 159,
+     "triples": 1718
+    },
+    {
+     "id": "pstlab_KOaLaR_sir_stimulation_v1.2",
+     "entities": 159,
+     "triples": 615
+    },
+    {
+     "id": "refills-project_knowrob_refills_shop",
+     "entities": 159,
+     "triples": 978
+    },
+    {
+     "id": "tetherless-world_faithfulness-measures-ontology_efemo",
+     "entities": 159,
+     "triples": 1294
+    },
+    {
+     "id": "marcostranisci_UnderRepresentedWritersProject_urwriters",
+     "entities": 160,
+     "triples": 592
+    },
+    {
+     "id": "NaivPhys4RP_naivphys4rp_task_modeling",
+     "entities": 162,
+     "triples": 502
+    },
+    {
+     "id": "KE-UniLiv_animl-ontology_mapped_instance_1",
+     "entities": 163,
+     "triples": 1105
+    },
+    {
+     "id": "Srikanth635_RAGs_food_cutting",
+     "entities": 163,
+     "triples": 1727
+    },
+    {
+     "id": "cfoster_xmllondon-rdf_SCoRO",
+     "entities": 163,
+     "triples": 706
+    },
+    {
+     "id": "linhd-postdata_core-ontology_ontology",
+     "entities": 163,
+     "triples": 1686
+    },
+    {
+     "id": "NaivPhys4RP_naivphys4rp_action_modeling_example",
+     "entities": 165,
+     "triples": 499
+    },
+    {
+     "id": "TheWorldAvatar_ontology_ontosewage",
+     "entities": 165,
+     "triples": 860
+    },
+    {
+     "id": "SofiBar_CulturalHeritageHistoricalContext_chint_noimport",
+     "entities": 166,
+     "triples": 750
+    },
+    {
+     "id": "pstlab_KOaLaR_soho_core_v1",
+     "entities": 166,
+     "triples": 931
+    },
+    {
+     "id": "SPAROntologies_scoro_scoro",
+     "entities": 168,
+     "triples": 725
+    },
+    {
+     "id": "andresh26-uam_vae-ontology_MoralValuesInNormDecisionMaking",
+     "entities": 168,
+     "triples": 2249
+    },
+    {
+     "id": "feup-infolab_ontologies-database_httppurlorgsparscoro",
+     "entities": 168,
+     "triples": 723
+    },
+    {
+     "id": "liuji1031_ontology_to_schema_scoro",
+     "entities": 168,
+     "triples": 725
+    },
+    {
+     "id": "nvbach91_iga-knerd_scoro",
+     "entities": 168,
+     "triples": 725
+    },
+    {
+     "id": "alammehwish_framester_dulplus",
+     "entities": 169,
+     "triples": 491
+    },
+    {
+     "id": "StenDoipanni_KG-Rob_merged_graph",
+     "entities": 171,
+     "triples": 428
+    },
+    {
+     "id": "aishaaijazahmad_ApplEDoc_apple",
+     "entities": 171,
+     "triples": 1252
+    },
+    {
+     "id": "delfimpandiani_situAnnotate_situannotate_plus_img",
+     "entities": 171,
+     "triples": 698
+    },
+    {
+     "id": "alvaro-sanzc_bd-ovidiana-2_ovidius_pictus",
+     "entities": 174,
+     "triples": 543
+    },
+    {
+     "id": "knowrob_knowrob_addons_kitchen",
+     "entities": 175,
+     "triples": 744
+    },
+    {
+     "id": "mpomarlan_abe_sim_SOMA_preferences",
+     "entities": 175,
+     "triples": 865
+    },
+    {
+     "id": "KE-UniLiv_animl-ontology_animl_ontology",
+     "entities": 176,
+     "triples": 1267
+    },
+    {
+     "id": "KE-UniLiv_animl-ontology_validation_ontology",
+     "entities": 176,
+     "triples": 1259
+    },
+    {
+     "id": "KE-UniLiv_animl-ontology_validation_ontology_acceptable",
+     "entities": 176,
+     "triples": 1489
+    },
+    {
+     "id": "KE-UniLiv_animl-ontology_validation_ontology_unacceptable",
+     "entities": 176,
+     "triples": 1365
+    },
+    {
+     "id": "delfimpandiani_ARTstract-KG_situannotate",
+     "entities": 178,
+     "triples": 719
+    },
+    {
+     "id": "knowrob_knowrob_addons_groceries",
+     "entities": 179,
+     "triples": 514
+    },
+    {
+     "id": "viaacode_documentation_audiovisual.shacl",
+     "entities": 179,
+     "triples": 3243
+    },
+    {
+     "id": "viaacode_documentation_organizations.shacl",
+     "entities": 179,
+     "triples": 3802
+    },
+    {
+     "id": "viaacode_documentation_terms.shacl",
+     "entities": 179,
+     "triples": 3479
+    },
+    {
+     "id": "kracr_applied-ethics-ontology_apple",
+     "entities": 180,
+     "triples": 1349
+    },
+    {
+     "id": "marcostranisci_stereotypes_AbusiveLanguageOntology",
+     "entities": 180,
+     "triples": 527
+    },
+    {
+     "id": "viaacode_documentation_description.shacl",
+     "entities": 184,
+     "triples": 4561
+    },
+    {
+     "id": "andreas-steigmiller_ore-2014-competition-framework_query-result-data",
+     "entities": 185,
+     "triples": 371
+    },
+    {
+     "id": "andresh26-uam_vae-ontology_ontology",
+     "entities": 188,
+     "triples": 1858
+    },
+    {
+     "id": "marcostranisci_World-Literature-Knowledge-Graph_urwriters",
+     "entities": 188,
+     "triples": 721
+    },
+    {
+     "id": "e-huseyin_semRTI_rupemagna-rti-ontology",
+     "entities": 189,
+     "triples": 920
+    },
+    {
+     "id": "Peirce-Team_PublishingPeircePlatform_ontology",
+     "entities": 190,
+     "triples": 815
+    },
+    {
+     "id": "spice-h2020_SON_ontology",
+     "entities": 190,
+     "triples": 898
+    },
+    {
+     "id": "Dorteel_orka_rpo",
+     "entities": 196,
+     "triples": 479
+    },
+    {
+     "id": "Srikanth635_knowrob_binder_knowrob",
+     "entities": 196,
+     "triples": 432
+    },
+    {
+     "id": "andresh26-uam_vae-ontology_MontesAndSierra",
+     "entities": 198,
+     "triples": 945
+    },
+    {
+     "id": "oeg-upm_Devos_explanation-ontology",
+     "entities": 199,
+     "triples": 1928
+    },
+    {
+     "id": "tetherless-world_explanation-ontology_explanation-ontology",
+     "entities": 199,
+     "triples": 1932
+    },
+    {
+     "id": "tetherless-world_explanation-ontology_ontology",
+     "entities": 199,
+     "triples": 1928
+    },
+    {
+     "id": "tetherless-world_metaexplainer_explanation-ontology",
+     "entities": 199,
+     "triples": 1932
+    },
+    {
+     "id": "KE-UniLiv_animl-ontology_animl_ontology_aligned",
+     "entities": 203,
+     "triples": 1464
+    },
+    {
+     "id": "kracr_owl2gen_Academic-Conference-Event-DL",
+     "entities": 204,
+     "triples": 690
+    },
+    {
+     "id": "pstlab_KOaLaR_soho_demo_v1.1",
+     "entities": 207,
+     "triples": 1170
+    },
+    {
+     "id": "michaelakuempel_ActionableKnowledgeRepresentation_AlignedOntology",
+     "entities": 211,
+     "triples": 1958
+    },
+    {
+     "id": "aldogangemi_ecmo_ecmo-phsm",
+     "entities": 212,
+     "triples": 1752
+    },
+    {
+     "id": "refills-project_knowrob_refills_dm-market",
+     "entities": 214,
+     "triples": 1757
+    },
+    {
+     "id": "labratests_a_merged",
+     "entities": 225,
+     "triples": 694
+    },
+    {
+     "id": "ollenurb_uni-dump_PlantPathologyDetection",
+     "entities": 226,
+     "triples": 2155
+    },
+    {
+     "id": "BeatrizOlarte_MillingTools_kg4cut_v1.2.0",
+     "entities": 231,
+     "triples": 1540
+    },
+    {
+     "id": "viaacode_documentation_bibliographic.shacl",
+     "entities": 238,
+     "triples": 4184
+    },
+    {
+     "id": "viaacode_documentation_film.shacl",
+     "entities": 238,
+     "triples": 4077
+    },
+    {
+     "id": "BeatrizOlarte_MachPP_MachPP_1.0.9",
+     "entities": 241,
+     "triples": 1037
+    },
+    {
+     "id": "viaacode_documentation_events.shacl",
+     "entities": 243,
+     "triples": 4258
+    },
+    {
+     "id": "viaacode_documentation_objects.shacl",
+     "entities": 243,
+     "triples": 4806
+    },
+    {
+     "id": "viaacode_documentation_rights.shacl",
+     "entities": 243,
+     "triples": 4193
+    },
+    {
+     "id": "lorenzofavaro_music-events-ontology_music",
+     "entities": 245,
+     "triples": 2384
+    },
+    {
+     "id": "andresh26-uam_vae-ontology_vaeontology-v102-1",
+     "entities": 247,
+     "triples": 2150
+    },
+    {
+     "id": "andresh26-uam_vae-ontology_vaeontology",
+     "entities": 253,
+     "triples": 2685
+    },
+    {
+     "id": "BeatrizOlarte_MillingTools_kg4cut_v1.3.0",
+     "entities": 257,
+     "triples": 1763
+    },
+    {
+     "id": "LyleW473_MusicHistoryOntology_history_of_music_ontology",
+     "entities": 261,
+     "triples": 1907
+    },
+    {
+     "id": "lorenzofavaro_music-events-ontology_music-inferred",
+     "entities": 262,
+     "triples": 3635
+    },
+    {
+     "id": "HajiraJabeen_EvoRecipesOntology_recipeon",
+     "entities": 266,
+     "triples": 1565
+    },
+    {
+     "id": "zhiyupan_EnergyOM_emkpi",
+     "entities": 269,
+     "triples": 2012
+    },
+    {
+     "id": "pr-paras_theCCLontology_CCL",
+     "entities": 270,
+     "triples": 2711
+    },
+    {
+     "id": "pr-paras_theCCLontology_ontology",
+     "entities": 270,
+     "triples": 2711
+    },
+    {
+     "id": "spice-h2020_SON_ontologyold",
+     "entities": 270,
+     "triples": 1707
+    },
+    {
+     "id": "pstlab_sir_contextualreasoner_sir_stimulation_v1.2",
+     "entities": 272,
+     "triples": 1243
+    },
+    {
+     "id": "BeatrizOlarte_MachPP_MachPP_1.0.12",
+     "entities": 273,
+     "triples": 1160
+    },
+    {
+     "id": "tetherless-world_food-explanation-ontology_ontology",
+     "entities": 281,
+     "triples": 1854
+    },
+    {
+     "id": "rittakos_BME_BSc_feladat7_Z8WK8D",
+     "entities": 288,
+     "triples": 2039
+    },
+    {
+     "id": "AndreasSoularidis_SLM4SWRL_Automation-I4.0-Ontology",
+     "entities": 317,
+     "triples": 1642
+    },
+    {
+     "id": "joedavidbuilds_NXAgent_Debug",
+     "entities": 326,
+     "triples": 2767
+    },
+    {
+     "id": "razieh8051_CI-Journal-2020_1315c56e-e731-4516-a177-aac3f4e41e75_ontopic_v15.owl_functional",
+     "entities": 326,
+     "triples": 2099
+    },
+    {
+     "id": "razieh8051_CI-Journal-2020_3dc8c36f-74c9-4ca9-bad3-d92ecdbdcc4e_mantics_v3.owl_functional",
+     "entities": 332,
+     "triples": 1955
+    },
+    {
+     "id": "dkmfbk_premon_tbox",
+     "entities": 338,
+     "triples": 2161
+    },
+    {
+     "id": "sorinar329_entity_linking_lab_inferred_meals",
+     "entities": 338,
+     "triples": 757
+    },
+    {
+     "id": "Food-Ninja_meal-vocab_meals",
+     "entities": 343,
+     "triples": 2780
+    },
+    {
+     "id": "Food-Ninja_meals_meals",
+     "entities": 343,
+     "triples": 2990
+    },
+    {
+     "id": "fair-workflows_openpredict_plex_tbox_and_abox-opredict_0.1.0",
+     "entities": 345,
+     "triples": 1822
+    },
+    {
+     "id": "pr-paras_theCCLontology_CCL_V2",
+     "entities": 356,
+     "triples": 2536
+    },
+    {
+     "id": "pr-paras_theCCLontology_CCL_with_instances",
+     "entities": 362,
+     "triples": 3204
+    },
+    {
+     "id": "sorinar329_entity_linking_lab_meals",
+     "entities": 362,
+     "triples": 3058
+    },
+    {
+     "id": "code-iai_NEEM-validator_knowrob",
+     "entities": 405,
+     "triples": 1056
+    },
+    {
+     "id": "iot-ontologies_notont_Device_mIO",
+     "entities": 406,
+     "triples": 2023
+    },
+    {
+     "id": "jpcoffelt_knowledge4AUV_knowrob",
+     "entities": 406,
+     "triples": 1057
+    },
+    {
+     "id": "Alex23013_ontoSLAM_knTurtle",
+     "entities": 407,
+     "triples": 1066
+    },
+    {
+     "id": "Alex23013_ontoSLAM_knowrob",
+     "entities": 407,
+     "triples": 1066
+    },
+    {
+     "id": "LorenzoSciandra_DeliveryDoctor_deliverydoctor",
+     "entities": 407,
+     "triples": 3980
+    },
+    {
+     "id": "SUTURO_suturo_knowledge_objects",
+     "entities": 414,
+     "triples": 919
+    },
+    {
+     "id": "SUTURO_suturo_knowledge_suturo",
+     "entities": 424,
+     "triples": 2885
+    },
+    {
+     "id": "stlab-istc-cnr_conceptual-components_POSTDATA_full",
+     "entities": 428,
+     "triples": 4373
+    },
+    {
+     "id": "code-iai_iai_maps_iai-apartment",
+     "entities": 430,
+     "triples": 2099
+    },
+    {
+     "id": "SleepingSteven_CognitiveBiasesOntology_CATSandMATS",
+     "entities": 433,
+     "triples": 2077
+    },
+    {
+     "id": "sasjonge_knowrob_cram_demo_iai-apartment",
+     "entities": 481,
+     "triples": 2229
+    },
+    {
+     "id": "rorevello_Mirrowl_BCI-O",
+     "entities": 486,
+     "triples": 2971
+    },
+    {
+     "id": "subhashishhh_CSDM_ContSysFHIR-SRole",
+     "entities": 538,
+     "triples": 2803
+    },
+    {
+     "id": "AbhijitVyas_bielefeld_study_neem_iai-apartment",
+     "entities": 564,
+     "triples": 2311
+    }
+   ],
+   "median": {
+    "entities": 58,
+    "triples": 277
+   }
+  },
+  "noOBO": {
+   "files": [
+    {
+     "id": "PermutationPattern",
+     "entities": 5,
+     "triples": 36
+    },
+    {
+     "id": "ldow2irwPattern",
+     "entities": 6,
+     "triples": 21
+    },
+    {
+     "id": "listOfPermutationsPattern",
+     "entities": 6,
+     "triples": 45
+    },
+    {
+     "id": "tvc",
+     "entities": 10,
+     "triples": 116
+    },
+    {
+     "id": "CEONcvn",
+     "entities": 16,
+     "triples": 104
+    },
+    {
+     "id": "TIpatternDUL",
+     "entities": 16,
+     "triples": 39
+    },
+    {
+     "id": "CEONplan",
+     "entities": 17,
+     "triples": 95
+    },
+    {
+     "id": "MONaction",
+     "entities": 17,
+     "triples": 76
+    },
+    {
+     "id": "semioticsPattern",
+     "entities": 21,
+     "triples": 225
+    },
+    {
+     "id": "helpdeskOnto",
+     "entities": 23,
+     "triples": 113
+    },
+    {
+     "id": "CurseOfKnowledge",
+     "entities": 27,
+     "triples": 167
+    },
+    {
+     "id": "persp",
+     "entities": 29,
+     "triples": 283
+    },
+    {
+     "id": "CEONvalue",
+     "entities": 31,
+     "triples": 155
+    },
+    {
+     "id": "CEONprocess",
+     "entities": 39,
+     "triples": 165
+    },
+    {
+     "id": "SystemsLitePattern",
+     "entities": 41,
+     "triples": 264
+    },
+    {
+     "id": "ProductPart",
+     "entities": 43,
+     "triples": 168
+    },
+    {
+     "id": "CEONmaterial",
+     "entities": 46,
+     "triples": 212
+    },
+    {
+     "id": "pwo",
+     "entities": 46,
+     "triples": 263
+    },
+    {
+     "id": "CEONproduct",
+     "entities": 57,
+     "triples": 411
+    },
+    {
+     "id": "pgxo",
+     "entities": 60,
+     "triples": 160
+    },
+    {
+     "id": "CEONactor",
+     "entities": 64,
+     "triples": 471
+    },
+    {
+     "id": "LMM_L2",
+     "entities": 64,
+     "triples": 307
+    },
+    {
+     "id": "pso",
+     "entities": 71,
+     "triples": 312
+    },
+    {
+     "id": "conference-ontology-alignments",
+     "entities": 94,
+     "triples": 165
+    },
+    {
+     "id": "cito",
+     "entities": 110,
+     "triples": 576
+    },
+    {
+     "id": "Onto4drone",
+     "entities": 124,
+     "triples": 529
+    },
+    {
+     "id": "openiot",
+     "entities": 131,
+     "triples": 468
+    },
+    {
+     "id": "id3",
+     "entities": 145,
+     "triples": 721
+    },
+    {
+     "id": "icon",
+     "entities": 158,
+     "triples": 1448
+    },
+    {
+     "id": "QualityDependenceCompositionData",
+     "entities": 165,
+     "triples": 687
+    },
+    {
+     "id": "urwriters",
+     "entities": 188,
+     "triples": 723
+    },
+    {
+     "id": "BCI",
+     "entities": 225,
+     "triples": 4143
+    },
+    {
+     "id": "RSCtx",
+     "entities": 232,
+     "triples": 1174
+    },
+    {
+     "id": "Device_mIO",
+     "entities": 406,
+     "triples": 2023
+    },
+    {
+     "id": "ei2a",
+     "entities": 580,
+     "triples": 2976
+    },
+    {
+     "id": "TopDatAcronOnto_SSN_FM",
+     "entities": 848,
+     "triples": 3756
+    }
+   ],
+   "median": {
+    "entities": 57,
+    "triples": 264
+   }
+  },
+  "OBO": {
+   "files": [
+    {
+     "id": "maxo",
+     "entities": 7257,
+     "triples": 190947
+    },
+    {
+     "id": "cl",
+     "entities": 19159,
+     "triples": 766568
+    },
+    {
+     "id": "uberon",
+     "entities": 27275,
+     "triples": 1180410
+    },
+    {
+     "id": "mondo-simple",
+     "entities": 30331,
+     "triples": 2652568
+    },
+    {
+     "id": "hp",
+     "entities": 32095,
+     "triples": 903558
+    },
+    {
+     "id": "go",
+     "entities": 51650,
+     "triples": 1423478
+    },
+    {
+     "id": "zp",
+     "entities": 63975,
+     "triples": 2324985
+    },
+    {
+     "id": "upheno",
+     "entities": 193638,
+     "triples": 4937360
+    }
+   ],
+   "median": {
+    "entities": 32095,
+    "triples": 1423478
+   }
+  }
+ },
+ "patterns_per_ontology": {
+  "github": [
+   {
+    "k": 1,
+    "n": 512
+   },
+   {
+    "k": 2,
+    "n": 72
+   },
+   {
+    "k": 3,
+    "n": 30
+   },
+   {
+    "k": 4,
+    "n": 2
+   },
+   {
+    "k": 5,
+    "n": 8
+   },
+   {
+    "k": 6,
+    "n": 2
+   },
+   {
+    "k": 7,
+    "n": 2
+   },
+   {
+    "k": 8,
+    "n": 2
+   },
+   {
+    "k": 9,
+    "n": 1
+   },
+   {
+    "k": 11,
+    "n": 9
+   }
+  ],
+  "noOBO": [
+   {
+    "k": 1,
+    "n": 22
+   },
+   {
+    "k": 2,
+    "n": 9
+   },
+   {
+    "k": 3,
+    "n": 3
+   },
+   {
+    "k": 5,
+    "n": 1
+   },
+   {
+    "k": 6,
+    "n": 1
+   }
+  ],
+  "OBO": [
+   {
+    "k": 4,
+    "n": 1
+   },
+   {
+    "k": 5,
+    "n": 1
+   },
+   {
+    "k": 37,
+    "n": 1
+   },
+   {
+    "k": 44,
+    "n": 1
+   },
+   {
+    "k": 83,
+    "n": 1
+   },
+   {
+    "k": 167,
+    "n": 1
+   },
+   {
+    "k": 184,
+    "n": 1
+   },
+   {
+    "k": 234,
+    "n": 1
+   }
+  ]
+ },
+ "coverage": {
+  "github": [
+   {
+    "lo": 0,
+    "hi": 10,
+    "n": 269
+   },
+   {
+    "lo": 10,
+    "hi": 20,
+    "n": 94
+   },
+   {
+    "lo": 20,
+    "hi": 30,
+    "n": 100
+   },
+   {
+    "lo": 30,
+    "hi": 40,
+    "n": 199
+   },
+   {
+    "lo": 40,
+    "hi": 50,
+    "n": 26
+   },
+   {
+    "lo": 50,
+    "hi": 60,
+    "n": 78
+   },
+   {
+    "lo": 60,
+    "hi": 70,
+    "n": 63
+   },
+   {
+    "lo": 70,
+    "hi": 80,
+    "n": 24
+   },
+   {
+    "lo": 80,
+    "hi": 90,
+    "n": 3
+   },
+   {
+    "lo": 90,
+    "hi": 100,
+    "n": 88
+   }
+  ],
+  "noOBO": [
+   {
+    "lo": 0,
+    "hi": 10,
+    "n": 18
+   },
+   {
+    "lo": 10,
+    "hi": 20,
+    "n": 13
+   },
+   {
+    "lo": 20,
+    "hi": 30,
+    "n": 9
+   },
+   {
+    "lo": 30,
+    "hi": 40,
+    "n": 6
+   },
+   {
+    "lo": 40,
+    "hi": 50,
+    "n": 0
+   },
+   {
+    "lo": 50,
+    "hi": 60,
+    "n": 5
+   },
+   {
+    "lo": 60,
+    "hi": 70,
+    "n": 3
+   },
+   {
+    "lo": 70,
+    "hi": 80,
+    "n": 3
+   },
+   {
+    "lo": 80,
+    "hi": 90,
+    "n": 0
+   },
+   {
+    "lo": 90,
+    "hi": 100,
+    "n": 3
+   }
+  ],
+  "OBO": [
+   {
+    "lo": 0,
+    "hi": 10,
+    "n": 0
+   },
+   {
+    "lo": 10,
+    "hi": 20,
+    "n": 0
+   },
+   {
+    "lo": 20,
+    "hi": 30,
+    "n": 0
+   },
+   {
+    "lo": 30,
+    "hi": 40,
+    "n": 0
+   },
+   {
+    "lo": 40,
+    "hi": 50,
+    "n": 4
+   },
+   {
+    "lo": 50,
+    "hi": 60,
+    "n": 71
+   },
+   {
+    "lo": 60,
+    "hi": 70,
+    "n": 7
+   },
+   {
+    "lo": 70,
+    "hi": 80,
+    "n": 2
+   },
+   {
+    "lo": 80,
+    "hi": 90,
+    "n": 18
+   },
+   {
+    "lo": 90,
+    "hi": 100,
+    "n": 656
+   }
+  ]
+ },
+ "co_reuse": {
+  "github": {
+   "n_ontologies": 640,
+   "n_multi": 128,
+   "top_pairs": [
+    {
+     "a": "agentrole",
+     "b": "objectrole",
+     "n": 20
+    },
+    {
+     "a": "timeindexedsituation",
+     "b": "timeinterval",
+     "n": 19
+    },
+    {
+     "a": "bag",
+     "b": "collectionentity",
+     "n": 15
+    },
+    {
+     "a": "description",
+     "b": "situation",
+     "n": 15
+    },
+    {
+     "a": "participation",
+     "b": "situation",
+     "n": 13
+    },
+    {
+     "a": "agentrole",
+     "b": "collectionentity",
+     "n": 12
+    },
+    {
+     "a": "agentrole",
+     "b": "situation",
+     "n": 12
+    },
+    {
+     "a": "description",
+     "b": "descriptionandsituation",
+     "n": 12
+    },
+    {
+     "a": "participation",
+     "b": "timeindexedsituation",
+     "n": 12
+    },
+    {
+     "a": "participation",
+     "b": "timeinterval",
+     "n": 12
+    }
+   ],
+   "cut": {
+    "n": 11,
+    "pairs": 5
+   }
+  },
+  "noOBO": {
+   "n_ontologies": 36,
+   "n_multi": 14,
+   "top_pairs": [
+    {
+     "a": "timeindexedsituation",
+     "b": "timeinterval",
+     "n": 3
+    },
+    {
+     "a": "DUL",
+     "b": "IOLite",
+     "n": 2
+    },
+    {
+     "a": "actorODP",
+     "b": "resourceODP",
+     "n": 2
+    },
+    {
+     "a": "agentrole",
+     "b": "situation",
+     "n": 2
+    },
+    {
+     "a": "participation",
+     "b": "timeindexedsituation",
+     "n": 2
+    },
+    {
+     "a": "participation",
+     "b": "timeinterval",
+     "n": 2
+    },
+    {
+     "a": "processODP",
+     "b": "resourceODP",
+     "n": 2
+    }
+   ],
+   "cut": {
+    "n": 1,
+    "pairs": 28
+   }
+  },
+  "OBO": {
+   "n_ontologies": 8,
+   "n_multi": 8,
+   "top_pairs": [],
+   "cut": {
+    "n": 3,
+    "pairs": 8385
+   }
+  }
+ },
+ "libraries": {
+  "github": [
+   {
+    "library": "ODP portal (ODPA)",
+    "n": 48
+   }
+  ],
+  "noOBO": [
+   {
+    "library": "ODP portal (ODPA)",
+    "n": 14
+   },
+   {
+    "library": "attached by papers only",
+    "n": 10
+   }
+  ],
+  "OBO": [
+   {
+    "library": "DOS-DP",
+    "n": 420
+   }
+  ]
+ },
+ "repositories": {
+  "n_files": 640,
+  "n_repos": 265,
+  "n_owners": 200,
+  "files_per_repo": [
+   {
+    "k": 1,
+    "n": 164
+   },
+   {
+    "k": 2,
+    "n": 45
+   },
+   {
+    "k": 3,
+    "n": 19
+   },
+   {
+    "k": 4,
+    "n": 12
+   },
+   {
+    "k": 5,
+    "n": 4
+   },
+   {
+    "k": 6,
+    "n": 3
+   },
+   {
+    "k": 7,
+    "n": 5
+   },
+   {
+    "k": 8,
+    "n": 4
+   },
+   {
+    "k": 9,
+    "n": 3
+   },
+   {
+    "k": 10,
+    "n": 1
+   },
+   {
+    "k": 12,
+    "n": 1
+   },
+   {
+    "k": 13,
+    "n": 1
+   },
+   {
+    "k": 21,
+    "n": 1
+   },
+   {
+    "k": 45,
+    "n": 1
+   },
+   {
+    "k": 48,
+    "n": 1
+   }
+  ],
+  "top_share": [
+   {
+    "top": 1,
+    "repos_pct": 7.5,
+    "owners_pct": 14.7
+   },
+   {
+    "top": 5,
+    "repos_pct": 21.7,
+    "owners_pct": 24.4
+   },
+   {
+    "top": 10,
+    "repos_pct": 28.8,
+    "owners_pct": 33.1
+   }
+  ]
+ },
+ "discovery": {
+  "github": [
+   {
+    "batch": "original search",
+    "first": "2025-10-30",
+    "last": "2025-10-30",
+    "n": 474
+   },
+   {
+    "batch": "harvest of 2026-11-08",
+    "first": "2026-11-08",
+    "last": "2026-11-08",
+    "n": 157
+   },
+   {
+    "batch": "harvest of 2026-12-01",
+    "first": "2026-12-01",
+    "last": "2026-12-01",
+    "n": 9
+   }
+  ],
+  "noOBO": [
+   {
+    "batch": "papers and repositories",
+    "first": "2025-09-27",
+    "last": "2026-12-18",
+    "n": 36
+   }
+  ],
+  "OBO": [
+   {
+    "batch": "DOS-DP releases",
+    "first": "2025-02-19",
+    "last": "2025-10-10",
+    "n": 8
+   }
+  ]
+ }
+}

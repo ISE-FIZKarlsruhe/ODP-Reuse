@@ -95,6 +95,8 @@ nav:
   - The data:
       - Datasets: datasets.md
       - Patterns: patterns.md
+      - Statistics: stats.md
+      - Timeline: timeline.md
       - Using the dataset: using.md
       - Get it: download.md
       - Reproduce: reproduce.md

@@ -379,6 +379,11 @@ pipeline/out_obo/**
 !pipeline/out/comparison/population_reconciliation.csv
 !pipeline/out/repair/
 !pipeline/out/repair/pattern_repair_log_complete.csv
+# The site's Timeline reads the dates table (pipeline/date_ontologies.py), committed
+# until a release carries it.
+!pipeline/out/dates/
+!pipeline/out/dates/ontology_dates.csv
+!pipeline/out/dates/README.md
 # Only the three patternstats tables the papers cite. The other 722 files in that
 # tree are 7.5 MB of intermediate detail that nothing cites and that
 # `python -m patternstats` regenerates from the corpus.

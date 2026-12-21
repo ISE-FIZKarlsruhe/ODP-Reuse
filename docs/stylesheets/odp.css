@@ -256,3 +256,28 @@
 @media (prefers-reduced-motion: reduce) {
   .odp-stat, .md-typeset a.odp-card, .odp-chip { transition: none; }
 }
+
+/* ---------- Statistics and Timeline charts --------------------------------
+   One colour per source on every new chart, checked for colour-blind
+   separation and contrast (dataviz validator): the dark steps of violet and
+   mint are darker than the scheme's accents, which fall outside the band
+   that reads on the dark surface. WOP paper types: ODP and Ontology papers
+   in two validated hues, the rest neutral. */
+[data-md-color-scheme='odp-bright'] {
+  --odp-src-github: #ff2e63; --odp-src-noobo: #7c5cff; --odp-src-obo: #00c9a7;
+  --odp-wop-odp: #f2a600; --odp-wop-ontology: #257de0; --odp-wop-rest: rgba(27, 16, 51, .28);
+}
+[data-md-color-scheme='slate'] {
+  --odp-src-github: #ff5d7e; --odp-src-noobo: #9479ff; --odp-src-obo: #16b897;
+  --odp-wop-odp: #d28e05; --odp-wop-ontology: #338ced; --odp-wop-rest: rgba(255, 255, 255, .30);
+}
+.odp-panels { display: flex; flex-wrap: wrap; gap: .9rem 1.4rem; }
+.odp-panel-src { flex: 1 1 230px; min-width: 0; }
+.odp-panels-stack { flex-direction: column; }
+.odp-panel-title {
+  display: flex; align-items: center; gap: .4rem;
+  font-size: .74rem; font-weight: 600; margin: 0 0 .25rem;
+}
+.odp-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.odp-panel-note { font-size: .68rem; opacity: .75; margin: .35rem 0 .15rem; }
+.md-typeset .odp-source { font-size: .7rem; opacity: .75; margin-top: -.8rem; }

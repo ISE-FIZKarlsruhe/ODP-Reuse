@@ -1,0 +1,35 @@
+raw_name,pattern,basis,note
+AgentRole,agentrole,exact,
+Classification,classification,exact,
+Collection,collectionentity,alias,the ODPA folder that holds collectionentity (pipeline/odpqual/pattern_catalogue.csv)
+CollectionEntity,collectionentity,exact,
+Componency,componency,exact,
+Description,description,exact,
+DescriptionAndSituation,descriptionandsituation,exact,
+DUL,DUL,exact,
+HazardousSituation,HazardousSituation,exact,
+IntensionExtension,intensionextension,exact,
+List,list,exact,
+ObjectRole,objectrole,exact,
+Parameter,parameter,exact,
+Participation,participation,exact,
+PartOf ODP,partof,exact,
+PartOf,partof,exact,
+Product Part Information Entity Pattern,,own pattern,"the paper's own pattern (scholar/input/wop.csv, 2018), not reuse"
+Region,region,exact,
+Sequence,sequence,exact,
+Set,set,exact,
+Situation,situation,exact,
+TimeIndexedSituation,timeindexedsituation,exact,
+timeinterval,timeinterval,exact,
+TimePeriod,timeperiod,exact,
+EventProcessing,,not reused in the dataset,in the pattern library as eventexample/eventprocessing; no kept ontology reuses it
+NameStub,,not found,no pattern of this name in the libraries
+N-ary Relation,,not reused in the dataset,in the pattern library as nary-relation; no kept ontology reuses it
+ParticipantRole,,not found,no pattern of this name in the libraries
+SAREF property pattern,,not found,no pattern of this name in the libraries
+SpeciesEat,,not reused in the dataset,in the pattern library as specieseat; no kept ontology reuses it
+SpeciesHabitat,,not reused in the dataset,in the pattern library as specieshabitat; no kept ontology reuses it
+Specified Values,,not found,no pattern of this name in the libraries
+Tagging,,not reused in the dataset,in the pattern library as tagging; no kept ontology reuses it
+TypesOfEntities,,not reused in the dataset,in the pattern library as typesofentities; no kept ontology reuses it
