@@ -1,0 +1,3 @@
+dataset,ontology_id,n_machine_path_iris,where,reason
+github,Javierbj02_TFM_MLO_instantiated,8,host,entity IRIs are file: IRIs that carry a third party's local path; make_gt.py refuses to publish them (no override)
+github,landrs-toolkit_landrs-toolkit.github.io_ontology,1,host,entity IRIs are file: IRIs that carry a third party's local path; make_gt.py refuses to publish them (no override)

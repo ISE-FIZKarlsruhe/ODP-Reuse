@@ -4,3 +4,4 @@
 # (core.autocrlf would otherwise give CRLF on Windows).
 benchmark/** text eol=lf
 stats/uc1-v200/** text eol=lf
+stats/uc1-v210/** text eol=lf
