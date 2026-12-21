@@ -15,7 +15,6 @@ theme:
     logo: material/hexagon-multiple-outline
     repo: fontawesome/brands/github
   features:
-    - navigation.instant
     - navigation.tracking
     - navigation.tabs
     - navigation.sections
@@ -39,11 +38,17 @@ theme:
 plugins:
   - search
   # Renders the reused ODPs as interactive graphs, in-page.
-  # Only the 68 patterns reused by the GitHub and Paper/Repo portions are
-  # vendored under docs/patterns/ (1.4 MB); the 420 DOS-DP templates reused by
+  # Only the patterns reused by the GitHub and Paper/Repo portions (58 in
+  # v2.1.0) are vendored under docs/patterns/ (1.8 MB); the 420 DOS-DP templates reused by
   # the OBO portion are far larger and live on Zenodo.
   # Regenerate the whole site with: python pipeline/gen_site.py
+  # navigation.instant stays off: ontoink mounts its graphs on DOMContentLoaded
+  # only, so a graph on a page reached by an in-site click would never be drawn
+  # (pages.yml fails the build if it is turned back on).
   - ontoink
+  # Downloads the Google Fonts and the D3 script at build time and serves them
+  # from the site, so a visit sends nothing to Google or jsDelivr.
+  - privacy
 
 markdown_extensions:
   - admonition

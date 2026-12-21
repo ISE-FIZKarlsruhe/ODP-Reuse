@@ -6,19 +6,19 @@ hide: [navigation]
 
 # Are design patterns *actually* reused in ontologies? { .odp-hero-title }
 
-We went looking, in 3,764 ontologies harvested from code repositories,
+We went looking, in 3,776 ontologies harvested from code repositories,
 scholarly publications and ontology portals. Most of what we found could not be
 used — and **why** is the interesting part.
 
 <div class="odp-stat-row" markdown>
-<div class="odp-stat odp-stat--muted"><b>3,764</b><span>ontologies harvested</span></div>
-<div class="odp-stat odp-stat--hero"><b>683</b><span>survive the quality gate</span></div>
-<div class="odp-stat"><b>1,761</b><span>verified reuse pairs</span></div>
+<div class="odp-stat odp-stat--muted"><b>3,776</b><span>ontologies harvested</span></div>
+<div class="odp-stat odp-stat--hero"><b>684</b><span>survive the quality gate</span></div>
+<div class="odp-stat"><b>1,762</b><span>verified reuse pairs</span></div>
 <div class="odp-stat"><b>478</b><span>distinct patterns</span></div>
 <div class="odp-stat"><b>709</b><span>fully reused</span></div>
 </div>
 
-<span class="odp-version">version dev</span>
+<span class="odp-version">version v2.1.0</span>
 
 </div>
 

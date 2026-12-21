@@ -7,10 +7,14 @@ Six stages. Each writes an artefact the next reads, and each is a single command
 
 <div class="odp-step" data-n="1" markdown>
 ### Discover
-Ontologies are found by four independent channels: GitHub code search over
-pattern IRIs, Google advanced search over ontology file types, ontology portals
-(BioPortal, MatPortal, LOV, AgroPortal), and manual screening of workshop
-proceedings and the papers citing the foundational ODP literature.
+Ontologies are found by two searches. The **GitHub search** queries GitHub's
+code search for the pattern IRIs of the ODP portal's repository, and scheduled
+harvests repeat it. The **Paper and Repository search** screens the WOP
+proceedings and the papers citing the foundational ODP literature, and looks for
+files that mention pattern IRIs on the Web, in ontology portals and in LOV. Its
+ontologies form two datasets, **Paper &amp; Repository** and **DOS-DP** (OBO
+ontologies whose patterns are DOS-DP templates); `provenance.csv` records the
+source of every file.
 
 `MultiSource/odp_multi_source_finder.py`
 </div>
@@ -61,18 +65,20 @@ Tables to this repository, the corpus to Zenodo under one concept DOI.
 
 </div>
 
-## Ground truth, three ways
+## Ground truth: shared IRIs
 
-An entity counts as reused under whichever definition you choose. All three are
-computed and reported **separately** — never silently merged.
+The release counts an entity of a pattern as reused when its IRI occurs in the
+ontology: the `iri` mode. Every table on this site uses that rule. The code has
+two label-based modes as well, for patterns re-minted under a local namespace;
+the release publishes no tables built with them.
 
 | Mode | Rule | Catches | Blind to |
 |---|---|---|---|
-| `iri` | the IRI occurs in both pattern and ontology | verbatim reuse | re-modelled reuse |
+| `iri` (the release) | the IRI occurs in both pattern and ontology | verbatim reuse | re-modelled reuse |
 | `label` | a pattern class and a host entity share a normalised label | patterns re-minted under a local namespace | renamed concepts |
 | `iri+label` | the union | both | — |
 
-!!! warning "There is no similarity threshold, deliberately"
+!!! warning "The label modes use no similarity threshold, deliberately"
     Label matching is **exact equality on a normalised string** — CamelCase split,
     non-alphanumerics dropped, lowercased, so `AgentRole`, `Agent Role`,
     `agent_role` and `agent-role` all collapse to `agentrole`. Jaccard, edit
@@ -87,10 +93,9 @@ Every knob, its default, and what moves if you change it.
 
 | Parameter | Default | Effect |
 |---|---|---|
-| `--min-own-entities` | `10` | G4 threshold. Most failures have **zero** own entities, so lowering it recovers little. |
+| `--min-own-entities` | `1` | G4 threshold: the entities an ontology must contribute beyond its patterns. `1` is the smallest requirement that is not vacuous; `pipeline/FILTERS.md` gives what higher values remove. |
 | `--keep-annotations` | off | Reproduces the old asymmetric behaviour where annotations were stripped from patterns but not hosts. |
 | `--max-mb` | `0` (no limit) | Dataset membership is never size-limited. Size constrains only embedding. |
 | `--max-entities` (embedding) | `5000` | Walk count grows linearly with entities; excluded ontologies stay in the dataset and are logged. |
-| `--gt-mode` | `iri` | Which ground-truth definition to use. |
-| `--population` | `all` | `all` reports the real corpus; `gated` restricts to what passes. |
+| `--population` | `gated` | `gated` restricts the RQ tables to what passes the gate; `all` reports the whole corpus. |
 | embedding seed | `42` | Fixed. Re-running reproduces the numbers exactly. |

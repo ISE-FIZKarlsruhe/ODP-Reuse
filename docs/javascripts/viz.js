@@ -330,7 +330,7 @@
   }
 
   /* ---- ontology <-> pattern reuse graph -------------------------------- */
-  /* Bipartite: 68 pattern discs, ~493 ontology dots, ~759 reuse edges.
+  /* Bipartite: 58 pattern discs, ~676 ontology dots, ~1,000 reuse edges (v2.1.0).
      Three things make it readable at that size:
        - edges coloured by coverage band, so "how much of the pattern is
          present" is the figure's primary signal rather than a tooltip detail;

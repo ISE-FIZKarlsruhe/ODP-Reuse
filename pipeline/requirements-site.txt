@@ -1,0 +1,6 @@
+# What the Pages workflow installs to build the site (.github/workflows/pages.yml).
+# Pinned to the versions of the last green Pages run, so a new release of one of
+# them cannot change the published site between two builds of the same commit.
+mkdocs-material==9.8.3
+ontoink==0.8.2
+rdflib==7.6.0

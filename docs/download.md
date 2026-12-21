@@ -4,8 +4,10 @@
 
 <div class="odp-panel odp-panel--a" markdown>
 ### :material-database: Zenodo — the corpus
-Every ontology and pattern, ~2.8 GB, versioned under one concept DOI that always
-resolves to the newest release.
+Every ontology and pattern: `corpus.zip` (222 MB) and its
+hashed twin `corpus-hashed.zip` (431 MB), larger once
+unpacked, versioned under one concept DOI that always resolves to the newest
+release.
 
 [:material-open-in-new: 10.5281/zenodo.17751740](https://doi.org/10.5281/zenodo.17751740){ .md-button .md-button--primary }
 </div>
@@ -23,7 +25,7 @@ versions are reviewable as a pull request.
 ## Why the split
 
 The corpus contains single files above GitHub's 100 MB hard limit, and git would
-retain every version of a 2.8 GB payload forever. Keeping the tables in git and
+retain every version of the corpus forever. Keeping the tables in git and
 the corpus on Zenodo means a quarterly update shows up as a readable diff instead
 of an opaque binary churn.
 
@@ -69,12 +71,12 @@ sibling.
 ## Cite
 
 ```bibtex
-@dataset{odp_reuse_de,
+@dataset{odp_reuse_2_1_0,
   title  = {ODP-Reuse: a quality-gated benchmark of Ontology Design Pattern reuse},
   author = {Norouzi, Ebrahim and Hertling, Sven and
             Waitelonis, J{\"o}rg and Sack, Harald},
   year   = {2026},
   doi    = {10.5281/zenodo.17751740},
-  version = {dev}
+  version = {v2.1.0}
 }
 ```

@@ -37,16 +37,16 @@
  },
  {
   "portion": "Paper & Repository",
-  "discovered": 78,
+  "discovered": 90,
   "bands": [
    {
     "rule": "Unparseable",
-    "n": 1,
+    "n": 2,
     "color": "#8b8b9e"
    },
    {
     "rule": "Is a pattern copy",
-    "n": 23,
+    "n": 24,
     "color": "#ff5d73"
    },
    {
@@ -61,12 +61,12 @@
    },
    {
     "rule": "No pattern overlap",
-    "n": 19,
+    "n": 28,
     "color": "#7c5cff"
    },
    {
     "rule": "Kept",
-    "n": 35,
+    "n": 36,
     "color": "#00c9a7"
    }
   ]

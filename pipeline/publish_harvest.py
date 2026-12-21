@@ -750,6 +750,50 @@ def zip_tree(root: Path, prefix: str, out: Path) -> None:
         walk(root, prefix)
 
 
+RETRY_WAITS = (10, 30)       # seconds before the second and the third try
+
+
+def record_files(record: str, get=None, headers: dict | None = None,
+                 sleep=None) -> dict[str, dict]:
+    """The files of a published Zenodo record: key -> size (bytes), md5 (hex,
+    "" when absent) and download url, from ``/api/records/<record>``. A read
+    only; Zenodo may block an unnamed client, so the request names this one
+    unless ``headers`` says otherwise.
+
+    A connection error, a timeout, 429 and 5xx are retried twice (10 s, then
+    30 s) before they raise: every Pages build reads the record, and a blip at
+    Zenodo should not leave the site on the previous release. Any other error
+    answer (a missing record, a refused client) raises at once."""
+    import time
+
+    import requests
+    from zenodo_publish import HEADERS, ok
+    get = get or requests.get
+    sleep = sleep or time.sleep
+    url = f"{ZENODO}/api/records/{record}"
+    last = len(RETRY_WAITS)
+    for attempt in range(last + 1):
+        try:
+            r = get(url, headers=headers or HEADERS, timeout=60)
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == last:
+                raise
+            sleep(RETRY_WAITS[attempt])
+            continue
+        if (r.status_code == 429 or r.status_code >= 500) and attempt < last:
+            sleep(RETRY_WAITS[attempt])
+            continue
+        meta = ok(r)            # raises on any other error answer, and on the last 429/5xx
+        break
+    out = {}
+    for f in meta.json().get("files", []):
+        checksum = f.get("checksum") or ""
+        out[f["key"]] = {"size": int(f.get("size") or 0),
+                         "md5": checksum.split(":", 1)[1] if checksum.startswith("md5:") else "",
+                         "url": (f.get("links") or {}).get("self", "")}
+    return out
+
+
 def fetch(record: str, out: Path, get=None) -> dict[str, Path]:
     """Download the record's archive files, check their MD5, unpack them."""
     import requests

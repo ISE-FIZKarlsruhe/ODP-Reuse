@@ -1,7 +1,7 @@
 # Reproduce the results
 
 Everything on this site is computed from files in this repository and the corpus
-archived on Zenodo ([10.5281/zenodo.25288706](https://doi.org/10.5281/zenodo.25288706)). This page
+archived on Zenodo ([10.5281/zenodo.25396759](https://doi.org/10.5281/zenodo.25396759)). This page
 collects the commands, in order. Each step's own README has the details; the
 commands below are copied from them. Heavy steps (the OWL API measurements on
 DOS-DP, the UC1 embedding grids) need a large machine; everything else runs on
@@ -40,7 +40,7 @@ curl -L -o corpus-hashed.zip "https://zenodo.org/api/records/$record/files/corpu
 unzip -q corpus.zip                                     # -> corpus/{github,noOBO,OBO}/
 ```
 
-(`release-iri/archive.json` names the record: currently 25288706.)
+(`release-iri/archive.json` names the record: currently 25396759.)
 
 ## The release: verify and re-gate
 
@@ -61,11 +61,22 @@ python pipeline/verify_reproduction.py compare --release release-iri/MANIFEST.cs
 `--max-mb 100` skips re-parsing the five largest ontologies (step 1 still checks
 their files); `--max-mb 0` re-parses everything. The views and the audit are
 rebuilt from a gated manifest with `pipeline/audit_filters.py` and
-`pipeline/build_release.py`; a major version such as v2.0.0 gates the whole
+`pipeline/build_release.py`; a major version gates the whole
 archive again with `pipeline/rebuild_release.py`. See the
 [README](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/blob/main/README.md#reproducing).
 
 ## Research questions
+
+The commands of this section and the next reproduce the results of **v2.1.0**, the
+version the paper reports, so they need that version's release tables and corpus,
+also when a newer release exists:
+
+```bash
+git checkout v2.1.0                          # the release tables of v2.1.0 in release-iri/
+curl -L -o corpus.zip        "https://zenodo.org/api/records/25396759/files/corpus.zip/content"
+curl -L -o corpus-hashed.zip "https://zenodo.org/api/records/25396759/files/corpus-hashed.zip/content"
+unzip -q corpus.zip
+```
 
 `pipeline/run_rq_stats.py` computes RQ1–RQ3. RQ3 measures every file with the
 OWL API 5.5.1 jar built from `pipeline/owlapi-metrics/`:
@@ -91,7 +102,7 @@ python pipeline/run_rq_stats.py --manifest release-iri/MANIFEST.csv \
 python pipeline/run_rq_stats.py --rows-from OUT_GH_PR OUT_OBO_maxo ... --out OUT_ALL
 ```
 
-The published tables are in [`pipeline/out/rq_v2.0.0/`](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/tree/main/pipeline/out/rq_v2.0.0);
+The published tables are in [`pipeline/out/rq_v2.1.0/`](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/tree/main/pipeline/out/rq_v2.1.0);
 `summary.json` there keeps each source run's settings. The DOS-DP ontologies
 need up to 64 GB of heap.
 
@@ -101,15 +112,15 @@ need up to 64 GB of heap.
 
 From `use-cases/odp-extraction`, after
 `pip install -r use-cases/odp-extraction/requirements.txt` (see its
-[README](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/blob/main/use-cases/odp-extraction/README.md#run-the-v200-protocol)):
+[README](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/blob/main/use-cases/odp-extraction/README.md)):
 
 ```bash
 REL=../../release-iri
-PLAIN=C:/odp200/plain              # short link -> the corpus (github/, noOBO/)
-HASHED=C:/odp200/hashed            # short link -> the hashed twin
-GT=benchmark/uc1/v2.0.0            # committed
-GROUPS=../odp-recommendation/groups/v2.0.0/groups.csv
-RAW=results/uc1-v2.0.0-raw.tar.gz
+PLAIN=C:/odp210/plain              # short link -> the corpus (github/, noOBO/)
+HASHED=C:/odp210/hashed            # short link -> the hashed twin
+GT=benchmark/uc1/v2.1.0            # committed
+GROUPS=../odp-recommendation/groups/v2.1.0/groups.csv
+RAW=results/uc1-v2.1.0-raw.tar.gz
 
 # 1. re-derive the ground truth for the published population and compare it
 #    with the committed files (two GitHub ontologies with file: IRIs are excluded,
@@ -118,38 +129,38 @@ python -I tools/make_gt.py --release $REL --corpus-root $PLAIN \
     --ids $GT/population_ids.txt --out gt-check
 # 2. embedding grids, both corpora (resumable)
 python -I tools/run_uc1.py --population $GT/gt_hosts.jsonl \
-    --corpus-root $HASHED --variant hashed --out results/uc1-v200-hashed --workers 4
+    --corpus-root $HASHED --variant hashed --out results/uc1-v210-hashed --workers 4
 python -I tools/run_uc1.py --population $GT/gt_hosts.jsonl \
-    --corpus-root $PLAIN --variant plain --out results/uc1-v200-plain --workers 4
+    --corpus-root $PLAIN --variant plain --out results/uc1-v210-plain --workers 4
 # 3. published methods and structural rows, both corpora; 3b: support-4 rows
 python -I tools/run_method_eval.py --manifest $REL/MANIFEST.csv \
     --data-root $HASHED --corpus-layout release --datasets github noOBO \
     --subset reuse --emit-predictions --corpus-name hashed \
-    --out results/uc1-v200-methods-hashed
+    --out results/uc1-v210-methods-hashed
 python -I tools/run_method_eval.py --manifest $REL/MANIFEST.csv \
     --data-root $PLAIN --corpus-layout release --datasets github noOBO \
     --subset reuse --emit-predictions --corpus-name plain \
-    --out results/uc1-v200-methods-plain
+    --out results/uc1-v210-methods-plain
 python -I tools/run_method_eval.py --manifest $REL/MANIFEST.csv \
     --data-root $HASHED --corpus-layout release --datasets github noOBO \
     --subset reuse --emit-predictions --corpus-name hashed \
     --methods law_ap law_cfp --law-min-support 4 --row-suffix :support4 \
-    --out results/uc1-v200-methods-hashed-support4
+    --out results/uc1-v210-methods-hashed-support4
 # 4. the raw outputs as one deterministic archive; 5. every number of the table
 python -I tools/pack_uc1.py --out $RAW \
-    --run hashed=results/uc1-v200-hashed --run plain=results/uc1-v200-plain \
-    --methods hashed=results/uc1-v200-methods-hashed \
-    --methods plain=results/uc1-v200-methods-plain \
-    --methods hashed=results/uc1-v200-methods-hashed-support4
+    --run hashed=results/uc1-v210-hashed --run plain=results/uc1-v210-plain \
+    --methods hashed=results/uc1-v210-methods-hashed \
+    --methods plain=results/uc1-v210-methods-plain \
+    --methods hashed=results/uc1-v210-methods-hashed-support4
 python -I tools/score_uc1.py --gt $GT --groups $GROUPS \
-    --run hashed=results/uc1-v200-hashed --run plain=results/uc1-v200-plain \
-    --methods hashed=results/uc1-v200-methods-hashed/predictions.jsonl \
-    --methods hashed=results/uc1-v200-methods-hashed-support4/predictions.jsonl \
-    --methods plain=results/uc1-v200-methods-plain/predictions.jsonl \
-    --raw-archive $RAW --out stats/uc1-v200 --workers 4
+    --run hashed=results/uc1-v210-hashed --run plain=results/uc1-v210-plain \
+    --methods hashed=results/uc1-v210-methods-hashed/predictions.jsonl \
+    --methods hashed=results/uc1-v210-methods-hashed-support4/predictions.jsonl \
+    --methods plain=results/uc1-v210-methods-plain/predictions.jsonl \
+    --raw-archive $RAW --out stats/uc1-v210 --workers 4
 ```
 
-Before reading a number, check `stats/uc1-v200/score_meta.json`: `gt.consistent`
+Before reading a number, check `stats/uc1-v210/score_meta.json`: `gt.consistent`
 true, and no missing run record, run error, universe mismatch or unexpected twin
 difference.
 
@@ -165,11 +176,11 @@ $lib = @("--library", "odpa=<ODPA checkout, commit bab4d82>",
          "--library", "manchester=<Manchester ODP checkout>",
          "--library", "dos-dp=<DOS-DP checkout>",
          "--library", "industrial=<IS-ODP checkout>")
-$common = @("--release", "..\..\release-iri", "--corpus", "<v2.0.0 corpus root>",
-            "--groups", "groups\v2.0.0\groups.csv", "--verify-sha",
+$common = @("--release", "..\..\release-iri", "--corpus", "<v2.1.0 corpus root>",
+            "--groups", "groups\v2.1.0\groups.csv", "--verify-sha",
             "--masks", "query,none", "--views", "all,content,nodul",
             "--n-jobs", "4", "--cache-dir", "<cache dir>", "--out", "<results dir>")
-python -m recobench.run @common @lib --dataset noOBO --expect-n 35
+python -m recobench.run @common @lib --dataset noOBO --expect-n 36
 python -m recobench.run @common @lib --dataset github --expect-n 640 `
     --search-set ..\..\MultiSource\report\github.csv `
     --search-set <harvest run 1>\report\results.csv --search-set <harvest run 2>\report\results.csv
@@ -180,13 +191,15 @@ python tools\make_table.py --stats-dir <results dir>\stats
 ## This site
 
 ```bash
+pip install -r pipeline/requirements-site.txt      # the versions the Pages workflow pins
 python pipeline/gen_site.py --release release-iri --out docs
-pip install mkdocs-material ontoink
-mkdocs build --strict
+ONTOINK_REASONER=none mkdocs build --strict
 ```
 
-`gen_site.py` reads the release tables, the RQ tables and the use-case results;
-nothing on the site is typed by hand.
+`gen_site.py` reads the release tables, the RQ tables and the use-case results,
+and the page figures come from them. The build needs network access: `gen_site.py`
+reads the Zenodo record for the archive sizes, and the privacy plugin downloads the
+fonts and the D3 script so that the site serves them itself.
 
 ## Tests
 

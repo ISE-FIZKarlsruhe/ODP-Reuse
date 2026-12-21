@@ -119,11 +119,11 @@ In other words, all objects that have been created in the process of social comm
             owl:allValuesFrom :SocialObject ;
             owl:onProperty :expresses ],
         [ a owl:Restriction ;
-            owl:minCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty :expresses ],
-        [ a owl:Restriction ;
             owl:allValuesFrom owl:Thing ;
             owl:onProperty :isAbout ],
+        [ a owl:Restriction ;
+            owl:minCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty :expresses ],
         :SocialObject .
 
 <http://www.ontologydesignpatterns.org/cp/owl/intensionextension.owl> a owl:Ontology ;

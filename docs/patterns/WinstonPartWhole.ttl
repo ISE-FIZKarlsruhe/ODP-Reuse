@@ -40,17 +40,17 @@
 :spatially-located-in a owl:ObjectProperty,
         owl:ReflexiveProperty ;
     rdfs:subPropertyOf owl:topObjectProperty ;
-    owl:propertyChainAxiom ( :po-component :spatially-located-in ),
-        ( :po-feature :spatially-located-in ),
-        ( :po-member :spatially-located-in ),
-        ( :po-place :spatially-located-in ),
+    owl:propertyChainAxiom ( :po-feature :spatially-located-in ),
+        ( :spatially-located-in :spatially-located-in ),
         ( :po-portion :spatially-located-in ),
-        ( :po-stuff :spatially-located-in ),
-        ( :spatially-located-in :po-component ),
-        ( :spatially-located-in :po-feature ),
-        ( :spatially-located-in :po-member ),
-        ( :spatially-located-in :po-place ),
-        ( :spatially-located-in :po-portion ),
         ( :spatially-located-in :po-stuff ),
-        ( :spatially-located-in :spatially-located-in ) .
+        ( :po-component :spatially-located-in ),
+        ( :spatially-located-in :po-component ),
+        ( :spatially-located-in :po-portion ),
+        ( :spatially-located-in :po-feature ),
+        ( :spatially-located-in :po-place ),
+        ( :po-member :spatially-located-in ),
+        ( :spatially-located-in :po-member ),
+        ( :po-place :spatially-located-in ),
+        ( :po-stuff :spatially-located-in ) .
 

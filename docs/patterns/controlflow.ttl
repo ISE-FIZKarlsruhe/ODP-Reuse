@@ -160,11 +160,11 @@ Some relations typically hold for loop tasks. Exit condition can be used to stat
     rdfs:comment "A deliberation task is a control task that is executed in a deliberation state (a decision taken during a case task execution, e.g. a yes or a no, or a known value, etc.)."^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/controlflow.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty sequence:directlyFollows ;
-            owl:someValuesFrom :CaseTask ],
-        [ a owl:Restriction ;
             owl:allValuesFrom :DeliberationState ;
             owl:onProperty taskexecution:isExecutedIn ],
+        [ a owl:Restriction ;
+            owl:onProperty sequence:directlyFollows ;
+            owl:someValuesFrom :CaseTask ],
         :ControlTask ;
     owl:disjointWith :EndingTask,
         :LoopTask,

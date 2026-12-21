@@ -44,10 +44,10 @@ partof:isPartOf a owl:ObjectProperty .
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/componency.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:allValuesFrom :Object ;
-            owl:onProperty :hasComponent ],
+            owl:onProperty :isComponentOf ],
         [ a owl:Restriction ;
             owl:allValuesFrom :Object ;
-            owl:onProperty :isComponentOf ] .
+            owl:onProperty :hasComponent ] .
 
 :isComponentOf a owl:ObjectProperty ;
     rdfs:label "is component of"@en ;

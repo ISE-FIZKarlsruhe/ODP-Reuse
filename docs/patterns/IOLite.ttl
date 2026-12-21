@@ -98,11 +98,11 @@ A grapheme is not necessarily able to express a meaning (a dul:SocialObject), al
     rdfs:label "Lexeme"@en,
         "Lessema"@it ;
     rdfs:comment "Lexical entries for dictionaries, lexica, etc. They are used to create reference forms of words."^^xsd:string ;
-    rdfs:subClassOf [ a owl:Restriction ;
+    rdfs:subClassOf [ a owl:Class ;
+            owl:unionOf ( :Multiword :Word ) ],
+        [ a owl:Restriction ;
             owl:onProperty :hasSchema ;
             owl:someValuesFrom :Lexicon ],
-        [ a owl:Class ;
-            owl:unionOf ( :Multiword :Word ) ],
         :Term .
 
 :LinguisticAct a owl:Class ;
@@ -111,24 +111,24 @@ A grapheme is not necessarily able to express a meaning (a dul:SocialObject), al
     rdfs:comment """A communicative situation including linguistic objects, agents, and a set of contexts: physical (informational realizations), conceptual (social objects), and referential (entities).
 A linguistic act has an associated CommunicativeFunction that it satisfies."""^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty DUL:isSettingFor ;
-            owl:someValuesFrom DUL:InformationRealization ],
-        [ a owl:Restriction ;
             owl:onProperty DUL:includesObject ;
-            owl:someValuesFrom :LinguisticObject ],
+            owl:someValuesFrom DUL:SocialObject ],
         [ a owl:Restriction ;
             owl:onProperty DUL:satisfies ;
             owl:someValuesFrom :CommunicativeFunction ],
         [ a owl:Restriction ;
             owl:onProperty DUL:includesObject ;
-            owl:someValuesFrom DUL:SocialObject ],
+            owl:someValuesFrom DUL:Agent ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:includesObject ;
+            owl:someValuesFrom :LinguisticObject ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:isSettingFor ;
+            owl:someValuesFrom DUL:InformationRealization ],
         [ a owl:Restriction ;
             owl:minQualifiedCardinality "5"^^xsd:nonNegativeInteger ;
             owl:onClass DUL:Entity ;
             owl:onProperty DUL:isSettingFor ],
-        [ a owl:Restriction ;
-            owl:onProperty DUL:includesObject ;
-            owl:someValuesFrom DUL:Agent ],
         DUL:PlanExecution .
 
 :LinguisticFunction a owl:Class ;
@@ -400,11 +400,11 @@ DUL:satisfies a owl:ObjectProperty .
         "Proposizione"@it ;
     rdfs:comment "A composition of Word(s) that can be considered a higher syntactic unit than a Word, and dul:isComponentOf a Sentence"^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty DUL:hasComponent ;
-            owl:someValuesFrom :Word ],
-        [ a owl:Restriction ;
             owl:onProperty DUL:isComponentOf ;
             owl:someValuesFrom :Sentence ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:hasComponent ;
+            owl:someValuesFrom :Word ],
         :LinguisticObject .
 
 :PlasticArt a owl:Class ;
@@ -428,11 +428,11 @@ DUL:satisfies a owl:ObjectProperty .
     rdfs:label "Term"@en,
         "Termine"@it ;
     rdfs:comment "A word or multiword that is established in some terminology from a domain of discourse."^^xsd:string ;
-    rdfs:subClassOf [ a owl:Restriction ;
+    rdfs:subClassOf [ a owl:Class ;
+            owl:unionOf ( :Multiword :Word ) ],
+        [ a owl:Restriction ;
             owl:onProperty :hasSchema ;
             owl:someValuesFrom :KOS ],
-        [ a owl:Class ;
-            owl:unionOf ( :Multiword :Word ) ],
         :LinguisticObject .
 
 :Text a owl:Class ;
@@ -440,11 +440,11 @@ DUL:satisfies a owl:ObjectProperty .
         "Testo"@it ;
     rdfs:comment "A LinguisticObject composed of at least one Sentence, and assumed to be realized in written form."^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty DUL:hasComponent ;
-            owl:someValuesFrom :Sentence ],
-        [ a owl:Restriction ;
             owl:onProperty DUL:isRealizedBy ;
             owl:someValuesFrom :Writing ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:hasComponent ;
+            owl:someValuesFrom :Sentence ],
         :LinguisticObject .
 
 :combinatoriallyRelatedTo a owl:ObjectProperty,
@@ -572,11 +572,11 @@ DUL:isSettingFor a owl:ObjectProperty .
         "Lemma polirematico"@it ;
     rdfs:comment "A LinguisticObject made up of more than one Word, but distinct from a Phrase, which is a higher syntactic unit."^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:minCardinality "2"^^xsd:nonNegativeInteger ;
-            owl:onProperty DUL:hasComponent ],
-        [ a owl:Restriction ;
             owl:onProperty DUL:hasComponent ;
             owl:someValuesFrom :Word ],
+        [ a owl:Restriction ;
+            owl:minCardinality "2"^^xsd:nonNegativeInteger ;
+            owl:onProperty DUL:hasComponent ],
         :LinguisticObject .
 
 :NaturalLanguage a owl:Class ;
@@ -769,11 +769,11 @@ DUL:InformationEntity a owl:Class .
         "Espressione formale"@it ;
     rdfs:comment "Any information object represented in a FormalLanguage, usually having a formal interpretation by a dul:FormalEntity, and used to formally represent any Entity"^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :hasRepresentationLanguage ;
-            owl:someValuesFrom :FormalLanguage ],
-        [ a owl:Restriction ;
             owl:onProperty :isFormalTermFor ;
             owl:someValuesFrom DUL:InformationObject ],
+        [ a owl:Restriction ;
+            owl:onProperty :hasRepresentationLanguage ;
+            owl:someValuesFrom :FormalLanguage ],
         DUL:InformationObject ;
     owl:disjointWith :KOS .
 

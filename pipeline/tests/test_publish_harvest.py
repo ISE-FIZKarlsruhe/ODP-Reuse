@@ -1143,3 +1143,47 @@ def test_fetch_stops_on_a_wrong_md5(tmp_path):
     assert not (tmp_path / "out" / "corpus").exists()
     assert {kw.get("headers", {}).get("User-Agent") for _, kw in calls} == {zenodo_publish.USER_AGENT}
 
+
+
+class _Answer:
+    def __init__(self, status=200, meta=None):
+        self.status_code, self.meta, self.text = status, meta or {}, ""
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            import requests
+            raise requests.HTTPError(f"HTTP {self.status_code}")
+
+    def json(self):
+        return self.meta
+
+
+def test_record_files_retries_a_flaky_zenodo():
+    # a connection error and a 503 are retried (10 s, then 30 s), then the answer counts
+    import requests
+    answers = [requests.ConnectionError("x"), _Answer(503),
+               _Answer(200, {"files": [{"key": "corpus.zip", "size": 5}]})]
+    slept = []
+
+    def get(url, **kw):
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+    assert ph.record_files("42", get, sleep=slept.append) == {
+        "corpus.zip": {"size": 5, "md5": "", "url": ""}}
+    assert slept == [10, 30]
+
+
+def test_record_files_does_not_retry_a_missing_record():
+    import requests
+    calls = []
+
+    def get(url, **kw):
+        calls.append(url)
+        return _Answer(404)
+
+    with pytest.raises(requests.HTTPError):
+        ph.record_files("42", get, sleep=lambda s: None)
+    assert len(calls) == 1

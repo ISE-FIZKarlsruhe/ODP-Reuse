@@ -47,11 +47,11 @@ owl:versionInfo owl:versionInfo "v0.1" .
 
 <http://semantic.cs.put.poznan.pl/ontologies/oshdo/HazardousSituation#HazardousEvent> a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty <http://semantic.cs.put.poznan.pl/ontologies/oshdo/HazardousSituation#casuallyFollows> ;
-            owl:someValuesFrom <http://semantic.cs.put.poznan.pl/ontologies/oshdo/HazardousSituation#Cause> ],
-        [ a owl:Restriction ;
             owl:onProperty <http://semantic.cs.put.poznan.pl/ontologies/oshdo/HazardousSituation#hasQuality> ;
             owl:someValuesFrom <http://semantic.cs.put.poznan.pl/ontologies/oshdo/HazardousSituation#Exposure> ],
+        [ a owl:Restriction ;
+            owl:onProperty <http://semantic.cs.put.poznan.pl/ontologies/oshdo/HazardousSituation#casuallyFollows> ;
+            owl:someValuesFrom <http://semantic.cs.put.poznan.pl/ontologies/oshdo/HazardousSituation#Cause> ],
         <http://semantic.cs.put.poznan.pl/ontologies/oshdo/HazardousSituation#Event> ;
     owl:equivalentClass [ a owl:Restriction ;
             owl:onProperty <http://semantic.cs.put.poznan.pl/ontologies/oshdo/HazardousSituation#hasParticipant> ;

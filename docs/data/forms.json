@@ -11,10 +11,10 @@
    },
    {
     "portion": "Paper & Repository",
-    "micro": 20.85,
-    "macro": 41.26,
-    "n_with": 30,
-    "n": 35
+    "micro": 21.96,
+    "macro": 42.9,
+    "n_with": 31,
+    "n": 36
    },
    {
     "portion": "DOS-DP",
@@ -37,10 +37,10 @@
    },
    {
     "portion": "Paper & Repository",
-    "micro": 2.23,
-    "macro": 2.17,
+    "micro": 2.2,
+    "macro": 2.11,
     "n_with": 6,
-    "n": 35
+    "n": 36
    },
    {
     "portion": "DOS-DP",
@@ -63,10 +63,10 @@
    },
    {
     "portion": "Paper & Repository",
-    "micro": 9.11,
-    "macro": 7.7,
+    "micro": 8.98,
+    "macro": 7.49,
     "n_with": 13,
-    "n": 35
+    "n": 36
    },
    {
     "portion": "DOS-DP",
@@ -92,7 +92,7 @@
     "micro": 0.0,
     "macro": 0.0,
     "n_with": 0,
-    "n": 35
+    "n": 36
    },
    {
     "portion": "DOS-DP",
@@ -115,10 +115,10 @@
    },
    {
     "portion": "Paper & Repository",
-    "micro": 0.81,
-    "macro": 1.9,
+    "micro": 0.8,
+    "macro": 1.85,
     "n_with": 1,
-    "n": 35
+    "n": 36
    },
    {
     "portion": "DOS-DP",
@@ -141,10 +141,10 @@
    },
    {
     "portion": "Paper & Repository",
-    "micro": 17.81,
-    "macro": 20.66,
+    "micro": 17.56,
+    "macro": 20.08,
     "n_with": 17,
-    "n": 35
+    "n": 36
    },
    {
     "portion": "DOS-DP",
@@ -167,10 +167,10 @@
    },
    {
     "portion": "Paper & Repository",
-    "micro": 7.29,
-    "macro": 9.43,
+    "micro": 7.19,
+    "macro": 9.17,
     "n_with": 5,
-    "n": 35
+    "n": 36
    },
    {
     "portion": "DOS-DP",
@@ -193,10 +193,10 @@
    },
    {
     "portion": "Paper & Repository",
-    "micro": 54.66,
-    "macro": 79.46,
-    "n_with": 34,
-    "n": 35
+    "micro": 55.29,
+    "macro": 80.03,
+    "n_with": 35,
+    "n": 36
    },
    {
     "portion": "DOS-DP",
@@ -219,10 +219,10 @@
    },
    {
     "portion": "Paper & Repository",
-    "micro": 45.34,
-    "macro": 20.54,
+    "micro": 44.71,
+    "macro": 19.97,
     "n_with": 19,
-    "n": 35
+    "n": 36
    },
    {
     "portion": "DOS-DP",

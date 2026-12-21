@@ -198,5 +198,48 @@
    }
   },
   "added": null
+ },
+ {
+  "version": "2.1.0",
+  "date": "2026-12-18",
+  "tag": "v2.1.0",
+  "doi": "10.5281/zenodo.25396759",
+  "summary": "+1 gate-passing ontology, +1 pair from the Paper & Repository review of the WOP 2025 and 2026 proceedings",
+  "comparable": true,
+  "discovered": 3776,
+  "kept": 684,
+  "pairs": 1762,
+  "views": {
+   "github-reuse": {
+    "ontologies": 640,
+    "pairs": 944
+   },
+   "github-complete": {
+    "ontologies": 72,
+    "pairs": 218
+   },
+   "noOBO-reuse": {
+    "ontologies": 36,
+    "pairs": 60
+   },
+   "noOBO-complete": {
+    "ontologies": 2,
+    "pairs": 9
+   },
+   "OBO-reuse": {
+    "ontologies": 8,
+    "pairs": 758
+   },
+   "OBO-complete": {
+    "ontologies": 8,
+    "pairs": 758
+   }
+  },
+  "added": {
+   "ontologies": 12,
+   "kept": 1,
+   "excluded": 11,
+   "pairs": 1
+  }
  }
 ]

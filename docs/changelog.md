@@ -3,7 +3,7 @@
 Every version is a git tag, a GitHub Release and a Zenodo version under the
 concept DOI [10.5281/zenodo.17751740](https://doi.org/10.5281/zenodo.17751740),
 which always resolves to the newest. Earlier versions stay resolvable under
-their own DOIs. The newest version is **v2.0.0** (2026-12-16); 5 versions have been published.
+their own DOIs. The newest version is **v2.1.0** (2026-12-18); 6 versions have been published.
 
 ## The dataset over time
 
@@ -27,6 +27,7 @@ earlier version's ontologies are still in the newer ones.
 
 | Version | Corpus | Gated | Pairs | Added | Zenodo |
 |---|---:|---:|---:|---|---|
+| **v2.1.0** · 2026-12-18 | 3,776 | 684 | 1,762 | +1 · +1 pairs | [zenodo.25396759](https://doi.org/10.5281/zenodo.25396759) |
 | **v2.0.0** · 2026-12-16 | 3,764 | 683 | 1,761 | baseline | [zenodo.25288706](https://doi.org/10.5281/zenodo.25288706) |
 | **v1.4.0** · 2026-12-02 | 3,779 | 693 | 1,741 | +14 · +22 pairs | [zenodo.24734140](https://doi.org/10.5281/zenodo.24734140) |
 | **v1.3.0** · 2026-11-08 | 3,705 | 679 | 1,719 | +178 · +202 pairs | [zenodo.24054749](https://doi.org/10.5281/zenodo.24054749) |
@@ -37,6 +38,18 @@ earlier version's ontologies are still in the newer ones.
 `release-iri/additions/v<version>.csv` lists the ontologies each version added.
 
 ## Release notes
+
+### v2.1.0 — 2026-12-18
+
+**+1 ontology · +1 ontology–pattern pair** in the quality-gated views, from the Paper & Repository review of the WOP 2025 and 2026 proceedings ([workflow run](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/actions/runs/50273485733)). 12 ontologies were added to the corpus; 1 passes the quality gate and the other 11 are kept with the rule that excluded them.
+
+No ontology, file or verdict of an earlier version was removed or changed.
+
+| view | ontologies | pairs |
+|---|---:|---:|
+| `noOBO-reuse` | 35 → 36 (+1) | 59 → 60 (+1) |
+
+Zenodo: [10.5281/zenodo.25396759](https://doi.org/10.5281/zenodo.25396759) · added ontologies: `release-iri/additions/v2.1.0.csv`
 
 ### v2.0.0 — 2026-12-16
 

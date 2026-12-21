@@ -34,11 +34,11 @@ recorded with its reason.
 | GitHub | Duplicate of another | 331 | 9.0% |
 | GitHub | Stub / too small | 1,658 | 45.1% |
 | GitHub | No pattern overlap | 442 | 12.0% |
-| Paper &amp; Repository | Unparseable | 1 | 1.3% |
-| Paper &amp; Repository | Is a pattern copy | 23 | 29.5% |
+| Paper &amp; Repository | Unparseable | 2 | 2.2% |
+| Paper &amp; Repository | Is a pattern copy | 24 | 26.7% |
 | Paper &amp; Repository | Duplicate of another | 0 | 0.0% |
 | Paper &amp; Repository | Stub / too small | 0 | 0.0% |
-| Paper &amp; Repository | No pattern overlap | 19 | 24.4% |
+| Paper &amp; Repository | No pattern overlap | 28 | 31.1% |
 | DOS-DP | Unparseable | 0 | 0.0% |
 | DOS-DP | Is a pattern copy | 0 | 0.0% |
 | DOS-DP | Duplicate of another | 0 | 0.0% |
@@ -52,11 +52,11 @@ reading the gate's verdict. A removal it cannot reproduce is `DISPUTED`.
 
 | Rule | Removed | Re-verified | Disputed |
 |---|---:|---:|---:|
-| Unparseable | 425 | 425 | 0 |
-| Is a pattern copy | 206 | 206 | 0 |
+| Unparseable | 426 | 426 | 0 |
+| Is a pattern copy | 207 | 207 | 0 |
 | Duplicate of another | 331 | 331 | 0 |
 | Stub / too small | 1,658 | 1,658 | 0 |
-| No pattern overlap | 461 | 461 | 0 |
+| No pattern overlap | 470 | 470 | 0 |
 
 Per-ontology evidence ships with the release under `audit/removed_<rule>.csv`,
 so any exclusion can be inspected and challenged.

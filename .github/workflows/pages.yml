@@ -7,9 +7,9 @@ name: Site
 # release therefore republishes correct numbers automatically, and the newest
 # version is always what visitors see while the changelog keeps the history.
 
+# Releases do not trigger this workflow: they are created with the workflow
+# token, which starts no workflows, so publish-release.yml dispatches it instead.
 on:
-  release:
-    types: [published]
   push:
     branches: [main]
     paths:
@@ -19,10 +19,17 @@ on:
       - 'release-iri/views/**'
       - 'release-iri/*.csv'
       - 'release-iri/archive.json'
-      - 'pipeline/out/rq_v2.0.0/**'
-      - 'use-cases/odp-extraction/stats/uc1-v200/**'
-      - 'use-cases/odp-recommendation/results_v2.0.0/stats/**'
+      - 'pipeline/out/rq_v*/**'
+      - 'use-cases/odp-extraction/stats/uc1-v*/**'
+      - 'use-cases/odp-extraction/benchmark/uc1/v*/gt_meta.json'
+      - 'use-cases/odp-recommendation/results_v*/stats/**'
       - 'CHANGELOG.md'
+      - 'scholar/input/*.csv'
+      - 'pipeline/out/dates/**'
+      - 'pipeline/site_*.py'
+      - 'pipeline/publish_harvest.py'
+      - 'pipeline/zenodo_publish.py'
+      - 'pipeline/requirements-site.txt'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -53,16 +60,27 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install mkdocs-material ontoink
+          pip install -r pipeline/requirements-site.txt
 
-      # The corpus lives on Zenodo, but the reused ODPs (58 in v2.0.0) are small and ship
+      - name: Graphs need full page loads
+        run: |
+          if grep -Eq '^\s*-\s*navigation\.instant\s*$' mkdocs.yml; then
+            echo "::error::navigation.instant is on: ontoink mounts graphs only on DOMContentLoaded"
+            exit 1
+          fi
+
+      # The corpus lives on Zenodo, but the reused ODPs (58 in v2.0.0 and v2.1.0) are small and ship
       # with the site so ontoink can render them in-page. They are committed under
       # docs/patterns/, so no download is needed here -- gen_site.py detects the
       # absent corpus and reuses the committed copies rather than re-vendoring.
+      # ONTOINK_REASONER none: graphs show the files' own triples. ontoink's default
+      # adds an OWL-RL closure (23 s for DUL alone), which is not the release's data.
       - name: Generate pages from the release artefacts
+        env: { ONTOINK_REASONER: none }
         run: python pipeline/gen_site.py --release release-iri --out docs
 
       - name: Build
+        env: { ONTOINK_REASONER: none }
         run: mkdocs build --strict
 
       - uses: actions/upload-pages-artifact@v3

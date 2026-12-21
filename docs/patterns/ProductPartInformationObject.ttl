@@ -40,16 +40,16 @@
 
 :PartEntry a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onClass :BillOfMaterials ;
-            owl:onProperty DUL:isConstituentOf ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
             owl:onClass <https://raw.githubusercontent.com/FSCHOEN/CO-PLM/master/Ontology_Patterns/ProductPartInformationEntity.owl#ProductPartInformationEntity> ;
             owl:onProperty DUL:hasConstituent ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
         [ a owl:Restriction ;
             owl:onClass om-2:Measure ;
             owl:onProperty DUL:hasConstituent ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onClass :BillOfMaterials ;
+            owl:onProperty DUL:isConstituentOf ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
         <https://raw.githubusercontent.com/FSCHOEN/CO-PLM/master/Ontology_Patterns/ProductPartInformationEntity.owl#ProductPartInformationObject> .
 

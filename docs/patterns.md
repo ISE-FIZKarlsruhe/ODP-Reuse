@@ -24,7 +24,7 @@ to pull nodes apart, scroll to zoom, and click empty space to clear a selection.
 <div class="odp-note" markdown>
 Coverage is measured against the entity set of the *local copy* of the pattern
 that each ontology ships, which is what the release divides by to get
-`coverage_pct`. Those copies are not always identical — for 20 of the
+`coverage_pct`. Those copies are not always identical — for 1 of the
 58 patterns they disagree on how many entities the pattern has — so a
 pattern's panel reports the range where one exists rather than a single size.
 </div>
@@ -35,7 +35,7 @@ Click a chip to isolate that pattern in the graph above.
 
 <div class="odp-chips">
 <button class="odp-chip" data-pattern="ContextualizedWinstonPartWhole">ContextualizedWinstonPartWhole <span>1</span></button>
-<button class="odp-chip" data-pattern="DUL">DUL <span>321</span></button>
+<button class="odp-chip" data-pattern="DUL">DUL <span>322</span></button>
 <button class="odp-chip" data-pattern="HazardousSituation">HazardousSituation <span>1</span></button>
 <button class="odp-chip" data-pattern="IOLite">IOLite <span>2</span></button>
 <button class="odp-chip" data-pattern="ObjectWithStates">ObjectWithStates <span>2</span></button>
@@ -97,7 +97,7 @@ Click a chip to isolate that pattern in the graph above.
 
 ## Inside the most-reused pattern: `DUL`
 
-Reused by **321** ontologies. It declares 79 classes, 112 object properties and 5 data properties. Click any node for its
+Reused by **322** ontologies. It declares 79 classes, 112 object properties and 5 data properties. Click any node for its
 IRI, type and connected axioms; the panel below the diagram renders the Turtle.
 
 ```ontoink

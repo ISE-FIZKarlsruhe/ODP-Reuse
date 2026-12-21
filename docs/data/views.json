@@ -17,8 +17,8 @@
  },
  {
   "view": "noOBO-reuse",
-  "ontologies": 35,
-  "pairs": 59,
+  "ontologies": 36,
+  "pairs": 60,
   "patterns": 24,
   "complete": 2,
   "median_entities": 57

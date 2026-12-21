@@ -166,6 +166,28 @@ def fnum(v, d=0.0):
         return d
 
 
+def zenodo_files(record: str, get=None, headers: dict | None = None, sleep=None) -> dict[str, int]:
+    """Sizes in bytes of the files of the release's Zenodo record (a read-only
+    request, see publish_harvest.record_files): the download page states them
+    instead of a typed size. ``headers`` None names this project's client."""
+    import publish_harvest
+    return {k: v["size"] for k, v in
+            publish_harvest.record_files(record, get, headers, sleep=sleep).items()}
+
+
+def archive_sizes(record: str, get=None, headers: dict | None = None, sleep=None) -> dict[str, int]:
+    """zenodo_files, or {} when Zenodo cannot answer after its retries: the
+    download page then says "size: see the Zenodo record" (no number rather
+    than a wrong one), and the build warns instead of failing, so a blip at
+    Zenodo does not keep the site on the previous release."""
+    try:
+        return zenodo_files(record, get, headers, sleep=sleep)
+    except Exception as exc:  # noqa: BLE001 - any failure degrades to the neutral text
+        print(f"::warning::the Zenodo record {record} could not be read "
+              f"({type(exc).__name__}: {exc}); the download page gives no archive sizes")
+        return {}
+
+
 def git_version() -> str:
     for cmd in (["git", "describe", "--tags", "--abbrev=0"],
                 ["git", "rev-parse", "--short", "HEAD"]):
@@ -297,10 +319,14 @@ Six stages. Each writes an artefact the next reads, and each is a single command
 
 <div class="odp-step" data-n="1" markdown>
 ### Discover
-Ontologies are found by four independent channels: GitHub code search over
-pattern IRIs, Google advanced search over ontology file types, ontology portals
-(BioPortal, MatPortal, LOV, AgroPortal), and manual screening of workshop
-proceedings and the papers citing the foundational ODP literature.
+Ontologies are found by two searches. The **GitHub search** queries GitHub's
+code search for the pattern IRIs of the ODP portal's repository, and scheduled
+harvests repeat it. The **Paper and Repository search** screens the WOP
+proceedings and the papers citing the foundational ODP literature, and looks for
+files that mention pattern IRIs on the Web, in ontology portals and in LOV. Its
+ontologies form two datasets, **Paper &amp; Repository** and **DOS-DP** (OBO
+ontologies whose patterns are DOS-DP templates); `provenance.csv` records the
+source of every file.
 
 `MultiSource/odp_multi_source_finder.py`
 </div>
@@ -351,18 +377,20 @@ Tables to this repository, the corpus to Zenodo under one concept DOI.
 
 </div>
 
-## Ground truth, three ways
+## Ground truth: shared IRIs
 
-An entity counts as reused under whichever definition you choose. All three are
-computed and reported **separately** — never silently merged.
+The release counts an entity of a pattern as reused when its IRI occurs in the
+ontology: the `iri` mode. Every table on this site uses that rule. The code has
+two label-based modes as well, for patterns re-minted under a local namespace;
+the release publishes no tables built with them.
 
 | Mode | Rule | Catches | Blind to |
 |---|---|---|---|
-| `iri` | the IRI occurs in both pattern and ontology | verbatim reuse | re-modelled reuse |
+| `iri` (the release) | the IRI occurs in both pattern and ontology | verbatim reuse | re-modelled reuse |
 | `label` | a pattern class and a host entity share a normalised label | patterns re-minted under a local namespace | renamed concepts |
 | `iri+label` | the union | both | — |
 
-!!! warning "There is no similarity threshold, deliberately"
+!!! warning "The label modes use no similarity threshold, deliberately"
     Label matching is **exact equality on a normalised string** — CamelCase split,
     non-alphanumerics dropped, lowercased, so `AgentRole`, `Agent Role`,
     `agent_role` and `agent-role` all collapse to `agentrole`. Jaccard, edit
@@ -377,12 +405,11 @@ Every knob, its default, and what moves if you change it.
 
 | Parameter | Default | Effect |
 |---|---|---|
-| `--min-own-entities` | `10` | G4 threshold. Most failures have **zero** own entities, so lowering it recovers little. |
+| `--min-own-entities` | `1` | G4 threshold: the entities an ontology must contribute beyond its patterns. `1` is the smallest requirement that is not vacuous; `pipeline/FILTERS.md` gives what higher values remove. |
 | `--keep-annotations` | off | Reproduces the old asymmetric behaviour where annotations were stripped from patterns but not hosts. |
 | `--max-mb` | `0` (no limit) | Dataset membership is never size-limited. Size constrains only embedding. |
 | `--max-entities` (embedding) | `5000` | Walk count grows linearly with entities; excluded ontologies stay in the dataset and are logged. |
-| `--gt-mode` | `iri` | Which ground-truth definition to use. |
-| `--population` | `all` | `all` reports the real corpus; `gated` restricts to what passes. |
+| `--population` | `gated` | `gated` restricts the RQ tables to what passes the gate; `all` reports the whole corpus. |
 | embedding seed | `42` | Fixed. Re-running reproduces the numbers exactly. |
 """
 
@@ -551,8 +578,8 @@ def page_rqs(ctx: dict) -> str:
     rq = ctx["rq"]
     if not rq.get("rq1_extent"):
         return "# Research questions\n\n_The RQ tables are not available._\n"
-    rel = ctx.get("rq_rel", "pipeline/out/rq_v2.0.0")
-    ver = ctx.get("rq_version", "v2.0.0")
+    rel = ctx.get("rq_rel", "pipeline/out/rq_v2.1.0")
+    ver = ctx.get("rq_version", "v2.1.0")
     src = f"[`{rel}/`]({TREE}{rel})"
 
     # ---- RQ1 ------------------------------------------------------------
@@ -937,7 +964,7 @@ def page_use_cases(ctx: dict) -> str:
             ln = uc1_line(ds, key, f"{PORTION_LABEL[ds]} · {lab}")
             if ln:
                 sens.append(ln)
-    u1dir = ctx.get("uc1_rel", "use-cases/odp-extraction/stats/uc1-v200")
+    u1dir = ctx.get("uc1_rel", "use-cases/odp-extraction/stats/uc1-v210")
 
     # ---- UC2 ------------------------------------------------------------
     H = {(r["dataset"], r["view"], r["mask"], r["recommender"]): r
@@ -995,7 +1022,14 @@ def page_use_cases(ctx: dict) -> str:
                 dul_rows.append([PORTION_LABEL[ds], lab,
                                  f"{fnum(w['map']):.3f} (n = {w['n']})",
                                  f"{fnum(wo['map']):.3f} (n = {wo['n']})"])
-    u2dir = ctx.get("uc2_rel", "use-cases/odp-recommendation/results_v2.0.0/stats")
+    u2dir = ctx.get("uc2_rel", "use-cases/odp-recommendation/results_v2.1.0/stats")
+    ver = ctx.get("rq_version", "v2.1.0")
+    gtdir = ctx.get("uc1_gt_rel", "use-cases/odp-extraction/benchmark/uc1/v2.1.0")
+    gm = ctx.get("uc1_gt", {})
+    go, gp = gm.get("n_ontologies", {}), gm.get("n_pairs", {})
+
+    def per_onto(ds: str) -> str:
+        return f"{gp.get(ds, 0) / go[ds]:.2f}" if go.get(ds) else "—"
     gh_n, gh_g = head_n("github")
     pr_n, pr_g = head_n("noOBO")
 
@@ -1004,7 +1038,7 @@ def page_use_cases(ctx: dict) -> str:
 Two demonstrations that the dataset can be used, not only described. The
 numbering is the paper's: **UC1** uses the dataset as *ground truth* for
 extracting pattern instances, **UC2** as *training signal* for recommending
-patterns. Both run on dataset v2.0.0, on the ontologies the gate keeps; DOS-DP
+patterns. Both run on dataset {ver}, on the ontologies the gate keeps; DOS-DP
 is not part of either (its templates are generated, and its ontologies have a
 median of 31,213 entities). How to re-run both: [Reproduce](reproduce.md#use-cases).
 
@@ -1044,8 +1078,8 @@ many random partitions, which shows what the oracle's selection alone buys.
 
 {uc1_table('noOBO')}
 
-Ground-truth instances per ontology: 1.48 on GitHub (942 in 638) and 1.69 in
-Paper &amp; Repository (59 in 35).
+Ground-truth instances per ontology: {per_onto('github')} on GitHub ({gp.get('github', 0)} in {go.get('github', 0)}) and {per_onto('noOBO')} in
+Paper &amp; Repository ({gp.get('noOBO', 0)} in {go.get('noOBO', 0)}).
 
 ### What differs, and what does not
 
@@ -1090,7 +1124,7 @@ of the paper's rule (1% of the non-empty forests):
 The full table, the plain-corpus results and the view of instances with at
 least three entities are in [`{u1dir}/`]({TREE}{u1dir}) (`summary.csv`,
 `paired.csv`, `oracle.csv`, `per_ontology.csv`, `table8_*.tex`); the frozen ground
-truth is in [`use-cases/odp-extraction/benchmark/uc1/v2.0.0/`]({TREE}use-cases/odp-extraction/benchmark/uc1/v2.0.0).
+truth is in [`{gtdir}/`]({TREE}{gtdir}).
 
 ## UC2 · ODP recommendation
 
@@ -1103,7 +1137,7 @@ re-implementation of ODPReco's content matching) and *embedding retrieval*
 the two collaborative filters recommend what the 15 most similar training
 ontologies reuse.
 
-**Protocol.** Frozen before the v2.0.0 run (`PROTOCOL.md`, hash-checked by every
+**Protocol.** Frozen before the {ver} run (`PROTOCOL.md`, hash-checked by every
 run). Ontologies are grouped by repository (in Paper &amp; Repository by curated
 project family), groups joined by a near-duplicate are merged, and folds are
 formed from whole groups: grouped five-fold cross-validation repeated five
@@ -1180,6 +1214,19 @@ def page_reproduce(ctx: dict) -> str:
     """How to re-run every number on the site, from the archived corpus."""
     rec = ctx.get("zenodo_record") or "<record>"
     doi = ctx.get("zenodo_doi") or ""
+    ver = ctx.get("rq_version", "v2.1.0")
+    vtag = ver.replace(".", "")          # v2.1.0 -> v210: the suffix of the UC1 raw run folders
+    rq_rel = ctx.get("rq_rel", "pipeline/out/rq_" + ver)
+    # The RQ and use-case results belong to the version the paper reports. After
+    # a newer release, release-iri/ and archive.json hold the newer one, so the
+    # commands name that version's tag and its own Zenodo record.
+    rq_record = next((r.get("zenodo_record") for r in ctx.get("history", [])
+                      if r.get("tag") == ver and r.get("zenodo_record")), rec)
+    uc1_dir = "use-cases/odp-extraction/"
+    gt_local = ctx.get("uc1_gt_rel", uc1_dir + "benchmark/uc1/" + ver).removeprefix(uc1_dir)
+    stats_local = ctx.get("uc1_rel", uc1_dir + "stats/uc1-" + vtag).removeprefix(uc1_dir)
+    n_uc2 = {r["dataset"]: num(r["n"]) for r in ctx.get("uc2", {}).get("headline", [])
+             if r["view"] == "all" and r["mask"] == "query" and r["recommender"] == "random"}
     return f"""# Reproduce the results
 
 Everything on this site is computed from files in this repository and the corpus
@@ -1243,11 +1290,22 @@ python pipeline/verify_reproduction.py compare --release release-iri/MANIFEST.cs
 `--max-mb 100` skips re-parsing the five largest ontologies (step 1 still checks
 their files); `--max-mb 0` re-parses everything. The views and the audit are
 rebuilt from a gated manifest with `pipeline/audit_filters.py` and
-`pipeline/build_release.py`; a major version such as v2.0.0 gates the whole
+`pipeline/build_release.py`; a major version gates the whole
 archive again with `pipeline/rebuild_release.py`. See the
 [README]({BLOB}README.md#reproducing).
 
 ## Research questions
+
+The commands of this section and the next reproduce the results of **{ver}**, the
+version the paper reports, so they need that version's release tables and corpus,
+also when a newer release exists:
+
+```bash
+git checkout {ver}                          # the release tables of {ver} in release-iri/
+curl -L -o corpus.zip        "https://zenodo.org/api/records/{rq_record}/files/corpus.zip/content"
+curl -L -o corpus-hashed.zip "https://zenodo.org/api/records/{rq_record}/files/corpus-hashed.zip/content"
+unzip -q corpus.zip
+```
 
 `pipeline/run_rq_stats.py` computes RQ1–RQ3. RQ3 measures every file with the
 OWL API 5.5.1 jar built from `pipeline/owlapi-metrics/`:
@@ -1273,7 +1331,7 @@ python pipeline/run_rq_stats.py --manifest release-iri/MANIFEST.csv \\
 python pipeline/run_rq_stats.py --rows-from OUT_GH_PR OUT_OBO_maxo ... --out OUT_ALL
 ```
 
-The published tables are in [`pipeline/out/rq_v2.0.0/`]({TREE}pipeline/out/rq_v2.0.0);
+The published tables are in [`{rq_rel}/`]({TREE}{rq_rel});
 `summary.json` there keeps each source run's settings. The DOS-DP ontologies
 need up to 64 GB of heap.
 
@@ -1283,15 +1341,15 @@ need up to 64 GB of heap.
 
 From `use-cases/odp-extraction`, after
 `pip install -r use-cases/odp-extraction/requirements.txt` (see its
-[README]({BLOB}use-cases/odp-extraction/README.md#run-the-v200-protocol)):
+[README]({BLOB}use-cases/odp-extraction/README.md)):
 
 ```bash
 REL=../../release-iri
-PLAIN=C:/odp200/plain              # short link -> the corpus (github/, noOBO/)
-HASHED=C:/odp200/hashed            # short link -> the hashed twin
-GT=benchmark/uc1/v2.0.0            # committed
-GROUPS=../odp-recommendation/groups/v2.0.0/groups.csv
-RAW=results/uc1-v2.0.0-raw.tar.gz
+PLAIN=C:/odp{vtag[1:]}/plain              # short link -> the corpus (github/, noOBO/)
+HASHED=C:/odp{vtag[1:]}/hashed            # short link -> the hashed twin
+GT={gt_local}            # committed
+GROUPS=../odp-recommendation/groups/{ver}/groups.csv
+RAW=results/uc1-{ver}-raw.tar.gz
 
 # 1. re-derive the ground truth for the published population and compare it
 #    with the committed files (two GitHub ontologies with file: IRIs are excluded,
@@ -1300,38 +1358,38 @@ python -I tools/make_gt.py --release $REL --corpus-root $PLAIN \\
     --ids $GT/population_ids.txt --out gt-check
 # 2. embedding grids, both corpora (resumable)
 python -I tools/run_uc1.py --population $GT/gt_hosts.jsonl \\
-    --corpus-root $HASHED --variant hashed --out results/uc1-v200-hashed --workers 4
+    --corpus-root $HASHED --variant hashed --out results/uc1-{vtag}-hashed --workers 4
 python -I tools/run_uc1.py --population $GT/gt_hosts.jsonl \\
-    --corpus-root $PLAIN --variant plain --out results/uc1-v200-plain --workers 4
+    --corpus-root $PLAIN --variant plain --out results/uc1-{vtag}-plain --workers 4
 # 3. published methods and structural rows, both corpora; 3b: support-4 rows
 python -I tools/run_method_eval.py --manifest $REL/MANIFEST.csv \\
     --data-root $HASHED --corpus-layout release --datasets github noOBO \\
     --subset reuse --emit-predictions --corpus-name hashed \\
-    --out results/uc1-v200-methods-hashed
+    --out results/uc1-{vtag}-methods-hashed
 python -I tools/run_method_eval.py --manifest $REL/MANIFEST.csv \\
     --data-root $PLAIN --corpus-layout release --datasets github noOBO \\
     --subset reuse --emit-predictions --corpus-name plain \\
-    --out results/uc1-v200-methods-plain
+    --out results/uc1-{vtag}-methods-plain
 python -I tools/run_method_eval.py --manifest $REL/MANIFEST.csv \\
     --data-root $HASHED --corpus-layout release --datasets github noOBO \\
     --subset reuse --emit-predictions --corpus-name hashed \\
     --methods law_ap law_cfp --law-min-support 4 --row-suffix :support4 \\
-    --out results/uc1-v200-methods-hashed-support4
+    --out results/uc1-{vtag}-methods-hashed-support4
 # 4. the raw outputs as one deterministic archive; 5. every number of the table
 python -I tools/pack_uc1.py --out $RAW \\
-    --run hashed=results/uc1-v200-hashed --run plain=results/uc1-v200-plain \\
-    --methods hashed=results/uc1-v200-methods-hashed \\
-    --methods plain=results/uc1-v200-methods-plain \\
-    --methods hashed=results/uc1-v200-methods-hashed-support4
+    --run hashed=results/uc1-{vtag}-hashed --run plain=results/uc1-{vtag}-plain \\
+    --methods hashed=results/uc1-{vtag}-methods-hashed \\
+    --methods plain=results/uc1-{vtag}-methods-plain \\
+    --methods hashed=results/uc1-{vtag}-methods-hashed-support4
 python -I tools/score_uc1.py --gt $GT --groups $GROUPS \\
-    --run hashed=results/uc1-v200-hashed --run plain=results/uc1-v200-plain \\
-    --methods hashed=results/uc1-v200-methods-hashed/predictions.jsonl \\
-    --methods hashed=results/uc1-v200-methods-hashed-support4/predictions.jsonl \\
-    --methods plain=results/uc1-v200-methods-plain/predictions.jsonl \\
-    --raw-archive $RAW --out stats/uc1-v200 --workers 4
+    --run hashed=results/uc1-{vtag}-hashed --run plain=results/uc1-{vtag}-plain \\
+    --methods hashed=results/uc1-{vtag}-methods-hashed/predictions.jsonl \\
+    --methods hashed=results/uc1-{vtag}-methods-hashed-support4/predictions.jsonl \\
+    --methods plain=results/uc1-{vtag}-methods-plain/predictions.jsonl \\
+    --raw-archive $RAW --out {stats_local} --workers 4
 ```
 
-Before reading a number, check `stats/uc1-v200/score_meta.json`: `gt.consistent`
+Before reading a number, check `{stats_local}/score_meta.json`: `gt.consistent`
 true, and no missing run record, run error, universe mismatch or unexpected twin
 difference.
 
@@ -1347,12 +1405,12 @@ $lib = @("--library", "odpa=<ODPA checkout, commit bab4d82>",
          "--library", "manchester=<Manchester ODP checkout>",
          "--library", "dos-dp=<DOS-DP checkout>",
          "--library", "industrial=<IS-ODP checkout>")
-$common = @("--release", "..\\..\\release-iri", "--corpus", "<v2.0.0 corpus root>",
-            "--groups", "groups\\v2.0.0\\groups.csv", "--verify-sha",
+$common = @("--release", "..\\..\\release-iri", "--corpus", "<{ver} corpus root>",
+            "--groups", "groups\\{ver}\\groups.csv", "--verify-sha",
             "--masks", "query,none", "--views", "all,content,nodul",
             "--n-jobs", "4", "--cache-dir", "<cache dir>", "--out", "<results dir>")
-python -m recobench.run @common @lib --dataset noOBO --expect-n 35
-python -m recobench.run @common @lib --dataset github --expect-n 640 `
+python -m recobench.run @common @lib --dataset noOBO --expect-n {n_uc2.get('noOBO', 0)}
+python -m recobench.run @common @lib --dataset github --expect-n {n_uc2.get('github', 0)} `
     --search-set ..\\..\\MultiSource\\report\\github.csv `
     --search-set <harvest run 1>\\report\\results.csv --search-set <harvest run 2>\\report\\results.csv
 python tools\\make_stats.py --results <results dir>
@@ -1362,13 +1420,15 @@ python tools\\make_table.py --stats-dir <results dir>\\stats
 ## This site
 
 ```bash
+pip install -r pipeline/requirements-site.txt      # the versions the Pages workflow pins
 python pipeline/gen_site.py --release release-iri --out docs
-pip install mkdocs-material ontoink
-mkdocs build --strict
+ONTOINK_REASONER=none mkdocs build --strict
 ```
 
-`gen_site.py` reads the release tables, the RQ tables and the use-case results;
-nothing on the site is typed by hand.
+`gen_site.py` reads the release tables, the RQ tables and the use-case results,
+and the page figures come from them. The build needs network access: `gen_site.py`
+reads the Zenodo record for the archive sizes, and the privacy plugin downloads the
+fonts and the D3 script so that the site serves them itself.
 
 ## Tests
 
@@ -1413,6 +1473,7 @@ editor: false
 """
 
     n_reused = ctx.get("n_reused_patterns", len(pats))
+    n_varying = sum(1 for c in ctx.get("pattern_denominators", {}).values() if len(c) > 1)
     vendored_mb = sum(f.stat().st_size for f in
                       (ctx["out"] / "patterns").glob("*.ttl")) / 1e6
     shortfall = ("" if n_reused == len(pats) else
@@ -1445,7 +1506,7 @@ to pull nodes apart, scroll to zoom, and click empty space to clear a selection.
 <div class="odp-note" markdown>
 Coverage is measured against the entity set of the *local copy* of the pattern
 that each ontology ships, which is what the release divides by to get
-`coverage_pct`. Those copies are not always identical — for 20 of the
+`coverage_pct`. Those copies are not always identical — for {n_varying} of the
 {n_reused} patterns they disagree on how many entities the pattern has — so a
 pattern's panel reports the range where one exists rather than a single size.
 </div>
@@ -1464,6 +1525,7 @@ Click a chip to isolate that pattern in the graph above.
 
 def page_datasets(ctx: dict) -> str:
     s = ctx["stats"]
+    med = {r["dataset"]: num(r["median_entities_per_ontology"]) for r in s}
     rows = "\n".join(
         f"| [`{r['dataset']}`](download.md) | {num(r['n_ontologies']):,} | "
         f"{num(r['n_pairs']):,} | {num(r['n_distinct_patterns']):,} | "
@@ -1483,6 +1545,9 @@ inspect what a view left out.
 |---|---:|---:|---:|---:|---:|---:|
 {rows}
 
+*Median entities* is the release table's value (`dataset_statistics.csv`): for an
+even number of ontologies it is the upper of the two middle ones, not their mean.
+
 <div id="odp-views" class="odp-viz" data-src="data/views.json"></div>
 
 ## Reading a view
@@ -1500,8 +1565,8 @@ row per pair — plus per-ontology metadata and statistics.
 | `complete_reuse` | 1 if every pattern entity occurs in the ontology |
 
 !!! danger "DOS-DP is not comparable to the others"
-    Its ontologies carry a median of tens of thousands of entities against a
-    median of ~70 elsewhere, and its patterns are generated from YAML templates
+    Its ontologies carry a median of tens of thousands of entities against {med.get('github-reuse', 0):,} on GitHub
+    and {med.get('noOBO-reuse', 0):,} in Paper &amp; Repository, and its patterns are generated from YAML templates
     rather than chosen. Report it separately; never pool a single averaged figure
     across all three portions.
 """
@@ -1648,15 +1713,26 @@ Cite the Zenodo DOI for the data and the paper for the method — see
 """
 
 
+def mb(n: int | None) -> str:
+    """A file size in MB, as the download page states it."""
+    return f"{n / 1e6:,.0f} MB" if n else "size: see the Zenodo record"
+
+
 def page_download(ctx: dict) -> str:
+    zf = ctx.get("zenodo_files", {})
+    hist = ctx.get("history") or []
+    year = (hist[-1].get("date") or "")[:4] if hist else ""
+    year_line = f"  year   = {{{year}}},\n" if year else ""
     return f"""# Get the data
 
 <div class="odp-split" markdown>
 
 <div class="odp-panel odp-panel--a" markdown>
 ### :material-database: Zenodo — the corpus
-Every ontology and pattern, ~2.8 GB, versioned under one concept DOI that always
-resolves to the newest release.
+Every ontology and pattern: `corpus.zip` ({mb(zf.get('corpus.zip'))}) and its
+hashed twin `corpus-hashed.zip` ({mb(zf.get('corpus-hashed.zip'))}), larger once
+unpacked, versioned under one concept DOI that always resolves to the newest
+release.
 
 [:material-open-in-new: 10.5281/zenodo.17751740](https://doi.org/10.5281/zenodo.17751740){{ .md-button .md-button--primary }}
 </div>
@@ -1674,7 +1750,7 @@ versions are reviewable as a pull request.
 ## Why the split
 
 The corpus contains single files above GitHub's 100 MB hard limit, and git would
-retain every version of a 2.8 GB payload forever. Keeping the tables in git and
+retain every version of the corpus forever. Keeping the tables in git and
 the corpus on Zenodo means a quarterly update shows up as a readable diff instead
 of an opaque binary churn.
 
@@ -1724,8 +1800,7 @@ sibling.
   title  = {{ODP-Reuse: a quality-gated benchmark of Ontology Design Pattern reuse}},
   author = {{Norouzi, Ebrahim and Hertling, Sven and
             Waitelonis, J{{\\"o}}rg and Sack, Harald}},
-  year   = {{2026}},
-  doi    = {{10.5281/zenodo.17751740}},
+{year_line}  doi    = {{10.5281/zenodo.17751740}},
   version = {{{ctx['version']}}}
 }}
 ```
@@ -1987,8 +2062,8 @@ def build_payloads(ctx: dict, out: Path) -> None:
                     "n_entities", "n_classes", "n_object_properties",
                     "n_datatype_properties", "n_individuals", "n_triples")
                     if k in st})
-                # The denominator varies across local copies for 20 of the 68
-                # stems; carrying the range keeps the panel from implying a
+                # The denominator can vary across local copies (DUL: 195 and 196
+                # entities in v2.1.0); carrying the range keeps the panel from implying a
                 # single authoritative size where the release has several.
                 if dn:
                     node["gt_entities"] = dn.most_common(1)[0][0]
@@ -2029,12 +2104,20 @@ def build_payloads(ctx: dict, out: Path) -> None:
 
 
 def parse_pattern(path: Path):
-    """Parse a pattern file, trying each serialisation. ``None`` if all fail."""
+    """Parse a pattern file, trying each serialisation. ``None`` if all fail.
+
+    Relative IRIs resolve against a fixed base, never the file's location:
+    the Turtle twins are published, and a base taken from the build machine's
+    folder would put its path in them.
+    """
+    from urllib.parse import quote
+
     from rdflib import Graph
+    base = "file:///odp-reuse/patterns/" + quote(path.name)
     for fmt in PARSE_FORMATS:
         g = Graph()
         try:
-            g.parse(str(path), format=fmt)
+            g.parse(str(path), format=fmt, publicID=base)
             return g, fmt
         except Exception:  # noqa: BLE001 - malformed pattern files are the norm
             continue
@@ -2073,6 +2156,18 @@ def pattern_stats(graph) -> dict:
         "n_individuals": len(typed(OWL.NamedIndividual)),
         "n_triples": len(g),
     }
+
+
+def pattern_denominators(pairs: dict[str, list[dict]]) -> dict[str, Counter]:
+    """The denominator the release actually used, per stem: how many pairs of
+    the GitHub and Paper & Repository views divide by each entity count. The
+    modal value is the representative: it is what coverage_pct was computed
+    against for the plurality of that pattern's pairs."""
+    denom: dict[str, Counter] = defaultdict(Counter)
+    for view in ("github-reuse", "noOBO-reuse"):
+        for r in pairs.get(view, []):
+            denom[r["pattern"]][num(r["n_pattern_entities"])] += 1
+    return denom
 
 
 def ship_patterns(ctx: dict, out: Path, libs: Path | None) -> list[str]:
@@ -2122,13 +2217,7 @@ def ship_patterns(ctx: dict, out: Path, libs: Path | None) -> list[str]:
                     and 0 < f.stat().st_size < 4_000_000):
                 cands[f.stem.lower()].append(f)
 
-    # The denominator the release actually used, per stem. The modal value is the
-    # representative: it is what coverage_pct was computed against for the
-    # plurality of that pattern's pairs.
-    denom: dict[str, Counter] = defaultdict(Counter)
-    for view in ("github-reuse", "noOBO-reuse"):
-        for r in ctx["pairs"].get(view, []):
-            denom[r["pattern"]][num(r["n_pattern_entities"])] += 1
+    denom = pattern_denominators(ctx["pairs"])
 
     def pick(stem: str, files: list[Path]) -> tuple[Path | None, dict]:
         """Choose the local copy whose entity set matches the ground truth.
@@ -2216,38 +2305,80 @@ def ship_patterns(ctx: dict, out: Path, libs: Path | None) -> list[str]:
 def write_pattern_turtle(graph, path: Path) -> None:
     """Write a Turtle twin of a vendored pattern, for the in-page ontoink viewer.
 
-    ontoink parses with ``format="turtle"`` unconditionally, but 66 of the 68
-    vendored patterns are RDF/XML, so pointing a fence at the ``.owl`` raises. The
-    Turtle is also smaller (1.39 MB of RDF/XML becomes 0.69 MB), so shipping both
-    still costs less than the RDF/XML alone did.
+    ontoink parses with ``format="turtle"`` unconditionally, but most vendored
+    patterns are RDF/XML (55 of the 58 in v2.1.0), so pointing a fence at the
+    ``.owl`` raises. The Turtle is also smaller (1.2 MB of RDF/XML becomes 0.6 MB),
+    so shipping both still costs less than the RDF/XML alone did.
     """
+    import site_rdf
     try:
-        path.write_text(graph.serialize(format="turtle"), encoding="utf-8")
+        # canonical blank-node labels: the same triples give the same bytes, so
+        # a regeneration changes no committed .ttl unless its pattern changed
+        path.write_text(site_rdf.canonical_turtle(graph), encoding="utf-8")
     except Exception as exc:  # noqa: BLE001 - a bad literal must not fail the build
         print(f"[!!] could not serialise {path.name} as Turtle: {exc}")
 
 
-def main() -> None:
+PAGES = {
+    "index.md": page_index, "pipeline.md": page_pipeline,
+    "filters.md": page_filters, "rqs.md": page_rqs,
+    "use-cases.md": page_use_cases, "datasets.md": page_datasets,
+    "patterns.md": page_patterns, "using.md": page_using,
+    "download.md": page_download, "reproduce.md": page_reproduce,
+    "changelog.md": page_changelog,
+}
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser()
     ap.add_argument("--release", type=Path, default=Path("release-iri"))
-    # The RQ tables the paper reports: v2.0.0, over the gated population. The
+    # The RQ tables the paper reports: v2.1.0, over the gated population. The
     # site and the manuscript must not disagree (an ungated table once put 0.56
     # patterns per ontology on the site against the paper's gated figure).
-    ap.add_argument("--rq", type=Path, default=Path("pipeline/out/rq_v2.0.0"))
-    ap.add_argument("--rq-version", default="v2.0.0",
-                    help="dataset version the RQ tables were computed on")
+    ap.add_argument("--rq", type=Path, default=Path("pipeline/out/rq_v2.1.0"))
+    ap.add_argument("--rq-version", default="v2.1.0",
+                    help="dataset version the RQ and use-case results were computed on")
     ap.add_argument("--uc1", type=Path,
-                    default=Path("use-cases/odp-extraction/stats/uc1-v200"),
+                    default=Path("use-cases/odp-extraction/stats/uc1-v210"),
                     help="score_uc1.py output directory")
+    ap.add_argument("--uc1-gt", type=Path,
+                    default=Path("use-cases/odp-extraction/benchmark/uc1/v2.1.0"),
+                    help="make_gt.py output directory (gt_meta.json)")
     ap.add_argument("--uc2", type=Path,
-                    default=Path("use-cases/odp-recommendation/results_v2.0.0/stats"),
+                    default=Path("use-cases/odp-recommendation/results_v2.1.0/stats"),
                     help="recobench make_stats.py output directory")
     ap.add_argument("--out", type=Path, default=Path("docs"))
     ap.add_argument("--libraries", type=Path, default=None,
                     help="corpus root holding patterns-repository/ etc.")
-    args = ap.parse_args()
-    args.out.mkdir(parents=True, exist_ok=True)
+    ap.add_argument("--allow-missing-results", action="store_true",
+                    help="render the RQ and use-case pages even when their tables are missing")
+    ap.add_argument("--user-agent", default=None,
+                    help="User-Agent for the read of the Zenodo record (default: this "
+                         "project's client, as the release workflows send it)")
+    return ap.parse_args(argv)
 
+
+def missing_results(args: argparse.Namespace) -> list[str]:
+    """The result files the RQ and use-case pages need that are absent.
+
+    R5: a missing results directory used to render empty tables silently (exit 0,
+    and mkdocs --strict passes), so a wrong path would publish an empty page.
+    """
+    need = ([args.rq / f"{n}.csv" for n in RQ_TABLES]
+            + [args.uc1 / f for f in ("summary.csv", "paired.csv", "oracle.csv",
+                                      "per_ontology.csv", "score_meta.json")]
+            + [args.uc1_gt / "gt_meta.json"]
+            + [args.uc2 / f for f in ("reco_headline.csv", "reco_paired_tests.csv",
+                                      "reco_power.csv", "reco_dul_split.csv")])
+    return [p.as_posix() for p in need if not p.is_file()]
+
+
+def build_ctx(args: argparse.Namespace) -> dict:
+    """What the pages need, read from the release tables and the result folders.
+
+    It reads files only. The corpus under the release (a junction to a multi-GB
+    tree on a workstation) is listed by ship_patterns alone, never here.
+    """
     pairs = {v.parent.name: read(v)
              for v in (args.release / "views").glob("*/pairs.csv")}
     usage: Counter = Counter()
@@ -2267,7 +2398,7 @@ def main() -> None:
     if (args.release / "archive.json").is_file():
         archive = json.loads((args.release / "archive.json").read_text(encoding="utf-8"))
 
-    ctx = {
+    return {
         "version": git_version(),
         "release": args.release,
         "out": args.out,
@@ -2275,6 +2406,7 @@ def main() -> None:
         "stats": read(args.release / "dataset_statistics.csv"),
         "pairs": pairs,
         "pattern_usage": usage,
+        "pattern_denominators": pattern_denominators(pairs),
         "all_patterns": {r["pattern"] for v in pairs.values() for r in v},
         "audit": audit,
         "uc1": uc1,
@@ -2284,6 +2416,9 @@ def main() -> None:
         "rq_rel": rel_posix(args.rq),
         "uc1_rel": rel_posix(args.uc1),
         "uc2_rel": rel_posix(args.uc2),
+        "uc1_gt_rel": rel_posix(args.uc1_gt),
+        "uc1_gt": (json.loads((args.uc1_gt / "gt_meta.json").read_text(encoding="utf-8"))
+                   if (args.uc1_gt / "gt_meta.json").is_file() else {}),
         "zenodo_record": archive.get("zenodo_record", ""),
         "zenodo_doi": archive.get("doi", ""),
         "history": read(args.release / "history.csv"),
@@ -2292,22 +2427,29 @@ def main() -> None:
                       else "_No changelog yet._"),
     }
 
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    missing = missing_results(args)
+    if missing and not args.allow_missing_results:
+        sys.exit(f"[!!] {len(missing)} result files are missing, e.g. {missing[0]} "
+                 "(--allow-missing-results renders the pages without them)")
+    args.out.mkdir(parents=True, exist_ok=True)
+
+    ctx = build_ctx(args)
+    # The download page states the archive sizes of the release's record; when
+    # Zenodo cannot answer, the build stops and the live site stays as it was.
+    headers = {"User-Agent": args.user_agent} if args.user_agent else None
+    ctx["zenodo_files"] = (archive_sizes(ctx["zenodo_record"], headers=headers)
+                           if ctx["zenodo_record"] else {})
     ctx["shipped_patterns"] = ship_patterns(ctx, args.out, args.libraries)
     build_payloads(ctx, args.out)
 
-    pages = {
-        "index.md": page_index, "pipeline.md": page_pipeline,
-        "filters.md": page_filters, "rqs.md": page_rqs,
-        "use-cases.md": page_use_cases, "datasets.md": page_datasets,
-        "patterns.md": page_patterns, "using.md": page_using,
-        "download.md": page_download, "reproduce.md": page_reproduce,
-        "changelog.md": page_changelog,
-    }
-    for name, fn in pages.items():
+    for name, fn in PAGES.items():
         (args.out / name).write_text(fn(ctx), encoding="utf-8")
         print(f"[OK] {name}")
     print(f"\nversion {ctx['version']} · {len(ctx['shipped_patterns'])} patterns "
-          f"shipped · {sum(len(v) for v in pairs.values())} pairs")
+          f"shipped · {sum(len(v) for v in ctx['pairs'].values())} pairs")
 
 
 if __name__ == "__main__":

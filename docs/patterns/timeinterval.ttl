@@ -54,10 +54,10 @@ It should be used when you want to talk about time as an object having some char
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/timeinterval.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty :hasIntervalStartDate ],
+            owl:onProperty :hasIntervalEndDate ],
         [ a owl:Restriction ;
             owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty :hasIntervalEndDate ] .
+            owl:onProperty :hasIntervalStartDate ] .
 
 <http://www.ontologydesignpatterns.org/cp/owl/timeinterval.owl> a owl:Ontology ;
     cpannotationschema:coversRequirements "What is the end time of this interval? What is the starting time of this interval? What is the date of this time interval?"^^xsd:string ;

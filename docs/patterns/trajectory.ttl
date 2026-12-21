@@ -89,8 +89,8 @@ The 1990 World Chess Championship event that was held in two locations at two di
 :hasFix a owl:ObjectProperty ;
     rdfs:label "hasFix" ;
     rdfs:comment "Relating the trajectory to each of its fixes." ;
-    owl:propertyChainAxiom ( :hasSegment :endsAt ),
-        ( :hasSegment :startsFrom ) .
+    owl:propertyChainAxiom ( :hasSegment :startsFrom ),
+        ( :hasSegment :endsAt ) .
 
 :Attribute a owl:Class ;
     rdfs:label "Attribute" ;
@@ -110,14 +110,14 @@ The 1990 World Chess Championship event that was held in two locations at two di
     rdfs:label "Trajectory" ;
     rdfs:comment "Represents the notion of trajectory, this is the main class that can be hooked with other patterns that use the Trajectory pattern. Trajectory in this model is understood as a sequence of fixes connected by segments. There is exactly one starting fix and exactly one ending fix. Each fix has a temporal extent and a place (which is more general than just a location)." ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :Fix ;
-            owl:onProperty :hasFix ],
-        [ a owl:Restriction ;
             owl:allValuesFrom :Segment ;
             owl:onProperty :hasSegment ],
         [ a owl:Restriction ;
             owl:onProperty :hasSegment ;
-            owl:someValuesFrom :Segment ] .
+            owl:someValuesFrom :Segment ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Fix ;
+            owl:onProperty :hasFix ] .
 
 :hasSegment a owl:ObjectProperty ;
     rdfs:label "hasSegment" ;
@@ -127,45 +127,48 @@ The 1990 World Chess Championship event that was held in two locations at two di
     rdfs:label "Segment" ;
     rdfs:comment "The Segment class captures the \"connection\" between two consecutive fixes. That is, a segment starts from a fix and ends at another fix. If the pattern is used to model the trajectory of some moving object, each segment is traversed by that moving object. Additional information about a segment can be attached as attributes." ;
     rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty [ owl:inverseOf :hasSegment ] ;
+            owl:someValuesFrom :Trajectory ],
+        [ a owl:Restriction ;
             owl:allValuesFrom :Attribute ;
             owl:onProperty :hasAttribute ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom :Fix ;
-            owl:onProperty :startsFrom ],
         [ a owl:Restriction ;
             owl:onProperty :endsAt ;
             owl:someValuesFrom :Fix ],
         [ a owl:Restriction ;
-            owl:onProperty :startsFrom ;
-            owl:someValuesFrom :Fix ],
-        [ a owl:Restriction ;
-            owl:onProperty [ owl:inverseOf :hasSegment ] ;
-            owl:someValuesFrom :Trajectory ],
+            owl:allValuesFrom :Fix ;
+            owl:onProperty :endsAt ],
         [ a owl:Restriction ;
             owl:allValuesFrom :MovingObject ;
             owl:onProperty :traversedBy ],
         [ a owl:Restriction ;
+            owl:onProperty :startsFrom ;
+            owl:someValuesFrom :Fix ],
+        [ a owl:Restriction ;
             owl:allValuesFrom :Fix ;
-            owl:onProperty :endsAt ] .
+            owl:onProperty :startsFrom ] .
 
 :Fix a owl:Class ;
     rdfs:label "Fix" ;
     rdfs:comment "Describes a fix, which is an adorned spatiotemporal point. A sequence of fixes form the trajectory." ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :Fix ;
-            owl:onProperty :nextFix ],
-        [ a owl:Restriction ;
-            owl:onProperty :atTime ;
-            owl:someValuesFrom :TimeEntity ],
+            owl:allValuesFrom :Attribute ;
+            owl:onProperty :hasAttribute ],
         [ a owl:Restriction ;
             owl:onProperty :atPlace ;
             owl:someValuesFrom :Place ],
         [ a owl:Restriction ;
+            owl:onProperty :atTime ;
+            owl:someValuesFrom :TimeEntity ],
+        [ a owl:Restriction ;
             owl:onProperty [ owl:inverseOf :hasFix ] ;
             owl:someValuesFrom :Trajectory ],
         [ a owl:Restriction ;
-            owl:allValuesFrom :Attribute ;
-            owl:onProperty :hasAttribute ] .
+            owl:allValuesFrom :Fix ;
+            owl:onProperty :nextFix ] .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Attribute :Fix :MovingObject :Place :Segment :TimeEntity :Trajectory ) .
 
 [] a owl:Restriction ;
     rdfs:subClassOf [ a owl:Class ;
@@ -174,16 +177,8 @@ The 1990 World Chess Championship event that was held in two locations at two di
     owl:someValuesFrom :Attribute .
 
 [] a owl:Restriction ;
-    rdfs:subClassOf :Fix ;
-    owl:onProperty :nextFix ;
-    owl:someValuesFrom :Fix .
-
-[] a owl:AllDisjointClasses ;
-    owl:members ( :Attribute :Fix :MovingObject :Place :Segment :TimeEntity :Trajectory ) .
-
-[] a owl:Restriction ;
-    rdfs:subClassOf :Trajectory ;
-    owl:onProperty :hasFix ;
+    rdfs:subClassOf :Segment ;
+    owl:onProperty :endsAt ;
     owl:someValuesFrom :Fix .
 
 [] a owl:Restriction ;
@@ -192,13 +187,18 @@ The 1990 World Chess Championship event that was held in two locations at two di
     owl:someValuesFrom :Segment .
 
 [] a owl:Restriction ;
-    rdfs:subClassOf :Segment ;
-    owl:onProperty :endsAt ;
+    rdfs:subClassOf :Fix ;
+    owl:onProperty :nextFix ;
     owl:someValuesFrom :Fix .
 
 [] a owl:Restriction ;
     rdfs:subClassOf :Segment ;
     owl:onProperty :startsFrom ;
+    owl:someValuesFrom :Fix .
+
+[] a owl:Restriction ;
+    rdfs:subClassOf :Trajectory ;
+    owl:onProperty :hasFix ;
     owl:someValuesFrom :Fix .
 
 [] a owl:Restriction ;

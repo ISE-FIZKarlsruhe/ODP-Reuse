@@ -33,13 +33,13 @@ In order to solve this issue, we need to create a sub-situation s' for the class
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onProperty :isSettingFor ;
-            owl:someValuesFrom :TimeInterval ],
+            owl:someValuesFrom :Concept ],
         [ a owl:Restriction ;
             owl:onProperty :isSettingFor ;
             owl:someValuesFrom :Entity ],
         [ a owl:Restriction ;
             owl:onProperty :isSettingFor ;
-            owl:someValuesFrom :Concept ],
+            owl:someValuesFrom :TimeInterval ],
         :TimeIndexedRelation .
 
 :Collective a owl:Class ;
@@ -170,10 +170,10 @@ This can be done similarly for other arguments of parthood, e.g. location, confi
 Concerning the possible property characteristics reused from mereology (transitivity, asymmetry, reflexivity), they need to be implemented by means of rules (or, in a limited way, property chains using the binary hasPart or hasProperPart properties).
 A key is also added to ensure identification constraints of time-indexed parthood.""" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :includesPart ;
+            owl:onProperty :includesWhole ;
             owl:someValuesFrom :Entity ],
         [ a owl:Restriction ;
-            owl:onProperty :includesWhole ;
+            owl:onProperty :includesPart ;
             owl:someValuesFrom :Entity ],
         :TimeIndexedRelation ;
     owl:hasKey ( :includesPart :includesWhole ) .
@@ -226,11 +226,11 @@ In this generic sense, a Place is a 'dependent' location. For 'non-dependent' lo
     rdfs:comment "A Plan that defines Role(s), Task(s), and a specific structure for tasks to be executed in relation to goals to be achieved, in order to achieve the main goal of the project. In other words, a project is a plan with a subgoal structure and multiple roles and tasks."^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :definesTask ;
-            owl:someValuesFrom :Task ],
-        [ a owl:Restriction ;
             owl:onProperty :definesRole ;
             owl:someValuesFrom :Role ],
+        [ a owl:Restriction ;
+            owl:onProperty :definesTask ;
+            owl:someValuesFrom :Task ],
         :Plan .
 
 :Right a owl:Class ;
@@ -239,11 +239,11 @@ In this generic sense, a Place is a 'dependent' location. For 'non-dependent' lo
     rdfs:comment "A legal position by which an Agent is entitled to obtain something from another Agent , under specified circumstances, through an enforcement explicited either in a Law, Contract , etc."^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:minCardinality "2"^^xsd:nonNegativeInteger ;
-            owl:onProperty :definesRole ],
-        [ a owl:Restriction ;
             owl:minCardinality "1"^^xsd:nonNegativeInteger ;
             owl:onProperty :definesTask ],
+        [ a owl:Restriction ;
+            owl:minCardinality "2"^^xsd:nonNegativeInteger ;
+            owl:onProperty :definesRole ],
         :Description .
 
 :Set a owl:Class ;
@@ -310,10 +310,6 @@ This class of situations partly encodes the ontology underlying typical engineer
 A full representation of the transition ontology is outside the expressivity of OWL, because we would need qualified cardinality restrictions,  coreference, property equivalence, and property composition."""^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:minQualifiedCardinality "3"^^xsd:nonNegativeInteger ;
-            owl:onClass :TimeInterval ;
-            owl:onProperty :includesTime ],
-        [ a owl:Restriction ;
             owl:onProperty :isSettingFor ;
             owl:someValuesFrom [ a owl:Class ;
                     owl:intersectionOf ( :Situation [ a owl:Restriction ;
@@ -323,18 +319,22 @@ A full representation of the transition ontology is outside the expressivity of 
                                                     owl:onProperty :precedes ;
                                                     owl:someValuesFrom :Situation ] ) ] ] ) ] ],
         [ a owl:Restriction ;
-            owl:onProperty :includesObject ;
-            owl:someValuesFrom :Object ],
-        [ a owl:Restriction ;
-            owl:onProperty :includesEvent ;
-            owl:someValuesFrom :Event ],
-        [ a owl:Restriction ;
             owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ;
             owl:onClass :Situation ;
             owl:onProperty :isSettingFor ],
         [ a owl:Restriction ;
             owl:onProperty :isSettingFor ;
             owl:someValuesFrom :Process ],
+        [ a owl:Restriction ;
+            owl:onProperty :includesObject ;
+            owl:someValuesFrom :Object ],
+        [ a owl:Restriction ;
+            owl:onProperty :includesEvent ;
+            owl:someValuesFrom :Event ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "3"^^xsd:nonNegativeInteger ;
+            owl:onClass :TimeInterval ;
+            owl:onProperty :includesTime ],
         :Situation .
 
 :TypeCollection a owl:Class ;
@@ -798,11 +798,11 @@ In this sense, an artistic object made of trash or a dose of medicine in the for
     rdfs:comment "A Plan that defines Role(s), Task(s), and a specific structure for tasks to be executed, usually supporting the work of an Organization"^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :definesTask ;
-            owl:someValuesFrom :Task ],
-        [ a owl:Restriction ;
             owl:onProperty :definesRole ;
             owl:someValuesFrom :Role ],
+        [ a owl:Restriction ;
+            owl:onProperty :definesTask ;
+            owl:someValuesFrom :Task ],
         :Plan .
 
 :coparticipatesWith a owl:ObjectProperty,
@@ -1273,11 +1273,11 @@ For example, in sociology, a 'group action' is the situation in which a number o
 The difference between a CollectiveAgent and an Organization is that a Description that introduces a CollectiveAgent is also one that unifies the corresponding Collective. In practice, this difference makes collective agents 'less stable' than organizations, because they have a dedicated, publicly recognizable Description that is conceived to introduce them."""^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :actsThrough ;
-            owl:someValuesFrom :Agent ],
-        [ a owl:Restriction ;
             owl:onProperty :isIntroducedBy ;
             owl:someValuesFrom :Description ],
+        [ a owl:Restriction ;
+            owl:onProperty :actsThrough ;
+            owl:someValuesFrom :Agent ],
         :SocialAgent .
 
 :InformationEntity a owl:Class ;
@@ -1697,11 +1697,11 @@ A same Entity can be given different descriptions, for example, an old cradle ca
     rdfs:comment "An Event with at least one Agent that isParticipantIn it, and that executes a Task that typically isDefinedIn a Plan, Workflow, Project, etc."^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :hasParticipant ;
-            owl:someValuesFrom :Agent ],
-        [ a owl:Restriction ;
             owl:minCardinality "1"^^xsd:nonNegativeInteger ;
             owl:onProperty :executesTask ],
+        [ a owl:Restriction ;
+            owl:onProperty :hasParticipant ;
+            owl:someValuesFrom :Agent ],
         :Event .
 
 :Plan a owl:Class ;
@@ -1819,16 +1819,16 @@ On the other hand, in an antiques context, the individual aspects for a specific
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:allValuesFrom :Quality ;
-            owl:onProperty :hasConstituent ],
+            owl:onProperty :hasPart ],
+        [ a owl:Restriction ;
+            owl:onProperty :hasRegion ;
+            owl:someValuesFrom :Region ],
         [ a owl:Restriction ;
             owl:onProperty :isQualityOf ;
             owl:someValuesFrom :Entity ],
         [ a owl:Restriction ;
             owl:allValuesFrom :Quality ;
-            owl:onProperty :hasPart ],
-        [ a owl:Restriction ;
-            owl:onProperty :hasRegion ;
-            owl:someValuesFrom :Region ],
+            owl:onProperty :hasConstituent ],
         :Entity .
 
 :Task a owl:Class ;
@@ -1840,17 +1840,17 @@ The actions to execute a task can also be organized according to a Plan that is 
 For example, reaching a destination could be defined by a plan to get on holidays, while the plan to execute the task can consist of putting some travels into a sequence."""^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :Action ;
-            owl:onProperty :isExecutedIn ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom :Description ;
-            owl:onProperty :isTaskDefinedIn ],
-        [ a owl:Restriction ;
             owl:allValuesFrom :Task ;
             owl:onProperty :hasPart ],
         [ a owl:Restriction ;
             owl:allValuesFrom :Role ;
             owl:onProperty :isTaskOf ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Action ;
+            owl:onProperty :isExecutedIn ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Description ;
+            owl:onProperty :isTaskDefinedIn ],
         :EventType .
 
 :Parameter a owl:Class ;
@@ -1859,11 +1859,11 @@ For example, reaching a destination could be defined by a plan to get on holiday
     rdfs:comment "A Concept that classifies a Region; the difference between a Region and a Parameter is that regions represent sets of observable values, e.g. the height  of a given building, while parameters represent constraints or selections on observable values, e.g. 'VeryHigh'. Therefore, parameters can also be used to constrain regions, e.g. VeryHigh on a subset of values of the Region Height applied to buildings, or to add an external selection criterion , such as measurement units, to regions, e.g. Meter on a subset of values from the Region Length applied to the Region Length applied to roads."^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :Region ;
-            owl:onProperty :classifies ],
-        [ a owl:Restriction ;
             owl:allValuesFrom :Parameter ;
             owl:onProperty :hasPart ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Region ;
+            owl:onProperty :classifies ],
         :Concept ;
     owl:disjointWith :Role .
 
@@ -1965,16 +1965,16 @@ Regions are not data values in the ordinary knowledge representation sense; in o
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:allValuesFrom :Region ;
-            owl:onProperty :precedes ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom :Region ;
-            owl:onProperty :hasConstituent ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom :Region ;
             owl:onProperty :hasPart ],
         [ a owl:Restriction ;
             owl:allValuesFrom :Region ;
             owl:onProperty :overlaps ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Region ;
+            owl:onProperty :precedes ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Region ;
+            owl:onProperty :hasConstituent ],
         :Abstract .
 
 :SocialObject a owl:Class ;
@@ -1998,20 +1998,20 @@ Being dependent on communication, all social objects need to be expressed by som
     rdfs:comment "Any physical, social, or mental object, or a substance. Following DOLCE Full, objects are always participating in some event (at least their own life), and are spatially located."^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :isParticipantIn ;
-            owl:someValuesFrom :Event ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom :Object ;
-            owl:onProperty :hasPart ],
-        [ a owl:Restriction ;
             owl:onProperty :hasLocation ;
             owl:someValuesFrom :Entity ],
         [ a owl:Restriction ;
             owl:allValuesFrom :Object ;
-            owl:onProperty :hasConstituent ],
+            owl:onProperty :hasPart ],
+        [ a owl:Restriction ;
+            owl:onProperty :isParticipantIn ;
+            owl:someValuesFrom :Event ],
         [ a owl:Restriction ;
             owl:allValuesFrom :Role ;
             owl:onProperty :isClassifiedBy ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :Object ;
+            owl:onProperty :hasConstituent ],
         :Entity ;
     owl:disjointWith :Quality .
 
@@ -2022,11 +2022,11 @@ Being dependent on communication, all social objects need to be expressed by som
 The classifies relation relates Concept(s) to Entity(s) at some TimeInterval"""^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :isDefinedIn ;
-            owl:someValuesFrom :Description ],
-        [ a owl:Restriction ;
             owl:allValuesFrom :Concept ;
             owl:onProperty :hasPart ],
+        [ a owl:Restriction ;
+            owl:onProperty :isDefinedIn ;
+            owl:someValuesFrom :Description ],
         :SocialObject ;
     owl:disjointWith :InformationObject,
         :Situation,
@@ -2071,11 +2071,11 @@ Both positions are in principle valid, but, if taken too radically, they focus o
 For this reason, in this ontology version of DOLCE, both events and situations are allowed, together with descriptions (the reason for the inclusion of the D&S framewrok in DOLCE), in order to encode the modelling needs, independently from the position (if any) chosen by the model designer."""^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :hasTimeInterval ;
-            owl:someValuesFrom :TimeInterval ],
-        [ a owl:Restriction ;
             owl:allValuesFrom :Event ;
             owl:onProperty :hasPart ],
+        [ a owl:Restriction ;
+            owl:onProperty :hasTimeInterval ;
+            owl:someValuesFrom :TimeInterval ],
         [ a owl:Restriction ;
             owl:allValuesFrom :Event ;
             owl:onProperty :hasConstituent ],

@@ -75,14 +75,14 @@ owl:Thing a owl:Class .
     rdfs:comment "A specific situation where some thing is observed with respect ot a set of parameters." ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/observation.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :hasParameter ;
-            owl:someValuesFrom :Parameter ],
+            owl:cardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty :inDate ],
         [ a owl:Restriction ;
             owl:onProperty :isObservationOf ;
             owl:someValuesFrom owl:Thing ],
         [ a owl:Restriction ;
-            owl:cardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty :inDate ],
+            owl:onProperty :hasParameter ;
+            owl:someValuesFrom :Parameter ],
         situation:Situation .
 
 <http://www.ontologydesignpatterns.org/cp/owl/observation.owl> a owl:Ontology ;

@@ -3,7 +3,7 @@
 Two demonstrations that the dataset can be used, not only described. The
 numbering is the paper's: **UC1** uses the dataset as *ground truth* for
 extracting pattern instances, **UC2** as *training signal* for recommending
-patterns. Both run on dataset v2.0.0, on the ontologies the gate keeps; DOS-DP
+patterns. Both run on dataset v2.1.0, on the ontologies the gate keeps; DOS-DP
 is not part of either (its templates are generated, and its ontologies have a
 median of 31,213 entities). How to re-run both: [Reproduce](reproduce.md#use-cases).
 
@@ -24,7 +24,7 @@ blocks and instances scored as zero (*mF₁*) and once as published (unmatched
 blocks ignored, which rewards many small blocks). Intervals are 95% bootstrap
 intervals over **groups** (repositories, or curated project families, merged
 when two of their ontologies are near-duplicates): 197
-groups on GitHub, 22 in Paper &amp; Repository. A paired
+groups on GitHub, 23 in Paper &amp; Repository. A paired
 difference is a finding only when the interval over groups and the exact sign
 test over groups (Holm-corrected) point the same way.
 
@@ -67,40 +67,40 @@ many random partitions, which shows what the oracle's selection alone buys.
 | &nbsp;&nbsp;↳ oracle (grid chosen with the ground truth) | 0.034 [0.029, 0.039] | 0.124 | 0.095 | 0.252 | 5.39 |
 | &nbsp;&nbsp;↳ best of as many random partitions | 0.036 [0.032, 0.041] | 0.130 | 0.098 | 0.262 | — |
 
-### Paper &amp; Repository (n = 35)
+### Paper &amp; Repository (n = 36)
 
 | Row | ARI [95% CI over groups] | CEAF F₁ | mF₁ | mF₁ (published) | Blocks / ontology |
 |---|---:|---:|---:|---:|---:|
-| one block | 0.000 [0.000, 0.000] | 0.206 | 0.185 | 0.259 | 1.00 |
-| one block per entity | 0.000 [0.000, 0.000] | 0.066 | 0.039 | 0.493 | 118.43 |
-| connected components | 0.039 [−0.013, 0.081] | 0.181 | 0.149 | 0.303 | 6.29 |
-| namespace grouping | −0.016 [−0.030, −0.006] | 0.195 | 0.172 | 0.254 | 1.46 |
-| Asprino et al. (step 1) | 0.023 [−0.009, 0.062] | 0.096 | 0.067 | 0.265 | 17.34 |
-| Ławrynowicz et al. (axiom patterns) | 0.094 [0.047, 0.153] | 0.157 | 0.124 | 0.264 | 6.94 |
-| Ławrynowicz et al. (class frames) | 0.005 [−0.005, 0.016] | 0.027 | 0.022 | 0.037 | 0.46 |
-| **OWL2Vec*-style + K-Means** | −0.030 [−0.061, −0.009] | 0.174 | 0.140 | 0.264 | 3.31 |
-| &nbsp;&nbsp;↳ random, same block count | −0.001 [−0.004, 0.002] | 0.189 | 0.155 | 0.282 | 3.31 |
-| &nbsp;&nbsp;↳ random, same block sizes | 0.001 [−0.004, 0.010] | 0.185 | 0.151 | 0.279 | 3.31 |
-| &nbsp;&nbsp;↳ oracle (grid chosen with the ground truth) | 0.037 [0.025, 0.049] | 0.226 | 0.177 | 0.415 | 5.20 |
-| &nbsp;&nbsp;↳ best of as many random partitions | 0.074 [0.039, 0.126] | 0.233 | 0.189 | 0.437 | — |
-| **RDF2Vec-style + K-Means** | 0.020 [−0.003, 0.041] | 0.180 | 0.141 | 0.288 | 3.37 |
-| &nbsp;&nbsp;↳ random, same block count | 0.004 [0.001, 0.006] | 0.174 | 0.136 | 0.282 | 3.37 |
-| &nbsp;&nbsp;↳ random, same block sizes | 0.001 [−0.006, 0.006] | 0.174 | 0.135 | 0.282 | 3.37 |
-| &nbsp;&nbsp;↳ oracle (grid chosen with the ground truth) | 0.055 [0.024, 0.076] | 0.228 | 0.184 | 0.415 | 4.49 |
-| &nbsp;&nbsp;↳ best of as many random partitions | 0.060 [0.036, 0.087] | 0.229 | 0.185 | 0.436 | — |
-| **OWL2Vec*-style + HDBSCAN** | −0.020 [−0.042, −0.003] | 0.117 | 0.093 | 0.208 | 10.29 |
-| &nbsp;&nbsp;↳ random, same block count | −0.003 [−0.007, −0.001] | 0.178 | 0.150 | 0.289 | 10.34 |
-| &nbsp;&nbsp;↳ random, same block sizes | 0.001 [−0.006, 0.006] | 0.118 | 0.095 | 0.206 | 10.29 |
-| &nbsp;&nbsp;↳ oracle (grid chosen with the ground truth) | 0.023 [0.011, 0.037] | 0.136 | 0.109 | 0.238 | 3.09 |
-| &nbsp;&nbsp;↳ best of as many random partitions | 0.037 [0.029, 0.047] | 0.145 | 0.118 | 0.252 | — |
-| **RDF2Vec-style + HDBSCAN** | −0.009 [−0.028, 0.004] | 0.107 | 0.086 | 0.226 | 14.14 |
-| &nbsp;&nbsp;↳ random, same block count | 0.001 [−0.001, 0.003] | 0.174 | 0.150 | 0.291 | 14.23 |
-| &nbsp;&nbsp;↳ random, same block sizes | −0.002 [−0.006, 0.002] | 0.109 | 0.090 | 0.206 | 14.14 |
-| &nbsp;&nbsp;↳ oracle (grid chosen with the ground truth) | 0.027 [0.007, 0.045] | 0.133 | 0.109 | 0.251 | 6.69 |
-| &nbsp;&nbsp;↳ best of as many random partitions | 0.038 [0.022, 0.052] | 0.140 | 0.116 | 0.236 | — |
+| one block | 0.000 [0.000, 0.000] | 0.217 | 0.197 | 0.269 | 1.00 |
+| one block per entity | 0.000 [0.000, 0.000] | 0.065 | 0.038 | 0.486 | 115.58 |
+| connected components | 0.035 [−0.018, 0.078] | 0.177 | 0.146 | 0.300 | 6.31 |
+| namespace grouping | −0.016 [−0.029, −0.006] | 0.206 | 0.184 | 0.264 | 1.44 |
+| Asprino et al. (step 1) | 0.022 [−0.010, 0.060] | 0.093 | 0.065 | 0.258 | 16.86 |
+| Ławrynowicz et al. (axiom patterns) | 0.090 [0.043, 0.146] | 0.155 | 0.122 | 0.263 | 6.83 |
+| Ławrynowicz et al. (class frames) | 0.005 [−0.005, 0.015] | 0.026 | 0.021 | 0.036 | 0.44 |
+| **OWL2Vec*-style + K-Means** | −0.030 [−0.060, −0.009] | 0.179 | 0.144 | 0.272 | 3.28 |
+| &nbsp;&nbsp;↳ random, same block count | −0.001 [−0.004, 0.001] | 0.195 | 0.159 | 0.290 | 3.28 |
+| &nbsp;&nbsp;↳ random, same block sizes | 0.002 [−0.004, 0.010] | 0.191 | 0.155 | 0.287 | 3.28 |
+| &nbsp;&nbsp;↳ oracle (grid chosen with the ground truth) | 0.037 [0.024, 0.048] | 0.230 | 0.180 | 0.419 | 5.28 |
+| &nbsp;&nbsp;↳ best of as many random partitions | 0.075 [0.041, 0.124] | 0.238 | 0.192 | 0.443 | — |
+| **RDF2Vec-style + K-Means** | 0.022 [0.001, 0.043] | 0.185 | 0.145 | 0.295 | 3.33 |
+| &nbsp;&nbsp;↳ random, same block count | 0.003 [−0.000, 0.006] | 0.179 | 0.140 | 0.289 | 3.33 |
+| &nbsp;&nbsp;↳ random, same block sizes | 0.001 [−0.006, 0.005] | 0.180 | 0.140 | 0.291 | 3.33 |
+| &nbsp;&nbsp;↳ oracle (grid chosen with the ground truth) | 0.056 [0.027, 0.077] | 0.232 | 0.186 | 0.421 | 4.42 |
+| &nbsp;&nbsp;↳ best of as many random partitions | 0.062 [0.039, 0.089] | 0.234 | 0.188 | 0.443 | — |
+| **OWL2Vec*-style + HDBSCAN** | −0.020 [−0.041, −0.004] | 0.124 | 0.099 | 0.218 | 10.06 |
+| &nbsp;&nbsp;↳ random, same block count | −0.003 [−0.006, 0.000] | 0.183 | 0.153 | 0.296 | 10.11 |
+| &nbsp;&nbsp;↳ random, same block sizes | 0.001 [−0.006, 0.006] | 0.126 | 0.101 | 0.217 | 10.06 |
+| &nbsp;&nbsp;↳ oracle (grid chosen with the ground truth) | 0.023 [0.011, 0.036] | 0.142 | 0.114 | 0.247 | 3.00 |
+| &nbsp;&nbsp;↳ best of as many random partitions | 0.037 [0.029, 0.046] | 0.152 | 0.122 | 0.261 | — |
+| **RDF2Vec-style + HDBSCAN** | −0.011 [−0.028, 0.003] | 0.113 | 0.091 | 0.233 | 13.81 |
+| &nbsp;&nbsp;↳ random, same block count | 0.000 [−0.003, 0.003] | 0.179 | 0.153 | 0.298 | 13.89 |
+| &nbsp;&nbsp;↳ random, same block sizes | −0.002 [−0.006, 0.002] | 0.114 | 0.094 | 0.213 | 13.81 |
+| &nbsp;&nbsp;↳ oracle (grid chosen with the ground truth) | 0.026 [0.007, 0.044] | 0.139 | 0.113 | 0.257 | 6.50 |
+| &nbsp;&nbsp;↳ best of as many random partitions | 0.039 [0.024, 0.053] | 0.147 | 0.121 | 0.245 | — |
 
-Ground-truth instances per ontology: 1.48 on GitHub (942 in 638) and 1.69 in
-Paper &amp; Repository (59 in 35).
+Ground-truth instances per ontology: 1.48 on GitHub (942 in 638) and 1.67 in
+Paper &amp; Repository (60 in 36).
 
 ### What differs, and what does not
 
@@ -125,11 +125,11 @@ Findings on ARI (hashed corpus, all instances), where both tests agree:
 
 **Paper &amp; Repository**
 
-* OWL2Vec*-style + K-Means · oracle (grid chosen with the ground truth) **beats** OWL2Vec*-style + K-Means (+0.068 [+0.041, +0.101], groups 19/0/3, Holm p = 0.000195)
-* OWL2Vec*-style + HDBSCAN · oracle (grid chosen with the ground truth) **beats** OWL2Vec*-style + HDBSCAN (+0.043 [+0.029, +0.064], groups 18/0/4, Holm p = 0.000381)
-* RDF2Vec-style + K-Means · oracle (grid chosen with the ground truth) **beats** RDF2Vec-style + K-Means (+0.035 [+0.014, +0.051], groups 17/0/5, Holm p = 0.000748)
-* RDF2Vec-style + HDBSCAN **loses to** Ławrynowicz et al. (axiom patterns) (−0.103 [−0.159, −0.062], groups 2/19/1, Holm p = 0.0104)
-* RDF2Vec-style + HDBSCAN · oracle (grid chosen with the ground truth) **beats** RDF2Vec-style + HDBSCAN (+0.036 [+0.015, +0.056], groups 16/0/6, Holm p = 0.00146)
+* OWL2Vec*-style + K-Means · oracle (grid chosen with the ground truth) **beats** OWL2Vec*-style + K-Means (+0.067 [+0.040, +0.099], groups 20/0/3, Holm p = 9.73e-05)
+* OWL2Vec*-style + HDBSCAN · oracle (grid chosen with the ground truth) **beats** OWL2Vec*-style + HDBSCAN (+0.043 [+0.029, +0.063], groups 19/0/4, Holm p = 0.000191)
+* RDF2Vec-style + K-Means · oracle (grid chosen with the ground truth) **beats** RDF2Vec-style + K-Means (+0.034 [+0.014, +0.050], groups 17/0/6, Holm p = 0.000748)
+* RDF2Vec-style + HDBSCAN **loses to** Ławrynowicz et al. (axiom patterns) (−0.100 [−0.154, −0.059], groups 3/19/1, Holm p = 0.0402)
+* RDF2Vec-style + HDBSCAN · oracle (grid chosen with the ground truth) **beats** RDF2Vec-style + HDBSCAN (+0.037 [+0.017, +0.056], groups 17/0/6, Holm p = 0.000748)
 
 ??? note "Every paired comparison on GitHub (ARI)"
 
@@ -193,59 +193,59 @@ Findings on ARI (hashed corpus, all instances), where both tests agree:
 
     | A | B | Δ ARI | 95% CI (groups) | Groups W/L/T | Holm p | Verdict |
     |---|---|---:|---:|---:|---:|---|
-    | OWL2Vec*-style + K-Means | OWL2Vec*-style + K-Means · random, same block count | −0.029 | [−0.060, −0.008] | 7/15/0 | 1 | not shown |
-    | OWL2Vec*-style + K-Means | OWL2Vec*-style + K-Means · random, same block sizes | −0.032 | [−0.068, −0.009] | 7/15/0 | 1 | not shown |
-    | OWL2Vec*-style + K-Means | one block | −0.030 | [−0.061, −0.009] | 7/15/0 | 1 | not shown |
-    | OWL2Vec*-style + K-Means | one block per entity | −0.030 | [−0.061, −0.009] | 7/15/0 | 1 | not shown |
-    | OWL2Vec*-style + K-Means | connected components | −0.069 | [−0.110, −0.015] | 9/13/0 | 1 | not shown |
-    | OWL2Vec*-style + K-Means | Asprino et al. (step 1) | −0.053 | [−0.096, −0.023] | 8/14/0 | 1 | not shown |
-    | OWL2Vec*-style + K-Means | Ławrynowicz et al. (axiom patterns) | −0.124 | [−0.188, −0.075] | 4/18/0 | 0.195 | not shown |
-    | OWL2Vec*-style + K-Means | Ławrynowicz et al. (class frames) | −0.035 | [−0.067, −0.012] | 8/14/0 | 1 | not shown |
-    | OWL2Vec*-style + K-Means · oracle (grid chosen with the ground truth) | OWL2Vec*-style + K-Means | +0.068 | [+0.041, +0.101] | 19/0/3 | 0.000195 | beats |
-    | OWL2Vec*-style + K-Means · oracle (grid chosen with the ground truth) | OWL2Vec*-style + K-Means · best of as many random partitions | −0.037 | [−0.092, −0.005] | 6/16/0 | 1 | not shown |
-    | OWL2Vec*-style + HDBSCAN | OWL2Vec*-style + HDBSCAN · random, same block count | −0.017 | [−0.038, −0.000] | 7/14/1 | 1 | not shown |
-    | OWL2Vec*-style + HDBSCAN | OWL2Vec*-style + HDBSCAN · random, same block sizes | −0.021 | [−0.042, −0.000] | 6/15/1 | 1 | not shown |
-    | OWL2Vec*-style + HDBSCAN | one block | −0.020 | [−0.042, −0.003] | 7/14/1 | 1 | not shown |
-    | OWL2Vec*-style + HDBSCAN | one block per entity | −0.020 | [−0.042, −0.003] | 7/14/1 | 1 | not shown |
-    | OWL2Vec*-style + HDBSCAN | connected components | −0.059 | [−0.098, −0.011] | 5/16/1 | 1 | not shown |
-    | OWL2Vec*-style + HDBSCAN | Asprino et al. (step 1) | −0.043 | [−0.089, −0.008] | 5/17/0 | 0.676 | not shown |
-    | OWL2Vec*-style + HDBSCAN | Ławrynowicz et al. (axiom patterns) | −0.114 | [−0.176, −0.069] | 4/17/1 | 0.309 | not shown |
-    | OWL2Vec*-style + HDBSCAN | Ławrynowicz et al. (class frames) | −0.025 | [−0.051, −0.007] | 8/13/1 | 1 | not shown |
-    | OWL2Vec*-style + HDBSCAN · oracle (grid chosen with the ground truth) | OWL2Vec*-style + HDBSCAN | +0.043 | [+0.029, +0.064] | 18/0/4 | 0.000381 | beats |
-    | OWL2Vec*-style + HDBSCAN · oracle (grid chosen with the ground truth) | OWL2Vec*-style + HDBSCAN · best of as many random partitions | −0.014 | [−0.028, −0.001] | 8/13/1 | 1 | not shown |
-    | RDF2Vec-style + K-Means | RDF2Vec-style + K-Means · random, same block count | +0.017 | [−0.005, +0.037] | 12/10/0 | 1 | not shown |
-    | RDF2Vec-style + K-Means | RDF2Vec-style + K-Means · random, same block sizes | +0.019 | [−0.004, +0.042] | 12/10/0 | 1 | not shown |
-    | RDF2Vec-style + K-Means | one block | +0.020 | [−0.002, +0.042] | 12/10/0 | 1 | not shown |
-    | RDF2Vec-style + K-Means | one block per entity | +0.020 | [−0.002, +0.042] | 12/10/0 | 1 | not shown |
-    | RDF2Vec-style + K-Means | connected components | −0.018 | [−0.053, +0.030] | 13/9/0 | 1 | not shown |
-    | RDF2Vec-style + K-Means | Asprino et al. (step 1) | −0.003 | [−0.053, +0.038] | 13/9/0 | 1 | not shown |
-    | RDF2Vec-style + K-Means | Ławrynowicz et al. (axiom patterns) | −0.074 | [−0.138, −0.027] | 6/16/0 | 1 | not shown |
-    | RDF2Vec-style + K-Means | Ławrynowicz et al. (class frames) | +0.015 | [−0.013, +0.041] | 13/9/0 | 1 | not shown |
-    | RDF2Vec-style + K-Means · oracle (grid chosen with the ground truth) | RDF2Vec-style + K-Means | +0.035 | [+0.014, +0.051] | 17/0/5 | 0.000748 | beats |
-    | RDF2Vec-style + K-Means · oracle (grid chosen with the ground truth) | RDF2Vec-style + K-Means · best of as many random partitions | −0.005 | [−0.047, +0.022] | 7/15/0 | 1 | not shown |
-    | RDF2Vec-style + HDBSCAN | RDF2Vec-style + HDBSCAN · random, same block count | −0.011 | [−0.030, +0.004] | 7/13/2 | 1 | not shown |
-    | RDF2Vec-style + HDBSCAN | RDF2Vec-style + HDBSCAN · random, same block sizes | −0.008 | [−0.027, +0.008] | 7/13/2 | 1 | not shown |
-    | RDF2Vec-style + HDBSCAN | one block | −0.009 | [−0.028, +0.004] | 6/14/2 | 1 | not shown |
-    | RDF2Vec-style + HDBSCAN | one block per entity | −0.009 | [−0.028, +0.004] | 6/14/2 | 1 | not shown |
-    | RDF2Vec-style + HDBSCAN | connected components | −0.048 | [−0.092, +0.004] | 11/9/2 | 1 | not shown |
-    | RDF2Vec-style + HDBSCAN | Asprino et al. (step 1) | −0.032 | [−0.073, +0.000] | 10/12/0 | 1 | not shown |
-    | RDF2Vec-style + HDBSCAN | Ławrynowicz et al. (axiom patterns) | −0.103 | [−0.159, −0.062] | 2/19/1 | 0.0104 | loses to |
-    | RDF2Vec-style + HDBSCAN | Ławrynowicz et al. (class frames) | −0.015 | [−0.036, +0.001] | 7/13/2 | 1 | not shown |
-    | RDF2Vec-style + HDBSCAN · oracle (grid chosen with the ground truth) | RDF2Vec-style + HDBSCAN | +0.036 | [+0.015, +0.056] | 16/0/6 | 0.00146 | beats |
-    | RDF2Vec-style + HDBSCAN · oracle (grid chosen with the ground truth) | RDF2Vec-style + HDBSCAN · best of as many random partitions | −0.011 | [−0.028, −0.000] | 5/15/2 | 1 | not shown |
-    | connected components | one block | +0.039 | [−0.013, +0.081] | 5/9/8 | 1 | not shown |
-    | namespace grouping | one block | −0.016 | [−0.030, −0.007] | 0/9/13 | 0.18 | not shown |
-    | Asprino et al. (step 1) | one block | +0.023 | [−0.010, +0.062] | 11/11/0 | 1 | not shown |
-    | Ławrynowicz et al. (axiom patterns) | one block | +0.094 | [+0.046, +0.153] | 17/4/1 | 0.309 | not shown |
-    | Ławrynowicz et al. (class frames) | one block | +0.005 | [−0.005, +0.016] | 5/6/11 | 1 | not shown |
-    | Asprino et al. (step 1) | Ławrynowicz et al. (axiom patterns) | −0.071 | [−0.119, −0.027] | 5/17/0 | 0.676 | not shown |
-    | Asprino et al. (step 1) | Ławrynowicz et al. (class frames) | +0.018 | [−0.015, +0.057] | 13/9/0 | 1 | not shown |
-    | Ławrynowicz et al. (axiom patterns) | Ławrynowicz et al. (class frames) | +0.089 | [+0.043, +0.144] | 16/3/3 | 0.195 | not shown |
-    | Asprino et al. (step 1) | connected components | −0.016 | [−0.067, +0.055] | 13/9/0 | 1 | not shown |
-    | Ławrynowicz et al. (axiom patterns) | connected components | +0.055 | [−0.008, +0.142] | 17/4/1 | 0.309 | not shown |
-    | Ławrynowicz et al. (class frames) | connected components | −0.034 | [−0.079, +0.022] | 10/7/5 | 1 | not shown |
-    | Ławrynowicz et al. (axiom patterns), support 4 | Ławrynowicz et al. (axiom patterns) | −0.007 | [−0.043, +0.024] | 7/12/3 | 0.688 | not shown |
-    | Ławrynowicz et al. (class frames), support 4 | Ławrynowicz et al. (class frames) | −0.003 | [−0.017, +0.007] | 3/7/12 | 0.688 | not shown |
+    | OWL2Vec*-style + K-Means | OWL2Vec*-style + K-Means · random, same block count | −0.029 | [−0.058, −0.009] | 7/16/0 | 1 | not shown |
+    | OWL2Vec*-style + K-Means | OWL2Vec*-style + K-Means · random, same block sizes | −0.032 | [−0.068, −0.009] | 7/16/0 | 1 | not shown |
+    | OWL2Vec*-style + K-Means | one block | −0.030 | [−0.059, −0.010] | 7/16/0 | 1 | not shown |
+    | OWL2Vec*-style + K-Means | one block per entity | −0.030 | [−0.060, −0.009] | 7/16/0 | 1 | not shown |
+    | OWL2Vec*-style + K-Means | connected components | −0.064 | [−0.105, −0.011] | 10/13/0 | 1 | not shown |
+    | OWL2Vec*-style + K-Means | Asprino et al. (step 1) | −0.052 | [−0.092, −0.022] | 8/15/0 | 1 | not shown |
+    | OWL2Vec*-style + K-Means | Ławrynowicz et al. (axiom patterns) | −0.120 | [−0.181, −0.071] | 5/18/0 | 0.467 | not shown |
+    | OWL2Vec*-style + K-Means | Ławrynowicz et al. (class frames) | −0.035 | [−0.065, −0.013] | 8/15/0 | 1 | not shown |
+    | OWL2Vec*-style + K-Means · oracle (grid chosen with the ground truth) | OWL2Vec*-style + K-Means | +0.067 | [+0.040, +0.099] | 20/0/3 | 9.73e-05 | beats |
+    | OWL2Vec*-style + K-Means · oracle (grid chosen with the ground truth) | OWL2Vec*-style + K-Means · best of as many random partitions | −0.038 | [−0.092, −0.006] | 6/17/0 | 1 | not shown |
+    | OWL2Vec*-style + HDBSCAN | OWL2Vec*-style + HDBSCAN · random, same block count | −0.017 | [−0.039, −0.001] | 7/15/1 | 1 | not shown |
+    | OWL2Vec*-style + HDBSCAN | OWL2Vec*-style + HDBSCAN · random, same block sizes | −0.021 | [−0.043, −0.001] | 6/16/1 | 1 | not shown |
+    | OWL2Vec*-style + HDBSCAN | one block | −0.020 | [−0.041, −0.003] | 7/15/1 | 1 | not shown |
+    | OWL2Vec*-style + HDBSCAN | one block per entity | −0.020 | [−0.041, −0.003] | 7/15/1 | 1 | not shown |
+    | OWL2Vec*-style + HDBSCAN | connected components | −0.055 | [−0.093, −0.007] | 6/16/1 | 1 | not shown |
+    | OWL2Vec*-style + HDBSCAN | Asprino et al. (step 1) | −0.042 | [−0.086, −0.010] | 5/18/0 | 0.467 | not shown |
+    | OWL2Vec*-style + HDBSCAN | Ławrynowicz et al. (axiom patterns) | −0.110 | [−0.168, −0.066] | 5/17/1 | 0.693 | not shown |
+    | OWL2Vec*-style + HDBSCAN | Ławrynowicz et al. (class frames) | −0.025 | [−0.049, −0.007] | 8/14/1 | 1 | not shown |
+    | OWL2Vec*-style + HDBSCAN · oracle (grid chosen with the ground truth) | OWL2Vec*-style + HDBSCAN | +0.043 | [+0.029, +0.063] | 19/0/4 | 0.000191 | beats |
+    | OWL2Vec*-style + HDBSCAN · oracle (grid chosen with the ground truth) | OWL2Vec*-style + HDBSCAN · best of as many random partitions | −0.014 | [−0.028, −0.001] | 8/14/1 | 1 | not shown |
+    | RDF2Vec-style + K-Means | RDF2Vec-style + K-Means · random, same block count | +0.019 | [−0.002, +0.040] | 13/10/0 | 1 | not shown |
+    | RDF2Vec-style + K-Means | RDF2Vec-style + K-Means · random, same block sizes | +0.021 | [−0.001, +0.044] | 13/10/0 | 1 | not shown |
+    | RDF2Vec-style + K-Means | one block | +0.022 | [+0.001, +0.044] | 13/10/0 | 1 | not shown |
+    | RDF2Vec-style + K-Means | one block per entity | +0.022 | [+0.000, +0.044] | 13/10/0 | 1 | not shown |
+    | RDF2Vec-style + K-Means | connected components | −0.012 | [−0.048, +0.039] | 14/9/0 | 1 | not shown |
+    | RDF2Vec-style + K-Means | Asprino et al. (step 1) | −0.000 | [−0.049, +0.040] | 14/9/0 | 1 | not shown |
+    | RDF2Vec-style + K-Means | Ławrynowicz et al. (axiom patterns) | −0.067 | [−0.129, −0.020] | 7/16/0 | 1 | not shown |
+    | RDF2Vec-style + K-Means | Ławrynowicz et al. (class frames) | +0.017 | [−0.009, +0.043] | 14/9/0 | 1 | not shown |
+    | RDF2Vec-style + K-Means · oracle (grid chosen with the ground truth) | RDF2Vec-style + K-Means | +0.034 | [+0.014, +0.050] | 17/0/6 | 0.000748 | beats |
+    | RDF2Vec-style + K-Means · oracle (grid chosen with the ground truth) | RDF2Vec-style + K-Means · best of as many random partitions | −0.006 | [−0.046, +0.021] | 7/16/0 | 1 | not shown |
+    | RDF2Vec-style + HDBSCAN | RDF2Vec-style + HDBSCAN · random, same block count | −0.011 | [−0.030, +0.003] | 7/14/2 | 1 | not shown |
+    | RDF2Vec-style + HDBSCAN | RDF2Vec-style + HDBSCAN · random, same block sizes | −0.009 | [−0.028, +0.007] | 7/14/2 | 1 | not shown |
+    | RDF2Vec-style + HDBSCAN | one block | −0.011 | [−0.029, +0.003] | 6/15/2 | 1 | not shown |
+    | RDF2Vec-style + HDBSCAN | one block per entity | −0.011 | [−0.029, +0.003] | 6/15/2 | 1 | not shown |
+    | RDF2Vec-style + HDBSCAN | connected components | −0.045 | [−0.087, +0.007] | 12/9/2 | 1 | not shown |
+    | RDF2Vec-style + HDBSCAN | Asprino et al. (step 1) | −0.033 | [−0.074, −0.001] | 10/13/0 | 1 | not shown |
+    | RDF2Vec-style + HDBSCAN | Ławrynowicz et al. (axiom patterns) | −0.100 | [−0.154, −0.059] | 3/19/1 | 0.0402 | loses to |
+    | RDF2Vec-style + HDBSCAN | Ławrynowicz et al. (class frames) | −0.016 | [−0.036, −0.001] | 7/14/2 | 1 | not shown |
+    | RDF2Vec-style + HDBSCAN · oracle (grid chosen with the ground truth) | RDF2Vec-style + HDBSCAN | +0.037 | [+0.017, +0.056] | 17/0/6 | 0.000748 | beats |
+    | RDF2Vec-style + HDBSCAN · oracle (grid chosen with the ground truth) | RDF2Vec-style + HDBSCAN · best of as many random partitions | −0.013 | [−0.031, −0.001] | 5/16/2 | 1 | not shown |
+    | connected components | one block | +0.035 | [−0.018, +0.078] | 5/10/8 | 1 | not shown |
+    | namespace grouping | one block | −0.016 | [−0.029, −0.006] | 0/9/14 | 0.18 | not shown |
+    | Asprino et al. (step 1) | one block | +0.022 | [−0.009, +0.060] | 11/11/1 | 1 | not shown |
+    | Ławrynowicz et al. (axiom patterns) | one block | +0.090 | [+0.042, +0.148] | 17/5/1 | 0.693 | not shown |
+    | Ławrynowicz et al. (class frames) | one block | +0.005 | [−0.004, +0.015] | 5/6/12 | 1 | not shown |
+    | Asprino et al. (step 1) | Ławrynowicz et al. (axiom patterns) | −0.067 | [−0.116, −0.023] | 6/17/0 | 1 | not shown |
+    | Asprino et al. (step 1) | Ławrynowicz et al. (class frames) | +0.017 | [−0.015, +0.055] | 13/9/1 | 1 | not shown |
+    | Ławrynowicz et al. (axiom patterns) | Ławrynowicz et al. (class frames) | +0.085 | [+0.039, +0.139] | 16/4/3 | 0.496 | not shown |
+    | Asprino et al. (step 1) | connected components | −0.012 | [−0.063, +0.058] | 14/9/0 | 1 | not shown |
+    | Ławrynowicz et al. (axiom patterns) | connected components | +0.055 | [−0.007, +0.140] | 18/4/1 | 0.195 | not shown |
+    | Ławrynowicz et al. (class frames) | connected components | −0.030 | [−0.076, +0.026] | 11/7/5 | 1 | not shown |
+    | Ławrynowicz et al. (axiom patterns), support 4 | Ławrynowicz et al. (axiom patterns) | −0.006 | [−0.040, +0.025] | 8/12/3 | 0.688 | not shown |
+    | Ławrynowicz et al. (class frames), support 4 | Ławrynowicz et al. (class frames) | −0.003 | [−0.016, +0.007] | 3/7/13 | 0.688 | not shown |
 
 ### The oracle's advantage
 
@@ -262,10 +262,10 @@ oracle's advantage is no larger than what selection alone gives.
 | GitHub | OWL2Vec*-style + K-Means | 0.005 | 0.049 | 0.060 | 0.044 [0.039, 0.050] | −0.011 [−0.019, −0.003] |
 | GitHub | RDF2Vec-style + HDBSCAN | 0.003 | 0.034 | 0.036 | 0.031 [0.027, 0.034] | −0.002 [−0.006, 0.002] |
 | GitHub | RDF2Vec-style + K-Means | −0.004 | 0.046 | 0.057 | 0.050 [0.044, 0.057] | −0.011 [−0.017, −0.005] |
-| Paper &amp; Repository | OWL2Vec*-style + HDBSCAN | −0.020 | 0.023 | 0.037 | 0.043 [0.027, 0.061] | −0.014 [−0.028, 0.000] |
-| Paper &amp; Repository | OWL2Vec*-style + K-Means | −0.030 | 0.037 | 0.074 | 0.068 [0.036, 0.103] | −0.037 [−0.074, −0.009] |
-| Paper &amp; Repository | RDF2Vec-style + HDBSCAN | −0.009 | 0.027 | 0.038 | 0.036 [0.020, 0.056] | −0.011 [−0.029, 0.010] |
-| Paper &amp; Repository | RDF2Vec-style + K-Means | 0.020 | 0.055 | 0.060 | 0.035 [0.019, 0.054] | −0.005 [−0.046, 0.031] |
+| Paper &amp; Repository | OWL2Vec*-style + HDBSCAN | −0.020 | 0.023 | 0.037 | 0.043 [0.026, 0.060] | −0.014 [−0.028, −0.001] |
+| Paper &amp; Repository | OWL2Vec*-style + K-Means | −0.030 | 0.037 | 0.075 | 0.067 [0.037, 0.101] | −0.038 [−0.073, −0.010] |
+| Paper &amp; Repository | RDF2Vec-style + HDBSCAN | −0.011 | 0.026 | 0.039 | 0.037 [0.021, 0.056] | −0.013 [−0.031, 0.008] |
+| Paper &amp; Repository | RDF2Vec-style + K-Means | 0.022 | 0.056 | 0.062 | 0.034 [0.018, 0.053] | −0.006 [−0.045, 0.029] |
 
 ### Sensitivity
 
@@ -276,13 +276,13 @@ of the paper's rule (1% of the non-empty forests):
 |---|---:|---:|---:|---:|---:|
 | GitHub · Ławrynowicz et al. (axiom patterns), support 4 | 0.060 [0.040, 0.078] | 0.105 | 0.085 | 0.222 | 175.14 |
 | GitHub · Ławrynowicz et al. (class frames), support 4 | −0.002 [−0.004, 0.000] | 0.004 | 0.004 | 0.005 | 0.18 |
-| Paper &amp; Repository · Ławrynowicz et al. (axiom patterns), support 4 | 0.087 [0.039, 0.140] | 0.114 | 0.087 | 0.222 | 9.69 |
-| Paper &amp; Repository · Ławrynowicz et al. (class frames), support 4 | 0.002 [−0.013, 0.010] | 0.022 | 0.017 | 0.033 | 0.31 |
+| Paper &amp; Repository · Ławrynowicz et al. (axiom patterns), support 4 | 0.084 [0.036, 0.135] | 0.117 | 0.091 | 0.222 | 9.44 |
+| Paper &amp; Repository · Ławrynowicz et al. (class frames), support 4 | 0.002 [−0.012, 0.010] | 0.021 | 0.017 | 0.032 | 0.31 |
 
 The full table, the plain-corpus results and the view of instances with at
-least three entities are in [`use-cases/odp-extraction/stats/uc1-v200/`](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/tree/main/use-cases/odp-extraction/stats/uc1-v200) (`summary.csv`,
+least three entities are in [`use-cases/odp-extraction/stats/uc1-v210/`](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/tree/main/use-cases/odp-extraction/stats/uc1-v210) (`summary.csv`,
 `paired.csv`, `oracle.csv`, `per_ontology.csv`, `table8_*.tex`); the frozen ground
-truth is in [`use-cases/odp-extraction/benchmark/uc1/v2.0.0/`](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/tree/main/use-cases/odp-extraction/benchmark/uc1/v2.0.0).
+truth is in [`use-cases/odp-extraction/benchmark/uc1/v2.1.0/`](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/tree/main/use-cases/odp-extraction/benchmark/uc1/v2.1.0).
 
 ## UC2 · ODP recommendation
 
@@ -295,7 +295,7 @@ re-implementation of ODPReco's content matching) and *embedding retrieval*
 the two collaborative filters recommend what the 15 most similar training
 ontologies reuse.
 
-**Protocol.** Frozen before the v2.0.0 run (`PROTOCOL.md`, hash-checked by every
+**Protocol.** Frozen before the v2.1.0 run (`PROTOCOL.md`, hash-checked by every
 run). Ontologies are grouped by repository (in Paper &amp; Repository by curated
 project family), groups joined by a near-duplicate are merged, and folds are
 formed from whole groups: grouped five-fold cross-validation repeated five
@@ -324,16 +324,16 @@ family) point the same way.
 | CF (embedding similarity) | reuse matrix | 0.492 | [0.401, 0.609] | 0.394 | 0.754 | 0.566 | 0.520 |
 | CF (Jaccard) | reuse matrix | 0.550 | [0.436, 0.688] | 0.457 | 0.794 | 0.618 | 0.568 |
 
-**Paper &amp; Repository** (n = 35, 22 groups)
+**Paper &amp; Repository** (n = 36, 23 groups)
 
 | Recommender | Sees | MAP | 95% CI (groups) | P@1 | R@10 | nDCG@10 | MRR |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Random ranking | no information | 0.098 | [0.073, 0.118] | 0.051 | 0.377 | 0.180 | 0.149 |
-| Doc2Vec content matching | pattern documentation | 0.274 | [0.111, 0.417] | 0.240 | 0.468 | 0.345 | 0.349 |
-| Embedding retrieval | pattern documentation | 0.411 | [0.204, 0.584] | 0.343 | 0.769 | 0.515 | 0.468 |
-| Popularity prior | reuse matrix | 0.426 | [0.219, 0.713] | 0.486 | 0.465 | 0.450 | 0.494 |
-| CF (embedding similarity) | reuse matrix | 0.435 | [0.230, 0.717] | 0.486 | 0.492 | 0.466 | 0.508 |
-| CF (Jaccard) | reuse matrix | 0.438 | [0.233, 0.719] | 0.486 | 0.502 | 0.472 | 0.512 |
+| Random ranking | no information | 0.095 | [0.070, 0.116] | 0.050 | 0.366 | 0.175 | 0.145 |
+| Doc2Vec content matching | pattern documentation | 0.245 | [0.085, 0.388] | 0.217 | 0.431 | 0.313 | 0.316 |
+| Embedding retrieval | pattern documentation | 0.400 | [0.203, 0.570] | 0.333 | 0.747 | 0.501 | 0.455 |
+| Popularity prior | reuse matrix | 0.443 | [0.239, 0.722] | 0.500 | 0.489 | 0.469 | 0.509 |
+| CF (embedding similarity) | reuse matrix | 0.455 | [0.251, 0.727] | 0.500 | 0.518 | 0.487 | 0.525 |
+| CF (Jaccard) | reuse matrix | 0.451 | [0.251, 0.718] | 0.489 | 0.526 | 0.487 | 0.519 |
 
 ### Paired comparisons (view `all`, mask `query`)
 
@@ -361,18 +361,18 @@ family) point the same way.
 
 | Comparison (A vs B) | Δ MAP | 95% CI (groups) | Groups W/L/T | Holm p | Can pass | A … B |
 |---|---:|---:|---:|---:|:---:|---|
-| CF (Jaccard) vs popularity | +0.012 | [+0.001, +0.027] | 5/0/17 | 0.625 | no | not shown |
-| CF (embedding) vs popularity | +0.009 | [+0.000, +0.022] | 4/1/17 | 1 | no | not shown |
-| CF (Jaccard) vs CF (embedding) | +0.003 | [+0.000, +0.007] | 5/0/17 | 0.625 | no | not shown |
-| popularity vs Doc2Vec | +0.152 | [−0.180, +0.572] | 13/7/2 | 1 | yes | not shown |
-| popularity vs embedding retrieval | +0.015 | [−0.335, +0.463] | 12/8/2 | 1 | yes | not shown |
-| CF (Jaccard) vs Doc2Vec | +0.165 | [−0.170, +0.580] | 14/6/2 | 0.692 | yes | not shown |
-| popularity vs random | +0.328 | [+0.117, +0.618] | 14/8/0 | 1 | yes | not shown |
-| embedding retrieval vs Doc2Vec | +0.138 | [+0.048, +0.249] | 13/5/4 | 0.674 | yes | not shown |
-| Doc2Vec vs random | +0.176 | [+0.028, +0.319] | 9/12/1 | 1 | yes | not shown |
-| embedding retrieval vs random | +0.314 | [+0.116, +0.485] | 15/6/1 | 0.627 | yes | not shown |
+| CF (Jaccard) vs popularity | +0.007 | [−0.016, +0.027] | 5/1/17 | 0.946 | no | not shown |
+| CF (embedding) vs popularity | +0.011 | [+0.000, +0.026] | 4/0/19 | 0.875 | no | not shown |
+| CF (Jaccard) vs CF (embedding) | −0.004 | [−0.023, +0.006] | 5/1/17 | 0.946 | no | not shown |
+| popularity vs Doc2Vec | +0.198 | [−0.129, +0.617] | 15/7/1 | 0.875 | yes | not shown |
+| popularity vs embedding retrieval | +0.044 | [−0.300, +0.480] | 14/7/2 | 0.946 | yes | not shown |
+| CF (Jaccard) vs Doc2Vec | +0.206 | [−0.120, +0.615] | 16/6/1 | 0.472 | yes | not shown |
+| popularity vs random | +0.348 | [+0.143, +0.639] | 15/8/0 | 0.946 | yes | not shown |
+| embedding retrieval vs Doc2Vec | +0.155 | [+0.063, +0.272] | 14/4/5 | 0.309 | yes | not shown |
+| Doc2Vec vs random | +0.150 | [+0.008, +0.291] | 7/14/2 | 0.946 | yes | not shown |
+| embedding retrieval vs random | +0.305 | [+0.118, +0.476] | 15/6/2 | 0.627 | yes | not shown |
 
-> noOBO/all/query: 35 ontologies in 22 groups; with Holm over 10 comparisons a comparison needs at least 9 non-tied groups, all in one direction, to reach p < 0.05 (and only if its p is the smallest of the family); 7 of the 10 comparisons have that many
+> noOBO/all/query: 36 ontologies in 23 groups; with Holm over 10 comparisons a comparison needs at least 9 non-tied groups, all in one direction, to reach p < 0.05 (and only if its p is the smallest of the family); 7 of the 10 comparisons have that many
 
 ### The same comparisons in every view and mask
 
@@ -401,7 +401,7 @@ family) point the same way.
 | CF (embedding) vs popularity | · | · | · | · | · | · |
 | CF (Jaccard) vs CF (embedding) | · | · | · | · | · | · |
 | popularity vs Doc2Vec | · | · | · | · | · | · |
-| popularity vs embedding retrieval | · | · | · | · | A ▼ | A ▼ |
+| popularity vs embedding retrieval | · | · | · | · | · | · |
 | CF (Jaccard) vs Doc2Vec | · | · | · | · | · | · |
 | popularity vs random | · | · | · | · | A ▼ | A ▼ |
 | embedding retrieval vs Doc2Vec | · | · | · | · | · | · |
@@ -422,15 +422,15 @@ the ontologies whose truth contains DUL and for those whose truth does not:
 | GitHub | Popularity prior | 0.980 (n = 304) | 0.119 (n = 336) |
 | GitHub | CF (embedding similarity) | 0.804 (n = 304) | 0.210 (n = 336) |
 | GitHub | CF (Jaccard) | 0.898 (n = 304) | 0.234 (n = 336) |
-| Paper &amp; Repository | Random ranking | 0.087 (n = 17) | 0.108 (n = 18) |
-| Paper &amp; Repository | Doc2Vec content matching | 0.140 (n = 17) | 0.399 (n = 18) |
-| Paper &amp; Repository | Embedding retrieval | 0.217 (n = 17) | 0.594 (n = 18) |
-| Paper &amp; Repository | Popularity prior | 0.865 (n = 17) | 0.011 (n = 18) |
-| Paper &amp; Repository | CF (embedding similarity) | 0.865 (n = 17) | 0.030 (n = 18) |
-| Paper &amp; Repository | CF (Jaccard) | 0.867 (n = 17) | 0.034 (n = 18) |
+| Paper &amp; Repository | Random ranking | 0.082 (n = 18) | 0.108 (n = 18) |
+| Paper &amp; Repository | Doc2Vec content matching | 0.105 (n = 18) | 0.385 (n = 18) |
+| Paper &amp; Repository | Embedding retrieval | 0.205 (n = 18) | 0.594 (n = 18) |
+| Paper &amp; Repository | Popularity prior | 0.872 (n = 18) | 0.015 (n = 18) |
+| Paper &amp; Repository | CF (embedding similarity) | 0.872 (n = 18) | 0.037 (n = 18) |
+| Paper &amp; Repository | CF (Jaccard) | 0.860 (n = 18) | 0.041 (n = 18) |
 
 The per-view tables, the paired tests, the power statements and the DUL split are
-in [`use-cases/odp-recommendation/results_v2.0.0/stats/`](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/tree/main/use-cases/odp-recommendation/results_v2.0.0/stats).
+in [`use-cases/odp-recommendation/results_v2.1.0/stats/`](https://github.com/ISE-FIZKarlsruhe/ODP-Reuse/tree/main/use-cases/odp-recommendation/results_v2.1.0/stats).
 
 !!! note "What is *not* claimed"
     The Doc2Vec recommender is a faithful re-implementation of ODPReco's content

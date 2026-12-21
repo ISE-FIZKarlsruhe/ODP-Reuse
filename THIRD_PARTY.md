@@ -136,11 +136,11 @@ The git repository does not hold the corpus: `release-*/corpus/` and
 `release-*/corpus-hashed/` are git-ignored. It does hold two sets of third-party
 files, each under its own licence as stated in the file:
 
-- **`docs/patterns/`:** the 68 patterns reused by the GitHub and Paper and Repository
-  ontologies, each in OWL and Turtle (136 files), rendered on the documentation site.
-  - 118 files state no licence.
-  - 10 state CC BY 4.0, 6 CC BY-SA 4.0 and 1 the W3C licence.
-  - 1 states a licence that could not be identified.
+- **`docs/patterns/`:** the 58 patterns reused by the GitHub and Paper and Repository
+  ontologies (v2.1.0), each in OWL and Turtle (116 files), rendered on the documentation site.
+  - 108 files state no licence.
+  - 6 state CC BY 4.0 (the CEON actor, process and resource patterns) and 2 CC BY-SA 4.0
+    (notepattern).
 - **`use-cases/odp-extraction/stats/mseo/_download/`:** the 29 materials-science
   ontologies on which the extraction use case's statistics are computed,
   downloaded by `use-cases/odp-extraction/tools/update_corpus.py`.
@@ -150,6 +150,11 @@ files, each under its own licence as stated in the file:
     - OM names "Creative Common License, version 4.0" without saying which one;
     - SAREF links to the ETSI software licence.
   - 6 state none.
+
+The documentation site also serves, from its own host, files that its build
+downloads (MkDocs Material's privacy plugin): the Outfit and JetBrains Mono fonts
+(SIL Open Font License 1.1), D3 v7 (ISC licence) and Mermaid (MIT licence). They
+are not in the repository.
 
 ## The authors' own material
 

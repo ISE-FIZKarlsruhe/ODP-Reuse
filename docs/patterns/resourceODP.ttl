@@ -242,10 +242,10 @@ xsd:date a rdfs:Datatype .
     rdfs:isDefinedBy "ISO 59004:2024 - 3.1.5 resource" ;
     rdfs:subClassOf [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceCondition> ;
-                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceCondition> ] [ a owl:Restriction ;
-                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceCondition> ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceCondition> ] ) ],
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceQuality> ;
+                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceQuality> ] [ a owl:Restriction ;
+                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceQuality> ;
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceQuality> ] ) ],
         [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceProperty> ;
@@ -254,9 +254,9 @@ xsd:date a rdfs:Datatype .
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceProperty> ] ) ],
         [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceQuality> ;
-                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceQuality> ] [ a owl:Restriction ;
-                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceQuality> ;
-                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceQuality> ] ) ],
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceCondition> ;
+                        owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceCondition> ] [ a owl:Restriction ;
+                        owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/ResourceCondition> ;
+                        owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasResourceCondition> ] ) ],
         <http://w3id.org/CEON/ontology/resourceODP/Asset> .
 

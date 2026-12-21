@@ -8,19 +8,19 @@
  {
   "rule": "KEPT",
   "label": "Kept",
-  "n": 683,
+  "n": 684,
   "color": "#00c9a7"
  },
  {
   "rule": "G5_has_gt",
   "label": "No pattern overlap",
-  "n": 461,
+  "n": 470,
   "color": "#7c5cff"
  },
  {
   "rule": "G1_parse",
   "label": "Unparseable",
-  "n": 425,
+  "n": 426,
   "color": "#8b8b9e"
  },
  {
@@ -32,7 +32,7 @@
  {
   "rule": "G2_pattern_copy",
   "label": "Is a pattern copy",
-  "n": 206,
+  "n": 207,
   "color": "#ff5d73"
  }
 ]
