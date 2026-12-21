@@ -117,6 +117,7 @@ was built, with `pipeline/rebuild_release.py`, and lists what that changed in
 ```bash
 python pipeline/audit_filters.py --manifest regate/MANIFEST.csv --data-root regate-root --out regate/audit
 python pipeline/build_release.py --manifest regate/MANIFEST.csv --data-root regate-root --out release-iri
+python pipeline/site_graphs.py build --release release-iri --cache .cache/corpus --out docs   # the viewer's graphs (downloads corpus.zip)
 python pipeline/gen_site.py                             # regenerate docs/ from the release
 ```
 

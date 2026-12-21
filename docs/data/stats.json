@@ -4065,5 +4065,31 @@
     "n": 8
    }
   ]
+ },
+ "formats": {
+  "github": [
+   {
+    "label": "RDF/XML",
+    "n": 329
+   },
+   {
+    "label": "Turtle",
+    "n": 310
+   },
+   {
+    "label": "N3",
+    "n": 1
+   }
+  ],
+  "noOBO": [
+   {
+    "label": "RDF/XML",
+    "n": 26
+   },
+   {
+    "label": "Turtle",
+    "n": 10
+   }
+  ]
  }
 }

@@ -119,16 +119,16 @@ xsd:date a rdfs:Datatype .
 <http://w3id.org/CEON/ontology/processODP/Process> a owl:Class ;
     rdfs:label "Process" ;
     rdfs:comment "Something that takes place over a (longer) period of time and changes some state of affairs."@en ;
-    rdfs:subClassOf [ a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( <http://w3id.org/CEON/ontology/processODP/Event> <http://w3id.org/CEON/ontology/processODP/Process> ) ] ;
+            owl:onProperty <http://w3id.org/CEON/ontology/processODP/hasPart> ],
+        [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/processODP/hasInput> ;
                         owl:someValuesFrom owl:Thing ] [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/processODP/hasOutput> ;
-                        owl:someValuesFrom owl:Thing ] ) ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom [ a owl:Class ;
-                    owl:unionOf ( <http://w3id.org/CEON/ontology/processODP/Event> <http://w3id.org/CEON/ontology/processODP/Process> ) ] ;
-            owl:onProperty <http://w3id.org/CEON/ontology/processODP/hasPart> ] .
+                        owl:someValuesFrom owl:Thing ] ) ] .
 
 <http://w3id.org/CEON/ontology/processODP/TimeInterval> a owl:Class ;
     rdfs:label "Time Interval" ;

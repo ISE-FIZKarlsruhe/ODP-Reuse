@@ -27,6 +27,8 @@ on:
       - 'scholar/input/*.csv'
       - 'pipeline/out/dates/**'
       - 'pipeline/site_*.py'
+      - 'pipeline/odpqual/**'
+      - 'pipeline/odpstats/**'
       - 'pipeline/publish_harvest.py'
       - 'pipeline/zenodo_publish.py'
       - 'pipeline/requirements-site.txt'
@@ -68,6 +70,38 @@ jobs:
             echo "::error::navigation.instant is on: ontoink mounts graphs only on DOMContentLoaded"
             exit 1
           fi
+
+      # The viewer's graphs: building every one takes about 20 minutes, so they are
+      # rebuilt only when what they come from changes (the builder, its pins, the
+      # patterns' Turtle, the release tables, whose archive.json names the Zenodo
+      # record). A docs-only push reuses them and asks nothing of Zenodo.
+      - name: Reuse the viewer's graphs
+        id: graphs
+        uses: actions/cache@v4
+        with:
+          path: |
+            docs/graphs
+            docs/data/viewer.json
+          key: graphs-${{ hashFiles('pipeline/site_graphs.py', 'pipeline/site_rdf.py', 'pipeline/site_stats.py', 'pipeline/odpqual/**', 'pipeline/odpstats/**', 'pipeline/publish_harvest.py', 'pipeline/requirements-site.txt', 'docs/patterns/*.ttl', 'release-iri/MANIFEST.csv', 'release-iri/provenance.csv', 'release-iri/archive.json', 'release-iri/views/**', 'release-iri/evidence/**') }}
+
+      # On a miss: the release's corpus.zip from Zenodo (md5 and size checked; a
+      # failure stops the build, so the live site stays as it was), cached by its md5.
+      - name: Find the release's corpus.zip
+        id: corpus
+        if: steps.graphs.outputs.cache-hit != 'true'
+        run: python pipeline/site_graphs.py md5 --release release-iri >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        if: steps.graphs.outputs.cache-hit != 'true'
+        with:
+          path: .cache/corpus
+          key: corpus-zip-${{ steps.corpus.outputs.md5 }}
+
+      # Before the pages: gen_site.py reads docs/data/viewer.json.
+      - name: Build the viewer's graphs
+        if: steps.graphs.outputs.cache-hit != 'true'
+        env: { ONTOINK_REASONER: none }
+        run: python pipeline/site_graphs.py build --release release-iri --cache .cache/corpus --out docs --work /tmp/sg
 
       # The corpus lives on Zenodo, but the reused ODPs (58 in v2.0.0 and v2.1.0) are small and ship
       # with the site so ontoink can render them in-page. They are committed under

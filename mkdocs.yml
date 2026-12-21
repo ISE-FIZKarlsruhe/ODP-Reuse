@@ -15,8 +15,10 @@ theme:
     logo: material/hexagon-multiple-outline
     repo: fontawesome/brands/github
   features:
-    - navigation.tracking
+    # no navigation.tracking: it rewrites the URL hash on every scroll, which replaced
+    # the viewer's deep links (#pattern=..., #ontology=...)
     - navigation.tabs
+    - navigation.tabs.sticky   # the tabs stay below the header when scrolling
     - navigation.sections
     - navigation.top
     - navigation.footer
@@ -45,7 +47,9 @@ plugins:
   # navigation.instant stays off: ontoink mounts its graphs on DOMContentLoaded
   # only, so a graph on a page reached by an in-site click would never be drawn
   # (pages.yml fails the build if it is turned back on).
-  - ontoink
+  - ontoink:
+      deref: false              # no look-ups of namespace IRIs on other sites
+      browser_reasoning: false  # no reasoner service worker: graphs show the files' own triples
   # Downloads the Google Fonts and the D3 script at build time and serves them
   # from the site, so a visit sends nothing to Google or jsDelivr.
   - privacy
@@ -75,6 +79,7 @@ extra_css:
 extra_javascript:
   - https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js
   - javascripts/viz.js
+  - javascripts/viewer.js
 
 extra:
   social:

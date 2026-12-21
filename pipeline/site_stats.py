@@ -151,14 +151,11 @@ def co_reuse(pairs: dict[str, list[dict]], top: int = 12) -> dict[str, dict]:
     return out
 
 
-def libraries(pairs: dict[str, list[dict]], evidence: list[dict],
-              catalogue: list[dict]) -> dict[str, list[dict]]:
-    """Where the reused patterns come from: distinct patterns per library and
-    source. A pattern's stem is joined to the ontology IRI its file declares
-    (evidence/pairs_evidence.csv) and that IRI to evidence/catalogue.csv. The
-    evidence folder is extended in major versions only, so a pattern first
-    reused in a minor version may be "not catalogued". DOS-DP templates
-    declare no ontology IRI; their library is DOS-DP by source."""
+def pattern_libraries(evidence: list[dict], catalogue: list[dict]) -> dict[str, str]:
+    """Each catalogued pattern stem's library label: the stem is joined to the
+    ontology IRI its file declares (evidence/pairs_evidence.csv, the first row
+    of the stem) and that IRI to evidence/catalogue.csv. Stems without a
+    catalogued IRI are absent ("not catalogued")."""
     from odpqual.gate import norm_iri
     lib_of: dict[str, str] = {}
     for r in catalogue:
@@ -169,6 +166,18 @@ def libraries(pairs: dict[str, list[dict]], evidence: list[dict],
     for r in evidence:
         if r.get("file_ontology_iri"):
             iri_of.setdefault(r["pattern"], norm_iri(r["file_ontology_iri"]))
+    return {stem: LIBRARY_LABEL.get(lib_of[iri], lib_of[iri]) for stem, iri in iri_of.items() if iri in lib_of}
+
+
+def libraries(pairs: dict[str, list[dict]], evidence: list[dict],
+              catalogue: list[dict]) -> dict[str, list[dict]]:
+    """Where the reused patterns come from: distinct patterns per library and
+    source. A pattern's stem is joined to the ontology IRI its file declares
+    (evidence/pairs_evidence.csv) and that IRI to evidence/catalogue.csv. The
+    evidence folder is extended in major versions only, so a pattern first
+    reused in a minor version may be "not catalogued". DOS-DP templates
+    declare no ontology IRI; their library is DOS-DP by source."""
+    lib_of = pattern_libraries(evidence, catalogue)
     out = {}
     for ds in SOURCES:
         c: Counter = Counter()
@@ -176,8 +185,7 @@ def libraries(pairs: dict[str, list[dict]], evidence: list[dict],
             if ds == "OBO":
                 c["DOS-DP"] += 1
                 continue
-            lib = lib_of.get(iri_of.get(stem, ""))
-            c[LIBRARY_LABEL.get(lib, lib) if lib else NOT_CATALOGUED] += 1
+            c[lib_of.get(stem, NOT_CATALOGUED)] += 1
         rows = sorted(({"library": k, "n": n} for k, n in c.items() if k != NOT_CATALOGUED),
                       key=lambda r: (-r["n"], r["library"]))
         if c[NOT_CATALOGUED]:
@@ -228,6 +236,23 @@ def discovery(kept: list[dict], provenance: list[dict]) -> dict[str, list[dict]]
     for ds in out:
         out[ds].sort(key=lambda r: (r["first"], r["batch"]))
     return out
+
+
+FORMAT_LABEL = {"xml": "RDF/XML", "turtle": "Turtle", "n3": "N3", "nt": "N-Triples", "json-ld": "JSON-LD",
+                "trig": "TriG", "": "not read by the site build"}
+
+
+def formats(viewer: dict) -> dict[str, list[dict]]:
+    """The syntax each kept GitHub and Paper & Repository file has, as the site
+    build parsed it (docs/data/viewer.json, pipeline/site_graphs.py), per source;
+    files the build did not read (a licence without adaptations) come last."""
+    out: dict[str, Counter] = {}
+    for o in (viewer.get("ontologies") or {}).values():
+        out.setdefault(o.get("dataset", ""), Counter())[FORMAT_LABEL.get(o.get("format", ""), o.get("format", ""))] += 1
+    last = FORMAT_LABEL[""]
+    return {ds: sorted(({"label": k, "n": n} for k, n in c.items()),
+                       key=lambda r: (r["label"] == last, -r["n"], r["label"]))
+            for ds, c in out.items() if ds in ("github", "noOBO")}
 
 
 def release_version(release: Path) -> str:
@@ -310,6 +335,21 @@ def page_stats(ctx: dict) -> str:
     disc_rows = [[lab[ds], r["batch"], r["first"] if r["first"] == r["last"] else f"{r['first']} to {r['last']}",
                   f"{r['n']:,}"] for ds in SOURCES for r in p["discovery"][ds]]
     top1 = share.get(1, {"repos_pct": 0, "owners_pct": 0})
+    formats_section = ""
+    if p.get("formats"):
+        fmt_rows = [[lab[ds], r["label"], f"{r['n']:,}"] for ds in ("github", "noOBO") for r in p["formats"].get(ds, [])]
+        formats_section = f"""## File formats
+
+The syntax each kept file has, as the site build read it with the release's parser.
+A file's extension does not always say it: an `.owl` file can hold Turtle. DOS-DP
+ontologies are not read by the site build.
+
+{chart('formats', 'formats')}
+
+{source("`docs/data/viewer.json` (`format`), written by `pipeline/site_graphs.py` from the release's `corpus.zip`.")}
+
+{numbers(_table(["Source", "Syntax", "Files"], fmt_rows))}
+"""
 
     return f"""# Statistics
 
@@ -351,7 +391,7 @@ upper of the two middle values.
 {source("`release-iri/MANIFEST.csv` (`n_entities_wide`, `n_triples`).")}
 
 {numbers(_table(["Source", "Ontologies", "Median entities", "Largest", "Median triples"], size_rows))}
-## Patterns per ontology
+{formats_section}## Patterns per ontology
 
 How many patterns each kept ontology reuses.
 

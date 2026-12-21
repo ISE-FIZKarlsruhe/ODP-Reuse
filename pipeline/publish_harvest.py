@@ -794,6 +794,35 @@ def record_files(record: str, get=None, headers: dict | None = None,
     return out
 
 
+def download_checked(url: str, dest: Path, md5: str, get, headers: dict,
+                     size: int | None = None) -> None:
+    """Stream ``url`` into ``dest``, checking its md5 (and its size when given).
+
+    The bytes go to ``<dest>.part`` first and become ``dest`` only once they
+    match: a wrong or cut-off download raises (ValueError for a mismatch) and
+    leaves neither file behind."""
+    from zenodo_publish import ok
+    dest = Path(dest)
+    part = dest.with_suffix(dest.suffix + ".part")
+    digest, n = hashlib.md5(), 0
+    try:
+        with get(url, stream=True, headers=headers, timeout=600) as r:
+            ok(r)
+            with part.open("wb") as fh:
+                for chunk in r.iter_content(1 << 20):
+                    fh.write(chunk)
+                    digest.update(chunk)
+                    n += len(chunk)
+        if digest.hexdigest() != md5:
+            raise ValueError(f"{dest.name}: md5 {digest.hexdigest()} != Zenodo's {md5}")
+        if size is not None and n != size:
+            raise ValueError(f"{dest.name}: size {n} != Zenodo's {size}")
+    except BaseException:
+        part.unlink(missing_ok=True)
+        raise
+    part.replace(dest)
+
+
 def fetch(record: str, out: Path, get=None) -> dict[str, Path]:
     """Download the record's archive files, check their MD5, unpack them."""
     import requests
@@ -807,16 +836,8 @@ def fetch(record: str, out: Path, get=None) -> dict[str, Path]:
         if key not in files:
             raise FileNotFoundError(f"record {record} has no {key}")
         dest = out / key
-        md5 = hashlib.md5()
-        with get(files[key]["links"]["self"], stream=True, headers=HEADERS, timeout=600) as r:
-            ok(r)
-            with dest.open("wb") as fh:
-                for chunk in r.iter_content(1 << 20):
-                    fh.write(chunk)
-                    md5.update(chunk)
         want = files[key]["checksum"].split(":", 1)[1]
-        if md5.hexdigest() != want:
-            raise ValueError(f"{key}: md5 {md5.hexdigest()} != Zenodo's {want}")
+        download_checked(files[key]["links"]["self"], dest, want, get, HEADERS)
         with zipfile.ZipFile(dest) as zf:
             zf.extractall(out)
         got[key] = dest

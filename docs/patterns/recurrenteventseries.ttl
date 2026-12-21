@@ -175,16 +175,16 @@ dul:precedes a owl:ObjectProperty .
     rdfs:comment "Recurrent event series is modeled as an intersection of the classes Collection and :Situation. Indeed, a recurrent event is seen as a collection, since it contains entities that share one or more common properties and are unified conceptually. These entities are member of the collection, and are all consecutive events, in such a manner that each event has either a previous event, or a next event, or both. At the same time, a recurrent event is a situation, intended as a relational context in which the contextualized things are based on a frame: a recurrent event is similar to a plan that defines how the things involved in that plan (i.e. the specific events) shall be carried out, e.g. where the events shall be located, in which time of the year, etc."@en ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/recurrenteventseries.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :hasMemberEvent ;
-            owl:someValuesFrom :Event ],
-        [ a owl:Restriction ;
             owl:onProperty :hasTimePeriod ;
             owl:someValuesFrom :TimePeriod ],
         [ a owl:Restriction ;
-            owl:onProperty :hasUnifyingFactor ;
-            owl:someValuesFrom :UnifyingFactor ],
+            owl:onProperty :hasMemberEvent ;
+            owl:someValuesFrom :Event ],
         [ a owl:Class ;
-            owl:intersectionOf ( dul:Collection dul:Situation ) ] ;
+            owl:intersectionOf ( dul:Collection dul:Situation ) ],
+        [ a owl:Restriction ;
+            owl:onProperty :hasUnifyingFactor ;
+            owl:someValuesFrom :UnifyingFactor ] ;
     owl:equivalentClass [ a owl:Restriction ;
             owl:onProperty :hasMemberEvent ;
             owl:someValuesFrom [ a owl:Class ;

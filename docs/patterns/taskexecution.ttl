@@ -79,11 +79,11 @@ taskrole:Role a owl:Class .
     rdfs:comment "An Event with at least one Agent that isParticipantIn it, and that executes a Task that typically isDefinedIn a Plan, Workflow, Project, etc."^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/taskexecution.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty participation:hasParticipant ;
-            owl:someValuesFrom agentrole:Agent ],
-        [ a owl:Restriction ;
             owl:minCardinality "1"^^xsd:nonNegativeInteger ;
             owl:onProperty :executesTask ],
+        [ a owl:Restriction ;
+            owl:onProperty participation:hasParticipant ;
+            owl:someValuesFrom agentrole:Agent ],
         participation:Event .
 
 taskrole:Task a owl:Class .

@@ -192,14 +192,18 @@ python tools\make_table.py --stats-dir <results dir>\stats
 
 ```bash
 pip install -r pipeline/requirements-site.txt      # the versions the Pages workflow pins
+python pipeline/site_graphs.py build --release release-iri --cache .cache/corpus --out docs
 python pipeline/gen_site.py --release release-iri --out docs
 ONTOINK_REASONER=none mkdocs build --strict
 ```
 
-`gen_site.py` reads the release tables, the RQ tables and the use-case results,
-and the page figures come from them. The build needs network access: `gen_site.py`
-reads the Zenodo record for the archive sizes, and the privacy plugin downloads the
-fonts and the D3 script so that the site serves them itself.
+`site_graphs.py` draws the graphs of the patterns page from the release's
+`corpus.zip`, which it downloads from the Zenodo record and checks against the
+record's md5 and size; `gen_site.py` reads the release tables, the RQ tables and
+the use-case results, and the page figures come from them. The build needs network
+access: `site_graphs.py` downloads `corpus.zip`, `gen_site.py` reads the Zenodo
+record for the archive sizes, and the privacy plugin downloads the fonts and the D3
+script so that the site serves them itself.
 
 ## Tests
 

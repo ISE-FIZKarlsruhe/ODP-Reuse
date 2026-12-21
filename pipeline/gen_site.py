@@ -1423,14 +1423,18 @@ python tools\\make_table.py --stats-dir <results dir>\\stats
 
 ```bash
 pip install -r pipeline/requirements-site.txt      # the versions the Pages workflow pins
+python pipeline/site_graphs.py build --release release-iri --cache .cache/corpus --out docs
 python pipeline/gen_site.py --release release-iri --out docs
 ONTOINK_REASONER=none mkdocs build --strict
 ```
 
-`gen_site.py` reads the release tables, the RQ tables and the use-case results,
-and the page figures come from them. The build needs network access: `gen_site.py`
-reads the Zenodo record for the archive sizes, and the privacy plugin downloads the
-fonts and the D3 script so that the site serves them itself.
+`site_graphs.py` draws the graphs of the patterns page from the release's
+`corpus.zip`, which it downloads from the Zenodo record and checks against the
+record's md5 and size; `gen_site.py` reads the release tables, the RQ tables and
+the use-case results, and the page figures come from them. The build needs network
+access: `site_graphs.py` downloads `corpus.zip`, `gen_site.py` reads the Zenodo
+record for the archive sizes, and the privacy plugin downloads the fonts and the D3
+script so that the site serves them itself.
 
 ## Tests
 
@@ -1454,24 +1458,44 @@ def page_patterns(ctx: dict) -> str:
     # `config["source"]` raised TypeError on every build.
     first = (max(pats, key=lambda p: top.get(p, 0)) if pats else None)
     stats = ctx.get("pattern_stats", {})
+    rep = (ctx.get("viewer") or {}).get("report") or {}
     viewer = ""
     if first:
+        import html
         st = stats.get(first, {})
         detail = (f"It declares {st['n_classes']} classes, "
                   f"{st['n_object_properties']} object properties and "
                   f"{st['n_datatype_properties']} data properties."
                   if st else "")
+        left = "; ".join(f"`{r['key']}` ({html.escape(r['reason'])})" for r in rep.get("left_out", []))
+        counts = (f"{rep['graphs']:,} of the {rep['hosts']:,} kept GitHub and Paper &amp; Repository "
+                  f"ontologies and {rep['pattern_graphs']:,} patterns can be drawn"
+                  + (f"; left out: {left}" if left else "") + ". " if rep else "")
         viewer = f"""
-## Inside the most-reused pattern: `{first}`
+## Draw a pattern or an ontology
 
-Reused by **{top.get(first, 0)}** ontologies. {detail} Click any node for its
-IRI, type and connected axioms; the panel below the diagram renders the Turtle.
+The panel starts with **`{first}`**, the most reused pattern, reused by
+**{top.get(first, 0)}** ontologies. {detail} Click a pattern disc or chip, or an
+ontology dot, in the figure above, or search for an ontology by its identifier, and
+the panel draws it. An ontology opens with the entities of the patterns it reuses
+highlighted; its table narrows the highlight to one pattern and lists the reused
+entities the drawing does not show, with the reason. Each drawing has its own link,
+for example `#pattern=agentrole`. Click any node for its IRI, type and connected axioms.
+
+<div id="odp-viewer" class="odp-viewer" data-src="data/viewer.json"></div>
 
 ```ontoink
 source: patterns/{first}.ttl
 height: 560px
 editor: false
 ```
+
+<div class="odp-note" markdown>
+{counts}In the drawings and their Turtle, email addresses were removed; names are
+kept, and each ontology's table links to its source file. DOS-DP ontologies are not
+drawn: they are generated from templates and very large, and the figure above leaves
+them out for the same reason.
+</div>
 """
 
     n_reused = ctx.get("n_reused_patterns", len(pats))
@@ -2052,7 +2076,7 @@ def build_payloads(ctx: dict, out: Path) -> None:
             o, p = r["ontology_id"], r["pattern"]
             nodes.setdefault(f"o:{o}", {
                 "id": f"o:{o}", "label": o[:34], "kind": "ontology", "v": 1,
-                "portion": portion})
+                "portion": portion, "dataset": view.split("-")[0]})     # the viewer's key: <dataset>/<id>
             if f"p:{p}" not in nodes:
                 st = pstats.get(p, {})
                 dn = denom.get(p) or Counter()
@@ -2323,8 +2347,11 @@ def write_pattern_turtle(graph, path: Path) -> None:
     """
     import site_rdf
     try:
-        # canonical blank-node labels: the same triples give the same bytes, so
-        # a regeneration changes no committed .ttl unless its pattern changed
+        # no email addresses in what the site publishes (names stay), and prefix
+        # names Turtle can read back; then canonical blank-node labels, so a
+        # regeneration changes no committed .ttl unless its pattern changed
+        site_rdf.scrub_emails(graph)
+        site_rdf.rename_bad_prefixes(graph)
         path.write_text(site_rdf.canonical_turtle(graph), encoding="utf-8")
     except Exception as exc:  # noqa: BLE001 - a bad literal must not fail the build
         print(f"[!!] could not serialise {path.name} as Turtle: {exc}")
@@ -2384,6 +2411,8 @@ def missing_results(args: argparse.Namespace) -> list[str]:
             + [args.uc1 / f for f in ("summary.csv", "paired.csv", "oracle.csv",
                                       "per_ontology.csv", "score_meta.json")]
             + [args.uc1_gt / "gt_meta.json", args.dates]
+            # the viewer's index: pipeline/site_graphs.py writes it before this script runs
+            + [args.out / "data" / "viewer.json"]
             + [args.uc2 / f for f in ("reco_headline.csv", "reco_paired_tests.csv",
                                       "reco_power.csv", "reco_dul_split.csv")])
     return [p.as_posix() for p in need if not p.is_file()]
@@ -2417,11 +2446,17 @@ def build_ctx(args: argparse.Namespace) -> dict:
     kept = site_stats.kept_rows(read(args.release / "MANIFEST.csv"))
     reuse = {ds: pairs.get(f"{ds}-reuse", []) for ds in ("github", "noOBO")}
     dates = read(args.dates)                     # [] before the first collection
+    vpath = args.out / "data" / "viewer.json"
+    viewer = json.loads(vpath.read_text(encoding="utf-8")) if vpath.is_file() else {}
+    stats_payload = site_stats.stats_payload(args.release)
+    if viewer:
+        stats_payload["formats"] = site_stats.formats(viewer)
 
     return {
         "version": git_version(),
         "release_tag": archive.get("release_tag", ""),
-        "stats_payload": site_stats.stats_payload(args.release),
+        "stats_payload": stats_payload,
+        "viewer": viewer,
         "wop": site_timeline.wop_payload(args.scholar, set(usage)),
         "dates": site_timeline.dates_payload(dates, kept, reuse),
         "release": args.release,

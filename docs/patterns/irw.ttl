@@ -243,11 +243,11 @@ owl:Nothing owl:disjointWith :InformationResource,
 :URI a owl:Class ;
     rdfs:label "uri"^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:minCardinality "1"^^xsd:int ;
-            owl:onProperty :identifies ],
-        [ a owl:Restriction ;
             owl:cardinality "1"^^xsd:int ;
             owl:onProperty :hasURIString ],
+        [ a owl:Restriction ;
+            owl:minCardinality "1"^^xsd:int ;
+            owl:onProperty :identifies ],
         :Resource .
 
 :Resource a owl:Class ;

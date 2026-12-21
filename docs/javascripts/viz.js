@@ -482,6 +482,11 @@
       .on('click', (ev, d) => {
         ev.stopPropagation();
         focus(d.kind === 'pattern' ? d.label : null);
+        // the viewer below draws what was clicked (viewer.js); an ontology dot
+        // scrolls down to it, a pattern disc leaves the page where it is
+        document.dispatchEvent(new CustomEvent('odp:select', { detail: d.kind === 'pattern'
+          ? { kind: 'pattern', key: d.label, scroll: false }
+          : { kind: 'ontology', key: `${d.dataset}/${d.id.slice(2)}`, scroll: true } }));
       })
       .call(d3.drag()
         .on('start', (ev, d) => {
@@ -1065,6 +1070,15 @@
     });
   }
 
+  // the syntax of each kept file as the site build read it (docs/data/viewer.json)
+  async function formatBars(el) {
+    const d = (await loadKey(el)) || {};
+    sourcePanels(el, SOURCES.filter(([ds]) => d[ds]), (p, ds, label) => hbars(p, d[ds], {
+      color: sourceColor(ds),
+      tipHtml: r => `<b>${esc(r.label)}</b><br>${fmt(r.n)} kept ${esc(label)} files`,
+    }));
+  }
+
   async function libraryBars(el) {
     const d = await loadKey(el);
     sourcePanels(el, SOURCES, (p, ds, label) => hbars(p, d[ds] || [], {
@@ -1357,7 +1371,7 @@
     // Statistics page (data/stats.json)
     'odp-licences': licenceBars, 'odp-sizes': sizeStrip, 'odp-kdist': kHist,
     'odp-coverage': coverageHist, 'odp-coreuse': coReuse, 'odp-libraries': libraryBars,
-    'odp-repos': repoShare, 'odp-discovery': discoveryBars,
+    'odp-repos': repoShare, 'odp-discovery': discoveryBars, 'odp-formats': formatBars,
     // Timeline page (data/timeline.json)
     'odp-wop-years': wopYears, 'odp-wop-reuse': wopReuse, 'odp-wop-names': wopNames,
     'odp-first-year': firstYear, 'odp-version-date': versionDates, 'odp-reuse-year': reuseByYear,
@@ -1386,6 +1400,10 @@
         c.setAttribute('aria-pressed', next ? 'true' : 'false');
         const viz = document.getElementById('odp-constellation');
         if (viz && viz.__focus) viz.__focus(next);
+        if (next) {
+          document.dispatchEvent(new CustomEvent('odp:select',
+            { detail: { kind: 'pattern', key: next, scroll: true } }));
+        }
       });
     });
   }

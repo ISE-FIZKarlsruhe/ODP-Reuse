@@ -480,3 +480,8 @@ use-cases/odp-extraction/results/
 # separate Doc2Vec call; stats/ and the tables). Not committed: UC1's
 # raw runs under results/ (above; tools/pack_uc1.py archives them for the
 # release), the embedding caches (`.cache`, above) and the run logs (`*.log`).
+
+# The viewer's graphs and their index, built from corpus.zip by the Pages workflow
+# (pipeline/site_graphs.py); never committed.
+docs/graphs/
+docs/data/viewer.json

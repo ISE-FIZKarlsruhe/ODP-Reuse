@@ -74,6 +74,27 @@ upper of the two middle values.
     | Paper & Repository | 36 | 57 | 848 | 264 |
     | DOS-DP | 8 | 32,095 | 193,638 | 1,423,478 |
 
+## File formats
+
+The syntax each kept file has, as the site build read it with the release's parser.
+A file's extension does not always say it: an `.owl` file can hold Turtle. DOS-DP
+ontologies are not read by the site build.
+
+<div id="odp-formats" class="odp-viz" data-src="data/stats.json" data-key="formats"></div>
+
+*Source: `docs/data/viewer.json` (`format`), written by `pipeline/site_graphs.py` from the release's `corpus.zip`.*
+{: .odp-source }
+
+??? note "Numbers"
+
+    | Source | Syntax | Files |
+    |---|---|---|
+    | GitHub | RDF/XML | 329 |
+    | GitHub | Turtle | 310 |
+    | GitHub | N3 | 1 |
+    | Paper & Repository | RDF/XML | 26 |
+    | Paper & Repository | Turtle | 10 |
+
 ## Patterns per ontology
 
 How many patterns each kept ontology reuses.

@@ -18,20 +18,20 @@
 
 :LevelOfConfidentiality a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :LevelOfConfidentialityRegion ;
-            owl:onProperty DUL:hasRegion ],
-        [ a owl:Restriction ;
             owl:onProperty DUL:hasRegion ;
             owl:someValuesFrom :LevelOfConfidentialityRegion ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :LevelOfConfidentialityRegion ;
+            owl:onProperty DUL:hasRegion ],
         DUL:Quality .
 
 :Version a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty DUL:hasRegion ;
-            owl:someValuesFrom :VersionRegion ],
-        [ a owl:Restriction ;
             owl:allValuesFrom :VersionRegion ;
             owl:onProperty DUL:hasRegion ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:hasRegion ;
+            owl:someValuesFrom :VersionRegion ],
         DUL:Quality .
 
 :hasApprovalStatus a owl:ObjectProperty ;
@@ -51,11 +51,11 @@
 
 :ProductPartInformationObject a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :ProductPartInformationRealization ;
-            owl:onProperty DUL:isRealizedBy ],
-        [ a owl:Restriction ;
             owl:onProperty DUL:isRealizedBy ;
             owl:someValuesFrom :ProductPartInformationRealization ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :ProductPartInformationRealization ;
+            owl:onProperty DUL:isRealizedBy ],
         DUL:InformationObject,
         :ProductPartInformationEntity .
 
@@ -77,23 +77,23 @@
 
 :ProductPartInformationEntity a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom :LevelOfConfidentialityRegion ;
-            owl:onProperty :hasLevelOfConfidentiality ],
-        [ a owl:Restriction ;
-            owl:onProperty :hasLevelOfConfidentiality ;
-            owl:someValuesFrom :LevelOfConfidentialityRegion ],
+            owl:allValuesFrom :VersionRegion ;
+            owl:onProperty :hasProductPartInformationVersion ],
         [ a owl:Restriction ;
             owl:onProperty :hasProductPartInformationVersion ;
             owl:someValuesFrom :VersionRegion ],
         [ a owl:Restriction ;
-            owl:allValuesFrom :ApprovalStatusRegion ;
-            owl:onProperty :hasApprovalStatus ],
+            owl:onProperty :hasLevelOfConfidentiality ;
+            owl:someValuesFrom :LevelOfConfidentialityRegion ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom :LevelOfConfidentialityRegion ;
+            owl:onProperty :hasLevelOfConfidentiality ],
         [ a owl:Restriction ;
             owl:onProperty :hasApprovalStatus ;
             owl:someValuesFrom :ApprovalStatusRegion ],
         [ a owl:Restriction ;
-            owl:allValuesFrom :VersionRegion ;
-            owl:onProperty :hasProductPartInformationVersion ],
+            owl:allValuesFrom :ApprovalStatusRegion ;
+            owl:onProperty :hasApprovalStatus ],
         DUL:InformationEntity ;
     owl:equivalentClass [ a owl:Class ;
             owl:unionOf ( :ProductPartInformationObject :ProductPartInformationRealization ) ] .

@@ -79,10 +79,10 @@ owl:Thing a owl:Class .
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/timeindexedsituation.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:minCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty :forEntity ],
+            owl:onProperty :atTime ],
         [ a owl:Restriction ;
             owl:minCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty :atTime ],
+            owl:onProperty :forEntity ],
         situation:Situation .
 
 <http://www.ontologydesignpatterns.org/cp/owl/timeindexedsituation.owl> a owl:Ontology ;

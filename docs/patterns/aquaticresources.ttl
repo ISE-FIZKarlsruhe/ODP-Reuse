@@ -46,11 +46,11 @@ cpannotationschema:scenarios a owl:AnnotationProperty .
     rdfs:comment """A fishery resource (a collection of actual aquatic organisms) that can include aquatic organisms from different AquaticSpecies, and is localized in some WaterArea.
 It can be mapped to fi:AqResRef""" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :canOccurIn ;
-            owl:someValuesFrom :WaterArea ],
-        [ a owl:Restriction ;
             owl:onProperty :hasSpecies ;
-            owl:someValuesFrom :AquaticSpecies ] ;
+            owl:someValuesFrom :AquaticSpecies ],
+        [ a owl:Restriction ;
+            owl:onProperty :canOccurIn ;
+            owl:someValuesFrom :WaterArea ] ;
     owl:disjointWith :AquaticSpecies,
         :WaterArea .
 

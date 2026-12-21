@@ -156,6 +156,14 @@ downloads (MkDocs Material's privacy plugin): the Outfit and JetBrains Mono font
 (SIL Open Font License 1.1), D3 v7 (ISC licence) and Mermaid (MIT licence). They
 are not in the repository.
 
+The site's graph viewer also serves drawings of the kept GitHub and Paper and
+Repository ontologies (`docs/graphs/`, with the index `docs/data/viewer.json`). The
+site build makes them from the release's `corpus.zip` on Zenodo
+(`pipeline/site_graphs.py`); they are not in the repository. Each drawing carries the
+file's triples as Turtle, without email addresses, and links to the file's source.
+A file whose licence allows no adaptations is not drawn, by the same rule that keeps
+such files out of the hashed twin.
+
 ## The authors' own material
 
 - **Data:** the tables, views, statistics, evidence tables, `provenance.csv` and

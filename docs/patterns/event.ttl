@@ -44,14 +44,14 @@ owl:Thing rdfs:subClassOf [ a owl:Restriction ;
             owl:allValuesFrom :SpatioTemporalExtent ;
             owl:onProperty :hasSpatioTemporalExtent ],
         [ a owl:Restriction ;
-            owl:allValuesFrom :InformationObject ;
-            owl:onProperty :hasInformationObject ],
+            owl:allValuesFrom :Event ;
+            owl:onProperty :subEventOf ],
         [ a owl:Restriction ;
             owl:allValuesFrom :ParticipantRole ;
             owl:onProperty :providesParticipantRole ],
         [ a owl:Restriction ;
-            owl:allValuesFrom :Event ;
-            owl:onProperty :subEventOf ] .
+            owl:allValuesFrom :InformationObject ;
+            owl:onProperty :hasInformationObject ] .
 
 :ParticipantRole a owl:Class ;
     rdfs:label "ParticipantRole" ;
@@ -65,17 +65,17 @@ owl:Thing rdfs:subClassOf [ a owl:Restriction ;
     rdfs:label "Event" ;
     rdfs:comment "Represents any kind of events. An event possesses a spatiotemporal extent, provides at least one participant-role, which is performed by some entity (agents or otherwise), and may be a sub-event of another event. An event may also have additional descriptive information, which is consolidated through an information object." ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:hasSelf true ;
-            owl:onProperty :freshProp2 ],
-        [ a owl:Restriction ;
-            owl:hasSelf true ;
-            owl:onProperty :freshProp1 ],
+            owl:onProperty :providesParticipantRole ;
+            owl:someValuesFrom :ParticipantRole ],
         [ a owl:Restriction ;
             owl:onProperty :hasSpatioTemporalExtent ;
             owl:someValuesFrom :SpatioTemporalExtent ],
         [ a owl:Restriction ;
-            owl:onProperty :providesParticipantRole ;
-            owl:someValuesFrom :ParticipantRole ] .
+            owl:hasSelf true ;
+            owl:onProperty :freshProp2 ],
+        [ a owl:Restriction ;
+            owl:hasSelf true ;
+            owl:onProperty :freshProp1 ] .
 
 :freshProp1 a owl:ObjectProperty ;
     rdfs:label "freshProp1" ;
@@ -106,12 +106,6 @@ The rule is translated into two axioms:
 
 [] a owl:Axiom ;
     :DASE_RULE "R1___:Event(?x) ^ :providesParticipantRole(?x,?p) ^ :subEventOf(?x,?y) -> :providesParticipantRole(?y,?p)___"^^xsd:string ;
-    owl:annotatedProperty owl:propertyChainAxiom ;
-    owl:annotatedSource :providesParticipantRole ;
-    owl:annotatedTarget ( [ owl:inverseOf :subEventOf ] :freshProp1 :providesParticipantRole ) .
-
-[] a owl:Axiom ;
-    :DASE_RULE "R1___:Event(?x) ^ :providesParticipantRole(?x,?p) ^ :subEventOf(?x,?y) -> :providesParticipantRole(?y,?p)___"^^xsd:string ;
     owl:annotatedProperty rdfs:subClassOf ;
     owl:annotatedSource :Event ;
     owl:annotatedTarget [ a owl:Restriction ;
@@ -131,6 +125,12 @@ The rule is translated into two axioms:
     owl:annotatedProperty owl:propertyChainAxiom ;
     owl:annotatedSource :subSpatioTemporalExtentOf ;
     owl:annotatedTarget ( [ owl:inverseOf :hasSpatioTemporalExtent ] :freshProp2 :subEventOf :freshProp2 :hasSpatioTemporalExtent ) .
+
+[] a owl:Axiom ;
+    :DASE_RULE "R1___:Event(?x) ^ :providesParticipantRole(?x,?p) ^ :subEventOf(?x,?y) -> :providesParticipantRole(?y,?p)___"^^xsd:string ;
+    owl:annotatedProperty owl:propertyChainAxiom ;
+    owl:annotatedSource :providesParticipantRole ;
+    owl:annotatedTarget ( [ owl:inverseOf :subEventOf ] :freshProp1 :providesParticipantRole ) .
 
 [] a owl:Restriction ;
     rdfs:subClassOf :Event ;

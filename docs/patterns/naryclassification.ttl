@@ -50,17 +50,17 @@ timeinterval:TimeInterval a owl:Class .
     rdfs:comment """A special kind of Situation that allows to include time indexing for the classifies relation in situations. For example, if a Situation s 'my old cradle is used in these days as a flower pot' isSettingFor the entity 'my old cradle' and the TimeIntervals '8June2007' and '10June2007', and we know that s satisfies a functional Description for aesthetic objects, which defines the Concepts 'flower pot' and 'flower', then we also need to know what concept classifies 'my old cradle' at what time.
 In order to solve this issue, we need to create a sub-situation s' for the classification time: 'my old cradle is a flower pot in 8June2007'. Such sub-situation s' isPartOf s.""" ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:cardinality "3"^^xsd:nonNegativeInteger ;
-            owl:onProperty situation:isSettingFor ],
+            owl:onProperty situation:isSettingFor ;
+            owl:someValuesFrom :Concept ],
         [ a owl:Restriction ;
             owl:onProperty situation:isSettingFor ;
             owl:someValuesFrom timeinterval:TimeInterval ],
         [ a owl:Restriction ;
+            owl:cardinality "3"^^xsd:nonNegativeInteger ;
+            owl:onProperty situation:isSettingFor ],
+        [ a owl:Restriction ;
             owl:onProperty :classificationIncludes ;
             owl:someValuesFrom owl:Thing ],
-        [ a owl:Restriction ;
-            owl:onProperty situation:isSettingFor ;
-            owl:someValuesFrom :Concept ],
         situation:Situation .
 
 situation:Situation a owl:Class .

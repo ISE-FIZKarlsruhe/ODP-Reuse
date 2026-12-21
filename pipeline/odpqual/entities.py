@@ -269,9 +269,18 @@ def corpus_name(path) -> str:
 
 def parse_graph(path, name: str | None = None,
                 base: str | None = None) -> tuple[Graph | None, str]:
-    """Parse an RDF file, trying formats in turn.
+    """``(graph, error)`` of parse_graph_format, without the format: the gate's
+    parser (see there)."""
+    g, _fmt, err = parse_graph_format(path, name, base)
+    return g, err
 
-    Returns ``(graph, "")`` on success, or ``(None, error)`` on failure where
+
+def parse_graph_format(path, name: str | None = None,
+                       base: str | None = None) -> tuple[Graph | None, str, str]:
+    """Parse an RDF file, trying formats in turn; ``(graph, format, "")`` with
+    the rdflib format that succeeded (a file's extension misstates its syntax
+    for some files), or ``(None, "", error)``.
+
     ``error`` is ``"ExceptionType: message"`` for the format that got furthest.
 
     The exception MESSAGE is preserved, not just the type. A bare
@@ -311,10 +320,10 @@ def parse_graph(path, name: str | None = None,
                 # publicID sets the base; the parser still names the file by
                 # its location in a message, which relative_location replaces
                 g.parse(p.as_posix(), format=fmt, publicID=public)
-            return g, ""
+            return g, fmt, ""
         except Exception as exc:  # noqa: BLE001
             msg = relative_location(" ".join(str(exc).split()), p, name)[:300]
             err = f"{type(exc).__name__}: {msg}" if msg else type(exc).__name__
             if i == 0:
                 first_error = err
-    return None, first_error or "ParseError: no format succeeded"
+    return None, "", first_error or "ParseError: no format succeeded"

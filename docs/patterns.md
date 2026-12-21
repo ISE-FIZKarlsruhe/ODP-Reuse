@@ -95,14 +95,28 @@ Click a chip to isolate that pattern in the graph above.
 </div>
 
 
-## Inside the most-reused pattern: `DUL`
+## Draw a pattern or an ontology
 
-Reused by **322** ontologies. It declares 79 classes, 112 object properties and 5 data properties. Click any node for its
-IRI, type and connected axioms; the panel below the diagram renders the Turtle.
+The panel starts with **`DUL`**, the most reused pattern, reused by
+**322** ontologies. It declares 79 classes, 112 object properties and 5 data properties. Click a pattern disc or chip, or an
+ontology dot, in the figure above, or search for an ontology by its identifier, and
+the panel draws it. An ontology opens with the entities of the patterns it reuses
+highlighted; its table narrows the highlight to one pattern and lists the reused
+entities the drawing does not show, with the reason. Each drawing has its own link,
+for example `#pattern=agentrole`. Click any node for its IRI, type and connected axioms.
+
+<div id="odp-viewer" class="odp-viewer" data-src="data/viewer.json"></div>
 
 ```ontoink
 source: patterns/DUL.ttl
 height: 560px
 editor: false
 ```
+
+<div class="odp-note" markdown>
+675 of the 676 kept GitHub and Paper &amp; Repository ontologies and 58 patterns can be drawn; left out: `github/andreas-steigmiller_ore-2014-competition-framework_query-result-data` (turtle: an IRI contains a backslash (a Windows file path), which Turtle cannot write). In the drawings and their Turtle, email addresses were removed; names are
+kept, and each ontology's table links to its source file. DOS-DP ontologies are not
+drawn: they are generated from templates and very large, and the figure above leaves
+them out for the same reason.
+</div>
 

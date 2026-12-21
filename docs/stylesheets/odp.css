@@ -281,3 +281,23 @@
 .odp-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 .odp-panel-note { font-size: .68rem; opacity: .75; margin: .35rem 0 .15rem; }
 .md-typeset .odp-source { font-size: .7rem; opacity: .75; margin-top: -.8rem; }
+
+/* ---------- Graph viewer (patterns page, docs/javascripts/viewer.js) ------ */
+.odp-viewer { margin: .6rem 0 .8rem; }
+.odp-viewer-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .9rem; font-size: .72rem; }
+.odp-viewer-search label { display: flex; flex-direction: column; gap: .15rem; }
+.odp-viewer-search input { min-width: min(22rem, 80vw); }
+.odp-viewer-search input, .odp-viewer-search select, .odp-viewer-search button {
+  font: inherit; padding: .3rem .5rem; border: 1px solid var(--odp-line); border-radius: 6px;
+  background: var(--md-default-bg-color); color: var(--md-default-fg-color);
+}
+.odp-viewer-search button, .md-typeset .odp-viewer-pat {
+  cursor: pointer; border: 1px solid var(--odp-line); border-radius: 6px; padding: .15rem .55rem;
+  background: var(--md-default-bg-color); color: var(--md-default-fg-color); font: inherit;
+}
+.md-typeset .odp-viewer-pat[aria-pressed='true'] { border-color: var(--odp-coral); }
+.odp-viewer-status { font-size: .72rem; min-height: 1.1em; margin: .35rem 0; opacity: .8; }
+.odp-viewer-status.odp-viewer-error { color: var(--odp-coral); opacity: 1; }
+.odp-viewer-info { font-size: .74rem; }
+.md-typeset table.odp-viewer-table { font-size: .7rem; }
+

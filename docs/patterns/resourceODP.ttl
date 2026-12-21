@@ -207,16 +207,16 @@ xsd:date a rdfs:Datatype .
 <http://w3id.org/CEON/ontology/resourceODP/BatchOfObjects> a owl:Class ;
     rdfs:label "Batch Of Objects" ;
     rdfs:comment "A batch of objects is a collection of physical objects that are of the same type, e.g. a set of items (product instances) adhering to the same product model." ;
-    rdfs:subClassOf [ a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onDataRange xsd:nonNegativeInteger ;
+            owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/batchSize> ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Class ;
             owl:intersectionOf ( [ a owl:Restriction ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasPhysicalObject> ;
                         owl:someValuesFrom <http://w3id.org/CEON/ontology/resourceODP/PhysicalObject> ] [ a owl:Restriction ;
                         owl:allValuesFrom <http://w3id.org/CEON/ontology/resourceODP/PhysicalObject> ;
                         owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/hasPhysicalObject> ] ) ],
-        [ a owl:Restriction ;
-            owl:onDataRange xsd:nonNegativeInteger ;
-            owl:onProperty <http://w3id.org/CEON/ontology/resourceODP/batchSize> ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
         <http://w3id.org/CEON/ontology/resourceODP/Resource> .
 
 <http://w3id.org/CEON/ontology/resourceODP/PhysicalObject> a owl:Class ;

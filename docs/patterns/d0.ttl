@@ -14,11 +14,11 @@ Since cognitive entities can be categorized as objects (e.g. a memorised image),
 
 In addition, cognitive entities such as emotions can be (jointly) considered at different levels, including the biological or neural substrate for experiencing them, their cognitive state, their bodily expression, or as (an instance of) public notions, e.g. 'sadness'."""^^xsd:string ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/ont/d0.owl> ;
-    rdfs:subClassOf [ a owl:Class ;
-            owl:unionOf ( dul:Event dul:Object dul:Quality ) ],
-        [ a owl:Restriction ;
+    rdfs:subClassOf [ a owl:Restriction ;
             owl:onProperty dul:hasLocation ;
-            owl:someValuesFrom dul:PhysicalAgent ] .
+            owl:someValuesFrom dul:PhysicalAgent ],
+        [ a owl:Class ;
+            owl:unionOf ( dul:Event dul:Object dul:Quality ) ] .
 
 :CollectiveEntity a owl:Class ;
     dc:creator "Aldo Gangemi"^^xsd:string ;

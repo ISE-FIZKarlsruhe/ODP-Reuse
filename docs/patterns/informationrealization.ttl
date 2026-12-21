@@ -45,11 +45,11 @@ owl:versionInfo a owl:AnnotationProperty .
     rdfs:comment "A piece of information, such as a musical composition, a text, a word, a picture, independently from how it is concretely realized." ;
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/informationrealization.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :isRealizedBy ;
-            owl:someValuesFrom :InformationRealization ],
-        [ a owl:Restriction ;
             owl:allValuesFrom :InformationRealization ;
-            owl:onProperty :isRealizedBy ] ;
+            owl:onProperty :isRealizedBy ],
+        [ a owl:Restriction ;
+            owl:onProperty :isRealizedBy ;
+            owl:someValuesFrom :InformationRealization ] ;
     owl:disjointWith :InformationRealization .
 
 <http://www.ontologydesignpatterns.org/cp/owl/informationrealization.owl> a owl:Ontology ;

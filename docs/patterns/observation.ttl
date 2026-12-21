@@ -78,11 +78,11 @@ owl:Thing a owl:Class .
             owl:cardinality "1"^^xsd:nonNegativeInteger ;
             owl:onProperty :inDate ],
         [ a owl:Restriction ;
-            owl:onProperty :isObservationOf ;
-            owl:someValuesFrom owl:Thing ],
-        [ a owl:Restriction ;
             owl:onProperty :hasParameter ;
             owl:someValuesFrom :Parameter ],
+        [ a owl:Restriction ;
+            owl:onProperty :isObservationOf ;
+            owl:someValuesFrom owl:Thing ],
         situation:Situation .
 
 <http://www.ontologydesignpatterns.org/cp/owl/observation.owl> a owl:Ontology ;

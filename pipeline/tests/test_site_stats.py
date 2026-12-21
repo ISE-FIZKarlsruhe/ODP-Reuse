@@ -151,3 +151,10 @@ def test_discovery_batches():
         {"batch": "original search", "first": "2025-10-30", "last": "2025-10-30", "n": 1},
         {"batch": "harvest of 2026-11-08", "first": "2026-11-08", "last": "2026-11-08", "n": 2}]
     assert d["noOBO"][0]["n"] == 1 and d["OBO"][0]["batch"] == "DOS-DP releases"
+
+
+def test_pattern_libraries_label_each_catalogued_stem():
+    evidence = [{"pattern": "DUL", "file_ontology_iri": "http://www.ontologydesignpatterns.org/ont/dul/DUL.owl"},
+                {"pattern": "x", "file_ontology_iri": "http://nowhere.example/x"}]
+    catalogue = [{"library": "ODPA", "iris": "ontologydesignpatterns.org/ont/dul/DUL.owl"}]   # norm_iri form
+    assert site_stats.pattern_libraries(evidence, catalogue) == {"DUL": "ODP portal (ODPA)"}

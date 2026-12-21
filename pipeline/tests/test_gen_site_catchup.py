@@ -200,7 +200,10 @@ def test_missing_uc1_files_are_named(tmp_path, monkeypatch):
     monkeypatch.chdir(REPO)
     for f in ("summary.csv", "paired.csv", "oracle.csv"):
         (tmp_path / f).write_text("x\n", encoding="utf-8")
-    missing = gen_site.missing_results(gen_site.parse_args(["--uc1", str(tmp_path)]))
+    site = tmp_path / "site"                      # holds the viewer's index, another required input
+    (site / "data").mkdir(parents=True)
+    (site / "data" / "viewer.json").write_text("{}", encoding="utf-8")
+    missing = gen_site.missing_results(gen_site.parse_args(["--uc1", str(tmp_path), "--out", str(site)]))
     assert {Path(m).name for m in missing} == {"per_ontology.csv", "score_meta.json"}
 
 
@@ -212,3 +215,12 @@ def test_archive_sizes_fall_back_when_zenodo_cannot_answer(capsys):
 
     assert gen_site.archive_sizes("42", get, sleep=lambda s: None) == {}
     assert "::warning::" in capsys.readouterr().out
+
+
+def test_build_instructions_draw_the_graphs_before_the_pages(ctx):
+    # gen_site.py stops without docs/data/viewer.json, which site_graphs.py writes
+    page = gen_site.page_reproduce(ctx)
+    assert page.index("site_graphs.py build --release release-iri") < page.index("gen_site.py --release release-iri")
+    assert "corpus.zip" in page[page.index("## This site"):]
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    assert readme.index("pipeline/site_graphs.py build") < readme.index("python pipeline/gen_site.py")

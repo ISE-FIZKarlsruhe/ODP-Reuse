@@ -112,23 +112,23 @@ A grapheme is not necessarily able to express a meaning (a dul:SocialObject), al
 A linguistic act has an associated CommunicativeFunction that it satisfies."""^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onProperty DUL:includesObject ;
-            owl:someValuesFrom DUL:SocialObject ],
+            owl:someValuesFrom :LinguisticObject ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:includesObject ;
+            owl:someValuesFrom DUL:Agent ],
         [ a owl:Restriction ;
             owl:onProperty DUL:satisfies ;
             owl:someValuesFrom :CommunicativeFunction ],
         [ a owl:Restriction ;
             owl:onProperty DUL:includesObject ;
-            owl:someValuesFrom DUL:Agent ],
-        [ a owl:Restriction ;
-            owl:onProperty DUL:includesObject ;
-            owl:someValuesFrom :LinguisticObject ],
-        [ a owl:Restriction ;
-            owl:onProperty DUL:isSettingFor ;
-            owl:someValuesFrom DUL:InformationRealization ],
+            owl:someValuesFrom DUL:SocialObject ],
         [ a owl:Restriction ;
             owl:minQualifiedCardinality "5"^^xsd:nonNegativeInteger ;
             owl:onClass DUL:Entity ;
             owl:onProperty DUL:isSettingFor ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:isSettingFor ;
+            owl:someValuesFrom DUL:InformationRealization ],
         DUL:PlanExecution .
 
 :LinguisticFunction a owl:Class ;
@@ -147,13 +147,13 @@ Each linguistic function must be defined in a LinguisticTheory; e.g. a thematic 
         "Morfema"@it ;
     rdfs:comment "A part of a word that can express a meaning, which is part of the meaning of the entire word."^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty DUL:isComponentOf ;
+            owl:someValuesFrom :Word ],
+        [ a owl:Restriction ;
             owl:onProperty DUL:expresses ;
             owl:someValuesFrom [ a owl:Restriction ;
                     owl:cardinality "1"^^xsd:nonNegativeInteger ;
                     owl:onProperty DUL:isComponentOf ] ],
-        [ a owl:Restriction ;
-            owl:onProperty DUL:isComponentOf ;
-            owl:someValuesFrom :Word ],
         :LinguisticObject .
 
 :Painting a owl:Class ;
@@ -440,11 +440,11 @@ DUL:satisfies a owl:ObjectProperty .
         "Testo"@it ;
     rdfs:comment "A LinguisticObject composed of at least one Sentence, and assumed to be realized in written form."^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty DUL:isRealizedBy ;
-            owl:someValuesFrom :Writing ],
-        [ a owl:Restriction ;
             owl:onProperty DUL:hasComponent ;
             owl:someValuesFrom :Sentence ],
+        [ a owl:Restriction ;
+            owl:onProperty DUL:isRealizedBy ;
+            owl:someValuesFrom :Writing ],
         :LinguisticObject .
 
 :combinatoriallyRelatedTo a owl:ObjectProperty,
@@ -769,11 +769,11 @@ DUL:InformationEntity a owl:Class .
         "Espressione formale"@it ;
     rdfs:comment "Any information object represented in a FormalLanguage, usually having a formal interpretation by a dul:FormalEntity, and used to formally represent any Entity"^^xsd:string ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty :isFormalTermFor ;
-            owl:someValuesFrom DUL:InformationObject ],
-        [ a owl:Restriction ;
             owl:onProperty :hasRepresentationLanguage ;
             owl:someValuesFrom :FormalLanguage ],
+        [ a owl:Restriction ;
+            owl:onProperty :isFormalTermFor ;
+            owl:someValuesFrom DUL:InformationObject ],
         DUL:InformationObject ;
     owl:disjointWith :KOS .
 

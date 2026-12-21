@@ -177,10 +177,10 @@ Accordingly to these basic observations, in this pattern Concept and Topic resul
     rdfs:isDefinedBy <http://www.ontologydesignpatterns.org/cp/owl/topic.owl> ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:allValuesFrom :Topic ;
-            owl:onProperty :hasSubTopic ],
+            owl:onProperty :isSubTopicOf ],
         [ a owl:Restriction ;
             owl:allValuesFrom :Topic ;
-            owl:onProperty :isSubTopicOf ] ;
+            owl:onProperty :hasSubTopic ] ;
     owl:equivalentClass [ a owl:Restriction ;
             owl:minCardinality "1"^^xsd:nonNegativeInteger ;
             owl:onProperty :isTopicOf ] .
