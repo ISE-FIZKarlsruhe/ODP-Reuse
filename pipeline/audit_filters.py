@@ -41,6 +41,7 @@ logging.getLogger("rdflib").setLevel(logging.ERROR)
 from build_manifest import DATASETS  # noqa: E402
 from odpqual.entities import (  # noqa: E402
     collect_entities,
+    hide_machine_location,
     parse_graph,
     relative_location,
     strip_annotations,
@@ -211,9 +212,14 @@ def audit_error(exc: BaseException, d: Path, name: str) -> str:
     """The evidence for a re-check that raised. The exception can quote a file
     by its absolute location (an OSError quotes it as a repr, so on Windows with
     its backslashes doubled); that location is replaced by its place in the
-    corpus. ``name`` is the ontology folder's: <dataset>/<ontology_id>."""
+    corpus. ``name`` is the ontology folder's: <dataset>/<ontology_id>.
+    Then the last resort, as parse_graph_format's (hide_machine_location), on
+    the first 2000 characters, which are all that is kept: a location of the
+    folder or below it that is quoted another way (another root, a resolved
+    link) is replaced too."""
     text = " ".join(f"{type(exc).__name__}: {exc}".split()).replace("\\\\", "\\")
     text = relative_location(text, d, name)
+    text = hide_machine_location(text[:2000], d, name, below=True)
     # a path below the folder, or below its dataset: forward slashes, as MANIFEST.csv
     folder = re.escape(name.split("/", 1)[0] + "/")
     text = re.sub(folder + r"[^\s'\"]*", lambda m: m.group(0).replace("\\", "/"), text)

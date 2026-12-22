@@ -743,8 +743,11 @@ def failure_row(src: Path, rel: Path, err: str) -> dict:
     message names the file by its place in the corpus, never by the machine's
     path. hash_one opens the file as longpath(src), with the long-path prefix
     on Windows, so that spelling, the plain one and ``src`` itself are all
-    replaced; only then is the message cut (cut_detail)."""
-    from odpqual.entities import relative_location
+    replaced. Then the last resort, as parse_graph_format's
+    (hide_machine_location), on the first 2000 characters: the file's location
+    quoted another way (another root, a resolved link) is replaced too. Only
+    then is the message cut (cut_detail)."""
+    from odpqual.entities import hide_machine_location, relative_location
     name = rel.as_posix()
     prefix = "\\\\?\\"
     opened = longpath(src)
@@ -752,6 +755,7 @@ def failure_row(src: Path, rel: Path, err: str) -> dict:
         plain = s[len(prefix):] if s.startswith(prefix) else s
         for p in (Path(s), Path(plain)):
             err = relative_location(err, p, name)
+    err = hide_machine_location(err[:2000], src, name)
     return {"file": name, "reason": "parse_error", "detail": cut_detail(err)}
 
 

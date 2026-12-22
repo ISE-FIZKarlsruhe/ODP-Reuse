@@ -12,9 +12,15 @@ import csv
 import sys
 from pathlib import Path
 
+import pytest
+from rdflib import Graph
+from rdflib.exceptions import ParserError
+
 import build_manifest
+import merge_harvest
 from odpqual.entities import (CORPUS_BASE, LIBRARY_BASE, base_iri, collect_entities,
-                              corpus_name, declared_ontology_iris, parse_graph)
+                              corpus_name, declared_ontology_iris, parse_graph,
+                              relative_location)
 from odpqual.gate import analyse_ontology
 
 GOOD = """@prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -245,8 +251,14 @@ def test_a_pattern_file_reaches_its_hosts_entities_as_before(tmp_path):
 def test_corpus_name_reads_the_release_layout(tmp_path):
     assert corpus_name(tmp_path / "x" / "OBO" / "go" / "go.owl") == "OBO/go/go.owl"
     assert corpus_name(tmp_path / "noOBO" / "o" / "patterns" / "p.owl") == "noOBO/o/patterns/p.owl"
-    assert corpus_name(Path(r"\\?\C:\tmp\corpus\github\a\a.owl")) == "github/a/a.owl"
     assert corpus_name(tmp_path / "data" / "github_dataset" / "a" / "a.owl") == "github/a/a.owl"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the long-path prefix is Windows' only")
+def test_corpus_name_reads_a_long_path():
+    # hash_corpus walks the corpus through build_release.longpath, which adds
+    # the \\?\ prefix on Windows only; a POSIX system reads the string as one name
+    assert corpus_name(Path(r"\\?\C:\tmp\corpus\github\a\a.owl")) == "github/a/a.owl"
 
 
 def test_the_base_is_percent_encoded_as_a_file_uri_is(tmp_path):
@@ -267,3 +279,179 @@ def test_parse_graph_takes_an_explicit_base(tmp_path):
     g, _err = parse_graph(f, base=base_iri("ODPA/AgentRole/agentrole.ttl", LIBRARY_BASE))
 
     assert declared_ontology_iris(g) == ["file:///odp-reuse/libraries/ODPA/AgentRole/agentrole.ttl"]
+
+
+# ---- a gate run from pipeline/ on ../harvest (v2.1.0, PIIRRITE) ---------------
+#
+# add-paper-repository.yml and harvest.yml gate from pipeline/ with --data-root
+# ../harvest. rdflib opens the file at its URI resolved against the working
+# folder's, which drops the "..", and quotes it so in a message:
+# file:///home/runner/work/ODP-Reuse/ODP-Reuse/harvest/noOBO/PIIRRITE/PIIRRITE.owl.
+# relative_location knew the location only as .../pipeline/../harvest/..., so it
+# replaced nothing, and v2.1.0 published the runner's path in MANIFEST.csv,
+# additions/v2.1.0.csv and audit/removed_G1_parse.csv.
+
+# a property element holding two node elements, as PIIRRITE.owl's line 31 does
+REPEAT_NODES = '''<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#">
+  <owl:DatatypeProperty rdf:about="http://example.org/p">
+    <rdfs:range>
+      <owl:Literal/>
+      <owl:Literal/>
+    </rdfs:range>
+  </owl:DatatypeProperty>
+</rdf:RDF>
+'''
+REPEAT = ("8:20: Repeat node-elements inside property elements: "
+          "http://www.w3.org/2002/07/owl#Literal")
+
+
+def harvest_checkout(tmp_path: Path, monkeypatch) -> Path:
+    """A checkout with harvest/noOBO/PIIRRITE/PIIRRITE.owl, working in pipeline/."""
+    repo = tmp_path / "repo"
+    corpus_file(repo / "harvest", "noOBO/PIIRRITE/PIIRRITE.owl", REPEAT_NODES)
+    (repo / "pipeline").mkdir()
+    monkeypatch.chdir(repo / "pipeline")
+    return repo
+
+
+def test_a_gate_run_from_pipeline_on_the_harvest_names_no_machine_path(tmp_path, monkeypatch):
+    repo = harvest_checkout(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys, "argv", ["build_manifest.py", "--data-root", "../harvest",
+                                      "--out", "../harvest/out", "--datasets", "noOBO"])
+
+    build_manifest.main()
+
+    text = (repo / "harvest" / "out" / "MANIFEST.csv").read_text(encoding="utf-8")
+    with (repo / "harvest" / "out" / "MANIFEST.csv").open(encoding="utf-8", newline="") as fh:
+        row = next(csv.DictReader(fh))
+    assert row["error_detail"] == "ParserError: noOBO/PIIRRITE/PIIRRITE.owl:" + REPEAT
+    assert no_machine_path(text, tmp_path)
+
+
+def test_the_merge_audit_of_a_parse_failure_names_no_machine_path(tmp_path, monkeypatch):
+    # merge_harvest.py, also run from pipeline/, re-parses the file for the audit
+    harvest_checkout(tmp_path, monkeypatch)
+    row = {"dataset": "noOBO", "ontology_id": "PIIRRITE", "drop_reason": "G1_parse:ParserError",
+           "duplicate_of": "", "n_entities_wide": "0", "n_pattern_files": "0",
+           "n_own_entities": "0", "path": "noOBO/PIIRRITE/PIIRRITE.owl"}
+
+    audit = merge_harvest.audit_additions([row], [], Path("../harvest"))
+
+    ev = audit["G1_parse"][0]
+    assert ev["verified"] == "ok"
+    assert ev["evidence"] == "ParserError: PIIRRITE.owl:" + REPEAT
+
+
+def test_relative_location_knows_the_file_as_rdflib_quotes_it(tmp_path, monkeypatch):
+    # the cause, fixed: the location without the "..". The audit's errors and
+    # hash_corpus's failure rows use relative_location alone
+    repo = harvest_checkout(tmp_path, monkeypatch)
+    real = (repo / "harvest" / "noOBO" / "PIIRRITE" / "PIIRRITE.owl").absolute()
+    text = f"{real.as_uri()}:8:20: x; {real.parent.as_posix()}/patterns/p.owl"
+
+    out = relative_location(text, Path("../harvest/noOBO/PIIRRITE/PIIRRITE.owl"),
+                            "noOBO/PIIRRITE/PIIRRITE.owl")
+
+    assert out == "noOBO/PIIRRITE/PIIRRITE.owl:8:20: x; noOBO/PIIRRITE/patterns/p.owl"
+
+
+# ---- the last resort: no spelling of a machine location survives -------------
+#
+# Whatever location a parser quotes the file by, its message names the file by
+# its place in the corpus: any file: URI or absolute path ending in the file's
+# name is replaced, the rest of the message is kept.
+
+@pytest.mark.parametrize("file, message, expected", [
+    ("o.owl", "file:///home/runner/work/ODP-Reuse/ODP-Reuse/harvest/noOBO/o/o.owl:" + REPEAT,
+     "noOBO/o/o.owl:" + REPEAT),
+    ("o.owl", "file:/C:/tmp/a%20b/noOBO/o/o.owl:1:0: not well-formed (invalid token)",
+     "noOBO/o/o.owl:1:0: not well-formed (invalid token)"),
+    ("o.owl", "C:\\Users\\some one\\corpus\\noOBO\\o\\o.owl:1:0: not well-formed (invalid token)",
+     "noOBO/o/o.owl:1:0: not well-formed (invalid token)"),
+    ("o.owl", "\\\\example\\share\\corpus\\noOBO\\o\\o.owl:2:0: junk after document element",
+     "noOBO/o/o.owl:2:0: junk after document element"),
+    # the long form of a UNC path (UNC in either letter case)
+    ("o.owl", "\\\\?\\UNC\\example\\share\\noOBO\\o\\o.owl:2:0: junk after document element",
+     "noOBO/o/o.owl:2:0: junk after document element"),
+    ("o.owl", "cannot read \\\\?\\unc\\example\\share\\some folder\\noOBO\\o\\o.owl: denied",
+     "cannot read noOBO/o/o.owl: denied"),
+    # an OSError writes the path with repr, which doubles every backslash
+    ("o.owl", "[Errno 13] Permission denied: " + repr("\\\\?\\C:\\Users\\some one\\noOBO\\o\\o.owl"),
+     "[Errno 13] Permission denied: 'noOBO/o/o.owl'"),
+    ("o.owl", "[Errno 2] No such file or directory: " + repr("\\\\?\\UNC\\example\\share\\noOBO\\o\\o.owl"),
+     "[Errno 2] No such file or directory: 'noOBO/o/o.owl'"),
+    ("o.owl", "[Errno 13] Permission denied: '/home/someone/corpus/noOBO/o/o.owl'",
+     "[Errno 13] Permission denied: 'noOBO/o/o.owl'"),
+    ("o.owl", "at line 3 of <file:///home/someone/corpus/noOBO/o/o.owl>: Bad syntax",
+     "at line 3 of <noOBO/o/o.owl>: Bad syntax"),
+    ("o.owl", "cannot read /home/someone/corpus/noOBO/o/o.owl.",
+     "cannot read noOBO/o/o.owl."),
+    ("ünï o.owl", "file:///home/someone/noOBO/o/%C3%BCn%C3%AF%20o.owl:1:0: not well-formed",
+     "noOBO/o/ünï o.owl:1:0: not well-formed"),
+    # a word of one letter before a colon is no drive: the words before the path stay
+    ("o.owl", "a: see /x/o.owl", "a: see noOBO/o/o.owl"),
+    # a quoted POSIX path can hold spaces
+    ("o.owl", "cannot read '/srv/some folder/corpus/noOBO/o/o.owl': denied",
+     "cannot read 'noOBO/o/o.owl': denied"),
+    # and quotes of the other kind: Python's repr puts a path holding ' in "..."
+    ("o.owl", "cannot read \"/srv/some one's folder/corpus/noOBO/o/o.owl\": denied",
+     "cannot read \"noOBO/o/o.owl\": denied"),
+    ("o.owl", "cannot read '/srv/some \"x\" folder/corpus/noOBO/o/o.owl': denied",
+     "cannot read 'noOBO/o/o.owl': denied"),
+    # the quote of a bytes repr (b'...' in rdflib's BadSyntax snippet) quotes
+    # no path: the words before the path stay
+    ("o.owl", "at line 2 of <>: Bad syntax (expected directive or statement) at ^ in: "
+     "\"...b'/ a b /o.owl> .'^b'x'\"",
+     "at line 2 of <>: Bad syntax (expected directive or statement) at ^ in: "
+     "\"...b'/ a b noOBO/o/o.owl> .'^b'x'\""),
+    ("o.owl", "at line 2 of <>: Bad syntax (expected directive or statement) at ^ in: "
+     "\"...b\"/ a b's /o.owl> .\"^b'x'\"",
+     "at line 2 of <>: Bad syntax (expected directive or statement) at ^ in: "
+     "\"...b\"/ a b's noOBO/o/o.owl> .\"^b'x'\""),
+    # a file: URI that names a drive without slashes before it
+    ("o.owl", "file:C:/tmp/corpus/noOBO/o/o.owl:2:0: junk after document element",
+     "noOBO/o/o.owl:2:0: junk after document element"),
+])
+def test_a_parser_message_names_no_machine_location_in_any_spelling(
+        tmp_path, monkeypatch, file, message, expected):
+    f = corpus_file(tmp_path / "corpus", "noOBO/o/" + file, REPEAT_NODES)
+
+    def quoting(self, *_a, **_k):
+        raise ParserError(message)
+    monkeypatch.setattr(Graph, "parse", quoting)
+
+    g, err = parse_graph(f, name="noOBO/o/" + file)
+
+    assert g is None
+    assert err == "ParserError: " + expected
+
+
+@pytest.mark.parametrize("message", [
+    "at line 3 of <>: Bad syntax (expected directive or statement)",
+    "Repeat node-elements inside property elements: http://example.org/noOBO/o/o.owl",
+    "Repeat node-elements inside property elements: file:///odp-reuse/corpus/noOBO/o/o.owl#A",
+    "noOBO/o/o.owl:" + REPEAT,
+    # relative file: URIs the file itself writes, quoted by a Turtle message
+    "at line 2 of <>: Bad syntax (expected directive or statement) at ^ in: "
+    "\"...@prefix log: <file://./o.owl#> . ^x\"",
+    "at line 2 of <>: Bad syntax (expected directive or statement) at ^ in: "
+    "\"...@prefix log: <file:./o.owl#> . ^x\"",
+    "at line 2 of <>: Bad syntax (expected directive or statement) at ^ in: "
+    "\"...@prefix log: <file:../o.owl#> . ^x\"",
+    "at line 2 of <>: Bad syntax (expected directive or statement) at ^ in: "
+    "\"...@prefix log: <file:o/o.owl#> . ^x\"",
+    # a word of one letter before a colon, then a relative path: no drive, no location
+    "Prefix x: not bound at ../o.owl",
+    "a: see x/o.owl",
+])
+def test_a_parser_message_without_the_machine_location_is_kept(tmp_path, monkeypatch, message):
+    f = corpus_file(tmp_path / "corpus", "noOBO/o/o.owl", REPEAT_NODES)
+
+    def quoting(self, *_a, **_k):
+        raise ParserError(message)
+    monkeypatch.setattr(Graph, "parse", quoting)
+
+    assert parse_graph(f, name="noOBO/o/o.owl") == (None, "ParserError: " + message)

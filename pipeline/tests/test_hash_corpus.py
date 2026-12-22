@@ -107,6 +107,44 @@ def test_the_side_rows_are_what_the_walk_writes(tmp_path):
                    "detail": "SAXParseException: github/b/b.owl:4:2: mismatched tag"}
 
 
+@pytest.mark.parametrize("where", [
+    "file:///elsewhere/corpus/github/b/b.owl",
+    "/elsewhere/corpus/github/b/b.owl",
+    "D:\\elsewhere\\corpus\\github\\b\\b.owl",
+    "\\\\?\\D:\\elsewhere\\corpus\\github\\b\\b.owl",
+])
+def test_a_failure_row_quoting_the_file_under_another_root_names_its_place(tmp_path, where):
+    # the last resort, as parse_graph_format's: a location relative_location
+    # cannot foresee (another checkout, a resolved link) is not published either
+    c = corpus(tmp_path)
+    src = c / "github" / "b" / "b.owl"
+
+    row = hc.failure_row(src, src.relative_to(c),
+                         f"SAXParseException: {where}:4:2: mismatched tag")
+
+    assert row["detail"] == "SAXParseException: github/b/b.owl:4:2: mismatched tag"
+
+
+def test_a_failure_row_quoting_a_long_path_by_repr_names_its_place(tmp_path):
+    # hash_one opens a file by its long path on Windows (\\?\C:\...), and an OSError
+    # writes that path with repr, which doubles every backslash
+    c = corpus(tmp_path)
+    src = c / "github" / "b" / "b.owl"
+    for where in ("\\\\?\\D:\\Users\\someone\\corpus\\github\\b\\b.owl",
+                  "\\\\?\\UNC\\example\\share\\corpus\\github\\b\\b.owl"):
+        err = f"PermissionError: [Errno 13] Permission denied: {where!r}"
+        row = hc.failure_row(src, src.relative_to(c), err)
+        assert row["detail"] == "PermissionError: [Errno 13] Permission denied: 'github/b/b.owl'", where
+
+
+def test_a_failure_row_without_a_machine_path_keeps_its_message(tmp_path):
+    c = corpus(tmp_path)
+    src = c / "github" / "b" / "b.owl"
+    err = "BadSyntax: at line 3 of <>: Bad syntax (expected directive or statement)"
+
+    assert hc.failure_row(src, src.relative_to(c), err)["detail"] == err
+
+
 # ---- annotation vocabularies are left intact (review C-7) -------------------
 #
 # odpqual strips a triple as annotation by its predicate's namespace

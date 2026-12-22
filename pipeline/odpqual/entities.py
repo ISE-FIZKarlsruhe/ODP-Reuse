@@ -183,17 +183,26 @@ _RDF_SUFFIXES = (".owl", ".ttl", ".rdf", ".xml", ".n3", ".nt", ".trig", ".jsonld
 
 def _spellings(path) -> list[str]:
     """Ways a message or a resolved IRI can write ``path``'s absolute location:
-    the file URI rdflib builds (percent-encoded), unquoted, and the plain path."""
+    the file URI rdflib builds (percent-encoded), unquoted, and the plain path;
+    each for the path made absolute as given and without its ".." folders.
+
+    rdflib opens the file at its URI resolved against the working folder's,
+    which drops them, and quotes that URI: the harvest workflows gate from
+    pipeline/ on ../harvest/<dataset>/..., and the message names
+    .../harvest/<dataset>/..., not .../pipeline/../harvest/<dataset>/...
+    (v2.1.0 published the runner's path that way)."""
+    import os
     from pathlib import Path
     from urllib.parse import unquote
-    a = Path(path).absolute()
-    uri = a.as_uri()
-    out = {uri, unquote(uri), "file://" + a.as_posix(), a.as_posix(), str(a)}
-    try:
-        from rdflib.util import _iri2uri
-        out.add(_iri2uri(uri))
-    except Exception:  # noqa: BLE001 - a private helper; the other spellings remain
-        pass
+    out = set()
+    for a in (Path(path).absolute(), Path(os.path.abspath(path))):
+        uri = a.as_uri()
+        out |= {uri, unquote(uri), "file://" + a.as_posix(), a.as_posix(), str(a)}
+        try:
+            from rdflib.util import _iri2uri
+            out.add(_iri2uri(uri))
+        except Exception:  # noqa: BLE001 - a private helper; the other spellings remain
+            pass
     return sorted((s for s in out if s), key=len, reverse=True)
 
 
@@ -216,6 +225,53 @@ def relative_location(text: str, path, name: str | None = None) -> str:
     for s in _spellings(p.parent):
         text = text.replace(s + "/", folder).replace(s + "\\", folder)
     return text
+
+
+def hide_machine_location(text: str, path, name: str | None = None, *,
+                          below: bool = False) -> str:
+    """The last resort for a parser message, after relative_location: any file:
+    URI or absolute path (POSIX, Windows drive or UNC) in ``text`` that ends in
+    ``path``'s file name is replaced by ``name`` (default: the file name),
+    whatever folders it names before. relative_location replaces the spellings
+    it can foresee; a message that quotes the file another way (another root, a
+    resolved link, other quoting) must not publish the machine's path either.
+    With ``below``, ``path`` is a folder, and a location that goes on below it
+    is replaced too: its part up to the first folder of that name becomes
+    ``name``, and the rest is kept.
+    The fixed bases (file:///odp-reuse/...) and relative file: URIs
+    (file:./..., file:../..., file:<folder>/..., file://./...) are no
+    machine's. A drive letter counts only with a slash or backslash after its
+    colon. The rest of the message is kept.
+
+    Left as they are: a POSIX path with a space or a quote in it, unless it
+    is quoted ('...' or "...") and holds no quote of that kind; a file: URI
+    with a space in it; a file name in other letter case. A quote right
+    after a letter, digit or underscore (a bytes repr, b'...') starts no
+    quoted path. Call it on a short message: its time can grow with the
+    square of the length."""
+    import re
+    from pathlib import Path
+    from urllib.parse import quote
+    if not text:
+        return text
+    p = Path(path)
+    name = name or p.name
+    tail = "|".join(re.escape(t) for t in sorted({p.name, quote(p.name)}, key=len, reverse=True))
+    start = r"(?<![^\s'\"(\[<=,;])"         # at the start, or after a space, quote or bracket
+    # the name, whole; a folder's can be followed by the path below it
+    end = r"(?![\w%~+-]|\.\w)" if below else r"(?![\w%~+/\\-]|\.\w)"
+    location = re.compile(
+        r"(?:(?<!\w)(?i:file):(?=[\\/]|[A-Za-z]:[\\/])(?!///odp-reuse/|//\.\.?/)"
+        r"[^\s'\"<>]*?"                                                 # an absolute file: URI
+        # drive or UNC; a long path (\\?\) also as repr writes it, every backslash doubled
+        r"|" + start + r"(?:\\\\(?:\\\\)?\?\\(?:\\)?(?i:unc)\\(?:\\)?"
+        r"|(?:\\\\(?:\\\\)?\?\\(?:\\)?)?(?:[A-Za-z]:(?=[\\/])|\\\\))"
+        r"[^:*?\"<>|\r\n]*?"
+        r"|" + start + r"(?:/[^\s'\"<>]*?)?"                            # POSIX
+        r"|(?<=')(?<!\w')/[^'<>\r\n]*?"                                 # POSIX in quotes (not b''):
+        r"|(?<=\")(?<!\w\")/[^\"<>\r\n]*?"                              # spaces too, to that quote
+        r")[\\/](?:" + tail + r")" + end)                              # then the name
+    return location.sub(lambda _m: name, text)
 
 
 # ---- a fixed base for relative IRIs
@@ -288,7 +344,8 @@ def parse_graph_format(path, name: str | None = None,
     parse; the message names the line and the offending token. Callers that want
     only the type can split on the first ``": "``. The message names the file
     ``name`` (the gate passes ``<dataset>/<ontology_id>/<file>``; default: the
-    file name), never by its absolute location (``relative_location``).
+    file name), never by its absolute location (``relative_location``, then
+    ``hide_machine_location``).
 
     Relative IRIs resolve against ``base``; by default the fixed base of the
     file's place in the corpus, ``base_iri(name)`` when ``name`` is given, else
@@ -322,7 +379,10 @@ def parse_graph_format(path, name: str | None = None,
                 g.parse(p.as_posix(), format=fmt, publicID=public)
             return g, fmt, ""
         except Exception as exc:  # noqa: BLE001
-            msg = relative_location(" ".join(str(exc).split()), p, name)[:300]
+            msg = relative_location(" ".join(str(exc).split()), p, name)
+            # then the last resort, on the part of the message that can be kept:
+            # it becomes error_detail, pattern_errors and the audit's evidence
+            msg = hide_machine_location(msg[:2000], p, name)[:300]
             err = f"{type(exc).__name__}: {msg}" if msg else type(exc).__name__
             if i == 0:
                 first_error = err
