@@ -57,24 +57,51 @@ jobs:
       # html5rdf that pyshacl's rdflib[html] brings in does no harm here: it
       # changes rdf:HTML literals, not the entities the site counts.
       - uses: actions/setup-python@v5
+        id: python
         with: { python-version: '3.11.18', cache: pip }
 
+      # The graphs' cache key below holds the installed versions of what a graph build
+      # loads (ontoink leaves its own dependencies unpinned) and of nothing else, so a
+      # release of certifi or babel does not rebuild the graphs: neither can change a
+      # graph, and corpus.zip is checked by md5 and size. A test draws a graph to check
+      # the list (pipeline/tests/test_site_config.py).
       - name: Install
         run: |
           python -m pip install --upgrade pip
           pip install -r pipeline/requirements-site.txt
+          mkdir -p .cache
+          pip freeze | grep -iE '^(html5rdf|ontoink|rdflib)==' > .cache/graph-deps.txt
 
+      # mkdocs.yml is read as YAML, so neither a trailing comment nor a flow list
+      # hides navigation.instant (a line regex missed both). A tag that only MkDocs
+      # knows (!relative, !!python/...) reads as None, and !ENV [VAR, ..., default]
+      # as its default, which MkDocs uses when no VAR is set; YAML's own tags and
+      # merge keys keep SafeLoader's constructors.
       - name: Graphs need full page loads
+        shell: python
         run: |
-          if grep -Eq '^\s*-\s*navigation\.instant\s*$' mkdocs.yml; then
-            echo "::error::navigation.instant is on: ontoink mounts graphs only on DOMContentLoaded"
-            exit 1
-          fi
+          import sys, yaml
+          class Loader(yaml.SafeLoader):     # any tag SafeLoader does not know reads as None
+              pass
+          def env_default(loader, node):     # but !ENV [VAR, ..., default] as its last item, read in full
+              if isinstance(node, yaml.SequenceNode) and len(node.value) > 1:
+                  return loader.construct_object(node.value[-1], deep=True)
+              return None
+          Loader.add_multi_constructor("", lambda loader, suffix, node: None)
+          Loader.add_constructor("!ENV", env_default)
+          with open("mkdocs.yml", encoding="utf-8") as f:
+              theme = yaml.load(f, Loader=Loader).get("theme") or {}
+          if "navigation.instant" in (theme.get("features") or []):
+              print("::error::navigation.instant is on: ontoink mounts graphs only on DOMContentLoaded")
+              sys.exit(1)
 
       # The viewer's graphs: building every one takes about 20 minutes, so they are
       # rebuilt only when what they come from changes (the builder, its pins, the
+      # exact Python and the installed versions of what a graph build loads, the
       # patterns' Turtle, the release tables, whose archive.json names the Zenodo
-      # record). A docs-only push reuses them and asks nothing of Zenodo.
+      # record). A docs-only push reuses them and asks nothing of Zenodo, unless
+      # GitHub has dropped the cache (after 7 days without use) or a release has
+      # changed one of those installed versions.
       - name: Reuse the viewer's graphs
         id: graphs
         uses: actions/cache@v4
@@ -82,7 +109,7 @@ jobs:
           path: |
             docs/graphs
             docs/data/viewer.json
-          key: graphs-${{ hashFiles('pipeline/site_graphs.py', 'pipeline/site_rdf.py', 'pipeline/site_stats.py', 'pipeline/odpqual/**', 'pipeline/odpstats/**', 'pipeline/publish_harvest.py', 'pipeline/requirements-site.txt', 'docs/patterns/*.ttl', 'release-iri/MANIFEST.csv', 'release-iri/provenance.csv', 'release-iri/archive.json', 'release-iri/views/**', 'release-iri/evidence/**') }}
+          key: graphs-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.cache/graph-deps.txt') }}-${{ hashFiles('pipeline/site_graphs.py', 'pipeline/site_rdf.py', 'pipeline/site_stats.py', 'pipeline/odpqual/**', 'pipeline/odpstats/**', 'pipeline/publish_harvest.py', 'pipeline/requirements-site.txt', 'docs/patterns/*.ttl', 'release-iri/MANIFEST.csv', 'release-iri/provenance.csv', 'release-iri/archive.json', 'release-iri/views/**', 'release-iri/evidence/**') }}
 
       # On a miss: the release's corpus.zip from Zenodo (md5 and size checked; a
       # failure stops the build, so the live site stays as it was), cached by its md5.

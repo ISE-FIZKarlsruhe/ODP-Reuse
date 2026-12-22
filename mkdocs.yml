@@ -82,7 +82,7 @@ markdown_extensions:
 extra_css:
   - stylesheets/odp.css
 extra_javascript:
-  - https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js
+  - https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js   # one release, not the newest 7.x
   - javascripts/viz.js
   - javascripts/viewer.js
 
