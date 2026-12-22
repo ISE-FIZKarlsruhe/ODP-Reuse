@@ -61,10 +61,12 @@ use-cases/odp-extraction/
 │
 ├── tests/                        pytest suite of the protocol
 ├── benchmark/uc1/<release>/      the frozen ground truth (committed)
-├── stats/uc1-v200/               the score tables (committed)
-├── results/<run>/                raw per-ontology outputs: the v2.0.0 runs are
+├── stats/uc1-v200/               the score tables of v2.0.0 (committed)
+├── stats/uc1-v210/               the score tables of v2.1.0 (committed)
+├── results/<run>/                raw per-ontology outputs: the v2.x runs are
 │                                 not committed (pack_uc1.py archives them for
-│                                 Zenodo); results/iri/ holds the v1.x outputs
+│                                 the GitHub release); results/iri/ holds the
+│                                 v1.x outputs
 └── tools/
     ├── make_gt.py                freeze the UC1 ground truth of a release
     ├── run_uc1.py                embedding grids: sharded, resumable, deterministic
@@ -387,7 +389,7 @@ PLAIN=C:/odp200/plain              # link -> v2.0.0 corpus (github/, noOBO/)
 HASHED=C:/odp200/hashed            # link -> its IRI-hashed twin
 GT=benchmark/uc1/v2.0.0            # committed
 GROUPS=../odp-recommendation/groups/v2.0.0/groups.csv   # UC2's groups
-RAW=results/uc1-v2.0.0-raw.tar.gz  # for the Zenodo record
+RAW=results/uc1-v2.0.0-raw.tar.gz  # attached to the GitHub release v2.0.0
 
 # 1. rebuild the ground truth and compare it with the committed one in $GT
 #    (exit 1 on any disagreement with the release, or on a file: IRI that
@@ -451,9 +453,12 @@ disk, or copy the `onto/` folders together before scoring).
 
 **What is committed, what is archived** (review C-4). Committed:
 `benchmark/uc1/v2.0.0/` (the frozen ground truth) and `stats/uc1-v200/` (every
-file `score_uc1.py` writes). Their metadata name inputs by file name and
-SHA-256, never by a local path. Archived with the Zenodo record and the GitHub
-release: the tar.gz of `pack_uc1.py`, holding both `run_uc1.py` trees and the
+file `score_uc1.py` writes), and the same for v2.1.0 (`benchmark/uc1/v2.1.0/`,
+`stats/uc1-v210/`). Their metadata name inputs by file name and SHA-256, never
+by a local path. Attached to the GitHub release of the version, with its
+`.sha256` file (`uc1-v2.0.0-raw.tar.gz` to v2.0.0, `uc1-v2.1.0-raw.tar.gz` to
+v2.1.0; the Zenodo records hold the dataset only): the tar.gz of
+`pack_uc1.py`, holding both `run_uc1.py` trees and the
 `run_method_eval.py` outputs (predictions without the one-cluster and
 singleton partitions, which the scorer builds itself; run metadata; mining
 statistics), with `pack_meta.json` and `SHA256SUMS` inside. `score_meta.json`

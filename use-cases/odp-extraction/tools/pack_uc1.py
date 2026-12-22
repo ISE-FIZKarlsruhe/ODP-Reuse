@@ -4,9 +4,9 @@
 pack_uc1.py -- the raw UC1 outputs as one deterministic tar.gz (review C-4).
 
 The score tables and the frozen ground truth are committed; the raw
-per-ontology outputs behind them are not.  They go to the Zenodo record of the
-release (and the GitHub release) as this one archive, and ``score_uc1.py
---raw-archive`` records its SHA-256 in ``score_meta.json``.
+per-ontology outputs behind them are not.  They go to the GitHub release of
+the version as this one archive (the Zenodo records hold the dataset only),
+and ``score_uc1.py --raw-archive`` records its SHA-256 in ``score_meta.json``.
 
 What is packed
     --run VARIANT=DIR      a run_uc1.py output: ``onto/<dataset>/<key>.json``

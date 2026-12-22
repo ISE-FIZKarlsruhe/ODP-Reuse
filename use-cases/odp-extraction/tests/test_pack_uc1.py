@@ -1,7 +1,7 @@
 """tools/pack_uc1.py: the raw UC1 outputs as one deterministic tar.gz (review C-4).
 
 The run_uc1.py trees and the run_method_eval.py predictions are not committed;
-they go to the Zenodo record of the release as one archive, whose SHA-256
+they go to the GitHub release of the version as one archive, whose SHA-256
 score_uc1.py records (``--raw-archive``).  So the archive must publish no
 machine path, a reader must be able to tie every archived file to the number
 it produced, and packing the same outputs twice must give the same bytes:

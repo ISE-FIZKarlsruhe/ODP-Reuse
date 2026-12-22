@@ -1,10 +1,10 @@
 """extractbench/provenance.py: path-free run metadata (review C-4, M11).
 
 Every metadata file the UC1 tools write (gt_meta, run_meta, score_meta, the
-Ławrynowicz mining stats) is committed or archived on Zenodo, so it must name
-its inputs by file name and SHA-256, never by a local path, and it must say
-which code produced it: the commit, whether the working tree differed from it,
-and a digest of the code files actually used.
+Ławrynowicz mining stats) is committed or archived with the raw outputs on the
+GitHub release, so it must name its inputs by file name and SHA-256, never by
+a local path, and it must say which code produced it: the commit, whether the
+working tree differed from it, and a digest of the code files actually used.
 """
 import hashlib
 
@@ -48,6 +48,36 @@ def test_argv_keeps_repository_paths_relative_and_drops_the_rest():
                    "use-cases/odp-extraction/benchmark/uc1/gt_hosts.jsonl",
                    "--corpus-root", ".../hashed", "--variant", "hashed",
                    "--out", "results/uc1-v200-hashed"]
+    assert P.absolute_paths_in(out) == []
+
+
+# A path is a Windows drive or UNC path, or a POSIX path, by its form, not by
+# the OS that writes the metadata. Read by the host's os.path, "C:\odp200\hashed"
+# was a relative name on Linux: kept whole, or placed under the repository when
+# the tool ran inside it (the test above failed on Linux).
+def test_argv_reads_windows_and_posix_paths_alike_on_every_os():
+    win = P.sanitize_argv(["C:\\srv\\repo\\tools\\x.py", "D:/data/corpus/hashed",
+                           "\\\\host\\share\\hashed", "/home/runner/hashed"], "C:\\srv\\repo")
+    posix = P.sanitize_argv(["/srv/repo/tools/x.py", "/data/corpus/hashed",
+                             "C:\\odp200\\hashed", "\\\\host\\share\\hashed"], "/srv/repo")
+    assert win == posix == ["tools/x.py", ".../hashed", ".../hashed", ".../hashed"]
+
+
+def test_rel_to_gives_the_same_answer_on_every_os():
+    assert P.rel_to("C:\\srv\\repo\\release-iri", "C:\\srv\\repo") == "release-iri"
+    assert P.rel_to("c:/SRV/repo/Tools/X.py", "C:\\srv\\repo") == "Tools/X.py"
+    assert P.rel_to("/srv/repo/release-iri", "/srv/repo") == "release-iri"
+    # a path of one form is never inside a folder of the other
+    assert P.rel_to("/srv/repo/x", "C:\\srv\\repo") is None
+    assert P.rel_to("C:\\srv\\repo\\x", "/srv/repo") is None
+
+
+def test_a_token_that_holds_a_path_is_not_a_repository_path(monkeypatch):
+    # rel_to read such a token as a name in the working folder: run inside the
+    # repository, the token was kept, machine path and all
+    monkeypatch.chdir(REPO)
+    out = P.sanitize_argv(["file:///C:/odp200/hashed", "--corpus-root=/home/runner/hashed"], REPO)
+    assert out[0] == ".../hashed"
     assert P.absolute_paths_in(out) == []
 
 

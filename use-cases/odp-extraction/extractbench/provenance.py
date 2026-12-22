@@ -2,11 +2,12 @@
 
 The UC1 metadata files (``gt_meta.json``, ``run_meta.json``,
 ``score_meta.json``, ``lawrynowicz_mining_stats.json``) are committed with the
-score tables or archived with the raw outputs on Zenodo (review item C-4).  So
-they name an input by **file name and SHA-256**, never by where it lay on the
-machine that ran the tool, and they say which code produced them: the commit,
-whether the code differed from that commit (``dirty``), and a digest of the
-code files actually used, which pins the code even when it was dirty.
+score tables or archived with the raw outputs on the GitHub release (review
+item C-4).  So they name an input by **file name and SHA-256**, never by where
+it lay on the machine that ran the tool, and they say which code produced
+them: the commit, whether the code differed from that commit (``dirty``), and
+a digest of the code files actually used, which pins the code even when it
+was dirty.
 
 ``absolute_paths_in`` finds any string that holds an absolute local path, so a
 test (and ``pack_uc1.py``) can refuse metadata that would publish one -- a path
@@ -24,10 +25,12 @@ a fixed, machine-independent base passes, whatever its scheme.
 from __future__ import annotations
 
 import hashlib
+import ntpath
 import os
+import posixpath
 import re
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import unquote
 
 # Code whose state decides a UC1 number: the use case's own code and the
@@ -46,6 +49,8 @@ _ABS = re.compile(r"(?i)(?:^|[\s\"'=(,;])(?:[a-z]:[\\/]|\\\\[^\\\s]|file:/|/"
 # A file: IRI whose path starts like a local absolute path.
 _FILE_LOCAL = re.compile(r"(?i)^file:(?://[^/]*)?/+(?:[a-z](?::|%3a|\|)|"
                          + _TOP + r"/)")
+# A Windows path: a drive, a UNC share, or rooted on the current drive.
+_WINDOWS = re.compile(r"(?i)^(?:[a-z]:[\\/]|\\)")
 
 
 # ------------------------------------------------------------------ files
@@ -65,32 +70,61 @@ def file_ref(path) -> dict:
     return {"name": Path(path).name, "sha256": sha256_file(path)}
 
 
-def _norm(p: str) -> str:
-    return os.path.normcase(os.path.abspath(p))
+def _flavour(p: str):
+    """The path module of an absolute path, by its form and not by the OS this
+    runs on: ntpath for a Windows path, posixpath for a POSIX one; None for
+    anything else."""
+    if _WINDOWS.match(p):
+        return ntpath
+    if p.startswith("/"):
+        return posixpath
+    return None
+
+
+def _norm(p: str):
+    """``(path module, p made absolute)``: a path in the other OS's form is
+    only normalised, never read as a name in the working folder; anything else
+    is made absolute by os.path."""
+    mod = _flavour(p)
+    if mod is None or mod is os.path:
+        return os.path, os.path.abspath(p)
+    return mod, mod.normpath(p)
 
 
 def rel_to(path, base) -> str | None:
-    """``path`` as a POSIX path relative to ``base``, or None if outside it."""
-    a, b = _norm(str(path)), _norm(str(base))
-    if a == b:
-        return "."
-    if not a.startswith(b.rstrip("\\/") + os.sep):
+    """``path`` as a POSIX path relative to ``base``, or None if outside it.
+    A Windows path is never inside a POSIX folder, nor the other way round,
+    on any OS."""
+    (mod, a), (bmod, b) = _norm(str(path)), _norm(str(base))
+    if mod is not bmod:
         return None
-    return Path(os.path.relpath(os.path.abspath(str(path)),
-                                os.path.abspath(str(base)))).as_posix()
+    na, nb = mod.normcase(a), mod.normcase(b)
+    if na == nb:
+        return "."
+    if not na.startswith(nb.rstrip("\\/") + mod.sep):
+        return None
+    pure = PureWindowsPath if mod is ntpath else PurePosixPath
+    return pure(mod.relpath(a, b)).as_posix()
 
 
 def sanitize_argv(argv, repo) -> list[str]:
     """argv with every absolute path made repository-relative, or cut to
-    ``.../<name>`` when it lies outside the repository."""
+    ``.../<name>`` when it lies outside the repository. A Windows drive or UNC
+    path and a POSIX path are read by their form on every OS, so metadata
+    written on either names no machine path. A token that only holds a path
+    (``file:///...``, ``--opt=/...``) is cut to ``.../<name>``."""
     out = []
     for tok in argv:
         s = str(tok)
-        if os.path.isabs(s) or _ABS.search(s):
-            rel = rel_to(s, repo)
+        mod = _flavour(s)
+        if mod is not None or _ABS.search(s):
+            rel = rel_to(s, repo) if mod is not None else None
             if rel is None:
-                name = Path(s.rstrip("\\/")).name or "<path>"
-                rel = f".../{name}"
+                if mod is None:
+                    name = re.split(r"[\\/]", s.rstrip("\\/"))[-1]
+                else:
+                    name = mod.basename(s.rstrip("\\/" if mod is ntpath else "/"))
+                rel = f".../{name or '<path>'}"
             out.append(rel)
         else:
             out.append(s)
