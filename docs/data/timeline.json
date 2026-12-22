@@ -642,6 +642,23 @@
     "not_yet_dated": 0
    }
   },
+  "first_basis": {
+   "github": {
+    "github_first_commit": 633,
+    "none": 7
+   },
+   "noOBO": {
+    "file_date": 1,
+    "github_first_commit": 1,
+    "none": 1,
+    "paper_year": 33
+   }
+  },
+  "renamed": {
+   "yes": 91,
+   "no": 484,
+   "unknown": 59
+  },
   "version_year": {
    "github": {
     "years": [

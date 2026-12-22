@@ -153,6 +153,28 @@ def test_discovery_batches():
     assert d["noOBO"][0]["n"] == 1 and d["OBO"][0]["batch"] == "DOS-DP releases"
 
 
+def test_counts_below_ten_are_words_and_from_ten_up_digits():
+    # the site's prose: "two GitHub ontologies", "Two ..." at the start of a sentence,
+    # and "43 of the 166 papers"
+    w = site_stats.count_word
+    assert [w(n) for n in (0, 1, 2, 9)] == ["zero", "one", "two", "nine"]
+    assert (w(1, start=True), w(9, start=True)) == ("One", "Nine")
+    assert (w(10), w(10, start=True), w(43), w(8385)) == ("10", "10", "43", "8,385")
+
+
+def test_counts_of_one_kind_in_a_sentence_are_written_alike():
+    # "79 classes, 112 object properties and 5 data properties", not "... and five data
+    # properties": words only when every count of the kind is below ten (Chicago 9.7);
+    # a sentence still starts with a word below ten ("Three of the 12 files")
+    ws = site_stats.count_words
+    assert ws(79, 112, 5) == ["79", "112", "5"]
+    assert ws(3, 7, 1) == ["three", "seven", "one"]
+    assert ws(3, 7, 1, start=True) == ["Three", "seven", "one"]
+    assert ws(3, 12, 2, start=True) == ["Three", "12", "2"]
+    assert ws(91, 634, 59, start=True) == ["91", "634", "59"]
+    assert ws(8385) == ["8,385"] and ws() == []
+
+
 def test_pattern_libraries_label_each_catalogued_stem():
     evidence = [{"pattern": "DUL", "file_ontology_iri": "http://www.ontologydesignpatterns.org/ont/dul/DUL.owl"},
                 {"pattern": "x", "file_ontology_iri": "http://nowhere.example/x"}]

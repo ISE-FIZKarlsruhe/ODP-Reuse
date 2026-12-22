@@ -44,11 +44,49 @@
   })();
 
   const fmt = n => n.toLocaleString('en-US');
+  // the width of a line of chart text, estimated: about 0.552 x the font size a character
+  // (legend() reckons 5.8 px at 10.5 px)
+  const textW = (s, size) => 0.552 * size * String(s).length;
+  // a count as the page prose writes it (pipeline/site_stats.py count_word, count_words): in
+  // words below ten, in digits from ten up. Counts of one kind in one note are written alike, in
+  // words when every one is below ten, else in digits; with start the first begins the note,
+  // where a count below ten is still a word ("three of 36"). A note begins in lower case.
+  const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  const small = n => Number.isInteger(n) && n >= 0 && n < 10;
+  const countWord = n => (small(n) ? NUMBER_WORDS[n] : fmt(n));
+  const countWords = (ns, start = false) => ns.map((n, i) =>
+    (ns.every(small) || (start && i === 0) ? countWord(n) : fmt(n)));
+  // an axis's tick label: odp.css sets it in 11 px Outfit, whose digits are about 7.7 px
+  // wide in Chrome ("100k" is 31 px), wider than textW reckons for words
+  const tickW = s => 7.7 * String(s).length;
+  // the number of ticks to ask d3 for on an axis this many px long: one per 50 px, from one to
+  // most (d3 may draw half as many again: six asked over -0.1 to 0.7 gave nine)
+  const ticksFor = (length, most) => Math.min(most, Math.max(1, Math.floor(length / 50)));
+  // a chart with a 300 px column of row labels keeps 200 px for its plot and 30 px beside
+  // it: narrower, it scrolls in its box (scrollSvg)
+  const LABELLED_MIN = 530;
+  // a text in lines no wider than width (by textW), broken between words
+  const wrapWords = (s, width, size) => s.split(' ').reduce((lines, w) => {
+    const longer = lines.length ? `${lines[lines.length - 1]} ${w}` : null;
+    if (longer != null && textW(longer, size) <= width) lines[lines.length - 1] = longer;
+    else lines.push(w);
+    return lines;
+  }, []);
   // The colour tokens are declared on [data-md-color-scheme], which
   // mkdocs-material sets on <body>, not <html>. Reading them from <html>
   // returned "" for every token, so every token-coloured chart drew in black.
   const css = v => getComputedStyle(document.body || document.documentElement)
     .getPropertyValue(v).trim();
+
+  // One colour per source on every chart but the Patterns-page constellation (reuseGraph), in
+  // both colour schemes: the validated chart tokens in odp.css. A payload names a source by its
+  // key ("noOBO"), by a view of it ("noOBO-reuse") or by its label ("Paper & Repository"); all
+  // three get the same colour.
+  const SOURCES = [['github', 'GitHub'], ['noOBO', 'Paper & Repository'], ['OBO', 'DOS-DP']];
+  const SOURCE_TOKEN = { github: '--odp-src-github', noOBO: '--odp-src-noobo', OBO: '--odp-src-obo' };
+  const sourceKey = name => (SOURCES.find(([ds, label]) =>
+    name === ds || name === label || String(name).startsWith(ds + '-')) || [null])[0];
+  const sourceColor = name => css(SOURCE_TOKEN[sourceKey(name)] || '--odp-line');
 
   async function load(el) {
     // Resolved against SITE_ROOT, not the page: see the note at the top.
@@ -90,13 +128,24 @@
         .attr('fill', kept.color)
         .text(`${fmt(kept.n)} usable (${(100 * kept.n / total).toFixed(0)}%)`);
     }
+    // a band's name under its middle, where the band is over 54 px wide, the name stays inside
+    // the chart (the last band's can pass its edge) and keeps 4 px from the name before it (by
+    // textW). Other names are not drawn at all (hidden, they still ran past the edge); the
+    // band's tooltip names it
     acc = 0;
-    svg.selectAll('.lab').data(data).join('text')
-      .attr('class', 'lab')
-      .attr('x', d => { const v = x(acc) + (x(d.n) / 2); acc += d.n; return v; })
+    let end = -Infinity;                       // where the last name drawn ends
+    const named = data.map(d => { const v = x(acc) + (x(d.n) / 2); acc += d.n; return { d, cx: v }; })
+      .filter(b => {
+        const half = textW(b.d.label, 10) / 2;
+        if (x(b.d.n) <= 54 || b.cx - half < Math.max(0, end + 4) || b.cx + half > W) return false;
+        end = b.cx + half;
+        return true;
+      });
+    svg.selectAll('.lab').data(named).join('text')
+      .attr('class', 'lab').attr('x', b => b.cx)
       .attr('y', top + 76).attr('text-anchor', 'middle').attr('font-size', 10)
-      .attr('fill', 'currentColor').attr('opacity', d => x(d.n) > 54 ? .75 : 0)
-      .text(d => d.label);
+      .attr('fill', 'currentColor').attr('opacity', .75)
+      .text(b => b.d.label);
   }
 
   /* ---- per-portion rule breakdown -------------------------------------- */
@@ -125,37 +174,73 @@
   }
 
   /* ---- reuse-threshold decay ------------------------------------------- */
+  // Centres for labels in one column, so that none overlaps another: each as near its wish as
+  // it can be, in the order of the wishes (a tie keeps the given order), at least h apart and
+  // inside lo..hi. Labels that would overlap form a block, which sits where its labels are
+  // nearest their wishes.
+  function spread(wish, h, lo, hi) {
+    const order = wish.map((_, i) => i).sort((a, b) => wish[a] - wish[b] || a - b);
+    const blocks = [];
+    order.forEach(i => {
+      blocks.push({ ids: [i] });
+      for (;;) {
+        const b = blocks[blocks.length - 1], a = blocks[blocks.length - 2], n = b.ids.length;
+        const mean = b.ids.reduce((s, k, j) => s + wish[k] - j * h, 0) / n;
+        b.y = Math.max(lo, Math.min(hi - (n - 1) * h, mean));
+        if (!a || a.y + a.ids.length * h <= b.y) break;
+        blocks.pop(); a.ids.push(...b.ids);
+      }
+    });
+    const y = [];
+    blocks.forEach(b => b.ids.forEach((k, j) => { y[k] = b.y + j * h; }));
+    return y;
+  }
+
   async function thresholds(el) {
     const data = await load(el);
     if (!data.length) return;
     const W = el.clientWidth || 800, H = 260, m = { t: 18, r: 18, b: 34, l: 46 };
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
-    const x = d3.scalePoint().domain([10, 30, 50, 70, 90, 100]).range([m.l, W - m.r]);
+    // the thresholds the payload measures, on a linear axis: the step from 90 to 100 % is half
+    // as wide as the one from 10 to 30 %
+    const ts = [...new Set(data.flatMap(s => s.points.map(p => p.t)))].sort((a, b) => a - b);
+    const x = d3.scaleLinear().domain(d3.extent(ts)).range([m.l, W - m.r]);
     const max = d3.max(data, s => d3.max(s.points, p => p.n)) || 1;
     const y = d3.scaleLinear().domain([0, max]).nice().range([H - m.b, m.t]);
-    const colors = [css('--odp-coral'), css('--odp-violet'), css('--odp-mint')];
 
+    // a tick at each threshold; its label only where it has room (30 px to the next label: on a
+    // phone, 90 and 100 % sit about 25 px apart), and the last label always
+    const labelled = new Set();
+    for (let i = ts.length - 1, next = Infinity; i >= 0; i--) {
+      if (next - x(ts[i]) >= 30) { labelled.add(ts[i]); next = x(ts[i]); }
+    }
     svg.append('g').attr('class', 'odp-axis')
       .attr('transform', `translate(0,${H - m.b})`)
-      .call(d3.axisBottom(x).tickFormat(d => d + '%'));
+      .call(d3.axisBottom(x).tickValues(ts).tickFormat(d => (labelled.has(d) ? d + '%' : '')));
     svg.append('g').attr('class', 'odp-axis')
       .attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
 
+    // Each line is named at its end: just left of the end dot, a label's height above it. Where
+    // lines end close together, their names move apart (spread), in the order of the end values
+    // and inside the plot. A name moved down can cover part of another line's dot, so the names
+    // let the pointer through to the dots' tooltips.
+    const lh = 14, ends = data.map(s => s.points[s.points.length - 1]);
+    const ly = spread(ends.map(p => y(p.n) - lh), lh, m.t + lh / 2, H - m.b - lh / 2);
     const line = d3.line().x(d => x(d.t)).y(d => y(d.n)).curve(d3.curveMonotoneX);
     data.forEach((s, i) => {
+      const c = sourceColor(s.portion);
       svg.append('path').datum(s.points).attr('fill', 'none')
-        .attr('stroke', colors[i % 3]).attr('stroke-width', 2.5)
+        .attr('stroke', c).attr('stroke-width', 2.5)
         .attr('stroke-linecap', 'round').attr('d', line);
       svg.selectAll(null).data(s.points).join('circle')
         .attr('cx', d => x(d.t)).attr('cy', d => y(d.n)).attr('r', 4)
-        .attr('fill', colors[i % 3])
+        .attr('fill', c)
         .on('mousemove', (ev, d) => tip.show(
           `<b>${s.portion}</b><br>${fmt(d.n)} ontologies reuse ≥${d.t}% of a pattern`, ev))
         .on('mouseleave', tip.hide);
-      const last = s.points[s.points.length - 1];
-      svg.append('text').attr('x', x(last.t)).attr('y', y(last.n) - 10)
-        .attr('text-anchor', 'end').attr('font-size', 11)
-        .attr('font-weight', 600).attr('fill', colors[i % 3]).text(s.portion);
+      svg.append('text').attr('x', x(ends[i].t) - 6).attr('y', ly[i]).attr('dy', '.32em')
+        .attr('text-anchor', 'end').attr('font-size', 11).attr('pointer-events', 'none')
+        .attr('font-weight', 600).attr('fill', c).text(s.portion);
     });
   }
 
@@ -167,23 +252,21 @@
     const data = await load(el);
     if (!data.length) return;
     const portions = [...new Set(data.flatMap(r => r.bars.map(b => b.portion)))];
-    const colors = [css('--odp-coral'), css('--odp-violet'), css('--odp-mint')];
-    const color = p => colors[portions.indexOf(p) % colors.length];
-    const W = el.clientWidth || 800, barH = 11, gap = 10, left = 170, top = 24;
+    const W = el.clientWidth || 800, barH = 11, gap = 10, left = 170;
     const groupH = portions.length * barH + gap;
+    const svg = d3.select(el).append('svg');
+    // the legend over the bars; on a narrow screen from the left edge, in rows: each extra row
+    // moves the bars down and makes the chart as much taller
+    const top = 24 + 14 * (legend(svg, portions.map(p => [p, sourceColor(p)]), left, 10, W - 6,
+      { step: 170, home: 0 }) - 1);
     const H = top + data.length * groupH + 26;
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
     const x = d3.scaleLinear().domain([0, 100]).range([left, W - 56]);
 
+    // on a phone the axis is 60-130 px long: two or three ticks
     svg.append('g').attr('class', 'odp-axis')
       .attr('transform', `translate(0,${H - 22})`)
-      .call(d3.axisBottom(x).ticks(5).tickFormat(d => d + '%'));
-    portions.forEach((p, i) => {
-      const g = svg.append('g').attr('transform', `translate(${left + i * 170},10)`);
-      g.append('rect').attr('width', 10).attr('height', 10).attr('y', -9).attr('rx', 2)
-        .attr('fill', color(p));
-      g.append('text').attr('x', 15).attr('font-size', 10.5).text(p);
-    });
+      .call(d3.axisBottom(x).ticks(ticksFor(W - 56 - left, 5)).tickFormat(d => d + '%'));
 
     data.forEach((row, i) => {
       const y0 = top + i * groupH;
@@ -194,7 +277,7 @@
         const y = y0 + portions.indexOf(b.portion) * barH;
         svg.append('rect').attr('x', x(0)).attr('y', y).attr('height', barH - 2)
           .attr('rx', 2).attr('width', Math.max(1, x(b.micro) - x(0)))
-          .attr('fill', color(b.portion)).attr('fill-opacity', .85)
+          .attr('fill', sourceColor(b.portion))
           .on('mousemove', ev => tip.show(
             `<b>${row.role}</b> · ${b.portion}<br>` +
             `micro ${b.micro.toFixed(2)}% · macro ${b.macro.toFixed(2)}%<br>` +
@@ -215,16 +298,14 @@
                     incomparable: 'incomparable' };
     const color = { adds: css('--odp-coral'), same: css('--odp-amber'),
                     fewer: css('--odp-mint'), incomparable: css('--odp-violet') };
-    const W = el.clientWidth || 800, rowH = 30, left = 230, top = 26;
+    const W = el.clientWidth || 800, rowH = 30, left = 230;
+    const svg = d3.select(el).append('svg');
+    // the legend over the bars; on a narrow screen from the left edge, in rows (as in forms)
+    const top = 26 + 14 * (legend(svg, keys.map(k => [label[k], color[k]]), left, 10, W - 10,
+      { step: 140, home: 0 }) - 1);
     const H = top + data.length * rowH + 10;
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
     const x = d3.scaleLinear().domain([0, 100]).range([left, W - 10]);
-    keys.forEach((k, i) => {
-      const g = svg.append('g').attr('transform', `translate(${left + i * 140},10)`);
-      g.append('rect').attr('width', 10).attr('height', 10).attr('y', -9).attr('rx', 2)
-        .attr('fill', color[k]);
-      g.append('text').attr('x', 15).attr('font-size', 10.5).text(label[k]);
-    });
     data.forEach((row, i) => {
       const y = top + i * rowH;
       svg.append('text').attr('x', 0).attr('y', y + 14).attr('font-size', 11)
@@ -252,28 +333,31 @@
       [p, data.filter(d => d.portion === p).sort((a, b) => a.rank - b.rank)]));
     const rowH = 20, top = 34, labelW = 118;
     const maxRows = d3.max(portions, p => byPortion.get(p).length);
-    const W = el.clientWidth || 900, colW = W / portions.length;
-    const H = top + maxRows * rowH + 10;
+    const W = el.clientWidth || 900;
+    // the columns side by side while each has 60 px for its longest bar; else fewer across and
+    // the rest below them (on a phone, one column above the next)
+    let across = portions.length;
+    while (across > 1 && W / across - labelW - 50 < 60) across -= 1;
+    const colW = W / across, blockH = top + maxRows * rowH + 10;
+    const H = Math.ceil(portions.length / across) * blockH;
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
-    const color = d3.scaleOrdinal().domain(portions)
-      .range([css('--odp-coral'), css('--odp-violet'), css('--odp-mint')]);
 
     portions.forEach((p, pi) => {
       const rows = byPortion.get(p);
-      const x0 = pi * colW + 6;
+      const x0 = (pi % across) * colW + 6, y0 = Math.floor(pi / across) * blockH;
       const max = d3.max(rows, d => d.n) || 1;
       const x = d3.scaleLinear().domain([0, max]).range([0, colW - labelW - 50]);
-      svg.append('text').attr('x', x0).attr('y', 16).attr('font-size', 12)
-        .attr('font-weight', 700).attr('fill', color(p)).text(p);
+      svg.append('text').attr('x', x0).attr('y', y0 + 16).attr('font-size', 12)
+        .attr('font-weight', 700).attr('fill', sourceColor(p)).text(p);
       rows.forEach((d, i) => {
-        const y = top + i * rowH;
+        const y = y0 + top + i * rowH;
         svg.append('text').attr('x', x0).attr('y', y + rowH - 7).attr('font-size', 10.5)
           .attr('fill', 'currentColor')
           .text(d.pattern.length > 15 ? d.pattern.slice(0, 14) + '…' : d.pattern);
         svg.append('rect').attr('class', 'odp-band')
           .attr('x', x0 + labelW).attr('y', y + 2).attr('height', rowH - 7).attr('rx', 2)
           .attr('width', Math.max(1, x(d.n)))
-          .attr('fill', color(p)).attr('fill-opacity', .82)
+          .attr('fill', sourceColor(p))
           .on('mousemove', ev => tip.show(
             `<b>${d.pattern}</b><br>reused by ${fmt(d.n)} ${p} ontolog${d.n === 1 ? 'y' : 'ies'}`,
             ev))
@@ -296,37 +380,50 @@
     ];
     const left = 132, colGap = 16, rowH = 24, top = 24;
     const W = el.clientWidth || 800;
-    const H = top + data.length * rowH + 24;
-    const colW = (W - left - colGap * (metrics.length - 1)) / metrics.length;
+    // as many columns side by side as leave each room for its header; the rest in bands of
+    // rows below (on a phone, two columns or one)
+    const room = d3.max(metrics, m => textW(m.label, 10.5)) + 4;
+    let across = metrics.length;
+    while (across > 1 && (W - left - colGap * (across - 1)) / across < room) across -= 1;
+    const colW = (W - left - colGap * (across - 1)) / across, bandH = top + data.length * rowH;
+    const bands = Math.ceil(metrics.length / across);
+    // the OBO views' median entities, from the payload (both, if the two views differ)
+    const obo = [...new Set(data.filter(d => sourceKey(d.view) === 'OBO').map(d => d.median_entities)
+      .filter(v => v != null))].sort((a, b) => a - b);
+    const note = obo.length
+      ? `Median entities/ontology omitted here — the OBO views’ ${obo.map(fmt).join('–')} ` +
+        'would flatten every other bar; see the table above.'
+      : 'Median entities/ontology omitted here; see the table above.';
+    // the note under the bars in one line; too long for that, in lines across the chart
+    const nx = textW(note, 9.5) <= W - left ? left : 0, lines = wrapWords(note, W - nx, 9.5);
+    const H = bands * bandH + 24 + 12 * (lines.length - 1);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
-    const portionColor = v => v.startsWith('github') ? css('--odp-coral')
-      : v.startsWith('noOBO') ? css('--odp-violet') : css('--odp-mint');
 
-    data.forEach((d, i) => {
-      svg.append('text').attr('x', 0).attr('y', top + i * rowH + rowH / 2)
+    d3.range(bands).forEach(b => data.forEach((d, i) => {
+      svg.append('text').attr('x', 0).attr('y', b * bandH + top + i * rowH + rowH / 2)
         .attr('dy', '.32em').attr('font-size', 11).text(d.view);
-    });
+    }));
     metrics.forEach((m, mi) => {
-      const x0 = left + mi * (colW + colGap);
+      const x0 = left + (mi % across) * (colW + colGap), y0 = Math.floor(mi / across) * bandH;
       const max = d3.max(data, d => d[m.key]) || 1;
       const x = d3.scaleLinear().domain([0, max]).range([2, Math.max(2, colW - 4)]);
-      svg.append('text').attr('x', x0).attr('y', 14).attr('font-size', 10.5)
+      svg.append('text').attr('x', x0).attr('y', y0 + 14).attr('font-size', 10.5)
         .attr('font-weight', 600).attr('opacity', .7).text(m.label);
       data.forEach((d, i) => {
-        const y = top + i * rowH + 4;
+        const y = y0 + top + i * rowH + 4;
         svg.append('rect').attr('class', 'odp-band')
           .attr('x', x0).attr('y', y).attr('height', rowH - 10).attr('rx', 2)
           .attr('width', Math.max(1, x(d[m.key])))
-          .attr('fill', portionColor(d.view)).attr('fill-opacity', .82)
+          .attr('fill', sourceColor(d.view))
           .on('mousemove', ev => tip.show(
             `<b>${d.view}</b><br>${m.label}: ${fmt(d[m.key])}`, ev))
           .on('mouseleave', tip.hide);
       });
     });
-    svg.append('text').attr('x', left).attr('y', H - 6).attr('font-size', 9.5)
-      .attr('opacity', .55)
-      .text('Median entities/ontology omitted here — the OBO views’ ~32,095 ' +
-            'would flatten every other bar; see the table above.');
+    lines.forEach((t, i) => {
+      svg.append('text').attr('x', nx).attr('y', H - 6 - 12 * (lines.length - 1 - i))
+        .attr('font-size', 9.5).attr('opacity', .55).text(t);
+    });
   }
 
   /* ---- ontology <-> pattern reuse graph -------------------------------- */
@@ -522,8 +619,9 @@
     label.append('text').attr('font-size', 10).attr('font-weight', 600)
       .attr('text-anchor', 'middle').attr('fill', 'currentColor')
       .text(d => d.label)
-      .each(function () {
+      .each(function (d) {
         const b = this.getBBox();
+        d.half = b.width / 2 + 3; d.up = 1 - b.y;     // the plate's half width, its height above the baseline
         d3.select(this.previousSibling)
           .attr('x', b.x - 3).attr('y', b.y - 1)
           .attr('width', b.width + 6).attr('height', b.height + 2);
@@ -539,7 +637,9 @@
       link.attr('x1', d => d.source.x).attr('y1', d => d.source.y)
         .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
       node.attr('cx', d => d.x).attr('cy', d => d.y);
-      label.attr('transform', d => `translate(${d.x},${d.y - rr(d.v) - 9})`);
+      // over its disc, but inside the frame: a name near an edge moves in
+      label.attr('transform', d => `translate(${clamp(d.x, d.half || 0, W - (d.half || 0))},`
+        + `${Math.max(d.up || 0, d.y - rr(d.v) - 9)})`);
     });
     setTimeout(() => sim.stop(), 12000);   // settle, then stop burning CPU
 
@@ -667,15 +767,17 @@
     const data = await load(el);
     if (!data.length) return;
     const W = el.clientWidth || 800, rowH = 52, H = data.length * rowH + 46;
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    const width = Math.max(W, LABELLED_MIN);
+    const svg = scrollSvg(d3.select(el).append('div'), W, width, H);
     const lo = Math.min(0, d3.min(data, d => d.lo)), hi = d3.max(data, d => d.hi);
-    const x = d3.scaleLinear().domain([lo, hi]).nice().range([300, W - 30]);
+    const x = d3.scaleLinear().domain([lo, hi]).nice().range([300, width - 30]);
 
     svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 12)
       .attr('y2', H - 34).attr('stroke', css('--odp-line')).attr('stroke-dasharray', '3 3');
+    // the plot runs from 300 to width - 30: on a phone, 200 px and four ticks
     svg.append('g').attr('class', 'odp-axis')
       .attr('transform', `translate(0,${H - 30})`)
-      .call(d3.axisBottom(x).ticks(6).tickFormat(d3.format('+.2f')));
+      .call(d3.axisBottom(x).ticks(ticksFor(width - 330, 6)).tickFormat(d3.format('+.2f')));
 
     // A comparison is a finding only when the interval over groups and the
     // Holm-adjusted sign test agree; colour by that verdict, not by the
@@ -706,23 +808,25 @@
   async function oracleGap(el) {
     const data = await load(el);
     if (!data.length) return;
-    const W = el.clientWidth || 800, rowH = 34, top = 28, H = data.length * rowH + top + 34;
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
-    const vals = data.flatMap(d => [d.unsup, d.oracle, d.null]);
-    const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), d3.max(vals) * 1.1])
-      .nice().range([300, W - 30]);
-    svg.append('g').attr('class', 'odp-axis')
-      .attr('transform', `translate(0,${H - 28})`).call(d3.axisBottom(x).ticks(6));
-    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', top - 8)
-      .attr('y2', H - 28).attr('stroke', css('--odp-line')).attr('stroke-dasharray', '3 3');
+    const W = el.clientWidth || 800, rowH = 34, width = Math.max(W, LABELLED_MIN);
+    const svg = scrollSvg(d3.select(el).append('div'), W, width, 0);     // its height follows the legend
     const pts = [['unsup', 'silhouette (no ground truth)', css('--odp-mint')],
                  ['null', 'best of as many random partitions', css('--odp-violet')],
                  ['oracle', 'oracle (ground truth)', css('--odp-coral')]];
-    pts.forEach(([, t, c], i) => {
-      const g = svg.append('g').attr('transform', `translate(${300 + i * 190},10)`);
-      g.append('circle').attr('r', 5).attr('cy', -4).attr('fill', c);
-      g.append('text').attr('x', 9).attr('font-size', 10.5).text(t);
-    });
+    // the legend over the plot if it fits there in one row, else from the left edge, in rows
+    // (as in forms)
+    const top = 28 + 14 * (legend(svg, pts.map(([, t, c]) => [t, c]), 300, 10, width - 6,
+      { step: 190, home: 0, dot: true }) - 1);
+    const H = data.length * rowH + top + 34;
+    svg.attr('viewBox', `0 0 ${width} ${H}`);
+    const vals = data.flatMap(d => [d.unsup, d.oracle, d.null]);
+    const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), d3.max(vals) * 1.1])
+      .nice().range([300, width - 30]);
+    // the plot runs from 300 to width - 30, as in forest
+    svg.append('g').attr('class', 'odp-axis')
+      .attr('transform', `translate(0,${H - 28})`).call(d3.axisBottom(x).ticks(ticksFor(width - 330, 6)));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', top - 8)
+      .attr('y2', H - 28).attr('stroke', css('--odp-line')).attr('stroke-dasharray', '3 3');
     data.forEach((d, i) => {
       const y = top + i * rowH + 10;
       svg.append('text').attr('y', y + 4).attr('font-size', 11)
@@ -748,14 +852,30 @@
   async function history(el) {
     const data = await load(el);
     if (!data.length) return;
-    const W = el.clientWidth || 800, H = 300, m = { t: 26, r: 24, b: 52, l: 54 };
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
-      .attr('role', 'img').attr('aria-label', 'Corpus size by version');
+    const W = el.clientWidth || 800, m = { t: 26, r: 24, b: 52, l: 54 };
     const dates = data.map(d => new Date(d.date));
     const [lo, hi] = d3.extent(dates);
     const pad = Math.max(20 * 864e5, (hi - lo) * 0.06);
     const x = d3.scaleTime().domain([new Date(+lo - pad), new Date(+hi + pad)])
       .range([m.l, W - m.r]);
+    // Each version's name under the axis, in the first of three rows where it meets no name
+    // placed before it (textW, and 6 px between two names). The newest is placed first, so it is
+    // always named. A name that fits no row is left out: its point's tooltip and the list under
+    // the chart name it. Each extra row makes the chart 14 px taller; the plot keeps its height.
+    const rows = [];
+    const names = data.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).flatMap(d => {
+      const text = 'v' + d.version + (d.comparable ? '' : ' · pre-gate');
+      const half = textW(text, 11) / 2 + 3;
+      const cx = Math.max(half, Math.min(W - half, x(new Date(d.date))));
+      const row = [0, 1, 2].find(r => (rows[r] || []).every(([a, b]) => cx + half <= a || cx - half >= b));
+      if (row === undefined) return [];
+      (rows[row] = rows[row] || []).push([cx - half, cx + half]);
+      return [{ text, cx, row }];
+    });
+    const extra = 14 * (rows.length - 1), H = 300 + extra;
+    m.b += extra;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', 'Corpus size by version');
     const counted = data.filter(d => d.comparable);
     const max = d3.max(counted, d => Math.max(d.discovered, d.kept, d.pairs)) || 1;
     const y = d3.scaleLinear().domain([0, max * 1.12]).nice().range([H - m.b, m.t]);
@@ -776,9 +896,10 @@
       svg.append('line').attr('x1', cx).attr('x2', cx).attr('y1', m.t)
         .attr('y2', H - m.b).attr('stroke', css('--odp-line'))
         .attr('stroke-dasharray', d.comparable ? null : '3 4');
-      svg.append('text').attr('x', cx).attr('y', H - m.b + 32)
-        .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 600)
-        .text('v' + d.version + (d.comparable ? '' : ' · pre-gate'));
+    });
+    names.forEach(n => {
+      svg.append('text').attr('x', n.cx).attr('y', H - m.b + 32 + 14 * n.row)
+        .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 600).text(n.text);
     });
 
     const line = k => d3.line().x(d => x(new Date(d.date))).y(d => y(d[k]));
@@ -808,9 +929,17 @@
   async function additions(el) {
     const data = await load(el);
     if (!data.length) return;
-    const W = el.clientWidth || 800, H = 250, m = { t: 30, r: 16, b: 40, l: 54 };
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
+    const W = el.clientWidth || 800, m = { t: 30, r: 16, b: 40, l: 54 };
+    const svg = d3.select(el).append('svg')
       .attr('role', 'img').attr('aria-label', 'Ontologies added by each version');
+    // the legend over the plot; on a narrow screen from the left edge, in rows: each extra row
+    // moves the plot down and makes the chart as much taller
+    const keys = [['Pass the gate', css('--odp-coral'), .9],
+                  ['Excluded, kept with its reason', css('--odp-violet'), .45]];
+    const extra = 14 * (legend(svg, keys, m.l, 12, W - m.r, { step: 150, home: 0 }) - 1);
+    const H = 250 + extra;
+    m.t += extra;
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
     const x = d3.scaleBand().domain(data.map(d => 'v' + d.version))
       .range([m.l, W - m.r]).padding(0.35);
     const max = d3.max(data, d => d.added ? d.added.ontologies : 0) || 1;
@@ -843,18 +972,11 @@
           .on('mouseleave', tip.hide);
         acc += p.n;
       });
-      svg.append('text').attr('class', 'odp-value').attr('x', bx + bw / 2)
-        .attr('y', y(acc) - 8).attr('text-anchor', 'middle').attr('font-size', 11)
-        .text(`+${fmt(d.added.kept)} · +${fmt(d.added.pairs)} pairs`);
-    });
-
-    const legend = svg.append('g').attr('transform', `translate(${m.l},12)`);
-    [['Pass the gate', css('--odp-coral'), .9],
-     ['Excluded, kept with its reason', css('--odp-violet'), .45]].forEach(([t, c, o], i) => {
-      const g = legend.append('g').attr('transform', `translate(${i * 150},0)`);
-      g.append('rect').attr('width', 10).attr('height', 10).attr('y', -9).attr('rx', 2)
-        .attr('fill', c).attr('fill-opacity', o);
-      g.append('text').attr('x', 15).attr('font-size', 10.5).text(t);
+      // over its bar, but inside the chart: a label wider than the bar can pass the last one's edge
+      const t = `+${fmt(d.added.kept)} · +${fmt(d.added.pairs)} pairs`, half = textW(t, 11) / 2;
+      svg.append('text').attr('class', 'odp-value')
+        .attr('x', Math.max(half, Math.min(W - half, bx + bw / 2)))
+        .attr('y', y(acc) - 8).attr('text-anchor', 'middle').attr('font-size', 11).text(t);
     });
   }
 
@@ -878,9 +1000,6 @@
       .reduce((o, k) => (o == null ? o : o[k]), data);
   }
 
-  const SOURCES = [['github', 'GitHub'], ['noOBO', 'Paper & Repository'], ['OBO', 'DOS-DP']];
-  const SOURCE_TOKEN = { github: '--odp-src-github', noOBO: '--odp-src-noobo', OBO: '--odp-src-obo' };
-  const sourceColor = ds => css(SOURCE_TOKEN[ds] || '--odp-line');
   const esc = s => String(s).replace(/[&<>"]/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
@@ -929,9 +1048,10 @@
       .range([0, Math.max(10, W - lw - 52)]);
     rows.forEach((r, i) => {
       const y = top + i * rowH;
+      // cut short to fit left of x = lw - 6, about 5.8 px a character; the tooltip has it whole
       svg.append('text').attr('x', lw - 6).attr('y', y + rowH / 2).attr('dy', '.32em')
         .attr('text-anchor', 'end').attr('font-size', 10.5)
-        .text(clip(String(label(r)), Math.max(8, Math.floor(lw / 5.6))));
+        .text(clip(String(label(r)), Math.max(8, Math.floor((lw - 6) / 5.8))));
       svg.append('path').attr('class', 'odp-band')
         .attr('d', hbarPath(lw, y + 3, x(value(r)), rowH - 6, 3)).attr('fill', o.color)
         .on('mousemove', ev => tip.show(o.tipHtml(r), ev)).on('mouseleave', tip.hide);
@@ -991,12 +1111,15 @@
 
   // median: the payload's (site_stats.upper_median), so chart and table agree
   function strip(p, rows, k, name, ds, domain, median) {
-    const W = p.node().clientWidth || 300, H = 70, m = { l: 8, r: 12, t: 16, b: 20 };
+    const W = p.node().clientWidth || 300, H = 70;
     const svg = p.append('svg').attr('viewBox', `0 0 ${W} ${H}`);
     if (!rows.length) return;
     const v = r => Math.max(1, r[k]);
     let [lo, hi] = domain;
     if (lo === hi) { lo = lo / 2; hi = hi * 2; }
+    // the axis ends on labelled powers of ten: room for half of each end's label
+    const ends = d3.scaleLog().domain([lo, hi]).nice().domain().map(d3.format('~s'));
+    const m = { l: Math.max(8, tickW(ends[0]) / 2 + 1), r: Math.max(12, tickW(ends[1]) / 2 + 1), t: 16, b: 20 };
     const x = d3.scaleLog().domain([lo, hi]).nice().range([m.l, W - m.r]);
     svg.append('text').attr('x', m.l).attr('y', 10).attr('font-size', 10).attr('opacity', .7)
       .text(`${name}, log scale`);
@@ -1033,11 +1156,70 @@
     });
   }
 
+  // The x axis of a patterns-per-ontology panel, from 1 to hi patterns. Up to 48, one slot
+  // per number on a linear axis: about 4 px a slot in the narrowest panel, room for a thin
+  // bar and its gap. Beyond that, a log axis. Either way the gap between two bars is the
+  // gap between their numbers of patterns, not their rank.
+  function kScale(hi, x0, x1) {
+    const ticks = [];
+    if (hi <= 48) {
+      const slot = (x1 - x0) / hi, every = Math.max(1, Math.ceil(26 / slot));
+      for (let k = 1; k <= hi; k += every) ticks.push(k);
+      return { log: false, ticks, barW: Math.max(1, Math.min(24, slot - 2)), x: k => x0 + (k - 0.5) * slot };
+    }
+    const top = Math.pow(10, Math.ceil(Math.log10(hi))), a = x0 + 3, b = x1 - 3;
+    for (let t = 1; t <= top; t *= 10) ticks.push(t);
+    return { log: true, ticks, barW: 3, x: k => a + (b - a) * Math.log10(k) / Math.log10(top) };
+  }
+
+  // Columns at their number of patterns (kScale), with a hairline count axis.
+  function kBars(p, rows, o) {
+    const W = p.node().clientWidth || 300, H = 150, m = { l: 34, r: 16, t: 8, b: 36 };
+    const svg = p.append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    if (!rows.length) return;
+    const base = H - m.b;
+    const y = d3.scaleLinear().domain([0, d3.max(rows, r => r.n) || 1]).nice().range([base, m.t]);
+    svg.append('g').attr('class', 'odp-axis').attr('transform', `translate(${m.l},0)`)
+      // whole ontologies: where every bar is 1, the ticks would include 0.5 ("500m")
+      .call(d3.axisLeft(y).tickValues(y.ticks(3).filter(Number.isInteger))
+        .tickSize(-(W - m.l - m.r)).tickFormat(d3.format('~s')))
+      .call(g => g.select('.domain').remove());
+    const s = kScale(o.hi, m.l, W - m.r);
+    s.ticks.forEach(t => {
+      svg.append('line').attr('x1', s.x(t)).attr('x2', s.x(t)).attr('y1', base).attr('y2', base + 4)
+        .attr('stroke', css('--odp-line'));
+      svg.append('text').attr('x', s.x(t)).attr('y', base + 15).attr('text-anchor', 'middle')
+        .attr('font-size', 10).text(fmt(t));
+    });
+    const xs = rows.map(r => s.x(r.k));
+    rows.forEach((r, i) => {
+      const cx = xs[i], near = Math.min(...xs.filter((_, j) => j !== i).map(x => Math.abs(x - cx)));
+      // On a log axis two numbers can sit closer than a bar is wide (167 and 184 patterns, 2 px
+      // apart in a narrow panel): the bar then narrows to keep a gap of 1 px, down to 1 px wide.
+      // (On a linear axis the slots are always wider than the bars.) The hit area is as tall as
+      // the plot and up to 24 px wide, but ends halfway to the nearest bar, so hit areas never overlap.
+      const w = Math.max(1, Math.min(s.barW, near - 1)), hit = Math.min(24, near);
+      svg.append('path').attr('class', 'odp-band')
+        .attr('d', vbarPath(cx - w / 2, base, w, base - y(r.n), 3)).attr('fill', o.color)
+        .on('mousemove', ev => tip.show(o.tipHtml(r), ev)).on('mouseleave', tip.hide);
+      svg.append('rect').attr('x', cx - hit / 2).attr('y', m.t).attr('width', hit)
+        .attr('height', base - m.t).attr('fill', 'transparent')
+        .on('mousemove', ev => tip.show(o.tipHtml(r), ev)).on('mouseleave', tip.hide);
+    });
+    svg.append('text').attr('x', m.l + (W - m.l - m.r) / 2).attr('y', H - 4)
+      .attr('text-anchor', 'middle').attr('font-size', 10).attr('opacity', .7)
+      .text(s.log ? `${o.xTitle}, log scale` : o.xTitle);
+  }
+
   async function kHist(el) {
     const d = await loadKey(el);
-    sourcePanels(el, SOURCES, (p, ds, label) => vbars(p, d[ds] || [], {
-      color: sourceColor(ds), xTitle: 'patterns per ontology',
-      tipHtml: r => `<b>${fmt(r.n)}</b> ${esc(label)} ontologies reuse ${r.k} pattern${r.k === 1 ? '' : 's'}`,
+    // GitHub and Paper & Repository share an axis; DOS-DP, up to hundreds of patterns, has its own
+    const hi = ds => d3.max((ds === 'OBO' ? ['OBO'] : ['github', 'noOBO']).flatMap(s => d[s] || []),
+      r => r.k) || 1;
+    sourcePanels(el, SOURCES, (p, ds, label) => kBars(p, d[ds] || [], {
+      color: sourceColor(ds), hi: hi(ds), xTitle: 'patterns per ontology',
+      tipHtml: r => `<b>${fmt(r.n)}</b> ${esc(label)} ontolog${r.n === 1 ? 'y reuses' : 'ies reuse'} ` +
+        `${r.k} pattern${r.k === 1 ? '' : 's'}`,
     }));
   }
 
@@ -1052,9 +1234,13 @@
 
   async function coReuse(el) {
     const d = await loadKey(el);
+    // the notes give their numbers as the paragraph above the chart does (countWord, countWords)
+    const ontologies = n => `${countWord(n)} ontolog${n === 1 ? 'y' : 'ies'}`;
     sourcePanels(el, SOURCES, (p, ds, label) => {
       const c = d[ds] || { top_pairs: [], n_multi: 0, n_ontologies: 0, cut: null };
-      note(p, `${fmt(c.n_multi)} of ${fmt(c.n_ontologies)} ontologies reuse two or more patterns`);
+      const [multi, all] = countWords([c.n_multi, c.n_ontologies], true);
+      note(p, `${multi} of ${all} ontolog${c.n_ontologies === 1 ? 'y' : 'ies'} ` +
+        `reuse${c.n_multi === 1 ? 's' : ''} two or more patterns`);
       // the payload never cuts inside a group of ties, so all its pairs are drawn
       if (c.top_pairs.length) {
         hbars(p, c.top_pairs, {
@@ -1063,9 +1249,14 @@
         });
       }
       if (c.cut) {
-        note(p, c.top_pairs.length
-          ? `the next ${fmt(c.cut.pairs)} pairs, found together in ${fmt(c.cut.n)} ontologies each, are not shown`
-          : `${fmt(c.cut.pairs)} pairs occur together in ${fmt(c.cut.n)} ontologies each, none more often`);
+        const { n, pairs } = c.cut;
+        if (c.top_pairs.length) {
+          note(p, pairs === 1 ? `the next pair, found together in ${ontologies(n)}, is not shown`
+            : `the next ${countWord(pairs)} pairs, found together in ${ontologies(n)} each, are not shown`);
+        } else {
+          note(p, pairs === 1 ? `one pair occurs together in ${ontologies(n)}, none more often`
+            : `${countWord(pairs)} pairs occur together in ${ontologies(n)} each, none more often`);
+        }
       }
     });
   }
@@ -1118,28 +1309,50 @@
     }));
   }
 
-  // legend entries: [label, colour]
-  function legend(svg, items, x0, y0) {
-    let x = x0;
-    items.forEach(([t, c]) => {
-      svg.append('rect').attr('x', x).attr('y', y0 - 9).attr('width', 10).attr('height', 10)
-        .attr('rx', 2).attr('fill', c);
-      svg.append('text').attr('x', x + 15).attr('y', y0).attr('font-size', 10.5).text(t);
-      x += 15 + t.length * 5.8 + 18;
+  // legend entries: [label, colour, opacity], in rows from x0 to the right edge, each entry
+  // at least o.step after the one before. An entry that would pass the edge starts a new row,
+  // 14 px lower. With o.home, a legend too wide for one row from x0 starts at o.home instead
+  // (the chart's left edge), its entries then packed. o.dot: round keys, for a chart of dots.
+  // Returns the number of rows.
+  function legend(svg, items, x0, y0, right, o = {}) {
+    if (!items.length) return 1;
+    const size = t => 15 + t.length * 5.8;           // swatch and label, about 5.8 px a character
+    let step = o.step || 0;
+    const end = x0 + d3.sum(items.slice(0, -1), ([t]) => Math.max(step, size(t) + 18))
+      + size(items[items.length - 1][0]);             // where one row from x0 would end
+    if (o.home != null && end > right) { x0 = o.home; step = 0; }
+    let x = x0, y = y0, rows = 1;
+    items.forEach(([t, c, op]) => {
+      const w = size(t);
+      if (x > x0 && x + w > right) { x = x0; y += 14; rows += 1; }
+      if (o.dot) svg.append('circle').attr('cx', x + 5).attr('cy', y - 4).attr('r', 5).attr('fill', c);
+      else {
+        svg.append('rect').attr('x', x).attr('y', y - 9).attr('width', 10).attr('height', 10)
+          .attr('rx', 2).attr('fill', c).attr('fill-opacity', op);
+      }
+      svg.append('text').attr('x', x + 15).attr('y', y).attr('font-size', 10.5).text(t);
+      x += Math.max(step, w + 18);
     });
+    return rows;
   }
 
   async function wopYears(el) {
     const years = await loadKey(el);
     if (!years || !years.length) return;
-    const W = el.clientWidth || 800, H = 240, m = { l: 34, r: 6, t: 30, b: 24 };
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
-      .attr('role', 'img').attr('aria-label', 'WOP papers per year, by type');
+    // measured inside the chart's padding (el.clientWidth counts it), so the SVG draws at 1:1
+    const box = d3.select(el).append('div');
+    const W = box.node().clientWidth || el.clientWidth || 800, m = { l: 34, r: 6, t: 30, b: 24 };
+    const svg = box.append('svg').attr('role', 'img').attr('aria-label', 'WOP papers per year, by type');
     const segs = [
       ['ODP papers', css('--odp-wop-odp'), d => d.types.ODP],
       ['Ontology papers', css('--odp-wop-ontology'), d => d.types.Ontology],
       ['other types', css('--odp-wop-rest'), d => d.types.Other + d.types['other types']]];
-    legend(svg, segs.map(s => [s[0], s[1]]), m.l, 12);
+    // On a narrow screen the legend wraps. Each extra row moves the plot down and makes the
+    // chart as much taller, so the plot keeps its height.
+    const extra = 14 * (legend(svg, segs.map(s => [s[0], s[1]]), m.l, 12, W - m.r) - 1);
+    const H = 240 + extra;
+    m.t += extra;
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
     const y = d3.scaleLinear().domain([0, d3.max(years, d => d.n) || 1]).nice()
       .range([H - m.b, m.t]);
     svg.append('g').attr('class', 'odp-axis').attr('transform', `translate(${m.l},0)`)
@@ -1181,12 +1394,14 @@
   async function wopReuse(el) {
     const years = await loadKey(el);
     if (!years || !years.length) return;
-    const W = el.clientWidth || 800, m = { l: 40, r: 6 }, ink = css('--odp-ink');
+    // measured inside the chart's padding (el.clientWidth counts it), so the SVGs draw at 1:1
+    const box = d3.select(el).append('div');
+    const W = box.node().clientWidth || el.clientWidth || 800, m = { l: 40, r: 6 }, ink = css('--odp-ink');
     const step = (W - m.l - m.r) / years.length, bw = Math.max(2, step - 2);
     const every = Math.max(1, Math.ceil(34 / step));
     const cx = i => m.l + i * step + 1 + bw / 2;
     const panel = (title, H, draw) => {
-      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+      const svg = box.append('svg').attr('viewBox', `0 0 ${W} ${H}`);
       svg.append('text').attr('x', m.l).attr('y', 11).attr('font-size', 10.5).attr('font-weight', 600)
         .text(title);
       draw(svg, H);
@@ -1240,6 +1455,47 @@
     });
   }
 
+  /* ---- year x pattern dot matrices (wopNames, reuseByYear) ------------------ */
+  // The label column takes 168 px, or 30 % of a narrower box. A year column holds its
+  // largest dot and the dot's 2 px ring. The smallest dot is 8 px across; on a narrow
+  // screen it may shrink to 6 px, so that the largest stays at least 6 px wider and a
+  // count still reads from the dot's size. A column is never narrower than 14 px: where
+  // the box is too small for that, the chart keeps its width and scrolls sideways.
+  function dotLayout(W, nCols, rCap, right) {
+    const left = Math.min(168, Math.round(W * 0.3));
+    const fit = (W - left - right) / nCols, col = Math.max(14, fit);
+    const rMax = Math.min(rCap, col / 2 - 1);
+    const wide = fit < col;
+    return {
+      left, col, rMax, rMin: Math.max(3, Math.min(4, rMax - 3)),
+      end: wide ? left + nCols * col : W - right,       // where the rows end
+      width: wide ? Math.ceil(left + nCols * col + right) : W,
+      chars: Math.max(10, Math.floor(left / 6.4)),      // label length, about 6.4 px a character
+    };
+  }
+
+  // An SVG wider than its box keeps its width; the box (.odp-scroll) then scrolls, also
+  // from the keyboard. The SVG goes into the box, or into a panel inside it (into).
+  function scrollSvg(box, W, width, H, into = box) {
+    const svg = into.append('svg').attr('viewBox', `0 0 ${width} ${H}`);
+    if (width > W) {
+      svg.style('width', `${width}px`).style('max-width', 'none');
+      box.attr('class', 'odp-scroll').attr('tabindex', 0);
+    }
+    return svg;
+  }
+
+  // A pattern's name, linked to its entry on the Patterns page. A name cut short to fit
+  // the label column keeps its full text in a title, which shows on hover.
+  function patternLabel(svg, name, x, y, chars) {
+    const a = svg.append('a')
+      .attr('href', new URL('patterns/#pattern=' + encodeURIComponent(name), SITE_ROOT).href);
+    const shown = clip(name, chars);
+    if (shown !== name) a.append('title').text(name);
+    a.append('text').attr('x', x).attr('y', y).attr('dy', '.32em').attr('text-anchor', 'end')
+      .attr('font-size', 10.5).style('text-decoration', 'underline').text(shown);
+  }
+
   // Year x pattern: which reused patterns the papers name, and when.
   async function wopNames(el) {
     const named = await loadKey(el);
@@ -1248,11 +1504,13 @@
     const total = d3.rollup(cells, v => d3.sum(v, c => c.n), c => c.pattern);
     const pats = [...total.keys()].sort((a, b) => total.get(b) - total.get(a) || a.localeCompare(b));
     const yrs = d3.range(d3.min(cells, c => c.year), d3.max(cells, c => c.year) + 1);
-    const W = el.clientWidth || 800, left = 168, rowH = 19, top = 24;
+    const box = d3.select(el).append('div').attr('class', 'odp-scroll');
+    const W = box.node().clientWidth || el.clientWidth || 800, rowH = 19, top = 24;
+    const L = dotLayout(W, yrs.length, 7.5, 6);
     const H = top + pats.length * rowH + 6;
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
+    const svg = scrollSvg(box, W, L.width, H)
       .attr('role', 'img').attr('aria-label', 'Patterns named as reused in WOP papers, by year');
-    const x = d3.scaleBand().domain(yrs).range([left, W - 6]);
+    const x = d3.scaleBand().domain(yrs).range([L.left, L.end]);
     const every = Math.max(1, Math.ceil(34 / x.bandwidth()));
     yrs.forEach((yr, i) => {
       if (i % every === 0) {
@@ -1260,14 +1518,12 @@
           .attr('text-anchor', 'middle').attr('font-size', 10).text(yr);
       }
     });
-    const r = d3.scaleSqrt().domain([1, d3.max(cells, c => c.n) || 1]).range([4, 7.5]);
+    const r = d3.scaleSqrt().domain([1, d3.max(cells, c => c.n) || 1]).range([L.rMin, L.rMax]);
     pats.forEach((p, i) => {
       const y = top + i * rowH + rowH / 2;
-      svg.append('line').attr('x1', left).attr('x2', W - 6).attr('y1', y).attr('y2', y)
+      svg.append('line').attr('x1', L.left).attr('x2', L.end).attr('y1', y).attr('y2', y)
         .attr('stroke', css('--odp-line'));
-      svg.append('a').attr('href', new URL('patterns/#pattern=' + encodeURIComponent(p), SITE_ROOT).href)
-        .append('text').attr('x', left - 8).attr('y', y).attr('dy', '.32em').attr('text-anchor', 'end')
-        .attr('font-size', 10.5).style('text-decoration', 'underline').text(clip(p, 26));
+      patternLabel(svg, p, L.left - 8, y, L.chars);
     });
     cells.forEach(c => {
       const y = top + pats.indexOf(c.pattern) * rowH + rowH / 2;
@@ -1314,7 +1570,8 @@
   }
 
   // The most reused patterns × the year the reusing ontology first appeared; one panel
-  // per source, stacked, with the same rows, columns and dot scale.
+  // per source, stacked, with the same rows, columns and dot scale. Too wide for its box
+  // (on a phone), the stack scrolls in one box, so a year keeps one column in both panels.
   async function reuseByYear(el) {
     const d = await loadKey(el);
     const cells = (d && d.cells) || [];
@@ -1322,18 +1579,19 @@
     const pats = d.patterns.filter(p => cells.some(c => c.pattern === p));
     const yrs = d3.range(d3.min(cells, c => c.year), d3.max(cells, c => c.year) + 1);
     const max = d3.max(cells, c => Math.max(c.github, c.noOBO)) || 1;
-    const wrap = d3.select(el).append('div').attr('class', 'odp-panels odp-panels-stack');
+    const box = d3.select(el).append('div');
+    const W = box.node().clientWidth || el.clientWidth || 800, rowH = 21, top = 22;
+    const L = dotLayout(W, yrs.length, 9, 8);
+    const H = top + pats.length * rowH + 4;
+    const wrap = box.append('div').attr('class', 'odp-panels odp-panels-stack');
     SOURCES.filter(([ds]) => ds !== 'OBO').forEach(([ds, label]) => {
       const p = wrap.append('div').attr('class', 'odp-panel-src');
       p.append('div').attr('class', 'odp-panel-title')
         .html(`<span class="odp-swatch" style="background:${sourceColor(ds)}"></span>${esc(label)}`);
-      const W = p.node().clientWidth || el.clientWidth || 800;
-      const left = Math.min(168, Math.round(W * 0.35)), rowH = 21, top = 22;
-      const H = top + pats.length * rowH + 4;
-      const svg = p.append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      const svg = scrollSvg(box, W, L.width, H, p).attr('role', 'img')
         .attr('aria-label', `${label} ontologies reusing each pattern, by the year they first appeared`);
-      const x = d3.scaleBand().domain(yrs).range([left, W - 8]);
-      const r = d3.scaleSqrt().domain([1, max]).range([4, Math.max(4, Math.min(9, x.bandwidth() / 2 - 1))]);
+      const x = d3.scaleBand().domain(yrs).range([L.left, L.end]);
+      const r = d3.scaleSqrt().domain([1, max]).range([L.rMin, L.rMax]);
       const every = Math.max(1, Math.ceil(30 / x.bandwidth()));
       yrs.forEach((yr, i) => {
         if (i % every === 0) {
@@ -1343,12 +1601,9 @@
       });
       pats.forEach((pt, i) => {
         const y = top + i * rowH + rowH / 2;
-        svg.append('line').attr('x1', left).attr('x2', W - 8).attr('y1', y).attr('y2', y)
+        svg.append('line').attr('x1', L.left).attr('x2', L.end).attr('y1', y).attr('y2', y)
           .attr('stroke', css('--odp-line'));
-        svg.append('a').attr('href', new URL('patterns/#pattern=' + encodeURIComponent(pt), SITE_ROOT).href)
-          .append('text').attr('x', left - 8).attr('y', y).attr('dy', '.32em').attr('text-anchor', 'end')
-          .attr('font-size', 10.5).style('text-decoration', 'underline')
-          .text(clip(pt, Math.max(10, Math.floor(left / 6.4))));
+        patternLabel(svg, pt, L.left - 8, y, L.chars);
       });
       cells.filter(c => c[ds] > 0).forEach(c => {
         const y = top + pats.indexOf(c.pattern) * rowH + rowH / 2;

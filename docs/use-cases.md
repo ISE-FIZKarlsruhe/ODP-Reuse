@@ -4,8 +4,8 @@ Two demonstrations that the dataset can be used, not only described. The
 numbering is the paper's: **UC1** uses the dataset as *ground truth* for
 extracting pattern instances, **UC2** as *training signal* for recommending
 patterns. Both run on dataset v2.1.0, on the ontologies the gate keeps; DOS-DP
-is not part of either (its templates are generated, and its ontologies have a
-median of 31,213 entities). How to re-run both: [Reproduce](reproduce.md#use-cases).
+is not part of either (its templates are generated, and its ontologies have a median of 31,213 entities, the mean of the two middle ones). How to re-run
+both: [Reproduce](reproduce.md#use-cases).
 
 ## UC1 · Automatic ODP extraction
 
@@ -13,9 +13,7 @@ median of 31,213 entities). How to re-run both: [Reproduce](reproduce.md#use-cas
 blocks, each meant to be one pattern instance, plus a "no pattern" block. The
 ground truth of an ontology–pattern pair is the set of the pattern's entities the
 ontology reuses. Methods read the **hashed twin** of the corpus, in which no
-namespace reveals a pattern; the plain corpus is a sensitivity check. Two GitHub
-ontologies are left out because some of their entity IRIs are `file:` IRIs that
-carry a local path.
+namespace reveals a pattern; the plain corpus is a sensitivity check. UC1 leaves out two GitHub ontologies because some of their entity IRIs are `file:` IRIs that carry a local path.
 
 **Metrics.** The primary metric is the adjusted Rand index (ARI) over all
 entities, which scores a random partition at about zero. Secondary: the
@@ -337,8 +335,8 @@ family) point the same way.
 
 ### Paired comparisons (view `all`, mask `query`)
 
-*Can pass*: whether the comparison has enough non-tied groups for the Holm
--adjusted sign test to reach p < 0.05 at all.
+*Can pass*: whether the comparison has enough non-tied groups for the
+Holm-adjusted sign test to reach p < 0.05 at all.
 
 **GitHub**
 
@@ -372,7 +370,7 @@ family) point the same way.
 | Doc2Vec vs random | +0.150 | [+0.008, +0.291] | 7/14/2 | 0.946 | yes | not shown |
 | embedding retrieval vs random | +0.305 | [+0.118, +0.476] | 15/6/2 | 0.627 | yes | not shown |
 
-> noOBO/all/query: 36 ontologies in 23 groups; with Holm over 10 comparisons a comparison needs at least 9 non-tied groups, all in one direction, to reach p < 0.05 (and only if its p is the smallest of the family); 7 of the 10 comparisons have that many
+> Paper &amp; Repository has 36 ontologies in 23 groups. With Holm over 10 comparisons, a comparison needs at least nine non-tied groups, all in one direction, to reach p < 0.05, and only if its p is the smallest of the family. Seven of the 10 comparisons have that many.
 
 ### The same comparisons in every view and mask
 

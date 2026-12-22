@@ -31,7 +31,7 @@ pattern's panel reports the range where one exists rather than a single size.
 
 ## Browse
 
-Click a chip to isolate that pattern in the graph above.
+Click a chip to isolate that pattern in the graph above and draw it in the panel below.
 
 <div class="odp-chips">
 <button class="odp-chip" data-pattern="ContextualizedWinstonPartWhole">ContextualizedWinstonPartWhole <span>1</span></button>
@@ -114,7 +114,7 @@ editor: false
 ```
 
 <div class="odp-note" markdown>
-675 of the 676 kept GitHub and Paper &amp; Repository ontologies and 58 patterns can be drawn; left out: `github/andreas-steigmiller_ore-2014-competition-framework_query-result-data` (turtle: an IRI contains a backslash (a Windows file path), which Turtle cannot write). In the drawings and their Turtle, email addresses were removed; names are
+668 of the 676 kept GitHub and Paper &amp; Repository ontologies and 58 patterns can be drawn; left out: `github/Javierbj02_TFM_MLO` (an IRI is a file: IRI that carries a local path); `github/Javierbj02_TFM_MLO_instantiated` (an IRI is a file: IRI that carries a local path); `github/KE-UniLiv_animl-ontology_mapped_instance_1` (an IRI is a file: IRI that carries a local path); `github/andreas-steigmiller_ore-2014-competition-framework_query-result-data` (turtle: an IRI contains a backslash (a Windows file path), which Turtle cannot write); `github/iot-ontologies_notont_notont` (an IRI is a file: IRI that carries a local path); `github/joedavidbuilds_NXAgent_Debug` (a literal or an IRI holds a file: IRI that carries a local path); `github/landrs-toolkit_landrs-drone-TOAST_base` (an IRI is a file: IRI that carries a local path); `github/landrs-toolkit_landrs-toolkit.github.io_ontology` (an IRI is a file: IRI that carries a local path). In the drawings and their Turtle, email addresses were removed; names are
 kept, and each ontology's table links to its source file. DOS-DP ontologies are not
 drawn: they are generated from templates and very large, and the figure above leaves
 them out for the same reason.

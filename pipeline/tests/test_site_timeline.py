@@ -1,6 +1,8 @@
 """Timeline page: WOP papers per year and the ODPs they name as reused."""
 from pathlib import Path
 
+import pytest
+
 import site_timeline
 
 REPO = Path(__file__).resolve().parents[2]
@@ -25,10 +27,10 @@ def test_rare_types_are_grouped_and_reuse_counts_true_only():
 
 
 def test_names_map_through_the_committed_table():
-    # None: the paper's own pattern, not a mention of reuse; "": a pattern that is
-    # not among the reused ones, shown as text
+    # None: the paper's own pattern, not a mention of reuse; a pattern that is not
+    # among the reused ones (eventprocessing), or no pattern at all (""), is shown as text
     mapping = {"collection": "collectionentity", "agentrole": "agentrole",
-               "productpartinformationentitypattern": None, "eventprocessing": ""}
+               "productpartinformationentitypattern": None, "eventprocessing": "eventprocessing", "foo": ""}
     rows = [paper(2017, names="Collection, AgentRole,Product Part Information Entity Pattern, Foo, "
                               "EventProcessing")]
     r = site_timeline.named_patterns(rows, mapping, {"agentrole", "collectionentity"})
@@ -42,6 +44,31 @@ def test_every_named_odp_has_a_mapping_row():
     for r in site_timeline.read_csv(SCH / "wop.csv"):
         for name in filter(None, (n.strip() for n in r["ODP resued names"].split(","))):
             assert site_timeline.normalise(name) in mapping, name
+
+
+def test_a_library_pattern_counts_as_mapped_once_a_release_reuses_it():
+    # wop_odp_names.csv names the pattern a paper means; whether a kept ontology
+    # reuses it is read from the release when the site is built
+    mapping = site_timeline.read_mapping(SCH / "wop_odp_names.csv")
+    names = {"EventProcessing": "eventprocessing", "N-ary Relation": "nary-relation",
+             "SpeciesEat": "specieseat", "SpeciesHabitat": "specieshabitat", "Tagging": "tagging",
+             "TypesOfEntities": "typesofentities"}
+    rows = [paper(2012, names=", ".join(names))]
+    before = site_timeline.named_patterns(rows, mapping, {"agentrole"})
+    assert (before["n_mentions"], before["n_mapped"], len(before["unmatched"])) == (6, 0, 6)
+    after = site_timeline.named_patterns(rows, mapping, {"agentrole", *names.values()})
+    assert (after["n_mapped"], after["n_patterns"], after["unmatched"]) == (6, 6, [])
+
+
+def test_every_mapped_name_is_a_pattern_of_the_catalogue_or_the_release():
+    rows = site_timeline.read_csv(SCH / "wop_odp_names.csv")
+    catalogue = {r["pattern"] for r in site_timeline.read_csv(REPO / "pipeline" / "odpqual" / "pattern_catalogue.csv")}
+    reused = {r["pattern"] for ds in ("github", "noOBO")
+              for r in site_timeline.read_csv(REPO / "release-iri" / "views" / f"{ds}-reuse" / "pairs.csv")}
+    assert {r["pattern"] for r in rows if r["pattern"]} - catalogue - reused == set()
+    # how a name maps, never whether the pattern is reused: that is the release's to say
+    assert {r["basis"] for r in rows} <= {"exact", "alias", "own pattern", "not found"}
+    assert all(bool(r["pattern"]) == (r["basis"] in ("exact", "alias")) for r in rows), rows
 
 
 def test_wop_years_sum_to_the_rows():
@@ -130,6 +157,24 @@ def test_pr_version_dates_are_the_latest_date_in_the_file():
         assert bool(r["file_version_date"]) == bool(r["file_version_date_source"]), r["ontology_id"]
 
 
+def test_first_dates_say_what_they_rest_on_and_which_files_were_renamed():
+    kept = [{"dataset": ds, "ontology_id": o, "drop_reason": ""} for ds, o in
+            (("github", "a"), ("github", "b"), ("github", "c"), ("noOBO", "p"), ("noOBO", "q"), ("noOBO", "r"))]
+
+    def row(ds, o, basis, renamed="", sha=""):
+        return {"dataset": ds, "ontology_id": o, "content_sha256": sha, "first_basis": basis,
+                "first_date": "" if basis == "none" else "2019-03-01", "first_commit_renamed": renamed,
+                "version_date": "", "collected_at": "x"}
+    dates = [row("github", "a", "github_first_commit", "yes"), row("github", "b", "github_first_commit", "no"),
+             row("github", "c", "github_first_commit", ""), row("noOBO", "p", "paper_year"),
+             row("noOBO", "q", "github_first_commit", "yes"), row("noOBO", "r", "none"),
+             row("github", "b", "github_first_commit", "yes", sha="an older content")]   # not a kept file
+    d = site_timeline.dates_payload(dates, kept, {})
+    assert d["first_basis"] == {"github": {"github_first_commit": 3},
+                                "noOBO": {"github_first_commit": 1, "none": 1, "paper_year": 1}}
+    assert d["renamed"] == {"yes": 2, "no": 1, "unknown": 1}
+
+
 def test_reuse_by_year_counts_what_it_cannot_place():
     kept = [{"dataset": "github", "ontology_id": o, "drop_reason": ""} for o in ("a", "b", "c")]
     dates = [{"dataset": "github", "ontology_id": "a", "first_date": "2015-01-01", "version_date": "",
@@ -139,6 +184,65 @@ def test_reuse_by_year_counts_what_it_cannot_place():
     r = site_timeline.dates_payload(dates, kept, pairs)["reuse_by_year"]
     assert r["not_placed"] == {"github": 2, "noOBO": 0}      # b: no first date; c: not yet dated
     assert [(c["year"], c["github"]) for c in r["cells"]] == [(2015, 1)]
+
+
+DATES = REPO / "pipeline" / "out" / "dates" / "ontology_dates.csv"
+
+
+def pr_dates_problems(dates, pr):
+    """Where the dates table and pr_years.csv disagree on Paper & Repository files:
+    an id in one of them only, or an accepted row (checked = yes) whose year (the
+    paper's, else the file's earliest date) is not the first year in the table."""
+    table = {}
+    for r in dates:
+        if r["dataset"] == "noOBO":
+            table.setdefault(r["ontology_id"], []).append(r)
+    rows = {r["ontology_id"]: r for r in pr if r["dataset"] == "noOBO"}
+    out = [f"{i}: in the dates table, not in pr_years.csv" for i in sorted(set(table) - set(rows))]
+    out += [f"{i}: in pr_years.csv, not in the dates table" for i in sorted(set(rows) - set(table))]
+    for i in sorted(set(table) & set(rows)):
+        year = (rows[i]["paper_year"] or rows[i]["file_date"])[:4]
+        if rows[i]["checked"] != "yes" or not year:
+            continue
+        out += [f"{i}: first year {t['first_date'][:4] or 'none'} in the dates table, {year} in pr_years.csv"
+                for t in table[i] if t["first_date"][:4] != year]
+    return out
+
+
+def check_dates_agree_with_pr_years(dates_csv, pr_csv):
+    problems = pr_dates_problems(site_timeline.read_csv(dates_csv), site_timeline.read_csv(pr_csv))
+    assert problems == [], problems
+
+
+def write_csv(path, rows):
+    import csv
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
+def test_the_dates_table_agrees_with_pr_years():
+    # the same Paper & Repository ids, and the accepted years are the table's first years
+    check_dates_agree_with_pr_years(DATES, SCH / "pr_years.csv")
+
+
+def test_the_agreement_check_sees_a_changed_year_and_a_missing_row(tmp_path):
+    rows = site_timeline.read_csv(SCH / "pr_years.csv")
+    write_csv(tmp_path / "changed.csv", [dict(r, paper_year="1999") if r["ontology_id"] == "BCI" else r
+                                         for r in rows])
+    with pytest.raises(AssertionError, match="BCI: first year 2014 in the dates table, 1999 in pr_years.csv"):
+        check_dates_agree_with_pr_years(DATES, tmp_path / "changed.csv")
+    write_csv(tmp_path / "missing.csv", [r for r in rows if r["ontology_id"] != "BCI"])
+    with pytest.raises(AssertionError, match="BCI: in the dates table, not in pr_years.csv"):
+        check_dates_agree_with_pr_years(DATES, tmp_path / "missing.csv")
+    write_csv(tmp_path / "extra.csv", rows + [dict(rows[0], ontology_id="not_in_the_table")])
+    with pytest.raises(AssertionError, match="not_in_the_table: in pr_years.csv, not in the dates table"):
+        check_dates_agree_with_pr_years(DATES, tmp_path / "extra.csv")
+    # a row nobody accepted does not count, whatever its year
+    write_csv(tmp_path / "unchecked.csv", [dict(r, paper_year="1999", checked="no")
+                                           if r["ontology_id"] == "BCI" else r for r in rows])
+    check_dates_agree_with_pr_years(DATES, tmp_path / "unchecked.csv")
 
 
 def pr_rows_problems(rows, kept):

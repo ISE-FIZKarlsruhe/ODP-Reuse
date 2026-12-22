@@ -182,7 +182,7 @@ share of ontologies above each threshold.
 
 Ontologies that reuse two or more patterns: 128 of the 640 GitHub ontologies; 14 of the 36 Paper & Repository ontologies; 8 of the 8 DOS-DP ontologies. The bars are the pattern
 pairs found together most often; a group of pairs found equally often is listed whole
-or not at all. GitHub: the next 5 pairs, found together in 11 ontologies each, are not listed. Paper & Repository: the next 28 pairs, found together in 1 ontologies each, are not listed. DOS-DP: 8,385 pattern pairs occur together in 3 ontologies each and none more often, so none is listed.
+or not at all. GitHub: the next five pairs, found together in 11 ontologies each, are not listed. Paper & Repository: the next 28 pairs, found together in one ontology each, are not listed. DOS-DP: 8,385 pattern pairs occur together in three ontologies each and none more often, so none is listed.
 
 <div id="odp-coreuse" class="odp-viz" data-src="data/stats.json" data-key="co_reuse"></div>
 

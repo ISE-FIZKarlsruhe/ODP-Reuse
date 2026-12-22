@@ -304,6 +304,29 @@ def source(text: str) -> str:
     return f"*Source: {text}*\n{{: .odp-source }}"
 
 
+NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+
+
+def count_word(n: int, start: bool = False) -> str:
+    """A count as the site's prose writes it: in words below ten ("two", and "Two"
+    at the start of a sentence), in digits from ten up ("43", "8,385")."""
+    if 0 <= n < 10:
+        return NUMBER_WORDS[n].capitalize() if start else NUMBER_WORDS[n]
+    return f"{n:,}"
+
+
+def count_words(*ns: int, start: bool = False) -> list[str]:
+    """Counts of one kind in one sentence, written alike: in words when every one is
+    below ten, else in digits ("79 classes, 112 object properties and 5 data
+    properties"). With ``start`` the first count begins the sentence, where a count
+    below ten is still a word ("Three of the 12 files")."""
+    words = all(0 <= n < 10 for n in ns)
+    out = [count_word(n) if words else f"{n:,}" for n in ns]
+    if start and ns and 0 <= ns[0] < 10:
+        out[0] = count_word(ns[0], start=True)
+    return out
+
+
 def page_stats(ctx: dict) -> str:
     p = ctx["stats_payload"]
     lab = SOURCE_LABEL
@@ -316,15 +339,22 @@ def page_stats(ctx: dict) -> str:
     cov_rows = [[lab[ds], f"{r['lo']}–{r['hi']} %", f"{r['n']:,}"]
                 for ds in SOURCES for r in p["coverage"][ds]]
     co = p["co_reuse"]
-    co_text = "; ".join(f"{co[ds]['n_multi']:,} of the {co[ds]['n_ontologies']:,} {lab[ds]} ontologies"
-                        for ds in SOURCES)
+    w = count_word
+    # one sentence counts the ontologies of every source: written alike
+    co_n = iter(count_words(*(co[ds][k] for ds in SOURCES for k in ("n_multi", "n_ontologies"))))
+    co_text = "; ".join(f"{next(co_n)} of the {next(co_n)} {lab[ds]} "
+                        f"ontolog{'y' if co[ds]['n_ontologies'] == 1 else 'ies'}" for ds in SOURCES)
     co_rows = [[lab[ds], r["a"], r["b"], f"{r['n']:,}"] for ds in SOURCES for r in co[ds]["top_pairs"]]
-    co_cut = " ".join(
-        (f"{lab[ds]}: the next {c['cut']['pairs']:,} pairs, found together in {c['cut']['n']:,} "
-         f"ontologies each, are not listed." if c["top_pairs"] else
-         f"{lab[ds]}: {c['cut']['pairs']:,} pattern pairs occur together in {c['cut']['n']:,} "
-         f"ontologies each and none more often, so none is listed.")
-        for ds in SOURCES for c in [co[ds]] if c["cut"])
+
+    def cut_text(ds: str, cut: dict, listed: bool) -> str:
+        onto = f"{w(cut['n'])} ontolog{'y' if cut['n'] == 1 else 'ies'}"
+        if not listed:          # the first group alone is longer than the list: many pairs
+            return (f"{lab[ds]}: {w(cut['pairs'])} pattern pairs occur together in {onto} each and none "
+                    "more often, so none is listed.")
+        if cut["pairs"] == 1:
+            return f"{lab[ds]}: the next pair, found together in {onto}, is not listed."
+        return f"{lab[ds]}: the next {w(cut['pairs'])} pairs, found together in {onto} each, are not listed."
+    co_cut = " ".join(cut_text(ds, co[ds]["cut"], bool(co[ds]["top_pairs"])) for ds in SOURCES if co[ds]["cut"])
     lib_rows = [[lab[ds], r["library"], f"{r['n']:,}"] for ds in SOURCES for r in p["libraries"][ds]]
     rp = p["repositories"]
     fpr = {r["k"]: r["n"] for r in rp["files_per_repo"]}

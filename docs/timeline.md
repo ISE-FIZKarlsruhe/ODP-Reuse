@@ -74,9 +74,11 @@ not yet part of a release.
 
 GitHub counts the year of the oldest commit under the file's current path. Paper &amp;
 Repository counts the year of the paper that presents the ontology, else the earliest
-date written in the file (`scholar/input/pr_years.csv`). DOS-DP is left out: the
-creation years of its ontologies were not collected, and a year such as the Gene
-Ontology's would suggest that its patterns were in use that early. A first-commit year says when the file first appeared under its current path, not when the pattern was added to it.
+date written in the file (`scholar/input/pr_years.csv`). Two Paper &amp; Repository files have neither: one is served from GitHub and dated as GitHub files are, and one has no first date. A paper can
+appear after the file it presents, so a first year can be later than the version date
+below. DOS-DP is left out: the creation years of its ontologies were not collected, and
+a year such as the Gene Ontology's would suggest that its patterns were in use that early.
+A first-commit year says when the file first appeared under its current path, not when the pattern was added to it. 91 of the 634 files dated by their oldest commit reached their current path through a rename, so they can be older than the year shown; for 59 the commit does not say.
 
 <div id="odp-first-year" class="odp-viz" data-src="data/timeline.json" data-key="dates.first_year"></div>
 
@@ -150,7 +152,7 @@ Without a version date: GitHub: 7 unknown; Paper &amp; Repository: 15 unknown; D
 
 The 12 patterns reused by the most GitHub and Paper &amp; Repository
 ontologies, by the year each ontology first appeared; each cell counts ontologies, per
-source. A first-commit year says when the file first appeared under its current path, not when the pattern was added to it. 6 reuses by ontologies without a first date are not shown.
+source. A first-commit year says when the file first appeared under its current path, not when the pattern was added to it. Six reuses by ontologies without a first date are not shown.
 
 <div id="odp-reuse-year" class="odp-viz" data-src="data/timeline.json" data-key="dates.reuse_by_year"></div>
 

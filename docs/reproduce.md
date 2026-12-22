@@ -58,8 +58,9 @@ python pipeline/verify_reproduction.py compare --release release-iri/MANIFEST.cs
     --regated regate/MANIFEST.csv --additions release-iri/additions
 ```
 
-`--max-mb 100` skips re-parsing the five largest ontologies (step 1 still checks
-their files); `--max-mb 0` re-parses everything. The views and the audit are
+`--max-mb 100` skips re-parsing the files above 100 MB, which in v2.1.0 are
+the five largest ontologies (step 1 still checks their files); `--max-mb 0` re-parses
+everything. The views and the audit are
 rebuilt from a gated manifest with `pipeline/audit_filters.py` and
 `pipeline/build_release.py`; a major version gates the whole
 archive again with `pipeline/rebuild_release.py`. See the

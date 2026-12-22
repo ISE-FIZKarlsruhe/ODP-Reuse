@@ -30,6 +30,15 @@ def test_patterns_page_keeps_dul_first_and_adds_the_viewer(ctx):
     assert "email addresses were removed" in text and "DOS-DP ontologies are not drawn" in text
 
 
+def test_a_chip_is_said_to_draw_its_pattern_in_the_panel_too(ctx):
+    # viz.js: a chip isolates its pattern in the graph above and sends "odp:select",
+    # on which the panel below draws it
+    page = gen_site.page_patterns(ctx)
+    assert page.index('id="odp-constellation"') < page.index('class="odp-chip"') < page.index('id="odp-viewer"')
+    assert ("Click a chip to isolate that pattern in the graph above and draw it in the panel below."
+            in flat(page))
+
+
 def test_constellation_ontology_nodes_carry_their_dataset(ctx, tmp_path):
     gen_site.build_payloads(ctx, tmp_path)
     nodes = json.loads((tmp_path / "data" / "constellation.json").read_text(encoding="utf-8"))["nodes"]

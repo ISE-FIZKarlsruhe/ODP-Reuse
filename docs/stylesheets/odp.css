@@ -221,6 +221,8 @@
   border: 1px solid var(--odp-line); background: var(--odp-panel);
   color: var(--odp-ink); display: inline-flex; align-items: center; gap: .42rem;
   transition: background .15s ease, color .15s ease, transform .15s ease;
+  /* a name of 44 letters is wider than a phone: it breaks inside the chip */
+  max-width: 100%; overflow-wrap: anywhere; text-align: left; line-height: 1.2;
 }
 .odp-chip span {
   font-size: .64rem; padding: .16rem .34rem; border-radius: 999px;
@@ -258,22 +260,33 @@
 }
 
 /* ---------- Statistics and Timeline charts --------------------------------
-   One colour per source on every new chart, checked for colour-blind
-   separation and contrast (dataviz validator): the dark steps of violet and
-   mint are darker than the scheme's accents, which fall outside the band
-   that reads on the dark surface. WOP paper types: ODP and Ontology papers
-   in two validated hues, the rest neutral. */
+   One colour per source on every chart that colours by source (viz.js
+   sourceColor), except the constellation on the Patterns page (viz.js
+   reuseGraph): there violet and mint already mean pattern discs and coverage
+   bands. The source colours are checked for colour-blind separation and
+   contrast (dataviz validator), for every pair, since some charts show all
+   three side by side. In the dark scheme Paper & Repository and DOS-DP take
+   darker steps than the violet and mint accents, which fall outside the band
+   that reads on the dark surface; dark DOS-DP is a teal, which keeps it apart
+   from GitHub's coral for colour-blind readers. The accents stay for the rest
+   of the page. Light DOS-DP is under 3:1 on white, so a chart that uses it
+   must also give its values as labels or in a table. WOP paper types: ODP
+   and Ontology papers in two validated hues, the rest neutral. */
 [data-md-color-scheme='odp-bright'] {
   --odp-src-github: #ff2e63; --odp-src-noobo: #7c5cff; --odp-src-obo: #00c9a7;
   --odp-wop-odp: #f2a600; --odp-wop-ontology: #257de0; --odp-wop-rest: rgba(27, 16, 51, .28);
 }
 [data-md-color-scheme='slate'] {
-  --odp-src-github: #ff5d7e; --odp-src-noobo: #9479ff; --odp-src-obo: #16b897;
+  --odp-src-github: #ff5d7e; --odp-src-noobo: #9479ff; --odp-src-obo: #0aa5a0;
   --odp-wop-odp: #d28e05; --odp-wop-ontology: #338ced; --odp-wop-rest: rgba(255, 255, 255, .30);
 }
 .odp-panels { display: flex; flex-wrap: wrap; gap: .9rem 1.4rem; }
 .odp-panel-src { flex: 1 1 230px; min-width: 0; }
-.odp-panels-stack { flex-direction: column; }
+/* panels one above the other (viz.js reuseByYear) are blocks: in a column flex box a panel's
+   flex-basis became its height, and its chart ran over the next panel */
+.odp-panels-stack { display: block; }
+.odp-panels-stack > .odp-panel-src + .odp-panel-src { margin-top: .9rem; }
+.odp-scroll { overflow-x: auto; }   /* a dot matrix wider than its box scrolls in it (viz.js dotLayout) */
 .odp-panel-title {
   display: flex; align-items: center; gap: .4rem;
   font-size: .74rem; font-weight: 600; margin: 0 0 .25rem;
@@ -295,7 +308,12 @@
   cursor: pointer; border: 1px solid var(--odp-line); border-radius: 6px; padding: .15rem .55rem;
   background: var(--md-default-bg-color); color: var(--md-default-fg-color); font: inherit;
 }
+/* a pattern name of 44 letters is wider than a phone: it breaks inside its button, as in a chip */
+.md-typeset .odp-viewer-pat { overflow-wrap: anywhere; text-align: left; }
 .md-typeset .odp-viewer-pat[aria-pressed='true'] { border-color: var(--odp-coral); }
+.md-typeset .odp-viewer-pat:disabled { cursor: default; opacity: .5; }
+/* ontoink's reasoner menu is as wide as its longest entry, wider than a phone */
+.md-typeset .ov-reasoner-select { max-width: 100%; }
 .odp-viewer-status { font-size: .72rem; min-height: 1.1em; margin: .35rem 0; opacity: .8; }
 .odp-viewer-status.odp-viewer-error { color: var(--odp-coral); opacity: 1; }
 .odp-viewer-info { font-size: .74rem; }

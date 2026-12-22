@@ -15,8 +15,9 @@ import os
 import re
 import shutil
 import sys
+import time
 import zipfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
 from rdflib import BNode, Graph, Literal, URIRef
@@ -263,6 +264,7 @@ def ensure_corpus_zip(release: Path, cache: Path, get=None, headers: dict | None
 HOST_SOURCES = ("github", "noOBO")              # DOS-DP ontologies are not drawn
 NOT_DRAWN_OK = ("in_class_expression", "declared_only", "property_axioms_only")
 NO_ADAPTATIONS_REASON = "the licence allows no adaptations"
+NO_COPY_REASON = "no copy of it on this site can be drawn"     # a pattern without docs/patterns/<stem>.ttl
 
 
 def read_csv(path: Path) -> list[dict]:
@@ -275,6 +277,20 @@ def _num(v) -> int:
         return int(float(v or 0))
     except ValueError:
         return 0
+
+
+def pattern_entities(views: dict[str, list[dict]]) -> dict[str, int]:
+    """Pattern -> its entity count as the constellation shows it (gen_site.
+    pattern_denominators): the most common n_pattern_entities of its rows in the
+    GitHub and Paper & Repository views; a tie goes to the count met first, GitHub
+    rows first, in file order (Counter.most_common). Not imported from gen_site:
+    the Pages workflow rebuilds the viewer's files only when this module changes,
+    and a test holds the two rules equal."""
+    counts: dict[str, Counter] = defaultdict(Counter)
+    for ds in HOST_SOURCES:
+        for r in views[ds]:
+            counts[r["pattern"]][_num(r["n_pattern_entities"])] += 1
+    return {p: c.most_common(1)[0][0] for p, c in counts.items()}
 
 
 def host_entries(release: Path) -> tuple[list[dict], list[dict]]:
@@ -373,25 +389,145 @@ def _turtle_reason(exc: Exception) -> str:
     return "turtle: " + _short(exc)[:140]
 
 
+# UC1's rule for a file: IRI that carries a machine path, copied from
+# use-cases/odp-extraction/extractbench/provenance.py (_TOP, _FILE_LOCAL, _FILE_URI;
+# machine_path_iris without corpus roots). Site code does not import the use case,
+# and the graphs' cache key in pages.yml lists pipeline files only: a change to UC1's
+# file would not rebuild the graphs. A test holds the copies equal to UC1's.
+_TOP = r"(?:home|users|root|tmp|mnt|var|opt|srv|media|private|runner|workspace|[a-z])"
+# a file: IRI whose path starts like a local absolute path: a drive letter, a home or
+# temp directory. file:///odp-reuse/..., the fixed base odpqual resolves relative IRIs to, passes.
+_FILE_LOCAL = re.compile(r"(?i)^file:(?://[^/]*)?/+(?:[a-z](?::|%3a|\|)|"
+                         + _TOP + r"/)")
+_FILE_URI = re.compile(r"(?i)file:[^\s\"'<>(){}\[\],;]*")
+MACHINE_PATH_IRI = "an IRI is a file: IRI that carries a local path"
+MACHINE_PATH_TEXT = "a literal or an IRI holds a file: IRI that carries a local path"
+MACHINE_PATH_PUBLISHED = "a file: IRI that carries a local path would be published"
+
+
+def machine_path_iris(iris) -> list[str]:
+    """The file: IRIs among ``iris`` that carry a local path, in their order. Such a
+    path can name the account of the file's author."""
+    return [str(i) for i in iris if _FILE_LOCAL.search(str(i))]
+
+
+def machine_paths_in(text: str) -> list[str]:
+    """The file: IRIs written anywhere in ``text`` that carry a local path (file: IRIs
+    only: UC1's machine_paths_in also flags bare absolute paths)."""
+    return machine_path_iris(_FILE_URI.findall(text))
+
+
+def graph_iris(g: Graph) -> set[str]:
+    """Every IRI of ``g``: subjects, predicates, objects and literal datatypes."""
+    out: set[str] = set()
+    for s, p, o in g:
+        for t in (s, p, o, o.datatype if isinstance(o, Literal) else None):
+            if isinstance(t, URIRef):
+                out.add(str(t))
+    return out
+
+
+def _drawing(g: Graph, work: Path) -> tuple[dict | None, str]:
+    """The canonical ontoink graph of a host or a pattern, or None and why it
+    cannot be drawn: Turtle that cannot be written or read back whole, an email
+    address in an IRI, a file: IRI that carries a local path, or a failure inside
+    ontoink."""
+    import site_rdf
+    try:
+        ttl = site_rdf.canonical_turtle(g)
+        back = len(Graph().parse(data=ttl, format="turtle"))      # Turtle that reads back
+    except Exception as exc:  # noqa: BLE001 - listed with its reason
+        return None, _turtle_reason(exc)
+    if back != len(g):                  # and holds every triple written
+        return None, f"turtle: reads back as {back:,} triples, not {len(g):,}"
+    if site_rdf.EMAIL.search(ttl):      # literals are scrubbed: the address is in an IRI
+        return None, "an IRI contains an email address"
+    if machine_path_iris(graph_iris(g)):      # UC1's rule, applied to every IRI (UC1 checks entities only)
+        return None, MACHINE_PATH_IRI
+    if machine_paths_in(ttl):           # the drawing holds the Turtle whole: write() would refuse it
+        return None, MACHINE_PATH_TEXT
+    try:
+        return canonical_graph(graph_json(ttl, work, hierarchy_depth(g))), ""
+    except Exception as exc:  # noqa: BLE001 - listed with its reason
+        return None, "ontoink: " + _short(exc)
+
+
+STAGING = ".graphs-staging"      # out/<STAGING>/: the new graphs and index until the build succeeds
+
+
 def build(release: Path, zip_path: Path, out: Path, work: Path,
           max_total: int = 400_000_000, max_file: int = 8_000_000) -> dict:
     """Write ``out/graphs/hosts/<dataset>/<id>.json``, ``out/graphs/patterns/<stem>.json``
     and ``out/data/viewer.json``; returns the report.
 
-    Stops (SystemExit) on: libexpat >= 2.11; a kept file that does not parse; a
-    pair whose reused-IRI count is not the release's n_reused_entities; a reused
-    IRI neither drawn nor explained; a size limit. A file that cannot be written
-    as Turtle (or read by ontoink) is left out with its reason. ``zip_path`` must
-    be verified already (ensure_corpus_zip); out/graphs/ is removed first."""
+    Stops (SystemExit) on: libexpat >= 2.11; a kept file or a vendored pattern's
+    Turtle that does not parse; a pair whose reused-IRI count is not the release's
+    n_reused_entities; a reused IRI neither drawn nor explained; a size limit; an
+    email address or a file: IRI that carries a local path in a file to be written.
+    A host or pattern that cannot be written as Turtle, holds such an address or
+    IRI, or that ontoink cannot read is left out with its reason (_drawing).
+    ``zip_path`` must be verified already (ensure_corpus_zip).
+
+    Everything is written to ``out/.graphs-staging/`` and moved into place only
+    when the build has succeeded: a build that stops leaves the previous graphs
+    and index as they were (or none), never an index beside a partial graph tree."""
+    check_expat()
+    out = Path(out)
+    stage = out / STAGING
+    if stage.exists():                  # left by a build that was killed, or could not remove it
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
+    try:
+        report = _build(Path(release), zip_path, out, stage, Path(work), max_total, max_file)
+        _swap_in(stage, out)
+    except BaseException:
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
+    return report
+
+
+# On Windows another process (an indexer, an antivirus) can hold a file or folder just
+# written for a moment, and a rename fails with PermissionError (WinError 5)
+RENAME_TRIES, RENAME_WAIT = 5, 0.2
+
+
+def _retried(move):
+    """``move()``'s result, tried again on PermissionError: RENAME_TRIES times in
+    all, RENAME_WAIT seconds apart. The last failure is raised."""
+    for i in range(RENAME_TRIES):
+        try:
+            return move()
+        except PermissionError:
+            if i == RENAME_TRIES - 1:
+                raise
+            time.sleep(RENAME_WAIT)
+
+
+def _swap_in(stage: Path, out: Path) -> None:
+    """Move the staged graphs and index into ``out``. The old index goes first and
+    the new one comes last, so no index ever stands beside graphs it was not built with."""
+    index, graphs = out / "data" / "viewer.json", out / "graphs"
+    _retried(lambda: index.unlink(missing_ok=True))
+    if graphs.exists():
+        _retried(lambda: graphs.rename(stage / "old"))      # removed with the staging folder
+    if (stage / "graphs").exists():
+        _retried(lambda: (stage / "graphs").rename(graphs))
+    index.parent.mkdir(parents=True, exist_ok=True)
+    _retried(lambda: (stage / "data" / "viewer.json").replace(index))
+    # the new set is in place: a staging folder that cannot be removed now (a Windows
+    # lock) does not fail the build, and the next build removes it first
+    shutil.rmtree(stage, ignore_errors=True)
+
+
+def _build(release: Path, zip_path: Path, out: Path, stage: Path, work: Path,
+           max_total: int, max_file: int) -> dict:
+    """build() itself: reads the patterns' Turtle from ``out`` and writes the
+    graphs and the index to ``stage``, in the layout they have in ``out``."""
     from rdflib import Graph
 
     import site_rdf
     import site_stats
     from odpqual.entities import parse_graph_format
-    check_expat()
-    release, out, work = Path(release), Path(out), Path(work)
-    if (out / "graphs").exists():
-        shutil.rmtree(out / "graphs")
     work.mkdir(parents=True, exist_ok=True)
     entries, licence_left = host_entries(release)
     views = {ds: read_csv(release / "views" / f"{ds}-reuse" / "pairs.csv") for ds in HOST_SOURCES}
@@ -405,14 +541,17 @@ def build(release: Path, zip_path: Path, out: Path, work: Path,
     def write(rel: str, obj) -> None:
         nonlocal total
         data = dump(obj)
-        if site_rdf.EMAIL.search(data.decode("utf-8")):          # the last guard before publishing
+        text = data.decode("utf-8")
+        if site_rdf.EMAIL.search(text):          # the last guards before publishing
             raise SystemExit(f"{rel}: an email address would be published")
+        if machine_paths_in(text):               # not quoted: the IRI names a third party's disk
+            raise SystemExit(f"{rel}: {MACHINE_PATH_PUBLISHED}")
         if len(data) > max_file:
             raise SystemExit(f"{rel}: {len(data):,} bytes, over the per-file limit of {max_file:,}")
         total += len(data)
         if total > max_total:
             raise SystemExit(f"graphs: {total:,} bytes, over the total limit of {max_total:,}")
-        f = out / rel
+        f = stage / rel
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_bytes(data)
 
@@ -420,7 +559,7 @@ def build(release: Path, zip_path: Path, out: Path, work: Path,
         return {k: e[k] for k in ("dataset", "id", "source_url", "repository", "licence", "entities", "triples")}
 
     ontologies, left_out, unexplained = {}, [], []
-    n_iris = n_not_drawn = 0
+    n_iris = n_not_drawn = n_some = n_none = 0
     for e in licence_left:
         ontologies[e["key"]] = dict(shown(e), format="", graph=None, left_out=e["reason"], patterns=[])
         left_out.append({"key": e["key"], "reason": e["reason"]})
@@ -439,20 +578,7 @@ def build(release: Path, zip_path: Path, out: Path, work: Path,
             raise SystemExit(f"{key}: a kept file that does not parse: {err}")
         site_rdf.scrub_emails(g)
         site_rdf.rename_bad_prefixes(g)
-        graph, reason = None, ""
-        try:
-            ttl = site_rdf.canonical_turtle(g)
-            Graph().parse(data=ttl, format="turtle")          # Turtle that reads back
-        except Exception as exc:  # noqa: BLE001 - listed with its reason
-            reason = _turtle_reason(exc)
-        else:
-            if site_rdf.EMAIL.search(ttl):      # literals are scrubbed: the address is in an IRI
-                reason = "an IRI contains an email address"
-        if not reason:
-            try:
-                graph = canonical_graph(graph_json(ttl, work / "g", hierarchy_depth(g)))
-            except Exception as exc:  # noqa: BLE001 - listed with its reason
-                reason = "ontoink: " + _short(exc)
+        graph, reason = _drawing(g, work / "g")
         drawn = drawn_iris(graph) if graph else set()
         patterns = []
         for r in rows:
@@ -472,6 +598,10 @@ def build(release: Path, zip_path: Path, out: Path, work: Path,
         rel = f"graphs/hosts/{e['dataset']}/{e['id']}.json" if graph else None
         if graph:
             write(rel, graph)
+            reused = {i for p in patterns for i in p["iris"]}
+            missed = {nd["iri"] for p in patterns for nd in p["not_drawn"]}
+            n_some += bool(missed)                      # at least one reused IRI not drawn
+            n_none += bool(reused) and missed == reused  # none drawn
         else:
             left_out.append({"key": key, "reason": reason})
         ontologies[key] = dict(shown(e), format=fmt, graph=rel, left_out=reason, patterns=patterns)
@@ -483,35 +613,48 @@ def build(release: Path, zip_path: Path, out: Path, work: Path,
     libraries = site_stats.pattern_libraries(read_csv(release / "evidence" / "pairs_evidence.csv"),
                                              read_csv(release / "evidence" / "catalogue.csv"))
     stems = sorted({r["pattern"] for ds in HOST_SOURCES for r in views[ds]})
+    entities = pattern_entities(views)
     patterns_index = {}
     for stem in stems:
         users = {ds: len({r["ontology_id"] for r in views[ds] if r["pattern"] == stem}) for ds in HOST_SOURCES}
-        n_ent = next((_num(r["n_pattern_entities"]) for ds in HOST_SOURCES for r in views[ds]
-                      if r["pattern"] == stem), 0)
-        src, rel = out / "patterns" / f"{stem}.ttl", None
+        n_ent = entities[stem]
+        # without a Turtle copy, the site has no copy of the pattern at all, or an RDF/XML
+        # copy that gen_site.ship_patterns could not read or write as Turtle
+        src, rel, reason = out / "patterns" / f"{stem}.ttl", None, NO_COPY_REASON
         if src.is_file():
-            pg = Graph().parse(src, format="turtle")
+            try:
+                pg = Graph().parse(src, format="turtle")
+            except Exception as exc:  # noqa: BLE001 - one line, as for a kept file
+                raise SystemExit(f"pattern/{stem}: {src.name} does not parse: {_short(exc)}")
             site_rdf.scrub_emails(pg)
             site_rdf.rename_bad_prefixes(pg)
-            rel = f"graphs/patterns/{stem}.json"
-            write(rel, canonical_graph(graph_json(site_rdf.canonical_turtle(pg), work / "g", hierarchy_depth(pg))))
-        else:
-            left_out.append({"key": f"pattern/{stem}", "reason": "pattern not vendored"})
+            graph, reason = _drawing(pg, work / "g")
+            if graph:
+                rel = f"graphs/patterns/{stem}.json"
+                write(rel, graph)
+        if not rel:
+            left_out.append({"key": f"pattern/{stem}", "reason": reason})
+        # left_out: '' when drawn, else the reason, which the viewer shows as it does for an ontology
         patterns_index[stem] = {"library": libraries.get(stem, site_stats.NOT_CATALOGUED), "entities": n_ent,
-                                "github": users["github"], "noOBO": users["noOBO"], "graph": rel}
+                                "github": users["github"], "noOBO": users["noOBO"], "graph": rel,
+                                "left_out": reason}
 
     report = {"hosts": len(entries) + len(licence_left),
               "graphs": sum(1 for o in ontologies.values() if o["graph"]),
               "pattern_graphs": sum(1 for p in patterns_index.values() if p["graph"]),
               "left_out": sorted(left_out, key=lambda r: r["key"]),
-              "iris": n_iris, "not_drawn": n_not_drawn, "bytes": total}
+              "iris": n_iris, "not_drawn": n_not_drawn,
+              # drawn ontologies with at least one reused IRI not drawn, and with none drawn
+              "graphs_some_not_drawn": n_some, "graphs_none_drawn": n_none, "bytes": total}
     viewer = {"version": site_stats.release_version(release), "emails_removed": True,
               "ontologies": dict(sorted(ontologies.items())), "patterns": patterns_index, "report": report}
     index = dump(viewer)
     if site_rdf.EMAIL.search(index.decode("utf-8")):
         raise SystemExit("data/viewer.json: an email address would be published (a reused IRI holds one)")
-    (out / "data").mkdir(parents=True, exist_ok=True)
-    (out / "data" / "viewer.json").write_bytes(index)
+    if machine_paths_in(index.decode("utf-8")):
+        raise SystemExit(f"data/viewer.json: {MACHINE_PATH_PUBLISHED}")
+    (stage / "data").mkdir(parents=True, exist_ok=True)
+    (stage / "data" / "viewer.json").write_bytes(index)
     return report
 
 
@@ -545,8 +688,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[OK] {report['graphs']} of {report['hosts']} ontologies drawn, "
               f"{report['pattern_graphs']} patterns; {report['iris']:,} reused IRIs, "
               f"{report['not_drawn']:,} not drawn (with their reason); {report['bytes']:,} bytes")
+        print(f"     not drawn: some reused IRIs in {report['graphs_some_not_drawn']} of the "
+              f"{report['graphs']} drawn ontologies, all of them in {report['graphs_none_drawn']}")
         for r in report["left_out"]:
             print(f"     left out: {r['key']}: {r['reason']}")
+        if (a.out / STAGING).exists():      # the new set is in place; the folder may hold the old one
+            print(f"     note: {(a.out / STAGING).as_posix()} could not be removed; the next build removes it")
     return 0
 
 

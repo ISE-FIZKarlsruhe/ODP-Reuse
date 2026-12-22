@@ -23,13 +23,13 @@ Situation,situation,exact,
 TimeIndexedSituation,timeindexedsituation,exact,
 timeinterval,timeinterval,exact,
 TimePeriod,timeperiod,exact,
-EventProcessing,,not reused in the dataset,in the pattern library as eventexample/eventprocessing; no kept ontology reuses it
+EventProcessing,eventprocessing,exact,ODPA/EventProcessing/eventprocessing.owl in pipeline/odpqual/pattern_catalogue.csv
 NameStub,,not found,no pattern of this name in the libraries
-N-ary Relation,,not reused in the dataset,in the pattern library as nary-relation; no kept ontology reuses it
+N-ary Relation,nary-relation,exact,a file attached by a Paper & Repository ontology (http://purl.org/net/nary-relation) in pipeline/odpqual/pattern_catalogue.csv
 ParticipantRole,,not found,no pattern of this name in the libraries
 SAREF property pattern,,not found,no pattern of this name in the libraries
-SpeciesEat,,not reused in the dataset,in the pattern library as specieseat; no kept ontology reuses it
-SpeciesHabitat,,not reused in the dataset,in the pattern library as specieshabitat; no kept ontology reuses it
+SpeciesEat,specieseat,exact,ODPA/SpeciesEat/specieseat.owl in pipeline/odpqual/pattern_catalogue.csv
+SpeciesHabitat,specieshabitat,exact,ODPA/SpeciesHabitat/specieshabitat.owl in pipeline/odpqual/pattern_catalogue.csv
 Specified Values,,not found,no pattern of this name in the libraries
-Tagging,,not reused in the dataset,in the pattern library as tagging; no kept ontology reuses it
-TypesOfEntities,,not reused in the dataset,in the pattern library as typesofentities; no kept ontology reuses it
+Tagging,tagging,exact,ODPA/Tagging/tagging.owl in pipeline/odpqual/pattern_catalogue.csv
+TypesOfEntities,typesofentities,exact,ODPA/Types_of_entities/typesofentities.owl in pipeline/odpqual/pattern_catalogue.csv

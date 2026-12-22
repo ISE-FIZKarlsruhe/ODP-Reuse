@@ -482,6 +482,8 @@ use-cases/odp-extraction/results/
 # release), the embedding caches (`.cache`, above) and the run logs (`*.log`).
 
 # The viewer's graphs and their index, built from corpus.zip by the Pages workflow
-# (pipeline/site_graphs.py); never committed.
+# (pipeline/site_graphs.py), and the folder a build writes them to before it moves
+# them into place; never committed.
 docs/graphs/
 docs/data/viewer.json
+docs/.graphs-staging/

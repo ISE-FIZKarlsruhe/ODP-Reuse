@@ -3,25 +3,34 @@
 """
 gen_site.py -- generate the documentation site from the release artefacts.
 
-Every number on the site is read from a CSV produced by the pipeline. Nothing is
-typed by hand, so the site cannot drift from the data and a release automatically
-republishes correct figures.
+The figures on the site are read from the files below, which the pipeline, the
+release and the use cases write, so the site does not drift from the data and a
+new release republishes its figures.
 
-Inputs
-    release-iri/dataset_statistics.csv  the six views
-    release-iri/gate_summary.csv        gate attrition per rule
-    release-iri/MANIFEST.csv            every ontology + verdict
-    release-iri/views/<view>/pairs.csv  ontology -> pattern
-    pipeline/out/rq_iri_gated/rq*.csv   RQ tables (GATED, as in the paper)
-    use-cases/*/results/**              use-case results
+Inputs (the option that names each; parse_args has the defaults)
+    --release   the release tables: MANIFEST.csv, gate_summary.csv,
+                dataset_statistics.csv, history.csv, archive.json,
+                provenance.csv, audit/audit_summary.csv, evidence/ and
+                views/<view>/ (pairs.csv, ontologies.csv)
+    --rq        the RQ tables of the version the paper reports
+    --uc1       UC1 scores (score_uc1.py)
+    --uc1-gt    UC1 ground truth (gt_meta.json, excluded_hosts.csv)
+    --uc2       UC2 statistics (recobench make_stats.py)
+    --dates     the dates of the kept ontologies (date_ontologies.py)
+    --scholar   wop.csv, wop_odp_names.csv and main_papers.csv
+    --out       data/viewer.json there, which pipeline/site_graphs.py writes first
+    CHANGELOG.md, and the release's Zenodo record (archive sizes, read over the network)
+    the reused patterns' files, from the release's corpus/ and, when given, the
+    --libraries checkout; a pattern with no file there that parses keeps its copy
+    under <out>/patterns/
 
-Outputs (docs/)
-    index.md pipeline.md filters.md rqs.md use-cases.md datasets.md
-    patterns.md using.md download.md changelog.md
+Outputs (--out, docs/)
+    the pages named in PAGES
     data/*.json                         payloads for the D3 visualisations
-    patterns/*.owl                      the reused ODPs, for ontoink
+    patterns/*.owl, patterns/*.ttl      the reused ODPs and their Turtle twins, for ontoink
 
 Usage
+    python pipeline/site_graphs.py build --release release-iri --cache .cache/corpus --out docs
     python pipeline/gen_site.py            # defaults: release-iri -> docs
 """
 
@@ -32,20 +41,22 @@ import csv
 import hashlib
 import json
 import shutil
+import statistics
 import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-# The entity-set definition has to be the one the release itself used, or the
-# per-pattern counts shown on the site would not reconcile with the coverage
-# denominators in pairs.csv. Import it rather than reimplementing it.
+# pipeline/ on the path, for the site's modules and for odpqual.entities, which
+# pattern_stats imports: the entity-set definition has to be the one the release
+# itself used, or the per-pattern counts shown on the site would not reconcile
+# with the coverage denominators in pairs.csv. Import it rather than reimplementing it.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import site_stats  # noqa: E402  (the Statistics page)
 import site_timeline  # noqa: E402  (the Timeline page)
 
-# Serialisation is not recoverable from the extension in this corpus: two of the
-# 68 vendored ``.owl`` files are actually Turtle. Try formats in turn.
+# A pattern file's extension does not say its syntax in this corpus (an ``.owl``
+# file can hold Turtle), so parse_pattern tries the formats in turn.
 PARSE_FORMATS = ("xml", "turtle", "n3", "nt")
 
 RULE_LABEL = {
@@ -191,7 +202,9 @@ def archive_sizes(record: str, get=None, headers: dict | None = None, sleep=None
 
 
 def git_version() -> str:
-    for cmd in (["git", "describe", "--tags", "--abbrev=0"],
+    # only a version tag (v2.1.0) names the site: any other tag on a later commit, such
+    # as one for a paper, would become the version badge and the citation key
+    for cmd in (["git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*"],
                 ["git", "rev-parse", "--short", "HEAD"]):
         try:
             out = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
@@ -683,6 +696,10 @@ def page_rqs(ctx: dict) -> str:
     prof.sort(key=lambda x: (list(PORTION_LABEL.values()).index(x[0]), x[1] != "ontologies"))
     dul = rq3_dul(ctx)
     gh = next((r for r in b["onto"] if r["dataset"] == "github"), None)
+    n_failed, n_compared = site_stats.count_words(gh["n_failed"], gh["n"]) if gh else ("", "")
+    failed_text = (f" On GitHub {n_failed} ontology file{'s' if gh['n_failed'] != 1 else ''} could not "
+                   f"be loaded, so {n_compared} {'are' if gh['n'] != 1 else 'is'} compared."
+                   if gh and gh["n_failed"] else "")
 
     return f"""# Research questions
 
@@ -805,8 +822,7 @@ pattern (RQ1).
 
 Files the OWL API cannot load, or that exceed a time or memory limit, are
 reported as failures, not dropped: an ontology is compared only when its file and
-those of all its reused patterns were measured.{
-f" On GitHub {gh['n_failed']} ontology files could not be loaded, so {gh['n']} are compared." if gh and gh["n_failed"] else ""}
+those of all its reused patterns were measured.{failed_text}
 
 ### All twelve construct groups
 
@@ -870,6 +886,40 @@ UC2_RECO = [("random", "Random ranking", "no information"),
 UC2_VIEWS = [("all", "query"), ("all", "none"), ("content", "query"),
              ("content", "none"), ("nodul", "query"), ("nodul", "none")]
 VERDICT_WORD = {"a>b": "beats", "a<b": "loses to"}
+
+
+def uc1_left_out(rows: list[dict], labels: dict | None = None) -> tuple[str, int]:
+    """The ontologies UC1 leaves out because some of their entity IRIs are file:
+    IRIs that carry a local path (excluded_hosts.csv of the ground-truth folder),
+    as "two GitHub ontologies", and how many they are."""
+    labels = labels or PORTION_LABEL
+    n = Counter(r["dataset"] for r in rows if num(r.get("n_machine_path_iris")) > 0)
+    order = sorted(n, key=lambda ds: (DS_ORDER.index(ds) if ds in DS_ORDER else len(DS_ORDER), ds))
+    counts = dict(zip(order, site_stats.count_words(*(n[ds] for ds in order))))
+    return (" and ".join(f"{counts[ds]} {labels.get(ds, ds)} "
+                         f"ontolog{'y' if n[ds] == 1 else 'ies'}" for ds in order), sum(n.values()))
+
+
+def uc2_power_text(r: dict) -> str:
+    """A row of reco_power.csv in the page's words, built from its columns: the
+    row's own ``statement`` starts with an internal key (noOBO/all/query:) and has
+    no full stop. Ontologies, groups and comparisons are counts of different kinds,
+    each written by its own value; the last sentence counts comparisons twice,
+    written alike ("Seven of the 10 comparisons have that many.")."""
+    w = site_stats.count_word
+    n, groups, family, need, can = (num(r[k]) for k in ("n", "n_groups", "holm_family_size",
+                                                        "min_nontied_groups", "n_comparisons_that_can_pass"))
+    comparisons = f"comparison{'s' if family != 1 else ''}"
+    if can:
+        a, b = site_stats.count_words(can, family, start=True)
+        last = f"{a} of the {b} {comparisons} {'has' if can == 1 else 'have'} that many."
+    else:
+        last = f"None of the {w(family)} {comparisons} has that many."
+    return (f"{PORTION_LABEL.get(r['dataset'], r['dataset'])} has {w(n)} ontolog{'y' if n == 1 else 'ies'} "
+            f"in {w(groups)} group{'s' if groups != 1 else ''}. With Holm over {w(family)} {comparisons}, a "
+            f"comparison needs at least {w(need)} non-tied group{'s' if need != 1 else ''}, all in one "
+            f"direction, to reach p < {fnum(r['alpha']):g}, and only if its p is the smallest of the "
+            f"family. {last}")
 
 
 def uc1_label(row: str) -> str:
@@ -1034,6 +1084,17 @@ def page_use_cases(ctx: dict) -> str:
         return f"{gp.get(ds, 0) / go[ds]:.2f}" if go.get(ds) else "—"
     gh_n, gh_g = head_n("github")
     pr_n, pr_g = head_n("noOBO")
+    left, n_left = uc1_left_out(ctx.get("uc1_excluded", []))
+    left_text = (f" UC1 leaves out {left} because some of {'its' if n_left == 1 else 'their'} entity "
+                 "IRIs are `file:` IRIs that carry a local path." if n_left else "")
+    # the median as the paper takes it: the mean of the two middle ontologies of an
+    # even number. The release's dataset_statistics.csv, and with it the Statistics and
+    # Datasets pages, takes the upper one, so the sentence names its rule.
+    dosdp = [f["entities"] for f in (((ctx.get("stats_payload") or {}).get("sizes") or {})
+                                     .get("OBO") or {}).get("files", [])]
+    dosdp_text = (f", and its ontologies have a median of {statistics.median(dosdp):,.0f} entities"
+                  + (", the mean of the two middle ones" if len(dosdp) % 2 == 0 else "")
+                  if dosdp else "")
 
     return f"""# Use cases
 
@@ -1041,8 +1102,8 @@ Two demonstrations that the dataset can be used, not only described. The
 numbering is the paper's: **UC1** uses the dataset as *ground truth* for
 extracting pattern instances, **UC2** as *training signal* for recommending
 patterns. Both run on dataset {ver}, on the ontologies the gate keeps; DOS-DP
-is not part of either (its templates are generated, and its ontologies have a
-median of 31,213 entities). How to re-run both: [Reproduce](reproduce.md#use-cases).
+is not part of either (its templates are generated{dosdp_text}). How to re-run
+both: [Reproduce](reproduce.md#use-cases).
 
 ## UC1 · Automatic ODP extraction
 
@@ -1050,9 +1111,7 @@ median of 31,213 entities). How to re-run both: [Reproduce](reproduce.md#use-cas
 blocks, each meant to be one pattern instance, plus a "no pattern" block. The
 ground truth of an ontology–pattern pair is the set of the pattern's entities the
 ontology reuses. Methods read the **hashed twin** of the corpus, in which no
-namespace reveals a pattern; the plain corpus is a sensitivity check. Two GitHub
-ontologies are left out because some of their entity IRIs are `file:` IRIs that
-carry a local path.
+namespace reveals a pattern; the plain corpus is a sensitivity check.{left_text}
 
 **Metrics.** The primary metric is the adjusted Rand index (ARI) over all
 entities, which scores a random partition at about zero. Secondary: the
@@ -1167,8 +1226,8 @@ family) point the same way.
 
 ### Paired comparisons (view `all`, mask `query`)
 
-*Can pass*: whether the comparison has enough non-tied groups for the Holm
--adjusted sign test to reach p < 0.05 at all.
+*Can pass*: whether the comparison has enough non-tied groups for the
+Holm-adjusted sign test to reach p < 0.05 at all.
 
 **GitHub**
 
@@ -1180,7 +1239,7 @@ family) point the same way.
 
 {uc2_pairs('noOBO')}
 
-{"".join(f"> {r['statement']}" + chr(10) for r in power if r['dataset'] == 'noOBO')}
+{"".join(f"> {uc2_power_text(r)}" + chr(10) for r in power if r['dataset'] == 'noOBO')}
 ### The same comparisons in every view and mask
 
 ▲: A beats B; ▼: A loses to B; ·: not shown to differ.
@@ -1212,6 +1271,13 @@ in [`{u2dir}/`]({TREE}{u2dir}).
 """
 
 
+# The files `--max-mb 100` does not re-parse (the reproduce page). No table of the
+# repository records file sizes (rq3_hosts.csv has the kept files only, and the
+# largest file, noOBO/cco, is not kept), so their number is typed, with the release
+# it was counted on; reproduce.yml's job summary lists the files by name.
+OVER_100_MB = {"release": "v2.1.0", "files": "the five largest ontologies"}
+
+
 def page_reproduce(ctx: dict) -> str:
     """How to re-run every number on the site, from the archived corpus."""
     rec = ctx.get("zenodo_record") or "<record>"
@@ -1229,6 +1295,9 @@ def page_reproduce(ctx: dict) -> str:
     stats_local = ctx.get("uc1_rel", uc1_dir + "stats/uc1-" + vtag).removeprefix(uc1_dir)
     n_uc2 = {r["dataset"]: num(r["n"]) for r in ctx.get("uc2", {}).get("headline", [])
              if r["view"] == "all" and r["mask"] == "query" and r["recommender"] == "random"}
+    left, n_left = uc1_left_out(ctx.get("uc1_excluded", []), PORTION_LABEL_JSON)   # in a code block: no entity
+    left_note = (f" ({left} with file: IRIs {'is' if n_left == 1 else 'are'} excluded,\n"
+                 "#    see $GT/excluded_hosts.csv)" if n_left else "")
     return f"""# Reproduce the results
 
 Everything on this site is computed from files in this repository and the corpus
@@ -1289,8 +1358,9 @@ python pipeline/verify_reproduction.py compare --release release-iri/MANIFEST.cs
     --regated regate/MANIFEST.csv --additions release-iri/additions
 ```
 
-`--max-mb 100` skips re-parsing the five largest ontologies (step 1 still checks
-their files); `--max-mb 0` re-parses everything. The views and the audit are
+`--max-mb 100` skips re-parsing the files above 100 MB, which in {OVER_100_MB['release']} are
+{OVER_100_MB['files']} (step 1 still checks their files); `--max-mb 0` re-parses
+everything. The views and the audit are
 rebuilt from a gated manifest with `pipeline/audit_filters.py` and
 `pipeline/build_release.py`; a major version gates the whole
 archive again with `pipeline/rebuild_release.py`. See the
@@ -1354,8 +1424,7 @@ GROUPS=../odp-recommendation/groups/{ver}/groups.csv
 RAW=results/uc1-{ver}-raw.tar.gz
 
 # 1. re-derive the ground truth for the published population and compare it
-#    with the committed files (two GitHub ontologies with file: IRIs are excluded,
-#    see $GT/excluded_hosts.csv)
+#    with the committed files{left_note}
 python -I tools/make_gt.py --release $REL --corpus-root $PLAIN \\
     --ids $GT/population_ids.txt --out gt-check
 # 2. embedding grids, both corpora (resumable)
@@ -1460,12 +1529,17 @@ def page_patterns(ctx: dict) -> str:
     stats = ctx.get("pattern_stats", {})
     rep = (ctx.get("viewer") or {}).get("report") or {}
     viewer = ""
+    w = site_stats.count_word
     if first:
         import html
         st = stats.get(first, {})
-        detail = (f"It declares {st['n_classes']} classes, "
-                  f"{st['n_object_properties']} object properties and "
-                  f"{st['n_datatype_properties']} data properties."
+        n_cls, n_obj, n_dat = (site_stats.count_words(st["n_classes"], st["n_object_properties"],
+                                                      st["n_datatype_properties"]) if st else ("", "", ""))
+        detail = (f"It declares {n_cls} class{'es' if st['n_classes'] != 1 else ''}, "
+                  f"{n_obj} object "
+                  f"propert{'ies' if st['n_object_properties'] != 1 else 'y'} and "
+                  f"{n_dat} data "
+                  f"propert{'ies' if st['n_datatype_properties'] != 1 else 'y'}."
                   if st else "")
         left = "; ".join(f"`{r['key']}` ({html.escape(r['reason'])})" for r in rep.get("left_out", []))
         counts = (f"{rep['graphs']:,} of the {rep['hosts']:,} kept GitHub and Paper &amp; Repository "
@@ -1502,9 +1576,11 @@ them out for the same reason.
     n_varying = sum(1 for c in ctx.get("pattern_denominators", {}).values() if len(c) > 1)
     vendored_mb = sum(f.stat().st_size for f in
                       (ctx["out"] / "patterns").glob("*.ttl")) / 1e6
-    shortfall = ("" if n_reused == len(pats) else
-                 f" {n_reused - len(pats)} of them have no retrievable source "
-                 f"file and are listed without a rendering.")
+    w_varying, w_reused = site_stats.count_words(n_varying, n_reused)
+    short = n_reused - len(pats)
+    shortfall = ("" if not short else
+                 f" {w(short, start=True)} of them {'have' if short != 1 else 'has'} no retrievable source "
+                 f"file and {'are' if short != 1 else 'is'} listed without a rendering.")
 
     return f"""# Patterns
 
@@ -1532,14 +1608,14 @@ to pull nodes apart, scroll to zoom, and click empty space to clear a selection.
 <div class="odp-note" markdown>
 Coverage is measured against the entity set of the *local copy* of the pattern
 that each ontology ships, which is what the release divides by to get
-`coverage_pct`. Those copies are not always identical — for {n_varying} of the
-{n_reused} patterns they disagree on how many entities the pattern has — so a
+`coverage_pct`. Those copies are not always identical — for {w_varying} of the
+{w_reused} patterns they disagree on how many entities the pattern has — so a
 pattern's panel reports the range where one exists rather than a single size.
 </div>
 
 ## Browse
 
-Click a chip to isolate that pattern in the graph above.
+Click a chip to isolate that pattern in the graph above and draw it in the panel below.
 
 <div class="odp-chips">
 {listing}
@@ -1617,6 +1693,7 @@ def page_using(ctx: dict) -> str:
     gh_kept = num(g.get("github", {}).get("kept_reuse", 0))
     no_kept = num(g.get("noOBO", {}).get("kept_reuse", 0))
     ob_kept = num(g.get("OBO", {}).get("kept_reuse", 0))
+    w_ob, w_gh, w_no = site_stats.count_words(ob_kept, gh_kept, no_kept)
 
     return f"""# Using the dataset
 
@@ -1704,8 +1781,8 @@ mine = man[(man.parsed == 1) & (man.n_own_entities >= 25)]   # your threshold
     pattern-based the ontology is.
 
 !!! danger "Never pool one average across the three portions"
-    The DOS-DP portion is {ob_kept} ontologies against {gh_kept} from GitHub and
-    {no_kept} from Paper &amp; Repository, but its ontologies carry orders of
+    The DOS-DP portion is {w_ob} ontolog{'y' if ob_kept == 1 else 'ies'} against {w_gh} from GitHub and
+    {w_no} from Paper &amp; Repository, but its ontologies carry orders of
     magnitude more entities and its patterns are generated from YAML templates
     rather than chosen by a modeller. A micro-average over the pooled corpus is
     dominated by it and reverses conclusions that hold per portion. Report the
@@ -1890,7 +1967,8 @@ def page_changelog(ctx: dict) -> str:
                     f"{cell(p['kept'])} | {cell(p['pairs'])} | {added} | {doi} |")
     newest = points[-1] if points else None
     lead = (f"The newest version is **v{newest['version']}** ({newest['date']}); "
-            f"{len(points)} versions have been published." if newest else "")
+            f"{site_stats.count_word(len(points))} version{'s have' if len(points) != 1 else ' has'} "
+            "been published." if newest else "")
     table = "\n".join(["| Version | Corpus | Gated | Pairs | Added | Zenodo |",
                        "|---|---:|---:|---:|---|---|", *rows])
     charts = "" if not points else """
@@ -2205,6 +2283,145 @@ def pattern_denominators(pairs: dict[str, list[dict]]) -> dict[str, Counter]:
     return denom
 
 
+def n3_terms(graph) -> bool:
+    """Whether ``graph`` holds a term that is not an RDF term: an N3 formula or
+    variable, which rdflib reads from an N3 file. holds_email does not read such
+    a term, and canonical Turtle cannot write it."""
+    from rdflib import BNode, Literal, URIRef
+    return any(not isinstance(t, (URIRef, BNode, Literal)) for triple in graph for t in triple)
+
+
+def holds_email(graph) -> bool:
+    """Whether a reader of ``graph`` gets an email address back: one that
+    site_rdf.scrub_emails removes (a mailto: IRI, an address in an object
+    literal), or site_rdf.EMAIL in any IRI or literal in any position, in a
+    datatype, a language tag or a namespace. An N3 formula or variable counts
+    as one, because it is not read here (n3_terms)."""
+    import site_rdf
+    from rdflib import BNode, Graph, Literal
+    if n3_terms(graph):
+        return True
+    probe = Graph()
+    probe += graph
+    if site_rdf.scrub_emails(probe):                    # the rule itself, on a copy
+        return True
+    terms = {t for triple in graph for t in triple}
+    names = [str(t) for t in terms if not isinstance(t, BNode)]
+    names += [str(t.datatype) for t in terms if isinstance(t, Literal) and t.datatype is not None]
+    names += [t.language for t in terms if isinstance(t, Literal) and t.language]
+    names += [str(ns) for _prefix, ns in graph.namespaces()]
+    return any(site_rdf.EMAIL.search(n) for n in names)
+
+
+def pattern_texts(data: bytes) -> list[str]:
+    """What a person who opens a pattern file reads in it, a comment included,
+    which no graph holds.
+
+    The bytes are read as UTF-8 and, when they hold a NUL byte, as UTF-16 in
+    both byte orders: XML parsers and editors read UTF-16 that has no byte-order
+    mark. Each text is taken as it is and with character references (&#64;)
+    and Turtle escapes (\\u0040) decoded; an XML file also with the entities of
+    its own DTD expanded in attribute values and text, as a browser shows them.
+    """
+    import html
+    import re
+    from xml.etree import ElementTree
+
+    def uchar(m) -> str:
+        n = int(m.group(1) or m.group(2), 16)
+        return chr(n) if n <= 0x10FFFF else m.group(0)
+
+    texts = [data.decode(enc, errors="replace")
+             for enc in (("utf-8", "utf-16-le", "utf-16-be") if b"\0" in data else ("utf-8",))]
+    texts += [re.sub(r"\\u([0-9A-Fa-f]{4})|\\U([0-9A-Fa-f]{8})", uchar, html.unescape(t)) for t in texts]
+    try:
+        root = ElementTree.fromstring(data)
+        texts += [v for el in root.iter() for v in (*el.attrib.values(), el.text or "", el.tail or "")]
+    except Exception:  # noqa: BLE001 - not XML (Turtle), or XML this parser does not read
+        pass
+    return texts
+
+
+def text_holds_email(data: bytes) -> bool:
+    """Whether a person who opens a pattern file reads an email address in it
+    (pattern_texts: a comment included, UTF-16 and &#64; decoded)."""
+    import site_rdf
+    # EMAIL needs an "@" and is slow
+    return any("@" in t and site_rdf.EMAIL.search(t) for t in pattern_texts(data))
+
+
+# A file: IRI that carries a local path can name the account of the file's author.
+# site_graphs leaves a pattern with one out of the viewer, by UC1's rule; the two
+# checks below apply the same rule to the copies under docs/patterns. site_graphs is
+# imported inside them, as site_rdf is elsewhere here. site_graphs does not import this
+# module (its top imports rdflib and the standard library only): no import cycle.
+def holds_machine_path(graph) -> bool:
+    """Whether an IRI of ``graph`` is a file: IRI that carries a local path, in any
+    position or as a literal's datatype (site_graphs.graph_iris). The fixed base
+    parse_pattern resolves relative IRIs against, file:///odp-reuse/..., carries none."""
+    from site_graphs import graph_iris, machine_path_iris
+    return bool(machine_path_iris(graph_iris(graph)))
+
+
+def text_holds_machine_path(data: bytes) -> bool:
+    """Whether a person who opens a pattern file reads a file: IRI that carries a
+    local path in it, a comment or a literal included (site_graphs.machine_paths_in
+    over pattern_texts)."""
+    from site_graphs import machine_paths_in
+    return any(machine_paths_in(t) for t in pattern_texts(data))
+
+
+def vendor_pattern(src: Path, dest: Path, name: str) -> bool:
+    """Copy one pattern file to ``dest`` (docs/patterns/<stem>.owl) without an
+    email address in it; True when addresses were removed.
+
+    A file holds one when a person who opens it reads one (text_holds_email: a
+    comment is in no graph, and a viewer decodes what an RDF reader drops) or
+    when a reader of its graph gets one back (holds_email). A file without one
+    is copied byte for byte. A file with one is published as
+    site_rdf.scrub_emails leaves its graph, the rule of the Turtle twins and the
+    drawings (mailto: triples dropped, an address in an object literal replaced,
+    names kept), written as canonical Turtle so that a regeneration writes the
+    same bytes; parse_pattern reads Turtle in an .owl file. The build stops,
+    naming the file (``name``), when the rule cannot remove an address (one in
+    an IRI, or in a literal that is not an object), and when the file cannot be
+    checked: it does not parse (ship_patterns picks only files that do), or it
+    holds an N3 formula or variable. It also stops on a file: IRI that carries a
+    local path, in an IRI of the graph (holds_machine_path) or in the text
+    (text_holds_machine_path): the viewer leaves such a pattern out, and the
+    message does not quote the path.
+    """
+    import site_rdf
+    from site_graphs import MACHINE_PATH_IRI
+
+    g, _fmt = parse_pattern(src)
+    if g is None or n3_terms(g):
+        why = "could not be parsed" if g is None else "holds an N3 formula or variable"
+        raise SystemExit(f"patterns/{dest.name}: {name} {why}, so it cannot be checked for "
+                         "email addresses; not published")
+    data = src.read_bytes()
+    in_iri = holds_machine_path(g)
+    if in_iri or text_holds_machine_path(data):
+        why = MACHINE_PATH_IRI if in_iri else "its text holds a file: IRI that carries a local path"
+        raise SystemExit(f"patterns/{dest.name}: {name}: {why}; not published")
+    if not text_holds_email(data) and not holds_email(g):
+        shutil.copyfile(src, dest)
+        return False
+    site_rdf.scrub_emails(g)
+    site_rdf.rename_bad_prefixes(g)
+    try:
+        text = site_rdf.canonical_turtle(g)
+    except Exception:  # noqa: BLE001 - not published: the build stops
+        raise SystemExit(f"patterns/{dest.name}: {name} holds an email address and could not be "
+                         "rewritten without it; not published") from None
+    if text_holds_email(text.encode("utf-8")):     # the same check as the input's
+        raise SystemExit(f"patterns/{dest.name}: {name} holds an email address that "
+                         "site_rdf.scrub_emails cannot remove; not published")
+    dest.write_text(text, encoding="utf-8")
+    print(f"[..] {dest.name}: email addresses removed from {name}")
+    return True
+
+
 def ship_patterns(ctx: dict, out: Path, libs: Path | None) -> list[str]:
     """Vendor the reused ODPs (small) so ontoink can render them in-page.
 
@@ -2217,7 +2434,8 @@ def ship_patterns(ctx: dict, out: Path, libs: Path | None) -> list[str]:
     count true by construction.
 
     Stale files are removed: a pattern that stops being reused after a re-gate
-    must not linger in the vendored set.
+    must not linger in the vendored set. No email address, and no file: IRI that
+    carries a local path, is published: see vendor_pattern, which makes each copy.
     """
     dest = out / "patterns"
     dest.mkdir(parents=True, exist_ok=True)
@@ -2253,6 +2471,15 @@ def ship_patterns(ctx: dict, out: Path, libs: Path | None) -> list[str]:
                 cands[f.stem.lower()].append(f)
 
     denom = pattern_denominators(ctx["pairs"])
+
+    def shown(f: Path) -> str:
+        """A candidate as messages name it: relative to its root, never a local path."""
+        for root in roots:
+            try:
+                return f.relative_to(root).as_posix()
+            except ValueError:
+                continue
+        return f.name
 
     def pick(stem: str, files: list[Path]) -> tuple[Path | None, dict]:
         """Choose the local copy whose entity set matches the ground truth.
@@ -2311,7 +2538,11 @@ def ship_patterns(ctx: dict, out: Path, libs: Path | None) -> list[str]:
             else:
                 missing.append(p)
             continue
-        shutil.copyfile(src, dest / f"{p}.owl")
+        if vendor_pattern(src, dest / f"{p}.owl", shown(src)):
+            # rewritten without its email addresses: count what is published, as the
+            # fallback above does on a runner without the corpus
+            g, _fmt = parse_pattern(dest / f"{p}.owl")
+            st = pattern_stats(g) if g is not None else st
         shipped.append(p)
         stats[p] = st
         g, _fmt = parse_pattern(src)
@@ -2478,6 +2709,7 @@ def build_ctx(args: argparse.Namespace) -> dict:
         "uc1_gt_rel": rel_posix(args.uc1_gt),
         "uc1_gt": (json.loads((args.uc1_gt / "gt_meta.json").read_text(encoding="utf-8"))
                    if (args.uc1_gt / "gt_meta.json").is_file() else {}),
+        "uc1_excluded": read(args.uc1_gt / "excluded_hosts.csv"),     # [] when there is none
         "zenodo_record": archive.get("zenodo_record", ""),
         "zenodo_doi": archive.get("doi", ""),
         "history": read(args.release / "history.csv"),

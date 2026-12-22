@@ -4,7 +4,8 @@ table on, the dataset's ontologies over the years.
 The WOP charts read the curated record of the Workshop on Ontology Design and
 Patterns papers (scholar/input/wop.csv), the foundational papers
 (scholar/input/main_papers.csv) and the committed mapping from the names the
-papers give to the patterns of the dataset (scholar/input/wop_odp_names.csv).
+papers give to the patterns they mean (scholar/input/wop_odp_names.csv); which of
+those patterns the dataset reuses is read from the release when the site is built.
 """
 from __future__ import annotations
 
@@ -26,8 +27,9 @@ def normalise(name: str) -> str:
 
 
 def read_mapping(path: Path) -> dict[str, str | None]:
-    """Normalised raw name -> the pattern stem it names. "" for a pattern that
-    no kept ontology reuses or that was not found (shown as text); None for a
+    """Normalised raw name -> the pattern stem it names, reused or not: whether a
+    kept ontology reuses it is read from the release (named_patterns). "" for a
+    name that names no pattern of the libraries (shown as text); None for a
     paper's own pattern, which is not a mention of reuse."""
     with open(path, encoding="utf-8", newline="") as fh:
         return {normalise(r["raw_name"]): (None if r["basis"] == NOT_REUSE else r["pattern"])
@@ -175,9 +177,23 @@ def dates_payload(dates: list[dict], kept: list[dict], pairs: dict[str, list[dic
                 not_placed[ds] += 1
             else:
                 cells.setdefault((pattern, y), Counter())[ds] += 1
+    # what the first dates rest on (first_basis), and how many of those taken from the
+    # oldest commit under the file's path reached that path through a rename in that
+    # commit (first_commit_renamed: flagged, not followed; empty when it does not say)
+    basis = {ds: Counter() for ds in FIRST_YEAR_SOURCES}
+    renamed: Counter = Counter()
+    for k in kept:
+        r = rows.get((k["dataset"], k["ontology_id"], k.get("content_sha256", "")))
+        if r is None or k["dataset"] not in basis:
+            continue
+        basis[k["dataset"]][r.get("first_basis") or "none"] += 1
+        if r.get("first_basis") == "github_first_commit":
+            renamed[r.get("first_commit_renamed") or "unknown"] += 1
     collected = sorted({r.get("collected_at", "") for r in dates if r.get("collected_at")})
     return {"collected_at": collected[-1] if collected else "", "in_release": False,
             "first_year": tally(FIRST_YEAR_SOURCES, "first_date"),
+            "first_basis": {ds: dict(sorted(c.items())) for ds, c in basis.items()},
+            "renamed": {k: renamed.get(k, 0) for k in ("yes", "no", "unknown")},
             "version_year": tally(VERSION_SOURCES, "version_date"),
             "reuse_by_year": {"patterns": top_patterns, "not_placed": not_placed,
                               "cells": [{"pattern": p, "year": y, "github": c.get("github", 0),
@@ -207,7 +223,7 @@ def _year_table(tally: dict) -> str:
 
 def dates_section(ctx: dict) -> str:
     """The dataset's ontologies over time: first years, version dates, reuse."""
-    from site_stats import _table, chart, numbers, source
+    from site_stats import _table, chart, count_word, count_words, numbers, source
     d = ctx.get("dates") or {}
     if not d.get("collected_at"):
         return ("## The dataset's ontologies over time\n\n"
@@ -216,13 +232,41 @@ def dates_section(ctx: dict) -> str:
     fy, vy, rb = d["first_year"], d["version_year"], d["reuse_by_year"]
     n_kept = sum(sum(y["n"] for y in v["years"]) + v["unknown"] + v["not_yet_dated"] for v in vy.values())
     not_yet = sum(v["not_yet_dated"] for v in vy.values())
-    not_yet_text = (f" {not_yet:,} kept files of this release are not yet dated: the table was "
-                    "collected before they were added or changed." if not_yet else "")
+    not_yet_text = (f" {count_word(not_yet, start=True)} kept file{'s' if not_yet != 1 else ''} of this release "
+                    f"{'are' if not_yet != 1 else 'is'} not yet dated: the table was collected before "
+                    f"{'they were' if not_yet != 1 else 'it was'} added or changed." if not_yet else "")
     version = ctx.get("release_tag") or ctx.get("version", "")
     cells = [[c["pattern"], c["year"], c["github"], c["noOBO"]] for c in rb["cells"]]
     n_out = sum((rb.get("not_placed") or {}).values())
-    not_placed_text = (f" {n_out:,} reuses by ontologies without a first date are not shown."
-                       if n_out else "")
+    not_placed_text = (f" {count_word(n_out, start=True)} "
+                       + ("reuses by ontologies without a first date are" if n_out != 1 else
+                          "reuse by an ontology without a first date is") + " not shown." if n_out else "")
+    # Paper & Repository files with neither a paper year nor a date written in the file:
+    # dated from GitHub when served from there (github_first_commit), else undated (none)
+    basis = (d.get("first_basis") or {}).get("noOBO") or {}
+    k, u = basis.get("github_first_commit", 0), basis.get("none", 0)
+    w_ku, w_k, w_u = count_words(k + u, k, u, start=True)
+    neither = (f" {w_ku} Paper &amp; Repository "
+               f"file{'s have' if k + u != 1 else ' has'} neither")
+    served = "served from GitHub and dated as GitHub files are"
+    if k and u:
+        fallback_text = (f"{neither}: {w_k} {'are' if k != 1 else 'is'} {served}, and "
+                         f"{w_u} {'have' if u != 1 else 'has'} no first date.")
+    elif k:
+        fallback_text = f"{neither}; {'they are' if k != 1 else 'it is'} {served}."
+    elif u:
+        fallback_text = f"{neither}; {'they have' if u != 1 else 'it has'} no first date."
+    else:
+        fallback_text = ""
+    rn = d.get("renamed") or {}
+    n_ren, n_unk = rn.get("yes", 0), rn.get("unknown", 0)
+    w_ren, w_dated, w_unk = count_words(n_ren, n_ren + rn.get("no", 0) + n_unk, n_unk, start=True)
+    renamed_text = (f" {w_ren} of the {w_dated} "
+                    f"files dated by their oldest commit "
+                    f"reached {'their' if n_ren != 1 else 'its'} current path through a rename, so "
+                    f"{'they' if n_ren != 1 else 'it'} can be older than the year shown"
+                    + (f"; for {w_unk} the commit does not say" if n_unk else "") + "."
+                    if n_ren else "")
     return f"""## The dataset's ontologies over time
 
 When the {n_kept:,} kept ontologies of release **{version}** first appeared, and the
@@ -234,9 +278,11 @@ not yet part of a release.{not_yet_text}
 
 GitHub counts the year of the oldest commit under the file's current path. Paper &amp;
 Repository counts the year of the paper that presents the ontology, else the earliest
-date written in the file (`scholar/input/pr_years.csv`). DOS-DP is left out: the
-creation years of its ontologies were not collected, and a year such as the Gene
-Ontology's would suggest that its patterns were in use that early. {CAVEAT}
+date written in the file (`scholar/input/pr_years.csv`).{fallback_text} A paper can
+appear after the file it presents, so a first year can be later than the version date
+below. DOS-DP is left out: the creation years of its ontologies were not collected, and
+a year such as the Gene Ontology's would suggest that its patterns were in use that early.
+{CAVEAT}{renamed_text}
 
 {chart('first-year', 'dates.first_year', src)}
 

@@ -3,7 +3,7 @@
 Every version is a git tag, a GitHub Release and a Zenodo version under the
 concept DOI [10.5281/zenodo.17751740](https://doi.org/10.5281/zenodo.17751740),
 which always resolves to the newest. Earlier versions stay resolvable under
-their own DOIs. The newest version is **v2.1.0** (2026-12-18); 6 versions have been published.
+their own DOIs. The newest version is **v2.1.0** (2026-12-18); six versions have been published.
 
 ## The dataset over time
 
