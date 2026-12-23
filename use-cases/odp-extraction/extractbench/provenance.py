@@ -175,11 +175,16 @@ def git_state(repo, paths=CODE_PATHS) -> dict:
 
 
 def code_digest(files, base) -> dict:
-    """SHA-256 over (relative path, content hash) of each file, order-free."""
+    """SHA-256 over (relative path, content hash) of each file, order-free.
+
+    A file is hashed with CRLF read as LF, the form git stores, so that a
+    Windows checkout (core.autocrlf) and an LF checkout of one commit give
+    the same digest."""
     rows = []
     for f in files:
         rel = rel_to(f, base) or Path(f).name
-        rows.append(f"{rel}\t{sha256_file(f)}")
+        text = Path(f).read_bytes().replace(b"\r\n", b"\n")
+        rows.append(f"{rel}\t{hashlib.sha256(text).hexdigest()}")
     rows.sort()
     h = hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()
     return {"sha256": h, "n_files": len(rows)}

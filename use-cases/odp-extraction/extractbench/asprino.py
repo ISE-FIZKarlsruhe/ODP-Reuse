@@ -43,7 +43,7 @@ vocabulary). ``extract`` restricts every community to the ``entities`` list the
 caller passes -- the same universe the embedding baselines cluster over and the
 same universe the ground truth lives in -- so precision is not penalised for a
 disagreement about what an entity is. Set ``restrict_to_entities=False`` to score
-the raw communities instead; ``run_method_eval.py`` reports both.
+the raw communities instead; ``run_method_eval.py`` scores the restricted ones.
 """
 
 from __future__ import annotations

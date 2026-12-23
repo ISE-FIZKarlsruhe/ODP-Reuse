@@ -33,10 +33,15 @@ recorded here rather than buried:
    gate, the ground truth and the other methods all do, and two parsers would
    mean two entity sets. The RDF encoding of OWL class expressions is
    reconstructed here directly, which covers the same constructors.
-2. The paper mines the ontology as published. This benchmark strips annotation
-   vocabularies from both sides of every comparison
-   (``pipeline/odpqual/entities.py``); annotation axioms are already out of the
-   paper's scope, so the two agree on what is mined.
+2. The paper mines the ontology as published. ``run_method_eval.py`` builds the
+   forests from the graph after ``strip_annotations``
+   (``pipeline/odpqual/entities.py``), as every other comparison of this
+   benchmark does. That removes the annotation triples, which are out of the
+   paper's scope, and also every triple whose object is a literal: the number
+   of a cardinality restriction, a literal ``hasValue`` filler and the facets of
+   a datatype restriction are therefore not encoded, although the paper encodes
+   them. ``tools/law_sensitivity.py`` measures the effect
+   (``stats/uc1-v210/law_literals.csv``).
 """
 
 from __future__ import annotations

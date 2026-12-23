@@ -100,6 +100,19 @@ def test_code_digest_changes_with_any_code_file(tmp_path):
     assert d1["n_files"] == 2 and P.absolute_paths_in(d1) == []
 
 
+def test_code_digest_is_that_of_the_text_git_stores(tmp_path):
+    # a Windows checkout (core.autocrlf) has CRLF where git stores LF: the
+    # digest must be the same on both, or no Windows run matches its commit
+    lf, crlf = tmp_path / "lf", tmp_path / "crlf"
+    lf.mkdir()
+    crlf.mkdir()
+    (lf / "a.py").write_bytes(b"x = 1\ny = 2\n")
+    (crlf / "a.py").write_bytes(b"x = 1\r\ny = 2\r\n")
+    assert P.code_digest([lf / "a.py"], lf) == P.code_digest([crlf / "a.py"], crlf)
+    (crlf / "a.py").write_bytes(b"x = 1\r\ny = 3\r\n")
+    assert P.code_digest([lf / "a.py"], lf) != P.code_digest([crlf / "a.py"], crlf)
+
+
 # ------------------------------------------- machine paths in IRIs (C-7 item 4)
 def test_file_iris_that_carry_a_machine_path_are_found():
     iris = [
