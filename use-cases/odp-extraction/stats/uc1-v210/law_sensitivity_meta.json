@@ -1,0 +1,312 @@
+{
+  "tool": "law_sensitivity.py",
+  "inputs": {
+    "corpus_zip": {
+      "name": "corpus-9b038eeccc25fca8d93ab9b8647843a0.zip",
+      "sha256": "c319bca5324db7400aa144c197de23995a0875dfea8f4951e9850b5ab93d3d95"
+    },
+    "raw_archive": {
+      "name": "uc1-v2.1.0-raw.tar.gz",
+      "sha256": "fab0682641aadd4fa231b4a53427843ae786093d467e841b2430966c741c1f7a",
+      "as_scored": true
+    },
+    "gt": {
+      "dir": "v2.1.0",
+      "files": {
+        "gt_hosts.jsonl": "54b0412eb6d288dd1472d5b74fec073de94bf1064a3c1bda072b70cc5da27665",
+        "gt_instances.jsonl": "6307e45bae3b7311c8c742e7bfb5fb337c0e2ad23e8fed104b4160d5605ee2c3"
+      },
+      "as_scored": true
+    },
+    "groups": {
+      "name": "groups.csv",
+      "sha256": "6fc47c67784637b17ca5f7936dedd08272146a13c8f9ed8f365148f279dbd4c6",
+      "as_scored": true
+    },
+    "per_ontology": {
+      "name": "per_ontology.csv",
+      "sha256": "09fe3674067ee37dcb2da4f99930c08a0a176ad6bb65f49ca6a2c5b49b60c25a"
+    },
+    "twin_check": {
+      "name": "twin_check.csv",
+      "sha256": "492699c5206012d47e3c8ed2e5a32f8aa8f4d1a926bd1f761bb459fc2a95657e"
+    }
+  },
+  "population": {
+    "n_hosts": 674,
+    "n_hosts_by_dataset": {
+      "github": 638,
+      "noOBO": 36
+    },
+    "n_main_files_sha256_checked": 674
+  },
+  "settings": {
+    "corpus": "plain",
+    "view": "all",
+    "reference_variant": "hashed",
+    "support_rule_pct": 1.0,
+    "sigma_cf": 4,
+    "max_size": 12,
+    "support_unit": "forest",
+    "fit_order": "the run's (order of the archived predictions)",
+    "entity_universe": "collect_entities(strip_annotations(graph)), for both variants"
+  },
+  "n_boot": 10000,
+  "seeds": {
+    "scheme": "extractbench.nulls.stable_seed, with the parts score_uc1.py gives a row of the headline corpus",
+    "law_literals.csv": [
+      "paired",
+      "hashed",
+      "<dataset>",
+      "all",
+      "<metric>",
+      "<a>",
+      "<b>"
+    ],
+    "law_names.csv": [
+      "boot",
+      "hashed",
+      "<dataset>",
+      "all",
+      "law_ap | law_ap:<subset>",
+      "ari"
+    ]
+  },
+  "replication": {
+    "ok": true,
+    "mining_statistics_equal": true,
+    "mining_statistics_compared": [
+      "cap_binds",
+      "hit_max_size",
+      "levels",
+      "max_size",
+      "min_support",
+      "n_axiom_patterns",
+      "n_forests",
+      "n_frequent",
+      "n_maximal",
+      "n_nonempty_forests",
+      "occurrences",
+      "support_pct",
+      "support_rule",
+      "support_unit"
+    ],
+    "n_predictions": 1348,
+    "n_block_sets_identical": 1348,
+    "n_ari_compared": 2696,
+    "ari_max_abs_diff": 0.0,
+    "mf1_penalised_max_abs_diff": 0.0
+  },
+  "twin_check": {
+    "law_rows_identical": true,
+    "rows": {
+      "github/law_ap": {
+        "n_both": 638,
+        "n_identical": 638,
+        "n_different": 0,
+        "n_only_plain": 0,
+        "n_only_hashed": 0
+      },
+      "github/law_cfp": {
+        "n_both": 638,
+        "n_identical": 638,
+        "n_different": 0,
+        "n_only_plain": 0,
+        "n_only_hashed": 0
+      },
+      "noOBO/law_ap": {
+        "n_both": 36,
+        "n_identical": 36,
+        "n_different": 0,
+        "n_only_plain": 0,
+        "n_only_hashed": 0
+      },
+      "noOBO/law_cfp": {
+        "n_both": 36,
+        "n_identical": 36,
+        "n_different": 0,
+        "n_only_plain": 0,
+        "n_only_hashed": 0
+      }
+    },
+    "says": "the Lawrynowicz predictions are identical on the plain corpus and the IRI-hashed twin for every ontology; the committed per-ontology ARI of both rows was compared on both corpora (replication.n_ari_compared)",
+    "reference_ari_plain_vs_hashed_max_abs_diff": 0.0,
+    "literals_variant": "fitted on the plain corpus only"
+  },
+  "forests": {
+    "as_run": {
+      "graph": "strip_annotations(parsed graph), as run_method_eval.py",
+      "n_axiom_trees": 31478,
+      "n_trees_with_cardinality": 0,
+      "n_trees_with_literal": 0,
+      "n_trees_with_facet": 0
+    },
+    "literals": {
+      "graph": "the parsed graph: nothing removed",
+      "n_axiom_trees": 33859,
+      "n_trees_with_cardinality": 1937,
+      "n_trees_with_literal": 719,
+      "n_trees_with_facet": 60
+    },
+    "n_hosts_forest_differs": 268,
+    "n_trees_in_both": 31211,
+    "n_trees_only_as_run": 267,
+    "n_trees_only_literals": 2648,
+    "n_hosts_same_forest_literal_rule_only": 674,
+    "literal_rule_only": "the stripped graph with the literal_object_only triples back",
+    "triples": {
+      "parsed": 387255,
+      "removed": 118818,
+      "annotation_predicate": 99555,
+      "literal_object": 106117,
+      "ontology_header": 5492,
+      "literal_object_only": 17420
+    }
+  },
+  "mining": {
+    "as_run": {
+      "support_rule": "pct",
+      "support_pct": 1.0,
+      "n_forests": 674,
+      "n_nonempty_forests": 660,
+      "min_support": 7,
+      "levels": [
+        438,
+        480,
+        345,
+        133,
+        82,
+        54,
+        43,
+        28,
+        14,
+        5,
+        1,
+        0
+      ],
+      "occurrences": [
+        58783,
+        25303,
+        10964,
+        6307,
+        4856,
+        3900,
+        1966,
+        501,
+        130,
+        40,
+        7,
+        0
+      ],
+      "hit_max_size": 0,
+      "support_unit": "forest",
+      "max_size": 12,
+      "n_frequent": 1623,
+      "n_maximal": 945,
+      "n_axiom_patterns": 380,
+      "cap_binds": false,
+      "n_axiom_trees": 31478
+    },
+    "literals": {
+      "support_rule": "pct",
+      "support_pct": 1.0,
+      "n_forests": 674,
+      "n_nonempty_forests": 660,
+      "min_support": 7,
+      "levels": [
+        473,
+        533,
+        430,
+        197,
+        140,
+        126,
+        137,
+        135,
+        109,
+        68,
+        30,
+        8
+      ],
+      "occurrences": [
+        67882,
+        31141,
+        14824,
+        8221,
+        6723,
+        6231,
+        4656,
+        3088,
+        2112,
+        1208,
+        503,
+        132
+      ],
+      "hit_max_size": 8,
+      "support_unit": "forest",
+      "max_size": 12,
+      "n_frequent": 2386,
+      "n_maximal": 1059,
+      "n_axiom_patterns": 418,
+      "cap_binds": true,
+      "n_axiom_trees": 33859
+    }
+  },
+  "names": {
+    "diagnostic": "the split uses the ground truth: it shows where the law_ap score comes from and is not a method",
+    "n_gt_entities": 460,
+    "n_axiom_patterns": 380,
+    "all_patterns_vs_law_ap_ari_max_abs_diff": 0.0,
+    "vocabulary_terms": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#List": 1,
+      "http://www.w3.org/2000/01/rdf-schema#Literal": 1,
+      "http://www.w3.org/2000/01/rdf-schema#Resource": 1,
+      "http://www.w3.org/2002/07/owl#Thing": 6
+    }
+  },
+  "columns": {
+    "law_literals.csv": {
+      "dataset, view": "the portion of the population; view 'all' = every ground-truth instance",
+      "metric": "ari or mf1_penalised (extractbench.metrics)",
+      "a, b": "the rows compared, a - b: law_ap and law_cfp as run; with ':literals', the same fit with the forests built from the parsed graph; connected_components is the committed row of the headline corpus",
+      "n, mean_a, mean_b, mean_delta": "ontologies, the mean of each row and of a - b over them",
+      "n_groups, gci_lo, gci_hi": "repository groups and the 95% bootstrap interval of mean_delta over them",
+      "n_changed, wins, losses, ties": "ontologies with a - b not 0, above 0, below 0 and equal to 0",
+      "g_wins, g_losses, g_ties, p_group": "groups by the sign of their mean difference, and the exact two-sided sign test over them (unadjusted)"
+    },
+    "law_names.csv": {
+      "subset": "all_patterns = the axiom patterns of the as-run fit (the law_ap row); naming_gt_entity = those naming at least one entity of a ground-truth instance of some ontology of the population; naming_no_gt_entity = the rest",
+      "split_uses_gt": "1 where the subset is defined by the ground truth: a diagnostic, not a method",
+      "n_patterns": "axiom patterns in the subset (the same on every dataset: the fit is over the whole population)",
+      "n_rhs_named, n_lhs_named_only, n_unnamed": "patterns with an IRI at a right-hand-side class, property or individual node; only at the left-hand-side node; at neither",
+      "n_rhs_entity, n_lhs_entity_only, n_no_entity": "the same three counts when IRIs of the OWL, RDF, RDFS and XSD vocabularies are not counted: they are no entities of the benchmark (meta: names.vocabulary_terms)",
+      "n_rhs_names, n_rhs_names_vocabulary, n_rhs_names_gt": "distinct IRIs at right-hand-side class, property or individual nodes; how many are vocabulary terms; how many are entities of a ground-truth instance",
+      "n, n_groups, mean_ari, gci_lo, gci_hi": "ontologies, repository groups, the mean ARI of the subset read back on its own and its 95% bootstrap interval over groups",
+      "n_no_block": "ontologies where the subset predicts no block"
+    }
+  },
+  "code": {
+    "commit": "72761c0a0ee37e3811f8e45952c0ad965998190d",
+    "dirty": false,
+    "n_dirty_paths": 0,
+    "dirty_paths": [],
+    "code_sha256": {
+      "sha256": "028d771252809400f2f64afd0dd31dbb9a89b8f5ecbf84e32a574319372055f4",
+      "n_files": 42
+    }
+  },
+  "versions": {
+    "python": "3.11.0",
+    "rdflib": "7.6.0",
+    "numpy": "1.26.4",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.3.2"
+  },
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "hash_randomization": 0,
+  "isolated_flags": true
+}

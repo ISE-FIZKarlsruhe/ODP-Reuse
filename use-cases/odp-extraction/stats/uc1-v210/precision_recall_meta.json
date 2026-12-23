@@ -1,0 +1,116 @@
+{
+  "tool": "uc1_precision_recall.py",
+  "raw_archive": {
+    "name": "uc1-v2.1.0-raw.tar.gz",
+    "sha256": "fab0682641aadd4fa231b4a53427843ae786093d467e841b2430966c741c1f7a"
+  },
+  "scores": {
+    "dir": "uc1-v210",
+    "files": {
+      "per_ontology.csv": "09fe3674067ee37dcb2da4f99930c08a0a176ad6bb65f49ca6a2c5b49b60c25a",
+      "summary.csv": "783224867711848c831a4ae7bece7211ab047e4769bf45506454479afb48a8bc",
+      "score_meta.json": "ea4ff4e5433522b78c05b6dc705fe205d530494bcd62482fc297e448aa7ffbfb"
+    }
+  },
+  "gt": {
+    "dir": "v2.1.0",
+    "files": {
+      "gt_hosts.jsonl": "54b0412eb6d288dd1472d5b74fec073de94bf1064a3c1bda072b70cc5da27665",
+      "gt_instances.jsonl": "6307e45bae3b7311c8c742e7bfb5fb337c0e2ad23e8fed104b4160d5605ee2c3",
+      "gt_meta.json": "c65deeaf7797d5e2d14a6db5e1efc4ac5e8376262a7f0de28eaa24228ab62fb5"
+    }
+  },
+  "groups": [
+    {
+      "name": "groups.csv",
+      "sha256": "6fc47c67784637b17ca5f7936dedd08272146a13c8f9ed8f365148f279dbd4c6"
+    }
+  ],
+  "inputs_as_scored": {
+    "raw_archive": true,
+    "gt": true,
+    "groups": true
+  },
+  "datasets": [
+    "github",
+    "noOBO"
+  ],
+  "reps": 20,
+  "min_size": 3,
+  "n_boot": 10000,
+  "n_tasks": 1348,
+  "columns": {
+    "mp_penalised": "sum of the matched pairs' precision / predicted blocks",
+    "mr_penalised": "sum of the matched pairs' recall / ground-truth instances",
+    "mp_legacy": "sum of the matched pairs' precision / matched pairs",
+    "mr_legacy": "sum of the matched pairs' recall / matched pairs",
+    "ceaf_p": "CEAF-e: sum of phi over its matching / predicted blocks",
+    "ceaf_r": "CEAF-e: sum of phi over its matching / ground-truth instances"
+  },
+  "intervals": {
+    "columns": [
+      "mp_penalised",
+      "mr_penalised"
+    ],
+    "level": 0.95,
+    "resampled": "groups",
+    "n_boot": 10000,
+    "seed": "extractbench.nulls.stable_seed(\"boot\", variant, dataset, view, row, column)"
+  },
+  "rows": {
+    "file": "summary.csv",
+    "n_rows": 224,
+    "n_left_out": 64,
+    "n_lines": 160,
+    "passed": true,
+    "left_out": [
+      ":oracle",
+      ":grid_null"
+    ],
+    "why_left_out": "score_uc1.py takes the best grid configuration per metric: the F1 values of such a row belong to different configurations, so no one precision and recall is behind them (scored and checked, not written)"
+  },
+  "check": {
+    "file": "per_ontology.csv",
+    "columns": [
+      "ari",
+      "ceaf_f1",
+      "mf1_legacy",
+      "mf1_penalised"
+    ],
+    "n_rows": 56504,
+    "n_values": 226016,
+    "max_abs_diff": 0.0,
+    "n_rows_only_in_file": 0,
+    "n_rows_only_recomputed": 0,
+    "other_columns": [
+      "n_pred",
+      "n_gt",
+      "n_entities",
+      "config",
+      "abstained"
+    ],
+    "n_other_differences": 0,
+    "passed": true
+  },
+  "code": {
+    "commit": "72761c0a0ee37e3811f8e45952c0ad965998190d",
+    "dirty": false,
+    "n_dirty_paths": 0,
+    "dirty_paths": [],
+    "code_sha256": {
+      "sha256": "8c2ad1dd1ab13c1de4a4ebae78b07ae7e84fa46047244644c234756267864758",
+      "n_files": 40
+    }
+  },
+  "outputs": {
+    "precision_recall.csv": {
+      "n_rows": 160,
+      "sha256": "7fb273a3c3507f406a4eca2cb724b63122ee80bb309974108ace46ab58f0e16e"
+    },
+    "precision_recall_per_ontology.csv": {
+      "n_rows": 40360,
+      "sha256": "9f54868649089a0e80aa822beeb0295321a2df23c4aa1b04c2146a3814b15a16",
+      "written": "with --per-ontology"
+    }
+  }
+}
