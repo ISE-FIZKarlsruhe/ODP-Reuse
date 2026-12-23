@@ -66,7 +66,7 @@ USAGE
 -----
     python cluster_diagnostics.py \
         --manifest ../../pipeline/out/MANIFEST.csv \
-        --data-root C:/Users/eno/Documents/PhD/MultiSource_server \
+        --data-root <MultiSource_server> \
         --datasets github noOBO --subset reuse \
         --out ../results/iri/clusterstats/cluster_diagnostics.jsonl \
         --shard 0 --n-shards 4

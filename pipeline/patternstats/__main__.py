@@ -1,7 +1,7 @@
 """Run all four pattern-library analyses.
 
     python -m pipeline.patternstats \
-        --data-root "C:/Users/eno/Documents/PhD/MultiSource_server" \
+        --data-root "<MultiSource_server>" \
         --out pipeline/out/patternstats
 
 The libraries are parsed once into ``<out>/cache/`` and reused; re-running is

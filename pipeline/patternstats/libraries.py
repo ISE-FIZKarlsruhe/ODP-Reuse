@@ -1,7 +1,7 @@
 """The four pattern libraries: where they are, and which files count as patterns.
 
 Library directories live under ``--data-root`` (the same root
-``build_manifest.py`` takes, i.e. ``C:/Users/eno/Documents/PhD/MultiSource_server``).
+``build_manifest.py`` takes, i.e. ``<MultiSource_server>``).
 
 A *pattern file record* is one RDF file inside a library, ``.git`` excluded.
 Three counting units are distinguished throughout the package because the

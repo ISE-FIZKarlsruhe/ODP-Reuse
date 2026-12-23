@@ -445,7 +445,7 @@ def save_outputs(works: List[Work], outdir: Path) -> Tuple[Path, Path]:
 def main():
     parser = argparse.ArgumentParser(description="Harvest ODP papers (arXiv, OpenAlex, Crossref, Unpaywall).")
     parser.add_argument('--query', action='append', help='Search query (can be given multiple times). Default: ODP presets.', default=None)
-    parser.add_argument('--email', required=True, help='Your email for Unpaywall (required by their TOS, e.g., you@kit.edu).')
+    parser.add_argument('--email', required=True, help='Your email for Unpaywall (required by their TOS, e.g., you@example.org).')
     parser.add_argument('--outdir', default='./odp_results', help='Output directory.')
     parser.add_argument('--max_arxiv', type=int, default=200, help='Max arXiv results per query (total cap).')
     parser.add_argument('--openalex_pages', type=int, default=3, help='Max OpenAlex pages per query (per_page=200).')

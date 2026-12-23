@@ -377,4 +377,4 @@ def main():
 if __name__ == "__main__":
     main()
 
-# python -u classify_odp_reuse.py --data-dir output/main_papers --pattern-library-dir C:\Users\eno\Documents\PhD\ODPs_Reused\MultiSource\patterns-repository --log-dir logs --out-summary main_papers_reuse_summary.csv --log INFO
+# python -u classify_odp_reuse.py --data-dir output/main_papers --pattern-library-dir <MultiSource>/patterns-repository --log-dir logs --out-summary main_papers_reuse_summary.csv --log INFO

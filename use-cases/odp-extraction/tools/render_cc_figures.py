@@ -39,7 +39,7 @@ Usage
     # ODP-Reuse, both human-authored datasets
     python tools/render_cc_figures.py \\
         --manifest ../../pipeline/out/MANIFEST.csv \\
-        --data-root C:/Users/eno/Documents/PhD/MultiSource_server \\
+        --data-root <MultiSource_server> \\
         --datasets github noOBO --subset reuse \\
         --out results/cc-figures
 

@@ -36,7 +36,7 @@ Usage
     python tools/emit_asprino_predictions.py \\
         --run results/asprino-full \\
         --manifest ../../pipeline/out/MANIFEST.csv \\
-        --data-root C:/Users/eno/Documents/PhD/MultiSource_server \\
+        --data-root <MultiSource_server> \\
         --datasets github noOBO --subset reuse
 
 For a ``--corpus``-based run, pass ``--corpus corpora/<name>`` instead of

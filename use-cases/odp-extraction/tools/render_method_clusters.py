@@ -49,7 +49,7 @@ Usage
     python tools/render_method_clusters.py \\
         --predictions results/asprino-full/predictions.jsonl \\
         --manifest ../../pipeline/out/MANIFEST.csv \\
-        --data-root C:/Users/eno/Documents/PhD/MultiSource_server \\
+        --data-root <MultiSource_server> \\
         --out results/method-figures
 
     # authoritative modules for one method, via ROBOT

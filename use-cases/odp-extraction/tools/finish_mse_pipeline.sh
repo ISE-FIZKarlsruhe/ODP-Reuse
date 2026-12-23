@@ -22,8 +22,9 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 VERSION="${1:-1.0.0}"
-UC_WSL="/mnt/c/Users/eno/Documents/PhD/odp-reuse-benchmark/use-cases/odp-extraction"
-TL="C:/Users/eno/AppData/Local/Temp/claude/c--Users-eno-Documents-PhD-odp-reuse-benchmark/44cac895-115a-4a12-a9c1-42db1ff2f7e5/scratchpad/conceptual-components/conceptual-components-extraction/project_root/data/topLevelAnchestors-prefix.csv"
+UC_WSL="${UC_WSL:?set UC_WSL to this folder as WSL names it: /mnt/<drive>/<checkout>/use-cases/odp-extraction}"
+TL="${CC_TOP_LEVEL:?set CC_TOP_LEVEL to conceptual-components-extraction/project_root/data/topLevelAnchestors-prefix.csv of the upstream clone}"
+PATTERNS="${DATA_ROOT:?set DATA_ROOT to the folder that holds patterns-repository/}/patterns-repository"
 LOG="results/mseo-cc-full/finish.log"
 mkdir -p results/mseo-cc-full
 : > "$LOG"
@@ -64,7 +65,7 @@ PREDS=(results/mseo/predictions.jsonl results/mseo-embed/predictions.jsonl)
 [[ -s results/mseo-cc-full/predictions.jsonl ]] && PREDS+=(results/mseo-cc-full/predictions.jsonl)
 say "  using: ${PREDS[*]}"
 python -u tools/mse_stats.py --predictions "${PREDS[@]}" --out stats/mseo \
-  --patterns-root "C:/Users/eno/Documents/PhD/MultiSource_server/patterns-repository" 2>&1 | tee -a "$LOG"
+  --patterns-root "$PATTERNS" 2>&1 | tee -a "$LOG"
 
 say "=== 5/6  error analysis ==="
 for r in results/mseo results/mseo-embed results/mseo-cc-full; do

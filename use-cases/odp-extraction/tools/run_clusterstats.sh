@@ -20,7 +20,7 @@
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
-ROOT="${DATA_ROOT:-C:/Users/eno/Documents/PhD/MultiSource_server}"
+ROOT="${DATA_ROOT:?set DATA_ROOT to the corpus root, the MultiSource_server folder the tools take as --data-root}"
 MANIFEST="../../pipeline/out/MANIFEST.csv"
 PUB="results/iri/rq5_per_ontology.jsonl"
 OUT="results/iri/clusterstats"

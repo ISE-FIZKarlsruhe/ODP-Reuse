@@ -41,7 +41,7 @@ logging.getLogger("rdflib.term").setLevel(logging.ERROR)
 logging.getLogger("rdflib.plugins.parsers").setLevel(logging.ERROR)
 warnings.filterwarnings("ignore", module="rdflib")
 
-DEFAULT_BASE_DIR = "/home/ebrahim/odps-extraction/Ontologies_reuseODP/"
+DEFAULT_BASE_DIR = "<data-root>/Ontologies_reuseODP/"
 DEFAULT_OUT_DIR = "./github_dataset_stats"
 
 ONTOLOGY_EXTS = ("*.owl", "*.ttl", "*.rdf", "*.xml", "*.nt", "*.trig")

@@ -15,7 +15,7 @@ mseo,mseo,BWMD-DOMAIN,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,BWMD-MID,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,BWMD_domain,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,BWMD_mid,no_ground_truth_predict_only,subset=reuse
-mseo,mseo,catalog-v001,parse_error,ParserError: file:///C:/Users/eno/Documents/PhD/odp-reuse-benchmark/use-cases/odp-extraction/corpora/mseo/catalog-v001.xml:4:109: Repeat node-elements inside property elements: urn:oasis:names:tc:entity:xmlns:xml:cataloguri
+mseo,mseo,catalog-v001,parse_error,ParserError: catalog-v001.xml:4:109: Repeat node-elements inside property elements: urn:oasis:names:tc:entity:xmlns:xml:cataloguri
 mseo,mseo,CCO,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,cdco,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,CHAMEO,no_ground_truth_predict_only,subset=reuse
@@ -62,7 +62,7 @@ mseo,mseo,metal-alloy,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,MOL_BRINELL,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,MOL_TENSILE,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,MSEO,no_ground_truth_predict_only,subset=reuse
-mseo,mseo,MSLE,parse_error,ParserError: file:///C:/Users/eno/Documents/PhD/odp-reuse-benchmark/use-cases/odp-extraction/corpora/mseo/MSLE.owl:20:80: Repeat node-elements inside property elements: http://www.w3.org/2002/07/owl#Literal
+mseo,mseo,MSLE,parse_error,ParserError: MSLE.owl:20:80: Repeat node-elements inside property elements: http://www.w3.org/2002/07/owl#Literal
 mseo,mseo,mvc,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,mwo,no_ground_truth_predict_only,subset=reuse
 mseo,mseo,nanomine,no_ground_truth_predict_only,subset=reuse
@@ -124,7 +124,7 @@ mseo-embed,mseo,BWMD-DOMAIN,no_ground_truth_predict_only,subset=complete
 mseo-embed,mseo,BWMD-MID,no_ground_truth_predict_only,subset=complete
 mseo-embed,mseo,BWMD_domain,no_ground_truth_predict_only,subset=complete
 mseo-embed,mseo,BWMD_mid,no_ground_truth_predict_only,subset=complete
-mseo-embed,mseo,catalog-v001,parse_error,ParserError: file:///C:/Users/eno/Documents/PhD/odp-reuse-benchmark/use-cases/odp-extraction/corpora/mseo/catalog-v001.xml:4:109: Repeat node-elements inside property elements: urn:oasis:names:tc:entity:xmlns:xml:cataloguri
+mseo-embed,mseo,catalog-v001,parse_error,ParserError: catalog-v001.xml:4:109: Repeat node-elements inside property elements: urn:oasis:names:tc:entity:xmlns:xml:cataloguri
 mseo-embed,mseo,CCO,no_ground_truth_predict_only,subset=complete
 mseo-embed,mseo,cdco,no_ground_truth_predict_only,subset=complete
 mseo-embed,mseo,CHAMEO,no_ground_truth_predict_only,subset=complete
@@ -171,7 +171,7 @@ mseo-embed,mseo,metal-alloy,no_ground_truth_predict_only,subset=complete
 mseo-embed,mseo,MOL_BRINELL,too_many_entities,6224>5000
 mseo-embed,mseo,MOL_TENSILE,no_ground_truth_predict_only,subset=complete
 mseo-embed,mseo,MSEO,no_ground_truth_predict_only,subset=complete
-mseo-embed,mseo,MSLE,parse_error,ParserError: file:///C:/Users/eno/Documents/PhD/odp-reuse-benchmark/use-cases/odp-extraction/corpora/mseo/MSLE.owl:20:80: Repeat node-elements inside property elements: http://www.w3.org/2002/07/owl#Literal
+mseo-embed,mseo,MSLE,parse_error,ParserError: MSLE.owl:20:80: Repeat node-elements inside property elements: http://www.w3.org/2002/07/owl#Literal
 mseo-embed,mseo,mvc,no_ground_truth_predict_only,subset=complete
 mseo-embed,mseo,mwo,no_ground_truth_predict_only,subset=complete
 mseo-embed,mseo,nanomine,no_ground_truth_predict_only,subset=complete

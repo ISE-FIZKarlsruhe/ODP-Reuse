@@ -89,7 +89,7 @@ FILTERS.md sB. They remain corpus members.
 USAGE
 -----
     python probe_structural_copies.py scan \
-        --data-root "C:/Users/eno/Documents/PhD/MultiSource_server" \
+        --data-root "<MultiSource_server>" \
         --manifest out/MANIFEST.csv --out out/structprobe --max-mb 20 --resume
 
     python probe_structural_copies.py report --out out/structprobe

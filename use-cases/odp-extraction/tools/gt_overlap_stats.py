@@ -52,7 +52,7 @@ USAGE
 -----
     python gt_overlap_stats.py \
         --manifest ../../pipeline/out/MANIFEST.csv \
-        --data-root C:/Users/eno/Documents/PhD/MultiSource_server \
+        --data-root <MultiSource_server> \
         --datasets github noOBO --subset reuse \
         --out ../results/iri/clusterstats
 """

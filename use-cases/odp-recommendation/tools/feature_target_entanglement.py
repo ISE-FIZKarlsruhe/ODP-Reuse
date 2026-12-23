@@ -21,7 +21,7 @@ import pathlib
 import re
 import statistics
 
-ROOT = pathlib.Path(r"C:\Users\eno\Documents\PhD\odp-reuse-benchmark")
+ROOT = pathlib.Path(__file__).resolve().parents[3]  # the repository root
 CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|[_\-]+")
 
 
