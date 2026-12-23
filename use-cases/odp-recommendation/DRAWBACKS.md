@@ -8,7 +8,7 @@ benchmark in this directory. This motivates the alternative recommenders in
 > **Numbers.** The empirical figures quoted below come from the legacy
 > pre-gate run (Paper & Repository only, one 70/30 split, 23 test ontologies,
 > regex ground truth). That run is superseded (`CAVEATS.md` section 1); the
-> current figures are those of the grouped benchmark on release v2.0.0
+> current figures are those of the grouped benchmark on release v2.1.0
 > (`tools/make_table.py`). The code-level analysis does not depend on them.
 
 ODPReco is a 2021-era research prototype (`com.recommender.*`, "contributed by
@@ -35,7 +35,7 @@ texts (unlabelled) and the patterns' own documentation, each document being its
 token set in alphabetical order (PV-DM; `PROTOCOL.md`, section 2). In the legacy
 run it scored **MAP ≈ 0.05 on noOBO, barely above the random floor (0.03)**
 and far below a trivial popularity prior (0.35). The grouped benchmark on
-release v2.0.0 gives the current figures (`reco_headline.csv`); no explanation
+release v2.1.0 gives the current figures (`reco_headline.csv`); no explanation
 of the low score has been tested, so none is offered here.
 
 ### 1.2 A fixed 73-ODP catalog → a hard recall ceiling

@@ -3,13 +3,14 @@
 This file is the **citation gate** for the ODP recommendation use case. If a
 claim is not covered below, it must not appear in a paper, table or slide.
 The analysis itself is fixed in [`PROTOCOL.md`](PROTOCOL.md), frozen before
-the v2.0.0 run.
+the v2.0.0 run and applied unchanged to v2.1.0 (its section 7).
 
 ---
 
 ## 1. Which numbers may be cited at all
 
-* **Only the grouped benchmark on release v2.0.0**, run under the frozen
+* **Only the grouped benchmark on release v2.1.0** (`results_v2.1.0/`; the
+  v2.0.0 run in `results_v2.0.0/` is kept for comparison), run under the frozen
   protocol (README, "Run it"; `run.json` records the protocol's sha256): the
   CSVs `tools/make_stats.py` writes from that run and the table
   `tools/make_table.py` renders from them. Every number there is recomputed
@@ -36,11 +37,11 @@ the v2.0.0 run.
   * significance was tested with ontologies as independent units and without a
     multiple-comparison correction.
 
-## 2. Scope limits that apply to the v2.0.0 numbers
+## 2. Scope limits that apply to the v2.1.0 numbers
 
 | Limit | Detail |
 |---|---|
-| **Paper & Repository is small** | The v2.0.0 candidate has 35 gated ontologies in 22 CV groups (v1.4.0: 51 in 26). With g non-tied groups, all in one direction, the exact two-sided sign test cannot go below 2^(1−g), and Holm multiplies the smallest p of the family of 10 by 10, so a comparison needs at least 9 non-tied groups to pass (`reco_power.csv`). There, "not shown" is a statement about power, not evidence of no difference. Quote the group count from `reco_headline.csv` and the power statement with any Paper & Repository result. |
+| **Paper & Repository is small** | v2.1.0 has 36 gated ontologies in 23 CV groups (v2.0.0: 35 in 22; v1.4.0: 51 in 26). With g non-tied groups, all in one direction, the exact two-sided sign test cannot go below 2^(1−g), and Holm multiplies the smallest p of the family of 10 by 10, so a comparison needs at least 9 non-tied groups to pass (`reco_power.csv`). There, "not shown" is a statement about power, not evidence of no difference. Quote the group count from `reco_headline.csv` and the power statement with any Paper & Repository result. |
 | **Groups are approximations** | GitHub groups are repositories merged by near-duplicate files; Paper & Repository groups are curated families (`groups/noOBO_families.csv`, with the basis per row). Forks that change more than 10 % of their entities and tokens stay in different groups. |
 | **What the mask removes** | `query` masking removes from the test ontology every term that is pattern vocabulary by the patterns' own IRIs: the entity IRIs of the library and attached pattern files, and the namespaces of the patterns' ontology IRIs. Words a domain ontology shares with a pattern by chance (a local class named `Role`, say) remain: they are the ontology's own terms. A host whose own ontology IRI lies on ontologydesignpatterns.org keeps its own vocabulary. The `none` mask is a sensitivity check, not a headline. |
 | **Empty texts** | An ontology made only of pattern vocabulary has an empty text under `query` (`run.json`, `mask.n_empty_after_mask`). Doc2Vec and embedding retrieval then return the random baseline's ranking for that ontology and repeat; the CF rows fall back to their popularity tie-breaker. |
@@ -51,7 +52,7 @@ the v2.0.0 run.
 
 ## 3. How a comparison may be stated
 
-From `reco_paired_tests.csv` of the v2.0.0 run:
+From `reco_paired_tests.csv` of the v2.1.0 run:
 
 * **Finding** (`verdict` `a>b` or `a<b`; `both_tests_holm = yes`): the
   Holm-adjusted group sign test and the unadjusted 95 % cluster CI, pointing

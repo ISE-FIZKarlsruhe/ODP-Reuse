@@ -1,0 +1,11 @@
+Environment of the UC2 runs of v2.1.0 (results_v2.1.0/), as recorded on the
+machine that ran them, besides the versions that run.json records
+(Python 3.11.18, numpy 1.26.4, scipy 1.15.3, rdflib 7.6.0, gensim 4.4.0,
+sentence-transformers 5.0.0, torch 2.7.1+cpu):
+
+embedding model   sentence-transformers/all-MiniLM-L6-v2
+model revision    1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+max_seq_length    256 (sentence_bert_config.json of that revision)
+transformers      4.57.0
+tokenizers        0.22.2
+huggingface-hub   0.36.2

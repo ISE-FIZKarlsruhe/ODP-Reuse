@@ -11,12 +11,12 @@ taken on trust.
 
 | | |
 |---|---|
-| Ontologies in the corpus | **3,764** |
-| Pass the quality gate | **683** (18.1%) — GitHub 640 · Paper & Repository 35 · DOS-DP 8 |
-| Verified reuse pairs | **1,761** over **478** distinct patterns |
+| Ontologies in the corpus | **3,776** |
+| Pass the quality gate | **684** (18.1%) — GitHub 640 · Paper & Repository 36 · DOS-DP 8 |
+| Verified reuse pairs | **1,762** over **478** distinct patterns |
 | Reuse a pattern *in full* | **82** ontologies |
 
-These are the numbers of dataset v2.0.0, which corrected the gate and re-gated
+These are the numbers of dataset v2.1.0. v2.0.0 corrected the gate and re-gated
 every file ([`CHANGELOG.md`](CHANGELOG.md)); `release-iri/history.csv` has the
 totals of every version.
 
@@ -38,7 +38,7 @@ M = pairs.pivot_table(index="ontology_id", columns="pattern",
 ```
 
 `release-iri/MANIFEST.csv` is the unfiltered record of every discovered ontology
-(3,764 in v2.0.0) with `stage_reached` and `drop_reason`, so you can re-derive a corpus under your own
+(3,776 in v2.1.0) with `stage_reached` and `drop_reason`, so you can re-derive a corpus under your own
 gate instead of ours. See [Using the dataset](https://ise-fizkarlsruhe.github.io/ODP-Reuse/using/)
 for the column reference and the three traps worth knowing about — chiefly that
 `coverage_pct` is a share of the *pattern*, and that the three portions must never
@@ -216,8 +216,9 @@ Two demonstrations that the corpus is *consumable*, not merely descriptive:
   near-duplicate spans training and test, recommenders with and without the
   reuse matrix, and Holm-corrected tests.
 
-The results of both use cases are to be recomputed on v2.0.0; this README will
-point to them. The UC2 figure that earlier versions gave here (+0.805 MAP over
+The results of both use cases are computed on v2.1.0:
+`use-cases/odp-extraction/stats/uc1-v210/` and
+`use-cases/odp-recommendation/results_v2.1.0/stats/`. The UC2 figure that earlier versions gave here (+0.805 MAP over
 documentation-only recommendation, n = 89) is withdrawn: it was measured with a
 split that put same-repository siblings of most test ontologies into training
 ([`CHANGELOG.md`](CHANGELOG.md), v2.0.0).
@@ -230,9 +231,11 @@ claims survive a paired significance test and which do not.
 Cite the dataset via its Zenodo concept DOI, which always resolves to the latest
 version: [10.5281/zenodo.17751740](https://doi.org/10.5281/zenodo.17751740).
 Machine-readable metadata is in [`CITATION.cff`](CITATION.cff). The accompanying
-paper, under review at TGDK, reports v2.0.0; cite that version by its version DOI
-(`release-iri/archive.json`, `release-iri/history.csv`). The paper's citation will
-be added here once it is accepted.
+paper reports v2.1.0: to refer to its numbers, or to reproduce them, use that
+version by its version DOI,
+[10.5281/zenodo.25396759](https://doi.org/10.5281/zenodo.25396759) (the DOI of
+every version is in `release-iri/history.csv`). The paper's citation will be
+added here once it is published.
 
 ## License
 

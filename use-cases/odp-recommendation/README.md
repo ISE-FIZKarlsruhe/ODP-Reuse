@@ -10,8 +10,12 @@ see nothing or only the patterns' own documentation, on both released datasets
 December 2026 after a preview on v1.4.0 and before any run on v2.0.0. Its
 SHA-256 is in `PROTOCOL.sha256`; `recobench.run` refuses to run when the two
 differ and records the value in `run.json`. The numbers the paper reports come
-from the **v2.0.0** release, run with the commands under [Run it](#run-it);
-runs on v1.2.0 and v1.4.0 are kept only to describe what changed. Earlier
+from the **v2.1.0** release (`results_v2.1.0/`), run under the protocol as
+frozen with the groups of `groups/v2.1.0/`; section 7 of the protocol records
+this as its one deviation. The v2.0.0 results (`results_v2.0.0/`) are kept, and
+runs on v1.2.0 and v1.4.0 only to describe what changed. The commands under
+[Run it](#run-it) are written for v2.0.0; for v2.1.0 give the v2.1.0 corpus
+and `groups\v2.1.0\groups.csv`. Earlier
 results under `results/`, `results_hashed/` and `results_reco/` were produced
 by the legacy driver (harvest folders, regex ground truth, one split) and are
 superseded: see [`CAVEATS.md`](CAVEATS.md), the citation gate, before citing
@@ -255,6 +259,14 @@ pip install -r use-cases/odp-recommendation/requirements.txt
 ```
 
 No GPU and, once `all-MiniLM-L6-v2` is cached, no network are needed.
+
+The reported runs used `sentence-transformers/all-MiniLM-L6-v2` at revision
+`1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, with sentence-transformers 5.0.0,
+transformers 4.57.0, tokenizers 0.22.2 and huggingface-hub 0.36.2
+(`results_v2.1.0/environment.txt`; `run.json` records the other versions). That model reads at most 256 word pieces of a
+text (`max_seq_length`), so longer ontology texts and pattern documents are
+cut: as a text is its token set in alphabetical order, the words that enter
+the embedding are the alphabetically first ones.
 
 ## Run it
 

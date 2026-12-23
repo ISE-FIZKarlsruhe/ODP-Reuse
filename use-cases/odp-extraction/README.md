@@ -15,8 +15,11 @@ This is the second of two reusability demonstrations. The other is
 
 > **Read [`CAVEATS.md`](CAVEATS.md) before citing any number from this
 > directory.** It is the citation gate. Paper numbers come from release
-> v2.0.0 and the protocol below (CAVEATS §7); numbers of v1.2.0 / v1.4.0 and
-> of the legacy runners are for "what changed" only.
+> v2.1.0 (`stats/uc1-v210/`) and the protocol below (CAVEATS §7). The v2.0.0
+> scores (`stats/uc1-v200/`) are kept: their GitHub rows are identical to those
+> of v2.1.0, and their Paper & Repository rows are over 35 hosts instead of 36.
+> Numbers of v1.2.0 / v1.4.0 and of the legacy runners are for "what changed"
+> only.
 
 ---
 
@@ -73,6 +76,9 @@ use-cases/odp-extraction/
     ├── run_method_eval.py        published methods + structural reference points
     ├── score_uc1.py              every number of the UC1 table
     ├── pack_uc1.py               the raw outputs as one deterministic tar.gz
+    ├── uc1_precision_recall.py   the precision and recall behind each F1
+    ├── law_sensitivity.py        Ławrynowicz rows: literals kept; patterns
+    │                             split by the names they carry
     ├── verify_asprino_port.py    checks the vendored port against its own
     │                             authors' published output
     ├── run_extraction_eval.py    legacy (v1.x) embedding runner; still
@@ -85,6 +91,12 @@ use-cases/odp-extraction/
 ## The task (v2.0.0 protocol, review item M9)
 
 **Input:** one host ontology, as an RDF graph. Nothing about its patterns.
+A method that is fitted on a corpus, as Ławrynowicz et al.'s is, may also read
+the other hosts of the population. No method may read a pattern file: the twin
+keeps equal IRIs equal across ontologies and patterns, so intersecting the
+hashed IRIs of a pattern file with those of a host would reproduce the ground
+truth. Every committed row reads the hosts' main files only (`run_uc1.py`,
+`run_method_eval.py`).
 
 **Output:** a partition of the host's entities into groups, each group a
 candidate pattern instance; any entity may be left in no group ("no pattern").
@@ -308,7 +320,7 @@ against. Both are run here.
 | | source | what is run | what is **not** run |
 |---|---|---|---|
 | **Asprino et al.** (K-CAP 2021) | the authors' own code, vendored | step 1: intensional graph → greedy modularity communities, recursively refined below average density | steps 2–7, which cluster communities *across* ontologies into a corpus-level catalogue. That is a different output from the one this benchmark scores, and needs a self-built UKB binary and a 1.6 GB Framester jar. |
-| **{Ł}awrynowicz et al.** (SWJ 2018) | reimplemented — the published FF-SLEUTH URL (`bitbucket.org/leolod/jsleuth`) is HTTP 404 | axiom-tree encoding, frequent unordered **induced** subtree mining over a family of forests (σ = 1% of the non-empty forests, rounded up: the paper's rule), maximality + axiom-operator filters, propositionalisation, maximal frequent itemsets (σ_CF=4) | decoding to Manchester syntax with variable completion — cosmetic here, since it does not change which entities a pattern matches |
+| **{Ł}awrynowicz et al.** (SWJ 2018) | reimplemented — the published FF-SLEUTH URL (`bitbucket.org/leolod/jsleuth`) no longer serves it (HTTP 404 in August 2026, HTTP 410 in December 2026) | axiom-tree encoding, frequent unordered **induced** subtree mining over a family of forests (σ = 1% of the non-empty forests, rounded up: the paper's rule), maximality + axiom-operator filters, propositionalisation, maximal frequent itemsets (σ_CF=4) | decoding to Manchester syntax with variable completion — cosmetic here, since it does not change which entities a pattern matches |
 
 Never write "Asprino et al. scores X"; write "Asprino et al. (step 1)". The port's
 fidelity is checked, not asserted: `tools/verify_asprino_port.py` re-runs it on
@@ -348,6 +360,33 @@ patterns then score ARI 0.051 on GitHub against 0.092 at support 7, level with
 Asprino et al. (step 1, 0.046) and connected components (0.038). The support
 decides how the two published methods compare, which is why the paper's rule
 is used and support 4 is shown beside it.
+
+**The forests are built after the literals are removed.** `run_method_eval.py`
+builds the axiom forests from `strip_annotations(graph)`
+(`pipeline/odpqual/entities.py`), which removes every triple whose object is a
+literal. The number of a cardinality restriction, a literal `hasValue` filler
+and the facets of a datatype restriction are such triples, so these parts of an
+axiom are not encoded, whereas the paper encodes them. `tools/law_sensitivity.py`
+measures the deviation on v2.1.0 (`stats/uc1-v210/law_literals.csv`): with the
+forests built from the parsed graph there are 33,859 axiom trees instead of
+31,478 and 418 axiom patterns instead of 380, the size cap of 12 binds on 8
+subtrees, and the mean ARI of the axiom patterns falls from 0.101 to 0.094 on
+GitHub (−0.007 [−0.015, −0.002] over groups; 196 of 638 hosts change) and from
+0.090 to 0.083 on Paper & Repository. They still score above connected
+components on GitHub (+0.060 [+0.026, +0.089]). The committed rows are the run
+as it was: cite them with this deviation.
+
+**The axiom patterns score through names that recur.** The mined patterns keep
+entity IRIs, support is counted across the corpus, and the twin keeps equal
+IRIs equal across files, so a pattern that names an entity several hosts reuse
+can be frequent for that reason. `tools/law_sensitivity.py` splits the 380 axiom
+patterns of the run (`stats/uc1-v210/law_names.csv`): the 172 that name an
+entity of some host's ground-truth instance reach a mean ARI of 0.179 [0.147,
+0.214] on GitHub when read back on their own, and the other 208 reach −0.006
+[−0.017, 0.005] (0.171 and −0.004 on Paper & Repository). The split uses the
+ground truth, so it is a diagnostic and not a method. What it shows is that the
+row recognises reused entities by their recurrence across the corpus; it does
+not show that instances are recovered from structure alone.
 
 Near-duplicate files can still make a subtree frequent: in v2.0.0, 18 GitHub
 repositories hold at least 7 kept hosts each (243 hosts), so one repository
@@ -500,6 +539,41 @@ labels and silhouette, timings) and `run_meta.json`; `run_method_eval.py`
 writes `predictions.jsonl`, `run_meta.json`, `lawrynowicz_mining_stats.json`,
 `methods_skipped.csv` and the legacy matched-F1 files.
 
+### v2.1.0: the two checks that are not 0, and three supplementary tables
+
+`stats/uc1-v210/score_meta.json` (and `stats/uc1-v200/`) has
+`n_universe_mismatch` 4 and `twin_check.n_unexpected_differences` 4. Both have
+one cause and are expected. The hashed twin leaves out every statement that
+uses an IRI of the annotation schema CPANN (`CHANGELOG.md`, v2.0.0). Three
+GitHub hosts and one Paper & Repository host use `cpann:hasComponent` as an
+entity, so on the twin each of them has one entity fewer than its ground-truth
+universe (`alignment.csv`: 20 of 21 entities three times, 337 of 338 once), and
+connected components give one block fewer there (`twin_check_differences.csv`:
+1 against 2 blocks three times, 13 against 14 once). The entity counts as "no
+pattern" for every row on the twin. The effect is at most one entity in 4 of
+the 674 hosts.
+
+Three tables are computed after the scores, from the same raw outputs:
+
+| file | tool | content |
+|---|---|---|
+| `precision_recall.csv`, `precision_recall_meta.json` | `tools/uc1_precision_recall.py` | the precision and recall behind the three F1 of every row except the oracle and grid-null rows: matched-pair precision and recall with unmatched blocks and instances counted (`mp_penalised`, `mr_penalised`, each with its interval over groups), the same over the matched pairs alone, and CEAF-e precision and recall. A row that predicts no block in an ontology scores 0 there (`n_no_block`). The tool first reproduces `per_ontology.csv` from the raw archive and writes nothing unless the largest difference is 0. |
+| `law_literals.csv` | `tools/law_sensitivity.py` | the Ławrynowicz rows with the literals kept in the axiom forests, against the run (above) |
+| `law_names.csv` | `tools/law_sensitivity.py` | the axiom patterns split by whether they name an entity of a ground-truth instance (above) |
+
+```bash
+RAW210=results/uc1-v2.1.0-raw.tar.gz   # attached to the GitHub release v2.1.0
+python -I tools/uc1_precision_recall.py --raw $RAW210 --workers 4
+python -I tools/law_sensitivity.py --corpus-zip <corpus zip of v2.1.0> --raw $RAW210
+```
+
+Precision and recall are descriptive: no paired test is run on them.
+`law_sensitivity.py` reads each host's main file from the corpus zip, checks
+its SHA-256 against the run record, and refuses to write anything unless it
+reproduces the archived mining statistics, all 1,348 archived predictions and
+the committed ARI of both rows; `law_sensitivity_meta.json` records the check
+and the code state.
+
 ---
 
 ## Tests
@@ -514,8 +588,10 @@ machine paths), the scorer's refusal of an inconsistent ground truth, UC2's
 groups, the Holm families, the plain-minus-hashed, twin and namespace reports,
 the Ławrynowicz support rule, determinism across hash seeds and worker counts,
 the canonical token order of each corpus, resuming, sharding, linked corpus
-roots, the embedders' input, path-free metadata, the archive's determinism and
-the miner's memory release.
+roots, the embedders' input, path-free metadata, the archive's determinism,
+the miner's memory release, the precision and recall table (its check against
+the committed scores) and the Ławrynowicz sensitivity tool (the literal
+encoding, the name split and its replication check).
 
 ---
 

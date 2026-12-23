@@ -63,13 +63,16 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25288706
     description: Version 2.0.0
+  - type: doi
+    value: 10.5281/zenodo.25396759
+    description: Version 2.1.0
 # preferred-citation is what a reader should put in their bibliography.
 # Update the status when the paper is accepted. Without this block, the message
 # field tells users to cite a paper the file does not identify.
 preferred-citation:
   type: article
   title: >-
-    ODP-Reuse: a quality-gated benchmark of Ontology Design Pattern reuse
+    ODP-Reuse Dataset: Are Ontology Design Patterns Reused in Ontologies?
   authors:
     - family-names: Norouzi
       given-names: Ebrahim

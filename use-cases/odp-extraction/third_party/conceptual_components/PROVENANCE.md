@@ -83,7 +83,21 @@ The upstream code targets Python 3.7, `rdflib==4.2.2`, `networkx==2.4`
    functions in `rdf_graph_transformations.py` are alternative graph
    constructions that `create_owlthing_nodisjoint_class_distinctproperty_nosubsumed`
    — the one the runnable entry point calls — does not use. Diff against the blob
-   hashes above to confirm no copied function body was altered.
+   hashes above to see every change to a copied function body: there are none
+   beyond the patches listed here.
+6. **`rebuild_networkxgraph_from_nodelist` rewritten**
+   (`compute_greedy_modularity_communities.py`, marked `PATCH 5` in the source).
+   Upstream tests every ordered pair of a community's nodes, which is quadratic
+   in the size of the community and makes the recursion intractable on an
+   ontology with tens of thousands of intensional nodes. The function now
+   iterates each node's adjacency. It builds the same graph, the edges of the
+   original graph among the community's nodes, with isolated nodes dropped as
+   upstream drops them; the order in which nodes are inserted can differ, and
+   greedy modularity breaks ties by node order.
+7. **A fallback added to `print_original_uris_from_communities`.** Upstream
+   indexes its map of predicate IRIs directly, so a node whose IRI contains `--`
+   without being an edge node would raise `KeyError`. Such a node is now kept
+   as itself.
 
 No SPARQL query text was changed. No parameter was changed. The community
 detection algorithm, its recursion criterion, and the graph construction are

@@ -188,3 +188,21 @@ Not part of the protocol: the `both` mask, the legacy driver
 ## 7. Deviations
 
 None at freezing (10 December 2026).
+
+**22 December 2026: the analysis is reported for dataset v2.1.0.** Reason: the
+dataset gained a version after the freeze, and the paper reports the latest
+one. v2.1.0 is v2.0.0 plus the twelve Paper & Repository files of the WOP 2025
+and 2026 papers, one of which the gate keeps (`TIpatternDUL`); no GitHub file
+was added. The v2.1.0 results (`results_v2.1.0/`, committed on 20 December
+2026) were run under this protocol as frozen: its four `run.json` files record
+its SHA-256 at that time,
+`67ee5b57df7cc84dbecfa4d9d51c68b24761c3198b8111dc07a15d6b3ce4773f`. Only the
+input differs from the text above. The groups are those of
+`groups/v2.1.0/groups.csv`, built for v2.1.0 by the rule of section 1 (the
+GitHub groups are identical to those of v2.0.0, and the added Paper &
+Repository ontology forms a group of its own), with the folds of
+`folds_v2.1.0.csv`. Where sections 1, 5 and 6 name the v2.0.0 run and
+`groups/v2.0.0/groups.csv`, the paper's numbers come from the v2.1.0 run and
+its groups. Recommenders, masks, views, statistics and settings are
+unchanged, and the v2.0.0 results stay in `results_v2.0.0/`. This entry
+changes the SHA-256 of this file; `PROTOCOL.sha256` holds the new value.
